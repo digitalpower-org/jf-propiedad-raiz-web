@@ -23,7 +23,6 @@ export default async function AlquilerPage({ params, searchParams }: CatalogoPag
       <div className={styles.content}>
         <div className={styles.header}>
           <h1 className={styles.title}>{t('rent.title')}</h1>
-          <p className={styles.subtitle}>{t('rent.empty')}</p>
         </div>
 
         <Suspense fallback={<div className="h-[400px] animate-pulse" />}>
