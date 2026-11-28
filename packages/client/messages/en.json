@@ -114,7 +114,7 @@
     "intro": "At JF Propiedad Raíz (hereinafter, \"the Company\"), we are committed to protecting the privacy of personal data of our users, clients, and visitors, in accordance with Law 1581 of 2012 (General Regime for Personal Data Protection), Decree 1377 of 2013, and other applicable regulations of the Republic of Colombia.",
     "controller": {
       "title": "1. Data Controller",
-      "content": "JF Propiedad Raíz, identified with NIT 900.000.000-0, with principal domicile in Medellín, Antioquia, Colombia. Email: privacy@jfpropiedadraiz.com"
+      "content": "JF Propiedad Raíz, identified with NIT 900.000.000-0, with principal domicile in Medellín, Antioquia, Colombia. Email: info@jfpropiedadraiz.com"
     },
     "dataCollected": {
       "title": "2. Personal Data We Collect",
@@ -143,7 +143,7 @@
     },
     "exerciseRights": {
       "title": "5. Exercising Your Rights",
-      "content": "To exercise your rights, you may contact us at privacy@jfpropiedadraiz.com or via written communication filed at our principal office. We will address your request within the terms established by law."
+      "content": "To exercise your rights, you may contact us at info@jfpropiedadraiz.com or via written communication filed at our principal office. We will address your request within the terms established by law."
     },
     "security": {
       "title": "6. Security Measures",
@@ -159,7 +159,7 @@
     },
     "contact": {
       "title": "9. Contact",
-      "content": "For inquiries about this Privacy Notice or the processing of your data, please write to: privacy@jfpropiedadraiz.com"
+      "content": "For inquiries about this Privacy Notice or the processing of your data, please write to: info@jfpropiedadraiz.com"
     }
   },
   "dataProcessing": {
@@ -205,7 +205,7 @@
     },
     "contact": {
       "title": "6. Responsible Area and Contact",
-      "content": "The area responsible for data protection is Management / Direction. For inquiries, claims, or exercise of rights: privacy@jfpropiedadraiz.com"
+      "content": "The area responsible for data protection is Management / Direction. For inquiries, claims, or exercise of rights: info@jfpropiedadraiz.com"
     }
   },
   "terms": {
@@ -250,7 +250,7 @@
     },
     "contact": {
       "title": "8. Contact",
-      "content": "For inquiries about these Terms: legal@jfpropiedadraiz.com"
+      "content": "For inquiries about these Terms: info@jfpropiedadraiz.com"
     }
   },
   "common": {
@@ -401,7 +401,7 @@
     "companyName": "JF Propiedad Raíz",
     "companySubtitle": "Properties in the Aburrá Valley and surrounding areas",
     "contactLabel": "Management / Direction",
-    "contactEmailPlaceholder": "contact@example.com",
+    "contactEmailPlaceholder": "info@jfpropiedadraiz.com",
     "copyright": "© {year} JF Propiedad Raíz SAS. All rights reserved.",
     "legal": {
       "privacy": "Privacy Notice",

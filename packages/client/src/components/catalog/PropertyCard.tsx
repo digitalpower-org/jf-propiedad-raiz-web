@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { PropertyCard } from '@jf/shared-types';
 import { isNewProperty } from '@/lib/property';
-import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
 import {
   formatPrice,
   getOperacionLabel,
@@ -32,10 +32,13 @@ export function PropertyCardComponent({ property, locale }: PropertyCardProps) {
   const codigo = property.codigo ?? '';
 
   // WhatsApp URL for the card (US2.5, AC2.5.1, AC2.5.2)
-  const whatsappUrl = buildWhatsAppUrl({
-    number: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '+573000000000',
-    message: buildWhatsAppMessage(t, property, locale),
-  });
+  const numero = getWhatsAppNumber();
+  const whatsappUrl =
+    numero &&
+    buildWhatsAppUrl({
+      number: numero,
+      message: buildWhatsAppMessage(t, property, locale),
+    });
 
   return (
     <article className={styles.card}>
@@ -86,16 +89,18 @@ export function PropertyCardComponent({ property, locale }: PropertyCardProps) {
           >
             {t('details')}
           </Link>
-          <a
-            href={whatsappUrl}
-            className={styles.whatsappLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t('contactAgent')}
-          >
-            <span className={styles.whatsappIcon}>📱</span>
-            {t('contactAgent')}
-          </a>
+          {whatsappUrl && (
+            <a
+              href={whatsappUrl}
+              className={styles.whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('contactAgent')}
+            >
+              <span className={styles.whatsappIcon}>📱</span>
+              {t('contactAgent')}
+            </a>
+          )}
         </div>
       </div>
     </article>

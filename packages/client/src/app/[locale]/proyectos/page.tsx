@@ -23,7 +23,6 @@ export default async function ProyectosPage({ params, searchParams }: CatalogoPa
       <div className={styles.content}>
         <div className={styles.header}>
           <h1 className={styles.title}>{t('projects.title')}</h1>
-          <p className={styles.subtitle}>{t('projects.empty')}</p>
         </div>
 
         <Suspense fallback={<div className="h-[400px] animate-pulse" />}>
