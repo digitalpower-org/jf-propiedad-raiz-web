@@ -13,6 +13,7 @@ import { fetchServicesPreviewServer, type ServicePreview } from '@/server/servic
 import { fetchAboutExtractServer } from '@/server/about-extract';
 
 import styles from './page.module.css';
+import { HouseLineIcon, BuildingsIcon, CraneTowerIcon } from '@phosphor-icons/react/ssr';
 
 type HomePageProps = {
   params: Promise<{ locale: string }>;
@@ -73,15 +74,15 @@ export default async function HomePage({ params }: HomePageProps) {
             <p className={styles.heroSubtitle}>{t('home.intro')}</p>
             <nav className={styles.quickAccess} aria-label={tHome('quickAccessAriaLabel')}>
               <a href={getRoute('sale', locale)} className={styles.quickLink}>
-                <span className={styles.quickLinkIcon}>🏠</span>
+                <HouseLineIcon className={styles.quickLinkIcon} size="1em" aria-hidden="true" />
                 {t('nav.sale')}
               </a>
               <a href={getRoute('rent', locale)} className={styles.quickLink}>
-                <span className={styles.quickLinkIcon}>🏘️</span>
+                <BuildingsIcon className={styles.quickLinkIcon} size="1em" aria-hidden="true" />
                 {t('nav.rent')}
               </a>
               <a href={getRoute('projects', locale)} className={styles.quickLink}>
-                <span className={styles.quickLinkIcon}>🏗️</span>
+                <CraneTowerIcon className={styles.quickLinkIcon} size="1em" aria-hidden="true" />
                 {t('nav.projects')}
               </a>
             </nav>
