@@ -23,7 +23,6 @@ export default async function VentaPage({ params, searchParams }: CatalogoPagePr
       <div className={styles.content}>
         <div className={styles.header}>
           <h1 className={styles.title}>{t('sale.title')}</h1>
-          <p className={styles.subtitle}>{t('sale.empty')}</p>
         </div>
 
         <Suspense fallback={<div className="h-[400px] animate-pulse" />}>

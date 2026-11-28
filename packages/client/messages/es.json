@@ -114,7 +114,7 @@
     "intro": "En JF Propiedad Raíz (en adelante, «la Empresa»), nos comprometemos a proteger la privacidad de los datos personales de nuestros usuarios, clientes y visitantes, de conformidad con la Ley 1581 de 2012 (Régimen General de Protección de Datos Personales), el Decreto 1377 de 2013 y las demás normas concordantes de la República de Colombia.",
     "controller": {
       "title": "1. Responsable del Tratamiento",
-      "content": "JF Propiedad Raíz, identificada con NIT 900.000.000-0, con domicilio principal en Medellín, Antioquia, Colombia. Correo electrónico: privacidad@jfpropiedadraiz.com"
+      "content": "JF Propiedad Raíz, identificada con NIT 900.000.000-0, con domicilio principal en Medellín, Antioquia, Colombia. Correo electrónico: info@jfpropiedadraiz.com"
     },
     "dataCollected": {
       "title": "2. Datos Personales que Recolectamos",
@@ -143,7 +143,7 @@
     },
     "exerciseRights": {
       "title": "5. Ejercicio de Derechos",
-      "content": "Para ejercer sus derechos, puede contactarnos a través del correo electrónico privacidad@jfpropiedadraiz.com o mediante comunicación escrita radicada en nuestra sede principal. Atenderemos su solicitud en los términos establecidos por la ley."
+      "content": "Para ejercer sus derechos, puede contactarnos a través del correo electrónico info@jfpropiedadraiz.com o mediante comunicación escrita radicada en nuestra sede principal. Atenderemos su solicitud en los términos establecidos por la ley."
     },
     "security": {
       "title": "6. Medidas de Seguridad",
@@ -159,7 +159,7 @@
     },
     "contact": {
       "title": "9. Contacto",
-      "content": "Para consultas sobre este Aviso de Privacidad o el tratamiento de sus datos, puede escribir a: privacidad@jfpropiedadraiz.com"
+      "content": "Para consultas sobre este Aviso de Privacidad o el tratamiento de sus datos, puede escribir a: info@jfpropiedadraiz.com"
     }
   },
   "dataProcessing": {
@@ -205,7 +205,7 @@
     },
     "contact": {
       "title": "6. Área Responsable y Contacto",
-      "content": "El área responsable de la protección de datos es Gerencia / Dirección. Para consultas, reclamos o ejercicio de derechos: privacidad@jfpropiedadraiz.com"
+      "content": "El área responsable de la protección de datos es Gerencia / Dirección. Para consultas, reclamos o ejercicio de derechos: info@jfpropiedadraiz.com"
     }
   },
   "terms": {
@@ -250,7 +250,7 @@
     },
     "contact": {
       "title": "8. Contacto",
-      "content": "Para consultas sobre estos Términos: legal@jfpropiedadraiz.com"
+      "content": "Para consultas sobre estos Términos: info@jfpropiedadraiz.com"
     }
   },
   "common": {
@@ -401,7 +401,7 @@
     "companyName": "JF Propiedad Raíz",
     "companySubtitle": "Inmuebles en el Valle de Aburrá y zonas aledañas",
     "contactLabel": "Gerencia / Dirección",
-    "contactEmailPlaceholder": "contacto@ejemplo.com",
+    "contactEmailPlaceholder": "info@jfpropiedadraiz.com",
     "copyright": "© {year} JF Propiedad Raíz SAS. Todos los derechos reservados.",
     "legal": {
       "privacy": "Aviso de Privacidad",
