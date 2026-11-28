@@ -1,12 +1,12 @@
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import { setRequestLocale } from 'next-intl/server';
+import { ServicesView, type ServicioTarjeta } from '@/components/services/ServicesView';
 import { isLocale } from '@/i18n/config';
-
-import styles from './page.module.css';
+import { fetchActiveServicesServer } from '@/server/services';
 
 type ServiciosPageProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 export default async function ServiciosPage({ params }: ServiciosPageProps) {
@@ -14,25 +14,16 @@ export default async function ServiciosPage({ params }: ServiciosPageProps) {
   if (!isLocale(locale)) notFound();
 
   setRequestLocale(locale);
+  await connection();
 
-  return (
-    <div className={styles.page}>
-      <div className={styles.content}>
-        <div className={styles.header}>
-          <h1 className={styles.title}>{locale === 'es' ? 'Servicios' : 'Services'}</h1>
-          <p className={styles.subtitle}>
-            {locale === 'es' ? 'Nuestros servicios inmobiliarios.' : 'Our real estate services.'}
-          </p>
-        </div>
+  let servicios: ServicioTarjeta[] = [];
+  let noDisponible = false;
+  try {
+    servicios = await fetchActiveServicesServer();
+  } catch (error) {
+    noDisponible = true;
+    console.error('[servicios] No se pudieron cargar los servicios:', error);
+  }
 
-        <div className={styles.emptyState}>
-          <p className={styles.emptyText}>
-            {locale === 'es'
-              ? 'Próximamente: catálogo de servicios disponibles.'
-              : 'Coming soon: catalog of available services.'}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
+  return <ServicesView servicios={servicios} locale={locale} noDisponible={noDisponible} />;
 }

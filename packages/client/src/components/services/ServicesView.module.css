@@ -48,3 +48,63 @@
     padding: var(--spacing-32) var(--spacing-24);
   }
 }
+
+.lista {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .lista {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tarjeta {
+  position: relative;
+  padding: 20px;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.tarjeta:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.tarjetaTitulo {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.enlace {
+  color: inherit;
+  text-decoration: none;
+}
+
+.enlace::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tarjetaResumen {
+  margin: 0;
+  color: #495057;
+}
+
+.estadoTitulo {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
