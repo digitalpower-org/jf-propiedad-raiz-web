@@ -204,7 +204,7 @@ describe('LanguageSwitcher', () => {
     render(<LanguageSwitcher locale="es" />);
 
     const link = screen.getByRole('link', { name: /ver en inglés/i });
-    expect(link).toContainHTML('🌐');
+    expect(link.querySelector('svg')).not.toBeNull();
     expect(link).toHaveTextContent('Ver en inglés');
   });
 

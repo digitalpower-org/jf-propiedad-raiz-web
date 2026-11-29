@@ -13,6 +13,7 @@ import {
 
 import React, { ReactElement } from 'react';
 import styles from './PropertyCard.module.css';
+import { HouseLineIcon, WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
 
 interface PropertyCardProps {
   readonly property: PropertyCard;
@@ -58,7 +59,7 @@ export function PropertyCardComponent({ property, locale }: PropertyCardProps) {
           />
         ) : (
           <div className={styles.imagePlaceholder}>
-            <span className={styles.placeholderIcon}>🏠</span>
+            <HouseLineIcon className={styles.placeholderIcon} size="1em" aria-hidden="true" />
           </div>
         )}
 
@@ -97,7 +98,7 @@ export function PropertyCardComponent({ property, locale }: PropertyCardProps) {
               rel="noopener noreferrer"
               aria-label={t('contactAgent')}
             >
-              <span className={styles.whatsappIcon}>📱</span>
+              <WhatsappLogoIcon className={styles.whatsappIcon} size="1em" aria-hidden="true" />
               {t('contactAgent')}
             </a>
           )}
