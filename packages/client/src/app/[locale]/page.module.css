@@ -8,6 +8,14 @@
 
 .main {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap-mobile);
+}
+
+/* Las secciones bajo el hero conservan el ancho máximo y el margen lateral de la página. */
+.contenido {
+  width: 100%;
   max-width: var(--page-max-width);
   margin: 0 auto;
   padding: 0 var(--spacing-16);
@@ -19,6 +27,10 @@
 @media (min-width: 768px) {
   .main {
     gap: var(--section-gap);
+  }
+
+  .contenido {
+    gap: var(--section-gap);
     padding: 0 var(--spacing-24);
   }
 }
@@ -27,7 +39,6 @@
 .hero {
   position: relative;
   min-height: 60vh;
-  border-radius: var(--radius-2xl);
   overflow: hidden;
   margin-bottom: calc(var(--section-gap-mobile) * 0.5);
   display: flex;

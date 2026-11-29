@@ -92,102 +92,108 @@ export default async function HomePage({ params }: HomePageProps) {
           </div>
         </section>
 
-        {/* DESTACADAS */}
-        {featured.length > 0 && (
-          <section className={styles.featuredSection} aria-labelledby="featured-title">
+        <div className={styles.contenido}>
+          {/* DESTACADAS */}
+          {featured.length > 0 && (
+            <section className={styles.featuredSection} aria-labelledby="featured-title">
+              <header className={styles.sectionHeader}>
+                <h2 id="featured-title" className={styles.sectionTitle}>
+                  {t('home.featured')}
+                </h2>
+                <p className={styles.sectionSubtitle}>{tHome('featuredSubtitle')}</p>
+              </header>
+              <div className={styles.featuredGrid}>
+                {featured.map((property) => (
+                  <PropertyCardComponent key={property.id} property={property} locale={locale} />
+                ))}
+              </div>
+              <footer className={styles.sectionFooter}>
+                <a href={getRoute('sale', locale)} className={styles.sectionLink}>
+                  {tHome('viewAllSale')}
+                  <span className={styles.arrow}>→</span>
+                </a>
+              </footer>
+            </section>
+          )}
+
+          {/* SERVICIOS PREVIEW */}
+          {services.length > 0 && (
+            <section
+              className={`${styles.section} ${styles.servicesPreview}`}
+              aria-labelledby="services-title"
+            >
+              <header className={styles.sectionHeader}>
+                <h2 id="services-title" className={styles.sectionTitle}>
+                  {t('nav.services')}
+                </h2>
+                <p className={styles.sectionSubtitle}>{tHome('servicesPreviewSubtitle')}</p>
+              </header>
+              <div className={styles.servicesGrid} role="list">
+                {services.map((service) => {
+                  const resumen = service.resumen?.[locale] ?? service.resumen?.es;
+                  return (
+                    <article key={service.slug} className={styles.serviceCard} role="listitem">
+                      <h3 className={styles.serviceTitle}>
+                        {service.titulo[locale] ?? service.titulo.es ?? ''}
+                      </h3>
+                      {resumen && <p className={styles.serviceDescription}>{resumen}</p>}
+                      <a
+                        href={getRoute('serviceDetail', locale, { slug: service.slug })}
+                        className={styles.serviceLink}
+                      >
+                        {tHome('learnMore')}
+                        <span className={styles.arrow}>→</span>
+                      </a>
+                    </article>
+                  );
+                })}
+              </div>
+              <footer className={styles.sectionFooter}>
+                <a href={getRoute('contact', locale)} className={styles.aboutLink}>
+                  {tHome('viewAllServicesContact')}
+                  <span className={styles.arrow}>→</span>
+                </a>
+              </footer>
+            </section>
+          )}
+
+          {/* NOSOTROS */}
+          {aboutExtract && (
+            <section className={styles.aboutBlock} aria-labelledby="about-title">
+              <div className={styles.aboutContent}>
+                <h2 id="about-title" className={styles.aboutTitle}>
+                  {t('nav.about')}
+                </h2>
+                <p className={styles.aboutExtract}>{aboutExtract}</p>
+                <a href={aboutUrl} className={styles.aboutLink}>
+                  {tHome('learnMore')}
+                  <span className={styles.arrow}>→</span>
+                </a>
+              </div>
+            </section>
+          )}
+
+          {/* ALIADOS */}
+          <section className={styles.partnersSection} aria-labelledby="partners-title">
             <header className={styles.sectionHeader}>
-              <h2 id="featured-title" className={styles.sectionTitle}>
-                {t('home.featured')}
+              <h2 id="partners-title" className={styles.sectionTitle}>
+                {tHome('partnersTitle')}
               </h2>
-              <p className={styles.sectionSubtitle}>{tHome('featuredSubtitle')}</p>
+              <p className={styles.sectionSubtitle}>{tHome('partnersSubtitle')}</p>
             </header>
-            <div className={styles.featuredGrid}>
-              {featured.map((property) => (
-                <PropertyCardComponent key={property.id} property={property} locale={locale} />
+            <div
+              className={styles.partnersGrid}
+              role="list"
+              aria-label={tHome('partnersAriaLabel')}
+            >
+              {(messages.home.partners as unknown as string[]).map((name: string) => (
+                <div key={name} className={styles.partnerLogo} role="listitem" aria-label={name}>
+                  {name}
+                </div>
               ))}
             </div>
-            <footer className={styles.sectionFooter}>
-              <a href={getRoute('sale', locale)} className={styles.sectionLink}>
-                {tHome('viewAllSale')}
-                <span className={styles.arrow}>→</span>
-              </a>
-            </footer>
           </section>
-        )}
-
-        {/* SERVICIOS PREVIEW */}
-        {services.length > 0 && (
-          <section
-            className={`${styles.section} ${styles.servicesPreview}`}
-            aria-labelledby="services-title"
-          >
-            <header className={styles.sectionHeader}>
-              <h2 id="services-title" className={styles.sectionTitle}>
-                {t('nav.services')}
-              </h2>
-              <p className={styles.sectionSubtitle}>{tHome('servicesPreviewSubtitle')}</p>
-            </header>
-            <div className={styles.servicesGrid} role="list">
-              {services.map((service) => {
-                const resumen = service.resumen?.[locale] ?? service.resumen?.es;
-                return (
-                  <article key={service.slug} className={styles.serviceCard} role="listitem">
-                    <h3 className={styles.serviceTitle}>
-                      {service.titulo[locale] ?? service.titulo.es ?? ''}
-                    </h3>
-                    {resumen && <p className={styles.serviceDescription}>{resumen}</p>}
-                    <a
-                      href={getRoute('serviceDetail', locale, { slug: service.slug })}
-                      className={styles.serviceLink}
-                    >
-                      {tHome('learnMore')}
-                      <span className={styles.arrow}>→</span>
-                    </a>
-                  </article>
-                );
-              })}
-            </div>
-            <footer className={styles.sectionFooter}>
-              <a href={getRoute('contact', locale)} className={styles.aboutLink}>
-                {tHome('viewAllServicesContact')}
-                <span className={styles.arrow}>→</span>
-              </a>
-            </footer>
-          </section>
-        )}
-
-        {/* NOSOTROS */}
-        {aboutExtract && (
-          <section className={styles.aboutBlock} aria-labelledby="about-title">
-            <div className={styles.aboutContent}>
-              <h2 id="about-title" className={styles.aboutTitle}>
-                {t('nav.about')}
-              </h2>
-              <p className={styles.aboutExtract}>{aboutExtract}</p>
-              <a href={aboutUrl} className={styles.aboutLink}>
-                {tHome('learnMore')}
-                <span className={styles.arrow}>→</span>
-              </a>
-            </div>
-          </section>
-        )}
-
-        {/* ALIADOS */}
-        <section className={styles.partnersSection} aria-labelledby="partners-title">
-          <header className={styles.sectionHeader}>
-            <h2 id="partners-title" className={styles.sectionTitle}>
-              {tHome('partnersTitle')}
-            </h2>
-            <p className={styles.sectionSubtitle}>{tHome('partnersSubtitle')}</p>
-          </header>
-          <div className={styles.partnersGrid} role="list" aria-label={tHome('partnersAriaLabel')}>
-            {(messages.home.partners as unknown as string[]).map((name: string) => (
-              <div key={name} className={styles.partnerLogo} role="listitem" aria-label={name}>
-                {name}
-              </div>
-            ))}
-          </div>
-        </section>
+        </div>
       </main>
     </div>
   );
