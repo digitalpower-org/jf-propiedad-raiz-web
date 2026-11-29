@@ -10,7 +10,7 @@ import styles from './HeroSearchForm.module.css';
 
 const TIPO_OPTIONS = {
   es: [
-    { value: '', label: 'Todos los tipos' },
+    { value: '', label: 'Todos' },
     { value: 'CASA', label: 'Casa' },
     { value: 'APARTAMENTO', label: 'Apartamento' },
     { value: 'LOTE_CAMPESTRE', label: 'Lote Campestre' },
@@ -21,7 +21,7 @@ const TIPO_OPTIONS = {
     { value: 'OFICINA', label: 'Oficina' },
   ],
   en: [
-    { value: '', label: 'All Types' },
+    { value: '', label: 'All' },
     { value: 'CASA', label: 'House' },
     { value: 'APARTAMENTO', label: 'Apartment' },
     { value: 'LOTE_CAMPESTRE', label: 'Country Lot' },
@@ -35,7 +35,7 @@ const TIPO_OPTIONS = {
 
 const UBICACION_OPTIONS = {
   es: [
-    { value: '', label: 'Todas las ubicaciones' },
+    { value: '', label: 'Todas' },
     { value: 'Antioquia,Medellín', label: 'Medellín, Antioquia' },
     { value: 'Antioquia,Envigado', label: 'Envigado, Antioquia' },
     { value: 'Antioquia,Itagüí', label: 'Itagüí, Antioquia' },
@@ -45,7 +45,7 @@ const UBICACION_OPTIONS = {
     { value: 'Antioquia,Copacabana', label: 'Copacabana, Antioquia' },
   ],
   en: [
-    { value: '', label: 'All Locations' },
+    { value: '', label: 'All' },
     { value: 'Antioquia,Medellín', label: 'Medellín, Antioquia' },
     { value: 'Antioquia,Envigado', label: 'Envigado, Antioquia' },
     { value: 'Antioquia,Itagüí', label: 'Itagüí, Antioquia' },
@@ -168,7 +168,7 @@ export function HeroSearchForm({ locale }: HeroSearchFormProps) {
           }
           placeholder={tSearch('operation')}
           size="sm"
-          clearable
+          allowDeselect={false}
           rightSectionWidth={28}
         />
       </div>
@@ -186,7 +186,7 @@ export function HeroSearchForm({ locale }: HeroSearchFormProps) {
           onChange={(value) => setTipo(value as string)}
           placeholder={tSearch('propertyType')}
           size="sm"
-          clearable
+          allowDeselect={false}
           rightSectionWidth={28}
         />
       </div>
@@ -204,7 +204,7 @@ export function HeroSearchForm({ locale }: HeroSearchFormProps) {
           onChange={(value) => setUbicacion(value as string)}
           placeholder={tSearch('location')}
           size="sm"
-          clearable
+          allowDeselect={false}
           rightSectionWidth={28}
         />
       </div>
@@ -222,7 +222,7 @@ export function HeroSearchForm({ locale }: HeroSearchFormProps) {
           onChange={(value) => setPrecioMax(value as string)}
           placeholder={tSearch('priceMaxLabel')}
           size="sm"
-          clearable
+          allowDeselect={false}
           rightSectionWidth={28}
         />
       </div>
