@@ -9,6 +9,7 @@ import { getWhatsAppNumber, BRAND_NAME, buildWhatsAppUrl } from '@/lib/whatsapp'
 import { MobileMenu } from '@/components/MobileMenu';
 
 import styles from './Navbar.module.css';
+import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
 
 type NavbarLink = {
   readonly key: RouteKey;
@@ -96,7 +97,7 @@ export default function Navbar({ locale }: NavbarProps) {
               aria-label={t('whatsapp')}
               onClick={handleWhatsAppClick}
             >
-              <span className={styles.whatsappIcon}>📱</span>
+              <WhatsappLogoIcon className={styles.whatsappIcon} size="1em" aria-hidden="true" />
               {t('whatsapp')}
             </a>
           )}

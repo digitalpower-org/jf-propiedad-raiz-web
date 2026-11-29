@@ -9,6 +9,7 @@ import { getWhatsAppNumber, BRAND_NAME, buildWhatsAppUrl } from '@/lib/whatsapp'
 import Link from 'next/link';
 
 import styles from './MobileMenu.module.css';
+import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
 
 type MobileMenuProps = {
   readonly isOpen: boolean;
@@ -174,7 +175,7 @@ export function MobileMenu({ isOpen, onClose, locale }: MobileMenuProps) {
               aria-label={t('whatsapp')}
               onClick={handleWhatsAppClick}
             >
-              <span className={styles.whatsappIcon}>📱</span>
+              <WhatsappLogoIcon className={styles.whatsappIcon} size="1em" aria-hidden="true" />
               {t('whatsapp')}
             </a>
           )}

@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { getEquivalentPath, routes } from '@/i18n/routes';
 import type { Locale } from '@/i18n/config';
+import { GlobeIcon } from '@phosphor-icons/react/ssr';
 
 interface LanguageSwitcherProps {
   readonly locale: Locale;
@@ -16,7 +17,7 @@ interface LanguageSwitcherProps {
 function LanguageSwitcherFallback({ targetLocale }: { targetLocale: Locale }) {
   return (
     <span className="opacity-50" aria-hidden="true">
-      🌐
+      <GlobeIcon size="1em" />
     </span>
   );
 }
@@ -39,7 +40,7 @@ function LanguageSwitcherInner({
       aria-label={ariaLabel ?? t('switchTo')}
     >
       <span className="inline-block" aria-hidden="true">
-        🌐
+        <GlobeIcon size="1em" />
       </span>
       <span>{t('switchTo')}</span>
     </Link>

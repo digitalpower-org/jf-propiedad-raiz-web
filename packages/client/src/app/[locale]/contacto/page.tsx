@@ -5,6 +5,7 @@ import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
 import { isLocale } from '@/i18n/config';
 
 import styles from './page.module.css';
+import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
 
 type ContactoPageProps = {
   params: Promise<{ locale: string }>;
@@ -50,7 +51,7 @@ export default async function ContactoPage({ params }: ContactoPageProps) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span className={styles.whatsappIcon}>📱</span>
+                <WhatsappLogoIcon className={styles.whatsappIcon} size="1em" aria-hidden="true" />
                 {locale === 'es' ? 'Hablar por WhatsApp' : 'Chat on WhatsApp'}
               </a>
             )}

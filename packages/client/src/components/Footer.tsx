@@ -8,6 +8,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getWhatsAppNumber, BRAND_NAME, buildWhatsAppUrl } from '@/lib/whatsapp';
 
 import styles from './Footer.module.css';
+import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
 
 const NAV_LINKS: { readonly key: string; readonly labelKey: string }[] = [
   { key: 'sale', labelKey: 'nav.sale' },
@@ -80,7 +81,7 @@ export default function Footer({ locale }: { readonly locale: Locale }) {
                 aria-label={t('footer.whatsapp')}
                 onClick={handleWhatsAppClick}
               >
-                <span className={styles.whatsappIcon}>📱</span>
+                <WhatsappLogoIcon className={styles.whatsappIcon} size="1em" aria-hidden="true" />
                 {t('footer.whatsapp')}
               </a>
             )}
