@@ -58,7 +58,7 @@ export default async function HomePage({ params }: HomePageProps) {
           <div className={styles.heroBackground} aria-hidden="true">
             <img
               className={styles.heroImage}
-              src="/images/hero-default.jpg"
+              src="/images/hero-default.webp"
               alt="Inmueble en el Valle de Aburrá"
               width="1200"
               height="600"
