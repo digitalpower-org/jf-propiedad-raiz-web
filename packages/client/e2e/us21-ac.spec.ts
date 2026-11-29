@@ -52,10 +52,6 @@ test('AC2.1.1 | Menú principal - enlaces existen en DOM en mobile (CSS display:
     // No visible por CSS (falta hamburger menu)
   }
 
-  // Selector de idioma sí es visible
-  await expect(
-    page.locator('nav').getByRole('link', { name: /ver en inglés|view in spanish/i }),
-  ).toBeVisible();
   await expect(page.locator('nav').getByRole('link', { name: /JF Propiedad Raíz/i })).toBeVisible();
 });
 
@@ -236,6 +232,60 @@ test.describe('AC2.1.4-2.1.7 | Menú hamburguesa - solo mobile', () => {
 
     await page.keyboard.press('Escape');
     await expect(menuButton).toBeFocused();
+  });
+});
+
+// Barra móvil: solo logo y botón de menú; idioma y WhatsApp viven en el panel
+test.describe('Navbar móvil | barra colapsada', () => {
+  test.use({ viewport: { width: 375, height: 667 }, isMobile: true });
+
+  const idioma = /ver en inglés|view in spanish/i;
+
+  for (const width of [320, 375, 414]) {
+    test(`${width}px: botón de menú a la derecha, en la misma fila que el logo`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 667 });
+      await page.goto('/es/venta', { waitUntil: 'domcontentloaded' });
+
+      const nav = page.locator('nav');
+      const logo = nav.getByRole('link', { name: /JF Propiedad Raíz/i });
+      const boton = nav.getByRole('button', { name: /abrir menú|open menu/i });
+      await expect(logo).toBeVisible();
+      await expect(boton).toBeVisible();
+
+      const cajaLogo = (await logo.boundingBox())!;
+      const cajaBoton = (await boton.boundingBox())!;
+      const centroLogo = cajaLogo.y + cajaLogo.height / 2;
+      const centroBoton = cajaBoton.y + cajaBoton.height / 2;
+
+      // Margen derecho de la barra: como mucho 24px
+      expect(width - (cajaBoton.x + cajaBoton.width)).toBeLessThanOrEqual(24);
+      expect(Math.abs(centroLogo - centroBoton)).toBeLessThanOrEqual(8);
+    });
+  }
+
+  test('sin selector de idioma ni WhatsApp en la barra', async ({ page }) => {
+    await page.goto('/es/venta', { waitUntil: 'domcontentloaded' });
+
+    const nav = page.locator('nav');
+    await expect(nav.getByRole('button', { name: /abrir menú|open menu/i })).toBeVisible();
+    await expect(nav.getByRole('link', { name: idioma })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: /whatsapp/i })).toHaveCount(0);
+  });
+
+  test('el panel muestra el selector de idioma y WhatsApp', async ({ page }) => {
+    await page.goto('/es/venta', { waitUntil: 'domcontentloaded' });
+
+    const boton = page.locator('nav').getByRole('button', { name: /abrir menú|open menu/i });
+    await expect(async () => {
+      if ((await boton.getAttribute('aria-expanded')) !== 'true') await boton.click();
+      await expect(boton).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 });
+    }).toPass({ timeout: 10000 });
+
+    const panel = page.locator('nav [role="dialog"]');
+    await expect(panel.getByRole('link', { name: idioma })).toBeVisible();
+    await expect(panel.getByRole('link', { name: /whatsapp/i })).toBeVisible();
   });
 });
 
