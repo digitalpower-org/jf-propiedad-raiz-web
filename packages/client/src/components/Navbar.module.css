@@ -23,11 +23,30 @@
 }
 
 .navbarLogo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-10);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   color: var(--color-tinta);
   text-decoration: none;
   letter-spacing: -0.02em;
+}
+
+.navbarLogoImagen {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
+.navbarLogoTexto {
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .navbarLogoTexto {
+    display: none;
+  }
 }
 
 .navbarRight {
@@ -38,7 +57,7 @@
 
 .navbarLinks {
   display: none;
-  gap: var(--spacing-24);
+  gap: var(--spacing-8);
   align-items: center;
 }
 
