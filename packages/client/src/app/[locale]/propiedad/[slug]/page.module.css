@@ -10,7 +10,7 @@
   width: 100%;
   max-width: var(--page-max-width);
   margin: 0 auto;
-  padding: 0 var(--spacing-16);
+  padding: 0 var(--spacing-16) var(--spacing-32);
   display: flex;
   flex-direction: column;
 }
@@ -226,8 +226,9 @@
   align-items: center;
   gap: var(--spacing-8);
   padding: var(--spacing-10) var(--spacing-20);
-  background: var(--color-verde-bosque);
-  color: var(--color-blanco-puro);
+  background: var(--color-blanco-puro);
+  color: var(--color-verde-bosque);
+  border: 1px solid var(--color-verde-bosque);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   border-radius: var(--radius-buttons);
@@ -236,7 +237,8 @@
 }
 
 .langLink:hover {
-  background: var(--color-verde-profundo);
+  background: var(--color-verde-bosque);
+  color: var(--color-blanco-puro);
 }
 
 @media (max-width: 640px) {

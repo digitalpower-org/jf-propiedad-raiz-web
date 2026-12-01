@@ -76,3 +76,20 @@ describe('PropertyStickySidebar', () => {
     expect(screen.queryByText(/Predial/)).not.toBeInTheDocument();
   });
 });
+
+describe('PropertyStickySidebar — acciones', () => {
+  beforeEach(() => {
+    setLocale('es');
+  });
+
+  it('el único enlace es el de WhatsApp', () => {
+    const { container } = render(<PropertyStickySidebar property={mockProperty} locale="es" />);
+    expect(container.querySelectorAll('a')).toHaveLength(1);
+  });
+
+  it('el ícono de WhatsApp es el de Phosphor', () => {
+    const { container } = render(<PropertyStickySidebar property={mockProperty} locale="es" />);
+    const icono = container.querySelector('a[href*="wa.me"] svg');
+    expect(icono).toHaveAttribute('viewBox', '0 0 256 256');
+  });
+});
