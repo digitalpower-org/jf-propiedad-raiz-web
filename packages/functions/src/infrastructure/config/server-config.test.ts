@@ -34,10 +34,10 @@ const VALID_ENV: Record<EnvKey, string> = {
   NEXT_PUBLIC_FIREBASE_PROJECT_ID: 'custom-project',
   TRANSLATOR_FAKE: '1',
   RESEND_API_KEY: 're_resend_key',
-  RESEND_FROM_EMAIL: 'consignaciones@jfpropiedadraiz.com',
+  RESEND_FROM_EMAIL: 'consignaciones@example.invalid',
   RESEND_WEBHOOK_SECRET: 're_webhook_secret_ejemplo',
   CONSIGNMENT_NOTIFICATION_TTL_SECONDS: '86400',
-  CONSIGNMENT_TO_EMAIL: 'juanfer@jfpropiedadraiz.com',
+  CONSIGNMENT_TO_EMAIL: 'destinatario-consignacion@example.invalid',
   FIREBASE_AUTH_EMULATOR_HOST: 'localhost:9099',
   R2_ENDPOINT: 'https://account-id.r2.cloudflarestorage.com',
   R2_REGION: 'auto',
@@ -47,7 +47,8 @@ const VALID_ENV: Record<EnvKey, string> = {
   R2_PUBLIC_BASE_URL: 'https://media.example.com',
 };
 
-const DEFAULT_DEV_CONSIGNMENT_TO_EMAIL = 'dpa.imprimir@gmail.com';
+const DEFAULT_TEST_RESEND_FROM_EMAIL = 'consignaciones@example.invalid';
+const DEFAULT_TEST_CONSIGNMENT_TO_EMAIL = 'destinatario-consignacion@example.invalid';
 
 const originalEnv: Record<EnvKey, string | undefined> = {} as Record<EnvKey, string | undefined>;
 
@@ -179,9 +180,9 @@ describe('server-config', () => {
     expect(messages.some((message) => message.includes('R2_ENDPOINT'))).toBe(true);
   });
 
-  it('aplica valores por defecto de development cuando las variables opcionales faltan', async () => {
+  it('aplica valores por defecto seguros en test cuando faltan emails opcionales', async () => {
     applyEnv({
-      NODE_ENV: undefined,
+      NODE_ENV: 'test',
       BFF_URL: undefined,
       NEXT_PUBLIC_FIREBASE_PROJECT_ID: undefined,
       TRANSLATOR_FAKE: undefined,
@@ -192,24 +193,38 @@ describe('server-config', () => {
 
     const { config } = await importConfig();
 
-    expect(config.nodeEnv).toBe('development');
-    expect(config.isDev).toBe(true);
+    expect(config.nodeEnv).toBe('test');
+    expect(config.isDev).toBe(false);
     expect(config.isProd).toBe(false);
-    expect(config.isTest).toBe(false);
+    expect(config.isTest).toBe(true);
     expect(config.bffUrl).toBe('http://127.0.0.1:3000');
     expect(config.firebaseProjectId).toBe('jf-propiedad-raiz');
     expect(config.useFakeTranslator).toBe(false);
-    expect(config.resendFromEmail).toBe('consignaciones@jfpropiedadraiz.com');
-    expect(config.consignmentToEmail).toBe(DEFAULT_DEV_CONSIGNMENT_TO_EMAIL);
+    expect(config.resendFromEmail).toBe(DEFAULT_TEST_RESEND_FROM_EMAIL);
+    expect(config.consignmentToEmail).toBe(DEFAULT_TEST_CONSIGNMENT_TO_EMAIL);
     expect(config.firebaseAuthEmulatorHost).toBeUndefined();
   });
 
-  it('usa el destinatario de desarrollo cuando CONSIGNMENT_TO_EMAIL está definido', async () => {
-    applyEnv({ NODE_ENV: 'development' });
+  it('falla rápido en development cuando falta RESEND_FROM_EMAIL', async () => {
+    applyEnv({ NODE_ENV: 'development', RESEND_FROM_EMAIL: undefined });
 
-    const { config } = await importConfig();
+    await expect(importConfig()).rejects.toThrow(/Falta RESEND_FROM_EMAIL en entorno development/);
+  });
 
-    expect(config.consignmentToEmail).toBe(DEFAULT_DEV_CONSIGNMENT_TO_EMAIL);
+  it('falla rápido en development cuando falta CONSIGNMENT_TO_EMAIL', async () => {
+    applyEnv({ NODE_ENV: 'development', CONSIGNMENT_TO_EMAIL: undefined });
+
+    await expect(importConfig()).rejects.toThrow(
+      /Falta CONSIGNMENT_TO_EMAIL en entorno development/,
+    );
+  });
+
+  it('falla rápido en production cuando falta CONSIGNMENT_TO_EMAIL', async () => {
+    applyEnv({ NODE_ENV: 'production', CONSIGNMENT_TO_EMAIL: undefined });
+
+    await expect(importConfig()).rejects.toThrow(
+      /Falta CONSIGNMENT_TO_EMAIL en entorno production/,
+    );
   });
 
   it('rechaza CONSIGNMENT_TO_EMAIL que no es un correo válido', async () => {

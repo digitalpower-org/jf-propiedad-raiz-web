@@ -50,8 +50,29 @@ export const env = parsed.data;
 
 const DEFAULT_BFF_URL = 'http://127.0.0.1:3000';
 const DEFAULT_FIREBASE_PROJECT_ID = 'jf-propiedad-raiz';
-const DEFAULT_CONSIGNMENT_TO_EMAIL = 'juanfer@jfpropiedadraiz.com';
-const DEFAULT_CONSIGNMENT_TO_EMAIL_DEV = 'dpa.imprimir@gmail.com';
+const DEFAULT_TEST_RESEND_FROM_EMAIL = 'consignaciones@example.invalid';
+const DEFAULT_TEST_CONSIGNMENT_TO_EMAIL = 'destinatario-consignacion@example.invalid';
+
+function requiredEmailInNonTest(
+  value: string | undefined,
+  key: 'RESEND_FROM_EMAIL' | 'CONSIGNMENT_TO_EMAIL',
+  nodeEnv: 'development' | 'production',
+): string {
+  if (value) return value;
+  throw new Error(
+    `Falta ${key} en entorno ${nodeEnv}. Configura un correo real por entorno; no se permiten defaults reales en el repositorio (T2).`,
+  );
+}
+
+const resendFromEmail =
+  env.NODE_ENV === 'test'
+    ? (env.RESEND_FROM_EMAIL ?? DEFAULT_TEST_RESEND_FROM_EMAIL)
+    : requiredEmailInNonTest(env.RESEND_FROM_EMAIL, 'RESEND_FROM_EMAIL', env.NODE_ENV);
+
+const consignmentToEmail =
+  env.NODE_ENV === 'test'
+    ? (env.CONSIGNMENT_TO_EMAIL ?? DEFAULT_TEST_CONSIGNMENT_TO_EMAIL)
+    : requiredEmailInNonTest(env.CONSIGNMENT_TO_EMAIL, 'CONSIGNMENT_TO_EMAIL', env.NODE_ENV);
 
 export const config = {
   nodeEnv: env.NODE_ENV,
@@ -63,13 +84,10 @@ export const config = {
   firebaseProjectId: env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? DEFAULT_FIREBASE_PROJECT_ID,
   useFakeTranslator: env.TRANSLATOR_FAKE === '1',
   resendApiKey: env.RESEND_API_KEY,
-  resendFromEmail: env.RESEND_FROM_EMAIL ?? 'consignaciones@jfpropiedadraiz.com',
+  resendFromEmail,
   resendWebhookSecret: env.RESEND_WEBHOOK_SECRET,
   consignmentNotificationTtlSeconds: env.CONSIGNMENT_NOTIFICATION_TTL_SECONDS,
-  consignmentToEmail:
-    env.NODE_ENV === 'development'
-      ? DEFAULT_CONSIGNMENT_TO_EMAIL_DEV
-      : (env.CONSIGNMENT_TO_EMAIL ?? DEFAULT_CONSIGNMENT_TO_EMAIL),
+  consignmentToEmail,
   firebaseAuthEmulatorHost: env.FIREBASE_AUTH_EMULATOR_HOST,
   r2: {
     endpoint: env.R2_ENDPOINT,

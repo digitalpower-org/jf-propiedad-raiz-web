@@ -44,7 +44,8 @@ function makeSut(
     ...overrides.logger,
   };
 
-  const consignmentToEmail = overrides.consignmentToEmail ?? 'juanfer@jfpropiedadraiz.com';
+  const consignmentToEmail =
+    overrides.consignmentToEmail ?? 'destinatario-consignacion@example.invalid';
 
   return {
     sut: new CrearConsignmentUseCase(emailSender, logger, consignmentToEmail),
@@ -63,7 +64,7 @@ describe('CrearConsignmentUseCase', () => {
     expect(emailSender.send).toHaveBeenCalledTimes(2);
     expect(emailSender.send).toHaveBeenNthCalledWith(
       1,
-      expect.any(String),
+      'destinatario-consignacion@example.invalid',
       'Nueva solicitud de consignación de propiedad',
       expect.any(String),
       'cliente@ejemplo.com',
@@ -77,7 +78,7 @@ describe('CrearConsignmentUseCase', () => {
       'cliente@ejemplo.com',
       'Recibo de tu solicitud de consignación',
       expect.any(String),
-      'juanfer@jfpropiedadraiz.com',
+      'destinatario-consignacion@example.invalid',
       expect.objectContaining({
         [CONSIGNMENT_REQUEST_ID_TAG]: requestId,
         [CONSIGNMENT_KIND_TAG]: 'client',
@@ -97,8 +98,8 @@ describe('CrearConsignmentUseCase', () => {
     expect(llamadas[1]?.[3]).toBe(emailContacto);
     expect(notificacion).toContain(`>${emailContacto}</p>`);
     expect(recibo).toContain(`>${emailContacto} · Atención Exclusiva</p>`);
-    expect(notificacion).not.toContain('consignaciones@jfpropiedadraiz.com');
-    expect(recibo).not.toContain('consignaciones@jfpropiedadraiz.com');
+    expect(notificacion).not.toContain('consignaciones@example.invalid');
+    expect(recibo).not.toContain('consignaciones@example.invalid');
   });
 
   it('mantiene el detalle del pie en inglés con el correo configurado', async () => {
@@ -273,17 +274,18 @@ describe('CrearConsignmentUseCase', () => {
   });
 
   it('rechaza con CONSENT_REQUIRED cuando consent es falso (AC3.3.2)', async () => {
-    const { sut } = makeSut();
+    const { sut, emailSender } = makeSut();
 
     await expect(
       sut.execute({ input: { ...inputBase, consent: false }, requestId }),
     ).rejects.toMatchObject({
       code: 'CONSENT_REQUIRED',
     });
+    expect(emailSender.send).not.toHaveBeenCalled();
   });
 
   it('rechaza con CONSENT_REQUIRED cuando consent está ausente', async () => {
-    const { sut } = makeSut();
+    const { sut, emailSender } = makeSut();
 
     const { consent: _consent, ...sinConsent } = inputBase;
 
@@ -292,13 +294,14 @@ describe('CrearConsignmentUseCase', () => {
     ).rejects.toMatchObject({
       code: 'CONSENT_REQUIRED',
     });
+    expect(emailSender.send).not.toHaveBeenCalled();
   });
 
   it('rechaza con EMAIL_DELIVERY_FAILED cuando falla el correo a Juan (AC3.2.4)', async () => {
     const { sut, emailSender } = makeSut({
       emailSender: {
         send: vi.fn().mockImplementation((to) => {
-          if (to === 'juanfer@jfpropiedadraiz.com') throw new Error('fallo resend');
+          if (to === 'destinatario-consignacion@example.invalid') throw new Error('fallo resend');
           return Promise.resolve();
         }),
       },
@@ -335,7 +338,7 @@ describe('CrearConsignmentUseCase', () => {
     const { sut, emailSender } = makeSut({
       emailSender: {
         send: vi.fn().mockImplementation((to) => {
-          if (to === 'juanfer@jfpropiedadraiz.com')
+          if (to === 'destinatario-consignacion@example.invalid')
             throw new Error('Resend error: Invalid API key');
           return Promise.resolve();
         }),
