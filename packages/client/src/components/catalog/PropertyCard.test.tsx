@@ -80,3 +80,45 @@ describe('textos de la insignia', () => {
     expect(en.property.newBadge).toBe('New');
   });
 });
+
+describe('características en la tarjeta', () => {
+  const completa: PropertyCard = {
+    ...makeProperty(daysAgo(45)),
+    areaConstruida: 120,
+    dormitorios: 3,
+    banos: 2,
+    estrato: 4,
+  };
+
+  it.each([
+    ['areaConstruida', 'Área construida', '120 m²'],
+    ['dormitorios', 'Habitaciones', '3'],
+    ['banos', 'Baños', '2'],
+    ['estrato', 'Estrato', '4'],
+  ])('%s muestra icono, valor y nombre', (clave, nombre, valor) => {
+    const { container } = render(<PropertyCardComponent property={completa} locale="es" />);
+    const item = container.querySelector(`[data-spec="${clave}"]`);
+    expect(item?.querySelector('dt')).toHaveTextContent(nombre);
+    expect(item?.querySelector('dd')).toHaveTextContent(valor);
+    expect(item?.querySelector('svg')).toHaveAttribute('viewBox', '0 0 256 256');
+  });
+
+  it('van entre el título y el precio', () => {
+    const { container } = render(<PropertyCardComponent property={completa} locale="es" />);
+    const titulo = screen.getByRole('heading', { level: 3 });
+    const lista = container.querySelector('dl')!;
+    const precio = screen.getByText(/150\.000\.000/);
+    expect(titulo.compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(lista.compareDocumentPosition(precio) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('un valor en cero o ausente no se muestra', () => {
+    const { container } = render(
+      <PropertyCardComponent
+        property={{ ...makeProperty(daysAgo(45)), dormitorios: 0 }}
+        locale="es"
+      />,
+    );
+    expect(container.querySelector('[data-spec]')).not.toBeInTheDocument();
+  });
+});

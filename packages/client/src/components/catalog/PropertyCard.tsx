@@ -78,9 +78,9 @@ export function PropertyCardComponent({ property, locale }: PropertyCardProps) {
           {titulo}
         </h3>
 
-        <p className={styles.price}>{price}</p>
+        {renderSpecs(property, t)}
 
-        {renderSpecs(property)}
+        <p className={styles.price}>{price}</p>
 
         <div className={styles.actions}>
           <Link

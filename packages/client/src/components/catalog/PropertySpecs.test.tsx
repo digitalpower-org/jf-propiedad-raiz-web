@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { PropertySpecs } from './PropertySpecs';
 import type { PropertyDetail } from '@jf/shared-types';
@@ -25,9 +25,35 @@ describe('PropertySpecs', () => {
     setLocale('es');
   });
 
-  it('renderiza título de sección', () => {
+  it('no pone título visible; la sección se llama «Características» para lectores de pantalla', () => {
     render(<PropertySpecs property={mockProperty} locale="es" />);
-    expect(screen.getByText('Características')).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Características' })).toBeInTheDocument();
+  });
+
+  it.each([
+    'areaConstruida',
+    'areaLote',
+    'dormitorios',
+    'banos',
+    'parqueaderos',
+    'estrato',
+    'antiguedad',
+    'administracion',
+    'predial',
+    'acabados',
+  ])('%s se puede enfocar y lleva un icono de Phosphor', (clave) => {
+    const { container } = render(<PropertySpecs property={mockProperty} locale="es" />);
+    const item = container.querySelector(`[data-spec="${clave}"]`);
+    expect(item).toHaveAttribute('tabindex', '0');
+    expect(item?.querySelector('svg')).toHaveAttribute('viewBox', '0 0 256 256');
+    expect(item?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('en inglés la antigüedad usa «years»', () => {
+    setLocale('en');
+    const { container } = render(<PropertySpecs property={mockProperty} locale="en" />);
+    expect(container.textContent).toContain('10 years');
   });
 
   it('renderiza área construida con unidad m²', () => {
@@ -100,5 +126,34 @@ describe('PropertySpecs', () => {
     expect(screen.getByText('Admin Fee')).toBeInTheDocument();
     expect(screen.getByText('Property Tax')).toBeInTheDocument();
     expect(screen.getByText('Finishes')).toBeInTheDocument();
+  });
+});
+
+describe('antigüedad calculada desde el año de construcción', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-06-15T12:00:00.000Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ['es', '2018', '8 años'],
+    ['es', '2025', '1 año'],
+    ['es', '2026', 'Menos de 1 año'],
+    ['en', '2018', '8 years'],
+    ['en', '2025', '1 year'],
+    ['en', '2026', 'Less than 1 year'],
+    ['es', '10', '10 años'],
+    ['es', '2028', '2028'],
+    ['es', 'A estrenar', 'A estrenar'],
+  ] as const)('(%s) «%s» se muestra como «%s»', (locale, antiguedad, esperado) => {
+    setLocale(locale);
+    const { container } = render(
+      <PropertySpecs property={{ ...mockProperty, antiguedad }} locale={locale} />,
+    );
+    expect(container.querySelector('[data-spec="antiguedad"] dd')?.textContent).toBe(esperado);
   });
 });

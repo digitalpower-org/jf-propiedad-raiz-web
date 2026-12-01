@@ -37,4 +37,19 @@ test.describe('ficha pública', () => {
     const miga = page.locator('nav[aria-label="Breadcrumb"] a').nth(1);
     await expect(miga).toHaveAttribute('href', '/es/alquiler');
   });
+
+  test(
+    'el nombre de cada característica solo aparece al señalarla',
+    { tag: '@backend' },
+    async ({ page }) => {
+      await page.goto(FICHA);
+      const item = page.locator('main [data-spec="dormitorios"]');
+      const nombre = item.locator('dt');
+      expect((await nombre.boundingBox())!.width).toBeLessThanOrEqual(1);
+      await item.focus();
+      expect((await nombre.boundingBox())!.width).toBeGreaterThan(40);
+      const ancho = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(ancho).toBeLessThanOrEqual(375);
+    },
+  );
 });
