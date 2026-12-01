@@ -60,10 +60,15 @@ afterEach(() => {
 });
 
 describe('clientIpFromHeaders', () => {
-  it('toma el primer valor de x-forwarded-for', async () => {
+  it('toma la IP real del penúltimo valor aunque el cliente falsifique el prefijo', async () => {
     const { clientIpFromHeaders } = await cargar();
-    const cabeceras = new Headers({ 'x-forwarded-for': ` ${IP} , 10.0.0.1` });
+    const cabeceras = new Headers({ 'x-forwarded-for': `1.2.3.4, ${IP}, 10.0.0.1` });
     expect(clientIpFromHeaders(cabeceras)).toBe(IP);
+  });
+
+  it('usa el valor único de x-forwarded-for cuando no hay par de proxy', async () => {
+    const { clientIpFromHeaders } = await cargar();
+    expect(clientIpFromHeaders(new Headers({ 'x-forwarded-for': IP }))).toBe(IP);
   });
 
   it('sin x-forwarded-for usa x-real-ip', async () => {

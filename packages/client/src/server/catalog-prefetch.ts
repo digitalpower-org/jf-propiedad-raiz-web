@@ -36,8 +36,14 @@ interface PrefetchInput {
  * `X-Client-IP` enviado por el cliente nunca se usa.
  */
 export function clientIpFromHeaders(headers: Headers): string | undefined {
+  const valoresXff = headers
+    .get('x-forwarded-for')
+    ?.split(',')
+    .map((valor) => valor.trim())
+    .filter(Boolean);
+
   return (
-    headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    (valoresXff && valoresXff.length >= 2 ? valoresXff.at(-2) : valoresXff?.[0]) ||
     headers.get('x-real-ip')?.trim() ||
     undefined
   );

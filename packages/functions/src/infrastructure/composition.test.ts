@@ -23,7 +23,7 @@ vi.mock('./config/server-config', () => ({
     resendApiKey: 're_resend_key',
     resendWebhookSecret: 're_webhook_secret_ejemplo',
     consignmentNotificationTtlSeconds: 86400,
-    consignmentToEmail: 'juanfer@jfpropiedadraiz.com',
+    consignmentToEmail: 'destinatario-consignacion@example.invalid',
     firebaseAuthEmulatorHost: undefined,
     r2: {
       endpoint: 'https://account-id.r2.cloudflarestorage.com',
@@ -69,10 +69,10 @@ const config: ServerConfig = {
   firebaseProjectId: 'project-1',
   useFakeTranslator: true,
   resendApiKey: 're_resend_key',
-  resendFromEmail: 'consignaciones@jfpropiedadraiz.com',
+  resendFromEmail: 'consignaciones@example.invalid',
   resendWebhookSecret: 're_webhook_secret_ejemplo',
   consignmentNotificationTtlSeconds: 86400,
-  consignmentToEmail: 'juanfer@jfpropiedadraiz.com',
+  consignmentToEmail: 'destinatario-consignacion@example.invalid',
   firebaseAuthEmulatorHost: undefined,
   r2: {
     endpoint: 'https://account-id.r2.cloudflarestorage.com',

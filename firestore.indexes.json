@@ -124,5 +124,16 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "rate_limits",
+      "fieldPath": "expiresAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "consignment_email_notifications",
+      "fieldPath": "expiresAt",
+      "indexes": []
+    }
+  ]
 }

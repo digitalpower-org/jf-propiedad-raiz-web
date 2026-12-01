@@ -19,6 +19,46 @@
 # Firebase (auth, firestore, functions) + seed de catálogo. Se ejecuta solo si
 # el PR lleva la etiqueta `e2e-backend` (o en workflow_dispatch), nunca bloquea
 # un PR por defecto. Véase job `e2e-backend` al final de este archivo.
+#
+# RECOMENDACIÓN — despliegue de Firestore (índices y TTL nativo)
+# Este workflow NO despliega nada: solo ejecuta gates en PR y en push a main.
+#
+# 1) Índices / fieldOverrides (firestore.indexes.json)
+#    - Hoy no se ejecuta automáticamente. firebase.json ya referencia
+#      firestore.indexes.json, pero ningún job ejecuta el deploy.
+#    - Para automatizarlo: crear un workflow/job de deploy (p. ej.
+#      .github/workflows/deploy.yml) disparado en push a main o workflow_dispatch,
+#      con autenticación GCP (recomendado: google-github-actions/auth + Workload
+#      Identity Federation) y firebase-tools.
+#    - Comando sugerido:
+#        npx -y firebase-tools@latest deploy --only firestore:indexes \
+#          --project=<PROJECT_ID> --non-interactive
+#    - Esto aplica los índices/fieldOverrides declarados (p. ej. exenciones
+#      single-field para expiresAt en rate_limits y consignment_email_notifications).
+#
+# 2) Política TTL nativa de Firestore (paso APARTE; no la hace firebase deploy)
+#    - Hoy no se ejecuta automáticamente. Es configuración GCP/Firestore por
+#      proyecto y entorno, normalmente one-time.
+#    - Para automatizarlo: agregar un paso/job con gcloud autenticado y permisos
+#      adecuados (p. ej. datastore.indexes.update / rol admin de Firestore).
+#    - Comandos sugeridos (validar idempotencia/reruns seguros antes de automatizar):
+#        gcloud firestore fields ttls update expiresAt \
+#          --collection-group=rate_limits --enable-ttl --project=<PROJECT_ID>
+#        gcloud firestore fields ttls update expiresAt \
+#          --collection-group=consignment_email_notifications --enable-ttl \
+#          --project=<PROJECT_ID>
+#    - No aplica a emuladores locales; apunta al proyecto real de GCP/Firestore.
+#
+# RECOMENDACIÓN — verificación operativa de IP de cliente (X-Client-IP / XFF)
+# El BFF toma el penúltimo valor de x-forwarded-for cuando hay 2+ valores,
+# con fallback al único valor y luego x-real-ip. Esto asume el patrón típico
+# Firebase App Hosting/GCLB: CLIENT_IP,LOAD_BALANCER_IP.
+# Antes de dar por cerrada la observación de seguridad/rate-limit, confirmar con
+# la plataforma de despliegue real qué valor agrega el proxy y cuál es seguro usar.
+# Si cambia la topología de proxies/CDN, ajustar la extracción en:
+# - packages/client/src/server/bff-helper.ts
+# - packages/client/src/server/catalog-prefetch.ts
+# y sus tests.
 
 name: CI
 

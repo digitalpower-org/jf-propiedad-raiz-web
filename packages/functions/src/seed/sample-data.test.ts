@@ -11,7 +11,7 @@ vi.mock('../infrastructure/config/server-config', () => ({
     firebaseProjectId: 'test-project',
     useFakeTranslator: true,
     resendApiKey: 're_test',
-    consignmentToEmail: 'juanfer@jfpropiedadraiz.com',
+    consignmentToEmail: 'destinatario-consignacion@example.invalid',
     firebaseAuthEmulatorHost: undefined,
     r2: {
       endpoint: 'https://account-id.r2.cloudflarestorage.com',

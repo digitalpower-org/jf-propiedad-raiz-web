@@ -69,6 +69,6 @@ export class RegistrarNotificacionResendUseCase implements UseCase<
   }
 }
 
-function calcularExpiracion(createdAt: string, ttlSeconds: number): string {
-  return new Date(new Date(createdAt).getTime() + ttlSeconds * 1000).toISOString();
+function calcularExpiracion(createdAt: string, ttlSeconds: number): Date {
+  return new Date(new Date(createdAt).getTime() + ttlSeconds * 1000);
 }

@@ -116,11 +116,18 @@ export async function delegateToBackend(
 
   // X-Client-IP: IP del solicitante, para que el backend limite abusos (p. ej. consignación).
   // Sale de las cabeceras del proxy; un X-Client-IP enviado por el cliente nunca se reenvía.
-  // OJO: el primer valor de x-forwarded-for puede venir falsificado por el cliente; en
-  // producción conviene confirmar con el proxy cuál valor agrega la plataforma.
+  // GCLB añade `CLIENT_IP,LOAD_BALANCER_IP` al final de x-forwarded-for; los valores
+  // anteriores vienen del cliente y no están verificados. La IP real es el penúltimo.
+  const valoresXff = request.headers
+    .get('x-forwarded-for')
+    ?.split(',')
+    .map((valor) => valor.trim())
+    .filter(Boolean);
+
   const clientIp =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip')?.trim();
+    (valoresXff && valoresXff.length >= 2 ? valoresXff.at(-2) : valoresXff?.[0]) ||
+    request.headers.get('x-real-ip')?.trim() ||
+    undefined;
   if (clientIp) headers.set('X-Client-IP', clientIp);
 
   if (ctx.claims) {

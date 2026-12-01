@@ -67,7 +67,7 @@ describe('RegistrarNotificacionResendUseCase', () => {
         createdAt: '2026-11-24T12:00:00Z',
         receivedAt: expect.any(String),
       },
-      expiresAt: '2026-11-24T13:00:00.000Z',
+      expiresAt: new Date('2026-11-24T13:00:00.000Z'),
     });
   });
 
@@ -125,7 +125,7 @@ describe('RegistrarNotificacionResendUseCase', () => {
     });
 
     expect(vi.mocked(repository.appendIfAbsent)).toHaveBeenCalledWith(
-      expect.objectContaining({ expiresAt: '2026-11-25T12:00:00.000Z' }),
+      expect.objectContaining({ expiresAt: new Date('2026-11-25T12:00:00.000Z') }),
     );
   });
 
@@ -140,7 +140,7 @@ describe('RegistrarNotificacionResendUseCase', () => {
     });
 
     expect(vi.mocked(repository.appendIfAbsent)).toHaveBeenCalledWith(
-      expect.objectContaining({ expiresAt: '2026-11-24T13:00:00.000Z' }),
+      expect.objectContaining({ expiresAt: new Date('2026-11-24T13:00:00.000Z') }),
     );
   });
 });
