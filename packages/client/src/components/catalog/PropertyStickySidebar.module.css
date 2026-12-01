@@ -76,24 +76,6 @@
   gap: var(--spacing-12);
 }
 
-.primaryBtn {
-  display: block;
-  width: 100%;
-  text-align: center;
-  padding: var(--spacing-14) var(--spacing-24);
-  background: var(--color-verde-bosque);
-  color: var(--color-blanco-puro);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-buttons);
-  text-decoration: none;
-  transition: background 0.2s ease;
-}
-
-.primaryBtn:hover {
-  background: var(--color-verde-profundo);
-}
-
 .whatsappBtn {
   display: flex;
   align-items: center;
@@ -134,7 +116,6 @@
     flex-direction: row;
   }
 
-  .primaryBtn,
   .whatsappBtn {
     flex: 1;
   }

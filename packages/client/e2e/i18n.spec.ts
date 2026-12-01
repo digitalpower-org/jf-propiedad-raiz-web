@@ -2,6 +2,7 @@
  * US0.4 - E2E: cambio de idioma entre es y en
  * Playwright - verificación de que el selector de idioma navega a la ruta equivalente
  */
+import type { Page } from '@playwright/test';
 import { test, expect } from './helpers/client-ip';
 
 const LANGUAGE_SWITCH_CASES = [
@@ -22,6 +23,19 @@ const QUERY_SWITCH_CASES = [
   },
 ];
 
+// Bajo 768px el selector y WhatsApp están en el panel del botón de menú
+async function zonaNavbar(page: Page) {
+  const nav = page.locator('nav').first();
+  if ((page.viewportSize()?.width ?? 1280) >= 768) return nav;
+
+  const boton = nav.getByRole('button', { name: /abrir menú|open menu/i });
+  await expect(async () => {
+    if ((await boton.getAttribute('aria-expanded')) !== 'true') await boton.click();
+    await expect(boton).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 });
+  }).toPass({ timeout: 10000 });
+  return nav.locator('[role="dialog"]');
+}
+
 for (const { from, to } of LANGUAGE_SWITCH_CASES) {
   test(`navbar: cambia de ${from} a ${to}`, async ({ page }) => {
     await page.goto(from, { waitUntil: 'domcontentloaded' });
@@ -29,7 +43,7 @@ for (const { from, to } of LANGUAGE_SWITCH_CASES) {
 
     await expect(page.locator('nav')).toBeVisible();
 
-    const switchLink = page.locator('nav').getByRole('link', {
+    const switchLink = (await zonaNavbar(page)).getByRole('link', {
       name: /ver en inglés|view in spanish/i,
     });
     await expect(switchLink).toBeVisible();
@@ -63,7 +77,7 @@ for (const { from, to } of QUERY_SWITCH_CASES) {
 
     await expect(page.locator('nav')).toBeVisible();
 
-    const switchLink = page.locator('nav').getByRole('link', {
+    const switchLink = (await zonaNavbar(page)).getByRole('link', {
       name: /ver en inglés|view in spanish/i,
     });
     await expect(switchLink).toBeVisible();
@@ -94,7 +108,7 @@ test('navbar: WhatsApp href usa buildWhatsAppUrl helper', async ({ page }) => {
   await page.goto('/es/venta', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('nav')).toBeVisible();
 
-  const whatsappLink = page.locator('nav').getByRole('link', { name: /whatsapp/i });
+  const whatsappLink = (await zonaNavbar(page)).getByRole('link', { name: /whatsapp/i });
   await expect(whatsappLink).toBeVisible();
 
   const href = await whatsappLink.getAttribute('href');
@@ -146,12 +160,9 @@ for (const { from, to, backend } of SLUG_SWITCH_CASES) {
 
       await expect(page.locator('nav').first()).toBeVisible();
 
-      const switchLink = page
-        .locator('nav')
-        .first()
-        .getByRole('link', {
-          name: /ver en inglés|view in spanish/i,
-        });
+      const switchLink = (await zonaNavbar(page)).getByRole('link', {
+        name: /ver en inglés|view in spanish/i,
+      });
       await expect(switchLink).toBeVisible();
       await switchLink.click();
 

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/config';
 import { getRoute } from '@/i18n/routes';
+import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getWhatsAppNumber, BRAND_NAME, buildWhatsAppUrl } from '@/lib/whatsapp';
 
@@ -44,6 +45,7 @@ export default function Footer({ locale }: { readonly locale: Locale }) {
       <div className={styles.container}>
         <div className={styles.footerGrid}>
           <div className={styles.logoSection}>
+            <BrandLogo className={styles.logoImagen} />
             <div className={styles.logoText}>{BRAND_NAME}</div>
             <p className={styles.logoSubtitle}>{t('footer.companySubtitle')}</p>
           </div>

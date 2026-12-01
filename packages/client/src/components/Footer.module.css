@@ -1,7 +1,7 @@
 .container {
   max-width: var(--page-max-width);
   margin: 0 auto;
-  padding: var(--spacing-48) var(--spacing-16);
+  padding: var(--spacing-42) var(--spacing-16);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-32);
@@ -34,6 +34,13 @@
 
 .logoSection {
   margin-bottom: var(--spacing-24);
+}
+
+.logoImagen {
+  display: block;
+  height: 56px;
+  width: auto;
+  margin: 0 0 var(--spacing-12);
 }
 
 .logoText {

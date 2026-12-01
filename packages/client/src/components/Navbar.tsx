@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { getRoute, type RouteKey } from '@/i18n/routes';
 import { useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/config';
+import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getWhatsAppNumber, BRAND_NAME, buildWhatsAppUrl } from '@/lib/whatsapp';
 import { MobileMenu } from '@/components/MobileMenu';
@@ -55,7 +56,10 @@ export default function Navbar({ locale }: NavbarProps) {
       <div className={styles.navbarContainer}>
         <div className={styles.navbarLeft}>
           <a href={getRoute('home', locale)} className={styles.navbarLogo}>
-            {BRAND_NAME}
+            <BrandLogo className={styles.navbarLogoImagen} alt={BRAND_NAME} priority />
+            <span className={styles.navbarLogoTexto} aria-hidden="true">
+              {BRAND_NAME}
+            </span>
           </a>
         </div>
 
