@@ -20,7 +20,7 @@ function entrada(svixId = 'evt-456', requestId = 'req-123') {
     svixId,
     requestId,
     notification: notificacion(),
-    expiresAt: '2026-11-25T12:00:00.000Z',
+    expiresAt: new Date('2026-11-25T12:00:00.000Z'),
   };
 }
 

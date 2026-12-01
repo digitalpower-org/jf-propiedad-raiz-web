@@ -15,13 +15,13 @@ export interface ConsignmentEmailNotificationRepository {
    * @param svixId - Identificador del evento de Resend (se usa como id de documento).
    * @param requestId - Identificador de la solicitud de consignación.
    * @param notification - Notificación cruda a persistir.
-   * @param expiresAt - Momento de expiración (ISO string) para la política TTL.
+   * @param expiresAt - Momento de expiración para la política TTL.
    */
   appendIfAbsent(input: {
     readonly svixId: string;
     readonly requestId: string;
     readonly notification: ResendNotification;
-    readonly expiresAt: string;
+    readonly expiresAt: Date;
   }): Promise<void>;
 
   /**

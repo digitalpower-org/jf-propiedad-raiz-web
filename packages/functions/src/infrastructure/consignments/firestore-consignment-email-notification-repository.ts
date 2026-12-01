@@ -4,7 +4,7 @@
 // El id de documento es el `svix-id` del evento de Resend, lo que garantiza
 // idempotencia ante replays del webhook. No se persiste PII.
 
-import type { Firestore } from 'firebase-admin/firestore';
+import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
 
 import type { ConsignmentEmailNotificationRepository } from '../../application/ports/consignment-email-notification-repository';
@@ -19,10 +19,16 @@ const NotificacionFirestoreSchema = z.object({
   consignmentKind: z.literal('admin'),
   createdAt: z.string().datetime(),
   receivedAt: z.string().datetime(),
-  expiresAt: z.string().datetime(),
+  expiresAt: z.union([z.instanceof(Timestamp), z.string().datetime()]),
 });
 
-type NotificacionPersistida = ResendNotification & { readonly expiresAt: string };
+type NotificacionPersistida = ResendNotification & {
+  readonly expiresAt: Timestamp | string;
+};
+
+function expiresAtToDate(expiresAt: Timestamp | string): Date {
+  return expiresAt instanceof Timestamp ? expiresAt.toDate() : new Date(expiresAt);
+}
 
 function documentoANotificacion(data: unknown): NotificacionPersistida {
   const parsed = NotificacionFirestoreSchema.parse(data);
@@ -35,8 +41,8 @@ function documentoANotificacion(data: unknown): NotificacionPersistida {
   };
 }
 
-function esVigente(expiresAt: string, now: Date): boolean {
-  return new Date(expiresAt) > now;
+function esVigente(expiresAt: Timestamp | string, now: Date): boolean {
+  return expiresAtToDate(expiresAt) > now;
 }
 
 function tieneCodigo(error: unknown): error is { code: unknown } {
@@ -62,7 +68,7 @@ export function createFirestoreConsignmentEmailNotificationRepository(
     readonly svixId: string;
     readonly requestId: string;
     readonly notification: ResendNotification;
-    readonly expiresAt: string;
+    readonly expiresAt: Date;
   }): Promise<void> {
     try {
       await coleccion.doc(input.svixId).create({
@@ -72,7 +78,7 @@ export function createFirestoreConsignmentEmailNotificationRepository(
         consignmentKind: 'admin',
         createdAt: input.notification.createdAt,
         receivedAt: input.notification.receivedAt,
-        expiresAt: input.expiresAt,
+        expiresAt: Timestamp.fromDate(input.expiresAt),
       });
     } catch (error) {
       // Replay del webhook: el documento ya existe. No-op intencional para

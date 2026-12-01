@@ -2,7 +2,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Firestore } from 'firebase-admin/firestore';
+import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { createFirestoreConsignmentEmailNotificationRepository } from './firestore-consignment-email-notification-repository';
 import type { ResendNotification } from '../../application/consignments/resend-notification';
 
@@ -26,7 +26,7 @@ function entrada(svixId = 'evt-456', requestId = 'req-123') {
     svixId,
     requestId,
     notification: notificacion({ eventId: svixId }),
-    expiresAt: '2026-12-25T12:00:00.000Z',
+    expiresAt: new Date('2026-12-25T12:00:00.000Z'),
   };
 }
 
@@ -88,7 +88,7 @@ describe('createFirestoreConsignmentEmailNotificationRepository', () => {
       consignmentKind: 'admin',
       createdAt: input.notification.createdAt,
       receivedAt: input.notification.receivedAt,
-      expiresAt: input.expiresAt,
+      expiresAt: Timestamp.fromDate(input.expiresAt),
     });
     // Sin PII: no hay nombre, telefono, email, mensaje, asunto, direccion ni payload crudo.
     expect(creado).not.toHaveProperty('email');
@@ -185,7 +185,7 @@ describe('createFirestoreConsignmentEmailNotificationRepository', () => {
     await repo.appendIfAbsent(entrada('evt-vigente', 'req-1'));
     await repo.appendIfAbsent({
       ...entrada('evt-expirado', 'req-1'),
-      expiresAt: '2026-11-24T12:00:00.000Z',
+      expiresAt: new Date('2026-11-24T12:00:00.000Z'),
     });
 
     const resultado = await repo.listByRequestId('req-1');
