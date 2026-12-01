@@ -155,6 +155,7 @@ vite.config.ts.timestamp-*
 .vscode/
 .omo/
 session-*.md
+oh-my-opencode.jsonc
 
 .env
 .env.*
