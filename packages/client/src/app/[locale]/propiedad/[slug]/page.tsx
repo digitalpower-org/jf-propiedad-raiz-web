@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { MapPinIcon } from '@phosphor-icons/react/ssr';
 import { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { getRoute } from '@/i18n/routes';
@@ -99,17 +100,7 @@ export default async function PropiedadDetailPage({ params }: PropiedadDetailPag
             </div>
             <h1 className={styles.title}>{titulo}</h1>
             <p className={styles.location}>
-              <svg
-                className={styles.locationIcon}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
+              <MapPinIcon className={styles.locationIcon} aria-hidden="true" />
               {property.municipio}, {property.departamento}
             </p>
           </header>

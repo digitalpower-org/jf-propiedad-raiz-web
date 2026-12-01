@@ -1,6 +1,8 @@
 import type { PropertyCard } from '@jf/shared-types';
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
+import { SpecList } from './SpecList';
+import { SPEC_ICONS } from './spec-icons';
 import styles from './property-card-utils.module.css';
 
 export const operacionLabels = {
@@ -36,21 +38,29 @@ export function buildWhatsAppMessage(
   });
 }
 
-export function renderSpecs(property: PropertyCard): ReactElement {
-  const municipio = property.municipio ?? '';
-  const departamento = property.departamento ?? '';
+const CARD_SPECS = [
+  { key: 'areaConstruida', labelKey: 'builtArea', unit: ' m²' },
+  { key: 'dormitorios', labelKey: 'bedrooms', unit: '' },
+  { key: 'banos', labelKey: 'bathrooms', unit: '' },
+  { key: 'estrato', labelKey: 'stratum', unit: '' },
+] as const;
+
+export function renderSpecs(
+  property: PropertyCard,
+  t: ReturnType<typeof useTranslations>,
+): ReactElement {
+  const specs = CARD_SPECS.flatMap(({ key, labelKey, unit }) => {
+    const value = property[key];
+    if (!value) return [];
+    return [{ key, label: t(labelKey), value: `${value}${unit}`, icon: SPEC_ICONS[key] }];
+  });
 
   return (
-    <div className={styles.specsRow}>
-      <span className={styles.specItem}>
-        {municipio}, {departamento}
-      </span>
-      {property.dormitorios && <span className={styles.specItem}>{property.dormitorios}</span>}
-      {property.banos && <span className={styles.specItem}>{property.banos}</span>}
-      {property.areaConstruida && (
-        <span className={styles.specItem}>{property.areaConstruida} m²</span>
-      )}
-      {property.estrato && <span className={styles.specItem}>{property.estrato}</span>}
-    </div>
+    <>
+      <p className={styles.location}>
+        {property.municipio ?? ''}, {property.departamento ?? ''}
+      </p>
+      <SpecList specs={specs} size="sm" />
+    </>
   );
 }
