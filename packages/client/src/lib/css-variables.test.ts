@@ -10,17 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 const SRC = fileURLToPath(new URL('..', import.meta.url));
 
-const PENDIENTES = [
-  '--font-weight-bold',
-  '--font-weight-semibold',
-  '--spacing-2',
-  '--spacing-3',
-  '--spacing-4',
-  '--spacing-48',
-  '--spacing-72',
-  '--text-lg',
-  '--text-sm',
-];
+const PENDIENTES: string[] = [];
 
 function archivosCss(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entrada) => {
