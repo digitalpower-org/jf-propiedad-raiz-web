@@ -26,7 +26,8 @@ describe('POST /api/v1/consignments', () => {
   });
 
   it('rechaza con 422 cuando consent falta (CONSENT_REQUIRED)', async () => {
-    const { app } = setup();
+    const emailSender = { send: vi.fn().mockResolvedValue(undefined) };
+    const { app } = setup({ emailSender });
     const { consent: _consent, ...sinConsent } = inputValido;
 
     const response = await request(app)
@@ -37,10 +38,12 @@ describe('POST /api/v1/consignments', () => {
 
     expect(response.status).toBe(422);
     expect(response.body.data.code).toBe('CONSENT_REQUIRED');
+    expect(emailSender.send).not.toHaveBeenCalled();
   });
 
   it('rechaza con 422 cuando consent es false (CONSENT_REQUIRED)', async () => {
-    const { app } = setup();
+    const emailSender = { send: vi.fn().mockResolvedValue(undefined) };
+    const { app } = setup({ emailSender });
 
     const response = await request(app)
       .post('/api/v1/consignments')
@@ -50,6 +53,7 @@ describe('POST /api/v1/consignments', () => {
 
     expect(response.status).toBe(422);
     expect(response.body.data.code).toBe('CONSENT_REQUIRED');
+    expect(emailSender.send).not.toHaveBeenCalled();
   });
 
   it('rechaza con 422 cuando consent no es booleano (VALIDATION_ERROR)', async () => {
