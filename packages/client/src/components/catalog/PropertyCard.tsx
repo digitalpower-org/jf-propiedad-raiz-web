@@ -74,9 +74,7 @@ export function PropertyCardComponent({ property, locale }: PropertyCardProps) {
           <span className={styles.code}>{codigo}</span>
         </div>
 
-        <h3 className={styles.title} style={{ WebkitLineClamp: 1 }}>
-          {titulo}
-        </h3>
+        <h3 className={styles.title}>{titulo}</h3>
 
         {renderSpecs(property, t)}
 
