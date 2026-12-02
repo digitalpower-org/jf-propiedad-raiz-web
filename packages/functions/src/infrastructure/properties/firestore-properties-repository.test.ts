@@ -483,3 +483,152 @@ describe('listPublico: orden de consulta y cursor', () => {
     expect(resultado).toEqual({ items: [], nextCursor: undefined });
   });
 });
+
+describe('listPublico y getFeatured: mapeo de campos de tarjeta', () => {
+  it('listPublico mapea dormitorios, banos, areaConstruida y estrato cuando existen', async () => {
+    const db = makeMockFirestore();
+    db._collectionQuery.get.mockResolvedValue({
+      docs: [
+        makeMockDocSnapshot(
+          {
+            codigo: 'JF-0100',
+            slug: 'casa-filtros',
+            operacion: 'VENTA',
+            tipo: 'CASA',
+            titulo: { es: 'Casa filtros', en: 'Filter house' },
+            precio: 300000000,
+            departamento: 'Antioquia',
+            municipio: 'Medellin',
+            dormitorios: 3,
+            banos: 2,
+            areaConstruida: 120,
+            estrato: 4,
+            fotos: [{ clave: 'f1.jpg', ancho: 800 }],
+            destacada: true,
+            createdAt: '2024-05-01T00:00:00Z',
+          },
+          true,
+          'prop-1',
+        ),
+      ],
+      empty: false,
+    });
+    const repo = createFirestorePropertiesRepository(db);
+
+    const resultado = await repo.listPublico({ operacion: 'VENTA', destacada: true });
+
+    expect(resultado.items[0]).toMatchObject({
+      id: 'prop-1',
+      dormitorios: 3,
+      banos: 2,
+      areaConstruida: 120,
+      estrato: 4,
+    });
+  });
+
+  it('listPublico deja undefined los campos de filtro cuando no existen', async () => {
+    const db = makeMockFirestore();
+    db._collectionQuery.get.mockResolvedValue({
+      docs: [
+        makeMockDocSnapshot(
+          {
+            codigo: 'JF-0101',
+            slug: 'casa-sin-filtros',
+            operacion: 'VENTA',
+            tipo: 'CASA',
+            titulo: { es: 'Casa sin filtros' },
+            precio: 200000000,
+            departamento: 'Antioquia',
+            municipio: 'Envigado',
+            destacada: false,
+            createdAt: '2024-05-01T00:00:00Z',
+          },
+          true,
+          'prop-2',
+        ),
+      ],
+      empty: false,
+    });
+    const repo = createFirestorePropertiesRepository(db);
+
+    const resultado = await repo.listPublico({ operacion: 'VENTA', destacada: false });
+
+    expect(resultado.items[0]?.dormitorios).toBeUndefined();
+    expect(resultado.items[0]?.banos).toBeUndefined();
+    expect(resultado.items[0]?.areaConstruida).toBeUndefined();
+    expect(resultado.items[0]?.estrato).toBeUndefined();
+  });
+
+  it('getFeatured mapea dormitorios, banos, areaConstruida y estrato cuando existen', async () => {
+    const db = makeMockFirestore();
+    db._collectionQuery.get.mockResolvedValue({
+      docs: [
+        makeMockDocSnapshot(
+          {
+            codigo: 'JF-0102',
+            slug: 'apto-destacado',
+            operacion: 'VENTA',
+            tipo: 'APARTAMENTO',
+            titulo: { es: 'Apto destacado' },
+            precio: 450000000,
+            departamento: 'Antioquia',
+            municipio: 'Medellin',
+            dormitorios: 2,
+            banos: 2,
+            areaConstruida: 80,
+            estrato: 5,
+            destacada: true,
+            createdAt: '2024-06-01T00:00:00Z',
+          },
+          true,
+          'prop-3',
+        ),
+      ],
+      empty: false,
+    });
+    const repo = createFirestorePropertiesRepository(db);
+
+    const resultado = await repo.getFeatured();
+
+    expect(resultado[0]).toMatchObject({
+      id: 'prop-3',
+      dormitorios: 2,
+      banos: 2,
+      areaConstruida: 80,
+      estrato: 5,
+    });
+  });
+
+  it('getFeatured deja undefined los campos de filtro cuando no existen', async () => {
+    const db = makeMockFirestore();
+    db._collectionQuery.get.mockResolvedValue({
+      docs: [
+        makeMockDocSnapshot(
+          {
+            codigo: 'JF-0103',
+            slug: 'apto-sin-filtros',
+            operacion: 'ARRIENDO',
+            tipo: 'APARTAMENTO',
+            titulo: { es: 'Apto sin filtros' },
+            precio: 2500000,
+            departamento: 'Antioquia',
+            municipio: 'Sabaneta',
+            destacada: true,
+            createdAt: '2024-06-01T00:00:00Z',
+          },
+          true,
+          'prop-4',
+        ),
+      ],
+      empty: false,
+    });
+    const repo = createFirestorePropertiesRepository(db);
+
+    const resultado = await repo.getFeatured();
+
+    expect(resultado[0]?.dormitorios).toBeUndefined();
+    expect(resultado[0]?.banos).toBeUndefined();
+    expect(resultado[0]?.areaConstruida).toBeUndefined();
+    expect(resultado[0]?.estrato).toBeUndefined();
+  });
+});
