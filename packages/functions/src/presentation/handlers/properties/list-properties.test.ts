@@ -92,7 +92,7 @@ describe('makeListPropertiesHandler', () => {
     const useCase = { execute: vi.fn() } as unknown as ListarPropertiesUseCase;
     const handler = makeListPropertiesHandler(useCase);
     const res = makeRes();
-      const req = makeReq({ operacion: 'VENTA', destacada: 'false', departamento: 'Antioquia' });
+    const req = makeReq({ operacion: 'VENTA', destacada: 'false', departamento: 'Antioquia' });
 
     await (handler as AsyncHandler)(req, res, next);
 
@@ -150,12 +150,12 @@ describe('makeListPropertiesHandler', () => {
     });
     const handler = makeListPropertiesHandler(useCase);
     const res = makeRes();
-      const req = makeReq({
-        operacion: 'VENTA',
-        destacada: 'false',
-        departamento: 'Antioquia',
-        municipio: 'Envigado',
-      });
+    const req = makeReq({
+      operacion: 'VENTA',
+      destacada: 'false',
+      departamento: 'Antioquia',
+      municipio: 'Envigado',
+    });
 
     await (handler as AsyncHandler)(req, res, next);
 
