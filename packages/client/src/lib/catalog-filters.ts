@@ -81,19 +81,28 @@ export function tieneErrores(errores: ErroresFiltros): boolean {
   return errores.ubicacion || errores.precio !== null;
 }
 
+/** El backend exige precioMin y precioMax juntos y enteros positivos: se completa el que falta. */
+const PRECIO_MINIMO_API = 1;
+const PRECIO_MAXIMO_API = 1_000_000_000_000;
+
 /**
  * Parámetros que sí viajan a la API: solo los de base de datos y solo si son válidos.
  * Los de frontend (dormitorios, baños, área, estrato) nunca llegan al backend (D9).
  */
 export function filtrosParaApi(filtros: PropertyFilters): Partial<PropertyListParams> {
   const errores = validarFiltros(filtros);
+  const precioActivo = errores.precio === null && Boolean(filtros.precioMin || filtros.precioMax);
   return {
     ...(filtros.tipo ? { tipo: filtros.tipo } : {}),
     ...(!errores.ubicacion && filtros.departamento && filtros.municipio
       ? { departamento: filtros.departamento, municipio: filtros.municipio }
       : {}),
-    ...(errores.precio === null && filtros.precioMin ? { precioMin: filtros.precioMin } : {}),
-    ...(errores.precio === null && filtros.precioMax ? { precioMax: filtros.precioMax } : {}),
+    ...(precioActivo
+      ? {
+          precioMin: filtros.precioMin || PRECIO_MINIMO_API,
+          precioMax: filtros.precioMax || PRECIO_MAXIMO_API,
+        }
+      : {}),
   };
 }
 

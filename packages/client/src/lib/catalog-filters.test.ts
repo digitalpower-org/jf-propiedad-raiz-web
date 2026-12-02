@@ -101,6 +101,28 @@ describe('filtrosParaApi', () => {
     expect(filtrosParaApi({ precioMin: -1, precioMax: 100 })).toEqual({});
   });
 
+  it('solo precioMin: completa el máximo con un tope (el backend exige ambos)', () => {
+    expect(filtrosParaApi({ precioMin: 500 })).toEqual({
+      precioMin: 500,
+      precioMax: 1_000_000_000_000,
+    });
+  });
+
+  it('solo precioMax: completa el mínimo con 1 (el backend exige positivos)', () => {
+    expect(filtrosParaApi({ precioMax: 900 })).toEqual({ precioMin: 1, precioMax: 900 });
+  });
+
+  it('un mínimo de 0 con máximo se envía como 1', () => {
+    expect(filtrosParaApi({ precioMin: 0, precioMax: 900 })).toEqual({
+      precioMin: 1,
+      precioMax: 900,
+    });
+  });
+
+  it('un mínimo de 0 sin máximo no filtra nada', () => {
+    expect(filtrosParaApi({ precioMin: 0 })).toEqual({});
+  });
+
   it('lo inválido no arrastra a lo válido', () => {
     expect(filtrosParaApi({ tipo: 'CASA', departamento: 'Antioquia' })).toEqual({ tipo: 'CASA' });
   });
