@@ -41,6 +41,10 @@ export interface PropertyCardDto {
   readonly precio: number;
   readonly departamento: string;
   readonly municipio: string;
+  readonly dormitorios?: number;
+  readonly banos?: number;
+  readonly areaConstruida?: number;
+  readonly estrato?: number;
   readonly portada?: readonly { readonly clave: string; readonly ancho: number }[] | undefined;
   readonly destacada: boolean;
   readonly createdAt: string;
