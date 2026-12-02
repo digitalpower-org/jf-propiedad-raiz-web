@@ -53,19 +53,10 @@ const esqueletosVistos = (page: Page) =>
   page.evaluate(() => (window as unknown as { __esqueletos: number }).__esqueletos);
 
 test.describe('US2.2 | presentación del catálogo (PR-C1)', () => {
-  test('AC2.2.7 | con resultados se indica el orden: destacados primero, más recientes', async ({
-    page,
-  }) => {
+  test('AC2.2.7 | el orden es fijo y no se anuncia con una etiqueta', async ({ page }) => {
     await simular(page, TRES);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
     await expect(cards(page)).toHaveCount(3);
-    await expect(page.getByText('Destacados primero · Más recientes')).toBeVisible();
-  });
-
-  test('AC2.2.7 | sin resultados no se muestra la etiqueta de orden', async ({ page }) => {
-    await simular(page, []);
-    await page.goto('/es/venta', { waitUntil: 'networkidle' });
-    await expect(page.getByTestId('empty-state')).toBeVisible();
     await expect(page.getByText('Destacados primero · Más recientes')).toHaveCount(0);
   });
 

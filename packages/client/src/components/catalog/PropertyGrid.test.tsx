@@ -264,3 +264,11 @@ describe('PropertyGrid | respuesta provisional (AC2.2.4)', () => {
     expect(screen.queryByText('endOfList')).toBeNull();
   });
 });
+
+describe('PropertyGrid | orden (AC2.2.7)', () => {
+  it('el orden es fijo y no se anuncia con una etiqueta', async () => {
+    crearGrid({});
+    await screen.findByTestId('card-n1');
+    expect(screen.queryByTestId('order-label')).toBeNull();
+  });
+});
