@@ -66,7 +66,7 @@ describe('sample-data (US6.1, MT1.5)', () => {
         tipo: 'APARTAMENTO',
         titulo: 'Apartamento en Venta en Quinta',
         precio: 150_000_000,
-        departamento: 'Medellín',
+        departamento: 'Antioquia',
         municipio: 'Medellín',
         destacada: true,
         fotos: [],
