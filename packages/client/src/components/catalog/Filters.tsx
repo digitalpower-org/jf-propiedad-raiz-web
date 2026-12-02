@@ -1,7 +1,7 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
-import { Select, Input, Button, Group, Text, Grid, Divider } from '@mantine/core';
+import { Select, NumberInput, Button, Group, Text, Grid, Divider } from '@mantine/core';
 import type { Operacion } from '@jf/shared-types';
 import styles from './Filters.module.css';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
@@ -14,6 +14,8 @@ import {
 } from '@/lib/catalog-filters';
 
 export type { PropertyFilters };
+
+const comoTexto = (valor: string | number | bigint): string => (valor === '' ? '' : String(valor));
 
 interface FiltersProps {
   readonly operacion: Operacion;
@@ -184,6 +186,11 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
     },
   }[locale];
 
+  const separadores =
+    locale === 'es'
+      ? { thousandSeparator: '.', decimalSeparator: ',' }
+      : { thousandSeparator: ',', decimalSeparator: '.' };
+
   const municipioOptions = municipiosDe(departamento);
   const tipoOptions = TIPOS_INMUEBLE_CATALOGO.map((opt) => ({
     value: opt.value,
@@ -264,24 +271,26 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
             {t.precio}
           </Text>
           <Grid gap={2} className={styles.priceGrid}>
-            <Input
-              type="number"
+            <NumberInput
               placeholder={t.min}
               value={precioMin}
-              onChange={(e) => setPrecioMin(e.target.value)}
+              onChange={(valor) => setPrecioMin(comoTexto(valor))}
               size="sm"
-              min={0}
-              step={100000}
+              hideControls
+              allowDecimal={false}
+              allowNegative={false}
+              {...separadores}
               error={errores.precio !== null}
             />
-            <Input
-              type="number"
+            <NumberInput
               placeholder={t.max}
               value={precioMax}
-              onChange={(e) => setPrecioMax(e.target.value)}
+              onChange={(valor) => setPrecioMax(comoTexto(valor))}
               size="sm"
-              min={0}
-              step={100000}
+              hideControls
+              allowDecimal={false}
+              allowNegative={false}
+              {...separadores}
               error={errores.precio !== null}
             />
           </Grid>
@@ -297,19 +306,16 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
           <Text size="sm" fw={500} c="dimmed" className={styles.label}>
             {t.dormitorios}
           </Text>
-          <Select
+          <NumberInput
             placeholder={t.dormitorios}
-            value={dormitorios || null}
-            onChange={(value) => setDormitorios(value || '')}
-            data={[
-              { value: '1', label: '1+' },
-              { value: '2', label: '2+' },
-              { value: '3', label: '3+' },
-              { value: '4', label: '4+' },
-              { value: '5', label: '5+' },
-            ]}
+            value={dormitorios}
+            onChange={(valor) => setDormitorios(comoTexto(valor))}
             size="sm"
-            clearable
+            hideControls
+            allowDecimal={false}
+            allowNegative={false}
+            min={1}
+            max={20}
           />
         </div>
 
@@ -318,18 +324,16 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
           <Text size="sm" fw={500} c="dimmed" className={styles.label}>
             {t.banos}
           </Text>
-          <Select
+          <NumberInput
             placeholder={t.banos}
-            value={banos || null}
-            onChange={(value) => setBanos(value || '')}
-            data={[
-              { value: '1', label: '1+' },
-              { value: '2', label: '2+' },
-              { value: '3', label: '3+' },
-              { value: '4', label: '4+' },
-            ]}
+            value={banos}
+            onChange={(valor) => setBanos(comoTexto(valor))}
             size="sm"
-            clearable
+            hideControls
+            allowDecimal={false}
+            allowNegative={false}
+            min={1}
+            max={20}
           />
         </div>
 
@@ -338,14 +342,14 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
           <Text size="sm" fw={500} c="dimmed" className={styles.label}>
             {t.area}
           </Text>
-          <Input
-            type="number"
+          <NumberInput
             placeholder={t.area}
             value={areaMin}
-            onChange={(e) => setAreaMin(e.target.value)}
+            onChange={(valor) => setAreaMin(comoTexto(valor))}
             size="sm"
-            min={0}
-            step={10}
+            hideControls
+            allowDecimal={false}
+            allowNegative={false}
           />
         </div>
 
@@ -354,20 +358,17 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
           <Text size="sm" fw={500} c="dimmed" className={styles.label}>
             {t.estrato}
           </Text>
-          <Select
+          <NumberInput
             placeholder={t.estrato}
-            value={estrato || null}
-            onChange={(value) => setEstrato(value || '')}
-            data={[
-              { value: '1', label: '1' },
-              { value: '2', label: '2' },
-              { value: '3', label: '3' },
-              { value: '4', label: '4' },
-              { value: '5', label: '5' },
-              { value: '6', label: '6' },
-            ]}
+            value={estrato}
+            onChange={(valor) => setEstrato(comoTexto(valor))}
             size="sm"
-            clearable
+            hideControls
+            allowDecimal={false}
+            allowNegative={false}
+            min={1}
+            max={6}
+            clampBehavior="strict"
           />
         </div>
       </Grid>

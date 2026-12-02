@@ -95,7 +95,7 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
     await expect(cards(page)).toHaveCount(12);
 
-    await elegir(page, 'Dormitorios mín.', '3+');
+    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('3');
     await aplicar(page).click();
 
     // Solo se llega a ese total si se cargaron las tres tandas (12 + 5 + 3).
@@ -112,13 +112,13 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     const consultas = await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await elegir(page, 'Dormitorios mín.', '3+');
+    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('3');
     await aplicar(page).click();
     const con3 = TODAS.filter((c) => c.dormitorios >= 3).length;
     await expect(page.getByTestId('result-count')).toHaveText(contador(con3));
 
     const peticionesAntes = consultas.length;
-    await elegir(page, 'Dormitorios mín.', '4+');
+    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('4');
     await aplicar(page).click();
     const con4 = TODAS.filter((c) => c.dormitorios >= 4).length;
     await expect(page.getByTestId('result-count')).toHaveText(contador(con4));
@@ -131,7 +131,7 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await elegir(page, 'Estrato', '3');
+    await page.getByPlaceholder('Estrato', { exact: true }).fill('3');
     await page.getByPlaceholder('Área mín. (m²)', { exact: true }).fill('100');
     await aplicar(page).click();
 
@@ -158,7 +158,7 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     await simular(page, { c1: retenida.espera });
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await elegir(page, 'Dormitorios mín.', '5+'); // ningún inmueble tiene 5 o más
+    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('5'); // ningún inmueble tiene 5 o más
     await aplicar(page).click();
 
     // La primera página no trae coincidencias, pero faltan páginas: esqueletos, no «vacío».
@@ -175,7 +175,7 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     await simular(page, { c1: retenida.espera });
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await elegir(page, 'Dormitorios mín.', '3+');
+    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('3');
     await aplicar(page).click();
 
     // La primera página ya trae coincidencias, pero faltan páginas: un total parcial engañaría.
@@ -217,7 +217,7 @@ test.describe('US2.2 | filtros de frontend sin ir al servidor', () => {
   }) => {
     await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
-    await elegir(page, 'Dormitorios mín.', '3+');
+    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('3');
     await aplicar(page).click();
     const con3 = TODAS.filter((c) => c.dormitorios >= 3).length;
     await expect(page.getByTestId('result-count')).toHaveText(contador(con3));
@@ -232,7 +232,7 @@ test.describe('US2.2 | filtros de frontend sin ir al servidor', () => {
       }
     });
 
-    await elegir(page, 'Dormitorios mín.', '4+');
+    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('4');
     await aplicar(page).click();
     const con4 = TODAS.filter((c) => c.dormitorios >= 4).length;
     await expect(page.getByTestId('result-count')).toHaveText(contador(con4));
@@ -262,18 +262,18 @@ test.describe('US2.2 | la URL manda sin recargar desde el servidor', () => {
     const total = (n: number) => contador(TODAS.filter((c) => c.dormitorios >= n).length);
 
     for (const n of [3, 4]) {
-      await elegir(page, 'Dormitorios mín.', `${n}+`);
+      await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill(String(n));
       await aplicar(page).click();
       await expect(page.getByTestId('result-count')).toHaveText(total(n));
     }
 
     await page.goBack();
     await expect(page.getByTestId('result-count')).toHaveText(total(3));
-    await expect(campo).toHaveValue('3+');
+    await expect(campo).toHaveValue('3');
 
     await page.goForward();
     await expect(page.getByTestId('result-count')).toHaveText(total(4));
-    await expect(campo).toHaveValue('4+');
+    await expect(campo).toHaveValue('4');
   });
 
   test('AC2.2.4 | un filtro de base de datos pide a la API, no la página al servidor', async ({
