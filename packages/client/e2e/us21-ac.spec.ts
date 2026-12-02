@@ -125,7 +125,12 @@ test.describe('AC2.1.4-2.1.7 | Menú hamburguesa - solo mobile', () => {
     await page.goto('/es/venta', { waitUntil: 'domcontentloaded' });
 
     const menuButton = page.locator('nav').getByRole('button', { name: /abrir menú|open menu/i });
-    await menuButton.click();
+    // El clic puede llegar antes de que React hidrate el botón y se pierde: se reintenta
+    // hasta que aria-expanded sea "true" (sin segundo clic si el menú ya se abrió).
+    await expect(async () => {
+      if ((await menuButton.getAttribute('aria-expanded')) !== 'true') await menuButton.click();
+      await expect(menuButton).toHaveAttribute('aria-expanded', 'true', { timeout: 1000 });
+    }).toPass({ timeout: 10000 });
 
     const panel = page.locator(
       'nav [role="dialog"], nav .mobile-menu-panel, nav [data-mobile-menu]',
