@@ -51,7 +51,7 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
     await elegir(page, 'Tipo de inmueble', 'Casa');
-    await elegir(page, 'Dormitorios mín.', '2+');
+    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('2');
     await aplicar(page).click();
 
     await expect.poll(() => consultaUrl(page).get('tipo'), { timeout: 8000 }).toBe('CASA');
@@ -140,9 +140,9 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     const consultas = await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await elegir(page, 'Baños mín.', '2+');
+    await page.getByPlaceholder('Baños mín.', { exact: true }).fill('2');
     await page.getByPlaceholder('Área mín. (m²)', { exact: true }).fill('80');
-    await elegir(page, 'Estrato', '3');
+    await page.getByPlaceholder('Estrato', { exact: true }).fill('3');
     await aplicar(page).click();
 
     await expect.poll(() => consultaUrl(page).get('estrato'), { timeout: 8000 }).toBe('3');
@@ -157,7 +157,7 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await elegir(page, 'Dormitorios mín.', '2+');
+    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('2');
     await aplicar(page).click();
     await expect.poll(() => consultaUrl(page).get('dormitorios'), { timeout: 8000 }).toBe('2');
 

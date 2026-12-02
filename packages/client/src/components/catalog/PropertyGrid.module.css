@@ -189,13 +189,6 @@
   color: var(--color-grafito);
 }
 
-/* AC2.2.7: etiqueta discreta del orden */
-.orderLabel {
-  margin: 0 0 var(--spacing-16);
-  font-size: var(--text-body-sm);
-  color: var(--color-grafito);
-}
-
 /* AC2.2.9: hueco reservado mientras el skeleton espera sus ~200 ms (sin saltos de layout) */
 .reserva {
   min-height: 380px;

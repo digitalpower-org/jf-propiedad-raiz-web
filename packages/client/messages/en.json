@@ -284,8 +284,7 @@
     "loadMoreError": "Couldn't load more properties.",
     "resultsCount": "{count, plural, one {# result} other {# results}}",
     "emptyInvite": "Tell us what you are looking for and we will help you find it.",
-    "emptyWhatsapp": "Message us on WhatsApp",
-    "orderLabel": "Featured first · Newest first"
+    "emptyWhatsapp": "Message us on WhatsApp"
   },
   "contact": {
     "title": "Contact",

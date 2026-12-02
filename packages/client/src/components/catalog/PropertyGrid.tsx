@@ -147,10 +147,6 @@ export function PropertyGrid({
         </p>
       )}
 
-      <p className={styles.orderLabel} data-testid="order-label">
-        {t('orderLabel')}
-      </p>
-
       <div className={styles.grid} data-testid="property-grid" aria-busy={filtroPendiente}>
         {visibleItems.map((property) => (
           <PropertyCardComponent key={property.id} property={property} locale={locale} />

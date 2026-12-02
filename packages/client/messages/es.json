@@ -284,8 +284,7 @@
     "loadMoreError": "No se pudieron cargar más propiedades.",
     "resultsCount": "{count, plural, one {# resultado} other {# resultados}}",
     "emptyInvite": "Cuéntanos qué buscas y te ayudamos a encontrarlo.",
-    "emptyWhatsapp": "Escríbenos por WhatsApp",
-    "orderLabel": "Destacados primero · Más recientes"
+    "emptyWhatsapp": "Escríbenos por WhatsApp"
   },
   "contact": {
     "title": "Contacto",

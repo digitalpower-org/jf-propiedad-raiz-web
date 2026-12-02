@@ -199,7 +199,7 @@ describe('Filters | tipo de inmueble (un solo valor)', () => {
 
   it('«Aplicar» escribe también los filtros de frontend en la URL', () => {
     renderFilters('es');
-    elegir(screen.getByPlaceholderText('Dormitorios mín.'), '2+');
+    escribir('Dormitorios mín.', '2');
     fireEvent.click(botonAplicar());
     expect(pushState.mock.calls[0]?.[2]).toContain('dormitorios=2');
   });
@@ -245,13 +245,10 @@ describe('Filters | avisos que impiden combinaciones inválidas (AC2.2.3)', () =
     expect(botonAplicar()).toBeEnabled();
   });
 
-  it('precio negativo: avisa el formato', () => {
+  it('el precio no admite signo negativo al escribir', () => {
     renderFilters('es');
     escribir('Mín', '-5');
-    expect(
-      screen.getByText('Escribe precios enteros, sin signo ni decimales.'),
-    ).toBeInTheDocument();
-    expect(botonAplicar()).toBeDisabled();
+    expect((screen.getByPlaceholderText('Mín') as HTMLInputElement).value).not.toContain('-');
   });
 
   it('con una combinación inválida «Aplicar» no escribe la URL', () => {
@@ -263,11 +260,11 @@ describe('Filters | avisos que impiden combinaciones inválidas (AC2.2.3)', () =
 });
 
 describe('Filters | limpiar', () => {
-  it('«Limpiar» vacía también el texto de los selectores de frontend', () => {
+  it('«Limpiar» vacía también los campos numéricos de frontend', () => {
     renderFilters('es');
     const dormitorios = screen.getByPlaceholderText('Dormitorios mín.') as HTMLInputElement;
-    elegir(dormitorios, '2+');
-    expect(dormitorios.value).toBe('2+');
+    escribir('Dormitorios mín.', '2');
+    expect(dormitorios.value).toBe('2');
 
     fireEvent.click(screen.getByRole('button', { name: 'Limpiar', exact: true }));
     expect(dormitorios.value).toBe('');
@@ -279,5 +276,42 @@ describe('Filters | limpiar', () => {
     renderFilters('es');
     fireEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
     expect(pushState).toHaveBeenCalledWith(null, '', window.location.pathname);
+  });
+});
+
+describe('Filters | los números se escriben con el teclado', () => {
+  it.each([
+    ['Dormitorios mín.', '3', 'dormitorios=3'],
+    ['Baños mín.', '2', 'banos=2'],
+    ['Estrato', '4', 'estrato=4'],
+    ['Área mín. (m²)', '80', 'areaMin=80'],
+  ])('%s acepta «%s» y lo escribe en la URL', (placeholder, valor, esperado) => {
+    renderFilters('es');
+    escribir(placeholder, valor);
+    fireEvent.click(botonAplicar());
+    expect(pushState.mock.calls[0]?.[2]).toContain(esperado);
+  });
+
+  it.each(['Dormitorios mín.', 'Baños mín.', 'Estrato', 'Área mín. (m²)', 'Mín', 'Máx'])(
+    '%s no admite letras',
+    (placeholder) => {
+      renderFilters('es');
+      escribir(placeholder, 'abc');
+      expect((screen.getByPlaceholderText(placeholder) as HTMLInputElement).value).toBe('');
+    },
+  );
+
+  it('el estrato no pasa de 6', () => {
+    renderFilters('es');
+    escribir('Estrato', '9');
+    expect((screen.getByPlaceholderText('Estrato') as HTMLInputElement).value).toBe('');
+  });
+
+  it('el precio se muestra con separador de miles y la URL lleva el número entero', () => {
+    renderFilters('es');
+    escribir('Mín', '1500000');
+    expect((screen.getByPlaceholderText('Mín') as HTMLInputElement).value).toBe('1.500.000');
+    fireEvent.click(botonAplicar());
+    expect(pushState.mock.calls[0]?.[2]).toContain('precioMin=1500000');
   });
 });
