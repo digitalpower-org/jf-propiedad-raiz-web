@@ -24,7 +24,7 @@ interface FiltersProps {
 }
 
 /**
- * Panel de filtros del catálogo. La URL es la única fuente de verdad (AC2.2.2): «Aplicar» solo
+ * Panel de filtros del catálogo. La URL es la única fuente de verdad (AC2.2.2): «Buscar» solo
  * la escribe, y quien consume los filtros (CatalogClient) los lee de ella.
  */
 export function Filters({ operacion: _operacion, locale, initialFilters }: FiltersProps) {
@@ -158,7 +158,7 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
       banos: 'Baños mín.',
       area: 'Área mín. (m²)',
       estrato: 'Estrato',
-      aplicar: 'Aplicar',
+      aplicar: 'Buscar',
       limpiar: 'Limpiar',
       clearAll: 'Limpiar todos',
       errUbicacion: 'Elige también el municipio.',
@@ -177,7 +177,7 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
       banos: 'Min Bathrooms',
       area: 'Min Area (m²)',
       estrato: 'Stratum',
-      aplicar: 'Apply',
+      aplicar: 'Search',
       limpiar: 'Clear',
       clearAll: 'Clear All',
       errUbicacion: 'Please choose a municipality too.',
