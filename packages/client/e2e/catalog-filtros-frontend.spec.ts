@@ -35,7 +35,7 @@ const TODAS = rango(1, 20);
 
 const cards = (page: Page) => page.locator('article:has(a[href*="/propiedad/"])');
 const contador = (n: number) => `${n} ${n === 1 ? 'resultado' : 'resultados'}`;
-const aplicar = (page: Page) => page.getByRole('button', { name: 'Aplicar', exact: true });
+const aplicar = (page: Page) => page.getByRole('button', { name: 'Buscar', exact: true });
 const consultaUrl = (page: Page) => new URL(page.url()).searchParams;
 
 const elegir = async (page: Page, placeholder: string, opcion: string) => {

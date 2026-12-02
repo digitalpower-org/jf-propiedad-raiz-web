@@ -160,7 +160,7 @@ const TIPOS = [
 ];
 
 const tipoInput = () => screen.getByPlaceholderText('Tipo de inmueble') as HTMLInputElement;
-const botonAplicar = () => screen.getByRole('button', { name: 'Aplicar' });
+const botonAplicar = () => screen.getByRole('button', { name: 'Buscar' });
 const elegir = (input: HTMLElement, opcion: string) => {
   fireEvent.click(input);
   fireEvent.click(screen.getByRole('option', { name: opcion }));
@@ -189,7 +189,7 @@ describe('Filters | tipo de inmueble (un solo valor)', () => {
     expect(tipoInput().value).toBe('Finca');
   });
 
-  it('«Aplicar» escribe la URL una sola vez, con el tipo elegido', () => {
+  it('«Buscar» escribe la URL una sola vez, con el tipo elegido', () => {
     renderFilters('es');
     elegir(tipoInput(), 'Casa');
     fireEvent.click(botonAplicar());
@@ -197,7 +197,7 @@ describe('Filters | tipo de inmueble (un solo valor)', () => {
     expect(pushState.mock.calls[0]?.[2]).toContain('tipo=CASA');
   });
 
-  it('«Aplicar» escribe también los filtros de frontend en la URL', () => {
+  it('«Buscar» escribe también los filtros de frontend en la URL', () => {
     renderFilters('es');
     escribir('Dormitorios mín.', '2');
     fireEvent.click(botonAplicar());
@@ -214,7 +214,7 @@ describe('Filters | tipo de inmueble (un solo valor)', () => {
 });
 
 describe('Filters | avisos que impiden combinaciones inválidas (AC2.2.3)', () => {
-  it('departamento sin municipio: avisa y deshabilita «Aplicar»', () => {
+  it('departamento sin municipio: avisa y deshabilita «Buscar»', () => {
     renderFilters('es');
     expect(botonAplicar()).toBeEnabled();
     elegir(departamentoInput('es'), 'Antioquia');
@@ -232,7 +232,7 @@ describe('Filters | avisos que impiden combinaciones inválidas (AC2.2.3)', () =
     expect(screen.getByText('Please choose a municipality too.')).toBeInTheDocument();
   });
 
-  it('precio mínimo mayor que el máximo: avisa y deshabilita «Aplicar»', () => {
+  it('precio mínimo mayor que el máximo: avisa y deshabilita «Buscar»', () => {
     renderFilters('es');
     escribir('Mín', '900000000');
     escribir('Máx', '100000');
@@ -251,7 +251,7 @@ describe('Filters | avisos que impiden combinaciones inválidas (AC2.2.3)', () =
     expect((screen.getByPlaceholderText('Mín') as HTMLInputElement).value).not.toContain('-');
   });
 
-  it('con una combinación inválida «Aplicar» no escribe la URL', () => {
+  it('con una combinación inválida «Buscar» no escribe la URL', () => {
     renderFilters('es');
     elegir(departamentoInput('es'), 'Antioquia');
     fireEvent.click(botonAplicar());

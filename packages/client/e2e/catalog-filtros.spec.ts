@@ -40,7 +40,7 @@ const elegir = async (page: Page, placeholder: string, opcion: string) => {
   await page.getByPlaceholder(placeholder, { exact: true }).click();
   await page.getByRole('option', { name: opcion, exact: true }).click();
 };
-const aplicar = (page: Page) => page.getByRole('button', { name: 'Aplicar', exact: true });
+const aplicar = (page: Page) => page.getByRole('button', { name: 'Buscar', exact: true });
 const consultaUrl = (page: Page) => new URL(page.url()).searchParams;
 
 test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () => {
@@ -96,7 +96,7 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
       .toBe(true);
   });
 
-  test('AC2.2.3 | departamento sin municipio: avisa, deshabilita «Aplicar» y no pide', async ({
+  test('AC2.2.3 | departamento sin municipio: avisa, deshabilita «Buscar» y no pide', async ({
     page,
   }) => {
     const consultas = await simular(page);
@@ -166,7 +166,7 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     await expect(page.getByPlaceholder('Dormitorios mín.', { exact: true })).toHaveValue('');
   });
 
-  test('AC2.2.3 | precio mínimo mayor que el máximo: avisa y deshabilita «Aplicar»', async ({
+  test('AC2.2.3 | precio mínimo mayor que el máximo: avisa y deshabilita «Buscar»', async ({
     page,
   }) => {
     await simular(page);
