@@ -85,7 +85,10 @@ export function PropertyStickySidebar({ property, locale }: PropertyStickySideba
             aria-label={t('contactAgent')}
           >
             <WhatsappLogoIcon className={styles.whatsappIcon} size="1em" aria-hidden="true" />
-            <span>{t('contactAgent')}</span>
+            <span className={styles.labelLargo}>{t('contactAgent')}</span>
+            <span className={styles.labelCorto} aria-hidden="true">
+              {t('contactShort')}
+            </span>
           </a>
         )}
       </div>

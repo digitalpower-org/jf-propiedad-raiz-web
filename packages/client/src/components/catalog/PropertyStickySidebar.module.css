@@ -1,94 +1,83 @@
+/*
+ * Móvil primero: barra fija compacta de una sola fila (precio a la izquierda, WhatsApp a la
+ * derecha) que ocupa ~80 px. Administración y predial ya están en las características de la
+ * ficha, así que aquí solo aparecen en escritorio. Desde 1025 px es la tarjeta lateral sticky.
+ */
 .sidebar {
-  position: sticky;
-  top: var(--spacing-24);
-  max-height: calc(100vh - var(--spacing-24));
-  overflow-y: auto;
-  padding: var(--spacing-16);
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+  padding: var(--spacing-10) var(--spacing-16);
+  padding-bottom: calc(var(--spacing-10) + env(safe-area-inset-bottom, 0px));
   background: var(--color-blanco-puro);
-  border-radius: var(--radius-cards);
-  box-shadow: var(--shadow-subtle);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-@media (max-width: 1024px) {
-  .sidebar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    top: auto;
-    max-height: 50vh;
-    border-radius: var(--radius-specialtycards) var(--radius-specialtycards) 0 0;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
-    z-index: 100;
-    padding: var(--spacing-16);
-    display: flex;
-    flex-direction: column;
-  }
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
 }
 
 .priceBlock {
-  margin-bottom: var(--spacing-16);
-  padding-bottom: var(--spacing-16);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  flex: 1;
+  min-width: 0;
 }
 
 .operationTag {
-  display: inline-block;
-  font-size: var(--text-caption);
+  display: block;
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-verde-bosque);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  margin-bottom: var(--spacing-8);
 }
 
 .priceRow {
   display: flex;
   align-items: baseline;
-  gap: var(--spacing-8);
-  margin-bottom: var(--spacing-8);
+  flex-wrap: wrap;
+  column-gap: var(--spacing-6);
 }
 
 .price {
-  font-size: var(--text-heading-sm);
-  line-height: var(--leading-heading-sm);
-  font-weight: var(--font-weight-regular);
+  font-size: var(--text-body);
+  line-height: 1.2;
+  font-weight: var(--font-weight-medium);
   color: var(--color-verde-bosque);
   font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
 }
 
 .period {
-  font-size: var(--text-body);
+  font-size: var(--text-body-sm);
   color: var(--color-grafito);
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.adminFee {
-  font-size: var(--text-body-sm);
-  color: var(--color-grafito);
-  margin: 0;
+.adminFee,
+.predial {
+  display: none;
 }
 
 .actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-12);
+  flex-shrink: 0;
 }
 
 .whatsappBtn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-10);
-  width: 100%;
-  padding: var(--spacing-14) var(--spacing-24);
+  gap: var(--spacing-8);
+  min-height: 48px;
+  padding: var(--spacing-10) var(--spacing-16);
   background: #25d366;
   color: var(--color-blanco-puro);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   border-radius: var(--radius-buttons);
   text-decoration: none;
+  white-space: nowrap;
   transition: background 0.2s ease;
 }
 
@@ -102,21 +91,100 @@
   flex-shrink: 0;
 }
 
-.predial {
-  margin-top: var(--spacing-16);
-  padding-top: var(--spacing-16);
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-  font-size: var(--text-body-sm);
-  color: var(--color-grafito);
-  text-align: center;
+/* Por debajo de 360 px el botón queda solo con el ícono (su aria-label dice «Contactar agente»). */
+.labelLargo,
+.labelCorto {
+  display: none;
 }
 
-@media (max-width: 1024px) {
+@media (min-width: 22.5em) {
+  .price {
+    font-size: var(--text-body-lg);
+  }
+
+  .labelCorto {
+    display: inline;
+  }
+}
+
+@media (min-width: 1025px) {
+  .sidebar {
+    position: sticky;
+    top: var(--spacing-24);
+    bottom: auto;
+    left: auto;
+    right: auto;
+    z-index: auto;
+    display: block;
+    max-height: calc(100vh - var(--spacing-24));
+    overflow-y: auto;
+    padding: var(--spacing-16);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: var(--radius-cards);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .priceBlock {
+    margin-bottom: var(--spacing-16);
+    padding-bottom: var(--spacing-16);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .operationTag {
+    display: inline-block;
+    font-size: var(--text-caption);
+    margin-bottom: var(--spacing-8);
+  }
+
+  .priceRow {
+    gap: var(--spacing-8);
+    margin-bottom: var(--spacing-8);
+  }
+
+  .price {
+    font-size: var(--text-heading-sm);
+    line-height: var(--leading-heading-sm);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .period {
+    font-size: var(--text-body);
+  }
+
+  .adminFee {
+    display: block;
+    font-size: var(--text-body-sm);
+    color: var(--color-grafito);
+    margin: 0;
+  }
+
   .actions {
-    flex-direction: row;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
   }
 
   .whatsappBtn {
-    flex: 1;
+    width: 100%;
+    gap: var(--spacing-10);
+    padding: var(--spacing-14) var(--spacing-24);
+  }
+
+  .labelLargo {
+    display: inline;
+  }
+
+  .labelCorto {
+    display: none;
+  }
+
+  .predial {
+    display: block;
+    margin-top: var(--spacing-16);
+    padding-top: var(--spacing-16);
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    font-size: var(--text-body-sm);
+    color: var(--color-grafito);
+    text-align: center;
   }
 }
