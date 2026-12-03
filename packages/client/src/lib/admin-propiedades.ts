@@ -18,9 +18,28 @@ export interface InmuebleAdmin {
   readonly updatedAt: string;
 }
 
+const PAGINA_ADMIN = 50;
+
+/**
+ * Todos los inmuebles no eliminados del panel (AC4.1.1). El backend pagina por cursor (máx. 50);
+ * se sigue `nextCursor` hasta el final. Un cursor repetido corta el ciclo.
+ */
 export async function listarInmueblesAdmin(): Promise<readonly InmuebleAdmin[]> {
-  const res = await httpClient<{ items: readonly InmuebleAdmin[] }>('/api/admin/properties');
-  return res.success ? res.data.items : [];
+  const todos: InmuebleAdmin[] = [];
+  const vistos = new Set<string>();
+  let cursor: string | undefined;
+  do {
+    const query = new URLSearchParams({ limit: String(PAGINA_ADMIN) });
+    if (cursor) query.set('cursor', cursor);
+    const res = await httpClient<{ items: readonly InmuebleAdmin[]; nextCursor?: string | null }>(
+      `/api/admin/properties?${query.toString()}`,
+    );
+    if (!res.success) break;
+    todos.push(...res.data.items);
+    if (cursor) vistos.add(cursor);
+    cursor = res.data.nextCursor ?? undefined;
+  } while (cursor && !vistos.has(cursor));
+  return todos;
 }
 
 function accion(id: string, verbo: 'hide' | 'activate'): Promise<unknown> {

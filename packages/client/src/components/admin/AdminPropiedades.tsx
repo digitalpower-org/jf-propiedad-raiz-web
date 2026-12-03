@@ -16,6 +16,7 @@ import {
   type InmuebleAdmin,
   type OperacionInmueble,
 } from '@/lib/admin-propiedades';
+import { ApiError } from '@/lib/api-error';
 import styles from './AdminPropiedades.module.css';
 
 const OPERACION: Record<OperacionInmueble, string> = {
@@ -25,6 +26,40 @@ const OPERACION: Record<OperacionInmueble, string> = {
 };
 
 const CLAVE = ['admin', 'inmuebles'] as const;
+
+/** Nombre en español de cada dato obligatorio para activar (AC1.7.3). */
+const CAMPOS: Record<string, string> = {
+  fotos: 'al menos una foto',
+  operacion: 'la operación',
+  tipo: 'el tipo de inmueble',
+  titulo: 'el título en español',
+  'titulo.es': 'el título en español',
+  departamento: 'el departamento',
+  municipio: 'el municipio',
+  precio: 'el precio',
+};
+
+const enLista = (partes: string[]) =>
+  partes.length <= 1 ? (partes[0] ?? '') : `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}`;
+
+/**
+ * Si el backend rechaza la activación por datos faltantes (422 con detalles por campo), lo explica
+ * en español y remite al editor; reintentar no lo arreglaría. Si no, mensaje genérico.
+ */
+function mensajeAccionFallida(error: unknown, inmueble: InmuebleAdmin): string {
+  const ocultar = inmueble.status === 'ACTIVE';
+  const detalles = error instanceof ApiError ? (error.details as unknown) : undefined;
+  if (!ocultar && error instanceof ApiError && error.status === 422 && Array.isArray(detalles)) {
+    const faltan = (detalles as { field?: string }[])
+      .map((d) => CAMPOS[d.field ?? ''] ?? null)
+      .filter((d): d is string => d !== null)
+      .map((d) => d.replace(/^(el|la) /, ''));
+    if (faltan.length > 0) {
+      return `No se puede activar ${inmueble.codigo}: le falta ${enLista(faltan)}. Ábralo con «Editar» para completarlo.`;
+    }
+  }
+  return `No se pudo ${ocultar ? 'ocultar' : 'activar'} ${inmueble.codigo}. Intente de nuevo.`;
+}
 
 function ListaInmuebles() {
   const queryClient = useQueryClient();
@@ -36,10 +71,7 @@ function ListaInmuebles() {
       inmueble.status === 'ACTIVE' ? ocultarInmueble(inmueble.id) : activarInmueble(inmueble.id),
     onMutate: () => setErrorAccion(null),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CLAVE }),
-    onError: (_error, inmueble) =>
-      setErrorAccion(
-        `No se pudo ${inmueble.status === 'ACTIVE' ? 'ocultar' : 'activar'} ${inmueble.codigo}. Intente de nuevo.`,
-      ),
+    onError: (error, inmueble) => setErrorAccion(mensajeAccionFallida(error, inmueble)),
   });
   const enCurso = cambio.isPending ? cambio.variables?.id : undefined;
   const items = lista.data ?? [];

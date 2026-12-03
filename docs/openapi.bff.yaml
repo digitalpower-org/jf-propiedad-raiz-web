@@ -529,6 +529,77 @@ paths:
           $ref: '#/components/responses/MethodNotAllowed'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/admin/properties:
+    get:
+      tags: [properties]
+      operationId: listAdminProperties
+      summary: Listado de inmuebles del panel (ACTIVE y HIDDEN, nunca DELETED)
+      description: |
+        US4.1 / AC4.1.1. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía a
+        `GET /api/v1/admin/properties`. Por defecto devuelve activos y ocultos, ordenados por
+        `createdAt` descendente y paginados por cursor; el panel sigue `nextCursor` hasta el final.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [active, hidden, all], default: all }
+        - name: operacion
+          in: query
+          required: false
+          description: Una o varias operaciones separadas por coma.
+          schema: { type: string }
+        - name: destacada
+          in: query
+          required: false
+          schema: { type: string, enum: ['true', 'false'] }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
+      responses:
+        '200':
+          description: Página del listado administrativo.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: object
+                        required: [items]
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              required: [id, codigo, slug, titulo, operacion, status, destacada, createdAt, updatedAt]
+                              properties:
+                                id: { type: string }
+                                codigo: { type: string }
+                                slug: { type: string }
+                                titulo:
+                                  type: object
+                                  required: [es]
+                                  properties:
+                                    es: { type: string }
+                                    en: { type: string }
+                                operacion: { type: string, enum: [VENTA, ALQUILER, PROYECTO_SOBRE_PLANOS] }
+                                status: { type: string, enum: [ACTIVE, HIDDEN] }
+                                destacada: { type: boolean }
+                                createdAt: { type: string, format: date-time }
+                                updatedAt: { type: string, format: date-time }
+                          nextCursor: { type: string, nullable: true }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/properties/{idOrSlug}/hide:
     parameters:
       - $ref: '#/components/parameters/IdOrSlug'

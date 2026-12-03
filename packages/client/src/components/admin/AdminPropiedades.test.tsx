@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MantineProvider } from '@mantine/core';
 import { AdminPropiedades } from '@/components/admin/AdminPropiedades';
 import type { InmuebleAdmin } from '@/lib/admin-propiedades';
+import { ApiError } from '@/lib/api-error';
 
 const { listarInmueblesAdmin, ocultarInmueble, activarInmueble } = vi.hoisted(() => ({
   listarInmueblesAdmin: vi.fn(),
@@ -131,6 +132,47 @@ describe('AdminPropiedades (AC4.1.1)', () => {
     fireEvent.click(within(fila('JF-0001')).getByRole('button', { name: /Ocultar/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/No se pudo ocultar JF-0001/);
     expect(screen.getByText('JF-0001')).toBeInTheDocument();
+  });
+
+  it('si no se puede activar por falta de fotos, lo explica sin pedir reintentar (AC4.2.8)', async () => {
+    listarInmueblesAdmin.mockResolvedValue([OCULTO]);
+    activarInmueble.mockRejectedValue(
+      new ApiError({
+        code: 'VALIDATION_ERROR',
+        message: 'Campos obligatorios para activar',
+        details: [{ field: 'fotos', issue: 'Se requiere al menos una foto' }] as never,
+        status: 422,
+      }),
+    );
+    renderLista();
+    await screen.findByText('JF-0002');
+    fireEvent.click(within(fila('JF-0002')).getByRole('button', { name: /Activar/ }));
+    const alerta = await screen.findByRole('alert');
+    expect(alerta).toHaveTextContent(
+      'No se puede activar JF-0002: le falta al menos una foto. Ábralo con «Editar» para completarlo.',
+    );
+    expect(alerta).not.toHaveTextContent(/Intente de nuevo|Campos obligatorios/);
+  });
+
+  it('si faltan otros datos obligatorios, los nombra en español', async () => {
+    listarInmueblesAdmin.mockResolvedValue([OCULTO]);
+    activarInmueble.mockRejectedValue(
+      new ApiError({
+        code: 'VALIDATION_ERROR',
+        message: 'x',
+        details: [
+          { field: 'precio', issue: 'x' },
+          { field: 'municipio', issue: 'x' },
+        ] as never,
+        status: 422,
+      }),
+    );
+    renderLista();
+    await screen.findByText('JF-0002');
+    fireEvent.click(within(fila('JF-0002')).getByRole('button', { name: /Activar/ }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se puede activar JF-0002: le falta precio y municipio. Ábralo con «Editar» para completarlo.',
+    );
   });
 
   it('si la carga falla, avisa y permite reintentar', async () => {

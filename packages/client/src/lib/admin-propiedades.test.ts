@@ -20,11 +20,26 @@ beforeEach(() => {
 });
 
 describe('admin-propiedades (AC4.1.1)', () => {
-  it('lista los inmuebles del endpoint de admin en una sola llamada', async () => {
-    httpClient.mockResolvedValue({ success: true, data: { items: [ITEM] } });
+  it('lista los inmuebles del endpoint de admin en páginas de 50', async () => {
+    httpClient.mockResolvedValue({ success: true, data: { items: [ITEM], nextCursor: null } });
     await expect(listarInmueblesAdmin()).resolves.toEqual([ITEM]);
     expect(httpClient).toHaveBeenCalledTimes(1);
-    expect(httpClient).toHaveBeenCalledWith('/api/admin/properties');
+    expect(httpClient).toHaveBeenCalledWith('/api/admin/properties?limit=50');
+  });
+
+  it('sigue nextCursor hasta traerlos todos', async () => {
+    const OTRO = { ...ITEM, id: 'p2', codigo: 'JF-0002' };
+    httpClient
+      .mockResolvedValueOnce({ success: true, data: { items: [ITEM], nextCursor: 'c 1' } })
+      .mockResolvedValueOnce({ success: true, data: { items: [OTRO] } });
+    await expect(listarInmueblesAdmin()).resolves.toEqual([ITEM, OTRO]);
+    expect(httpClient).toHaveBeenNthCalledWith(2, '/api/admin/properties?limit=50&cursor=c+1');
+  });
+
+  it('no se queda en un ciclo si el cursor se repite', async () => {
+    httpClient.mockResolvedValue({ success: true, data: { items: [ITEM], nextCursor: 'igual' } });
+    await expect(listarInmueblesAdmin()).resolves.toHaveLength(2);
+    expect(httpClient).toHaveBeenCalledTimes(2);
   });
 
   it('oculta con POST a /hide', async () => {
