@@ -11,6 +11,7 @@ export type ExpressPath = ToExpressPath<ContractPath>;
 export const API_PATHS = {
   verifyInternalSession: '/internal/auth/verify' satisfies ExpressPath,
   properties: '/api/v1/properties' satisfies ExpressPath,
+  adminProperties: '/api/v1/admin/properties' satisfies ExpressPath,
   featuredProperties: '/api/v1/properties/featured' satisfies ExpressPath,
   property: '/api/v1/properties/:idOrSlug' satisfies ExpressPath,
   activateProperty: '/api/v1/properties/:idOrSlug/activate' satisfies ExpressPath,

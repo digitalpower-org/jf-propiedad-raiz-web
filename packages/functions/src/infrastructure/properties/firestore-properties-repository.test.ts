@@ -484,6 +484,136 @@ describe('listPublico: orden de consulta y cursor', () => {
   });
 });
 
+describe('listAdmin: consulta, cursor y mapeo', () => {
+  it('aplica los tres filtros como in y ordena por createdAt y __name__', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestorePropertiesRepository(db);
+
+    await repo.listAdmin({
+      status: ['ACTIVE', 'HIDDEN'],
+      operacion: ['VENTA', 'ALQUILER'],
+      destacada: [true, false],
+      limit: 10,
+    });
+
+    const q = db._collectionQuery;
+    expect(q.where.mock.calls).toEqual([
+      ['status', 'in', ['ACTIVE', 'HIDDEN']],
+      ['operacion', 'in', ['VENTA', 'ALQUILER']],
+      ['destacada', 'in', [true, false]],
+    ]);
+    expect(q.orderBy.mock.calls).toEqual([
+      ['createdAt', 'desc'],
+      ['__name__', 'desc'],
+    ]);
+    expect(q.limit).toHaveBeenCalledWith(11);
+  });
+
+  it('cursor resuelve el documento por id y startAfter recibe el snapshot', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestorePropertiesRepository(db);
+    const cursorId = 'prop-cursor-admin';
+    db._docs.set(`properties/${cursorId}`, {
+      createdAt: '2024-01-01T00:00:00Z',
+    });
+
+    const cursor = Buffer.from(
+      JSON.stringify({ createdAt: '2024-01-01T00:00:00Z', id: cursorId }),
+    ).toString('base64');
+
+    await repo.listAdmin({
+      status: ['ACTIVE'],
+      operacion: ['VENTA'],
+      destacada: [true],
+      cursor,
+    });
+
+    const q = db._collectionQuery;
+    expect(db.doc).toHaveBeenCalledWith(`properties/${cursorId}`);
+    expect(q.startAfter.mock.calls).toHaveLength(1);
+    const [cursorSnap] = q.startAfter.mock.calls[0];
+    expect(cursorSnap.exists).toBe(true);
+    expect(cursorSnap.id).toBe(cursorId);
+  });
+
+  it('cursor de documento inexistente devuelve pagina vacia sin lanzar', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestorePropertiesRepository(db);
+    const cursor = Buffer.from(
+      JSON.stringify({ createdAt: '2024-01-01T00:00:00Z', id: 'no-existe' }),
+    ).toString('base64');
+
+    const resultado = await repo.listAdmin({
+      status: ['ACTIVE'],
+      operacion: ['VENTA'],
+      destacada: [true],
+      cursor,
+    });
+
+    expect(resultado).toEqual({ items: [], nextCursor: undefined });
+  });
+
+  it('mapea los items y emite nextCursor solo cuando hay mas de una pagina', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestorePropertiesRepository(db);
+    db._collectionQuery.get.mockResolvedValue({
+      empty: false,
+      docs: [
+        {
+          id: 'p1',
+          data: () => ({
+            codigo: 'JF-0001',
+            slug: 'casa-1',
+            titulo: { es: 'Casa', en: 'House' },
+            operacion: 'VENTA',
+            status: 'ACTIVE',
+            destacada: true,
+            createdAt: '2024-01-02T00:00:00Z',
+            updatedAt: '2024-01-03T00:00:00Z',
+          }),
+        },
+        {
+          id: 'p2',
+          data: () => ({
+            codigo: 'JF-0002',
+            slug: 'casa-2',
+            titulo: { es: 'Casa 2' },
+            operacion: 'ALQUILER',
+            status: 'HIDDEN',
+            destacada: false,
+            createdAt: '2024-01-01T00:00:00Z',
+            updatedAt: '2024-01-01T00:00:00Z',
+          }),
+        },
+      ],
+    });
+
+    const resultado = await repo.listAdmin({
+      status: ['ACTIVE', 'HIDDEN'],
+      operacion: ['VENTA', 'ALQUILER'],
+      destacada: [true, false],
+      limit: 1,
+    });
+
+    expect(resultado.items).toHaveLength(1);
+    expect(resultado.items[0]).toEqual({
+      id: 'p1',
+      codigo: 'JF-0001',
+      slug: 'casa-1',
+      titulo: { es: 'Casa', en: 'House' },
+      operacion: 'VENTA',
+      status: 'ACTIVE',
+      destacada: true,
+      createdAt: '2024-01-02T00:00:00Z',
+      updatedAt: '2024-01-03T00:00:00Z',
+    });
+    const expectedCursor = Buffer.from(
+      JSON.stringify({ createdAt: '2024-01-02T00:00:00Z', id: 'p1' }),
+    ).toString('base64');
+    expect(resultado.nextCursor).toBe(expectedCursor);
+  });
+});
+
 describe('listPublico y getFeatured: mapeo de campos de tarjeta', () => {
   it('listPublico mapea dormitorios, banos, areaConstruida y estrato cuando existen', async () => {
     const db = makeMockFirestore();

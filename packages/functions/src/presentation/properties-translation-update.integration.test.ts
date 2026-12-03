@@ -51,6 +51,7 @@ function makePropertiesRepository(
     create: vi.fn(),
     findByIdOrSlug: vi.fn().mockResolvedValue({ property: existingProperty }),
     listPublico: vi.fn(),
+    listAdmin: vi.fn(),
     getFeatured: vi.fn(),
     update: vi.fn().mockResolvedValue({
       property: { ...existingProperty, updatedAt: '2024-01-15T11:00:00.000Z' },

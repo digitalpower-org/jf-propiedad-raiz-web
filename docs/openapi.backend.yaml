@@ -497,6 +497,84 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '405':
           $ref: '#/components/responses/MethodNotAllowed'
+  /api/v1/admin/properties:
+    get:
+      tags: [properties]
+      operationId: listAdminProperties
+      summary: Listado de inmuebles para administración con filtros combinables
+      description: |
+        Endpoint administrativo (requiere sesión de admin). Devuelve inmuebles `ACTIVE` y
+        `HIDDEN` (nunca `DELETED`), ordenados por `createdAt` descendente con desempate por
+        `id` y paginados por cursor `{ createdAt, id }`. A diferencia del listado público,
+        los tres filtros (`status`, `operacion`, `destacada`) son opcionales y combinables;
+        al aplicarse como `in`, la consulta reutiliza el índice compuesto de la colección
+        sin exigir índices nuevos.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, hidden, all]
+            default: all
+          description: 'Estado visible: `active`, `hidden` o `all` (ambos). `DELETED` nunca se devuelve.'
+        - name: operacion
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Operacion'
+          description: 'Una o varias operaciones (parámetro repetido o separado por comas). Si se omite, se devuelven las tres.'
+        - name: destacada
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: 'Filtra por `destacada`; si se omite, se devuelven destacadas y no destacadas.'
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Cursor opaco `{ createdAt, id }` de la serie.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 12
+            minimum: 1
+            maximum: 50
+          description: 'Tamaño de página: 12 por defecto, máx. 50.'
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+        - $ref: '#/components/parameters/XUserEmail'
+      responses:
+        '200':
+          description: Página de inmuebles para administración.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AdminPropertyListData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
   /api/v1/media/presigned-url:
     post:
       tags: [media]
@@ -1627,6 +1705,55 @@ components:
           type: string
           nullable: true
           description: 'Cursor `{ createdAt, id }` de la siguiente página; `null` al final (AC1.10.2).'
+    EstadoVisiblePropiedad:
+      type: string
+      description: 'Estados visibles en administración (excluye `DELETED`, AC1.7.6/1.7.7).'
+      enum: [ACTIVE, HIDDEN]
+    AdminPropertyListItem:
+      type: object
+      description: 'Fila del listado administrativo: proyección ligera ordenada por `createdAt`.'
+      required: [id, codigo, slug, titulo, operacion, status, destacada, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        codigo:
+          type: string
+          description: 'Código secuencial `JF-XXXX` (D6, AC2.2.11).'
+        slug:
+          type: string
+        titulo:
+          type: object
+          required: [es]
+          properties:
+            es:
+              type: string
+            en:
+              type: string
+        operacion:
+          $ref: '#/components/schemas/Operacion'
+        status:
+          $ref: '#/components/schemas/EstadoVisiblePropiedad'
+        destacada:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AdminPropertyListData:
+      type: object
+      description: 'Página del listado administrativo: `{ items, nextCursor }`.'
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminPropertyListItem'
+        nextCursor:
+          type: string
+          nullable: true
+          description: 'Cursor `{ createdAt, id }` de la siguiente página; `null` al final.'
     PropertyDetail:
       type: object
       description: >-

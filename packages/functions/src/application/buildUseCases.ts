@@ -10,6 +10,7 @@ import { CrearPropertyUseCase } from './use-cases/properties/crear-property';
 import { EliminarPropertyUseCase } from './use-cases/properties/eliminar-property';
 import { ListarFeaturedPropertiesUseCase } from './use-cases/properties/listar-featured-properties';
 import { ListarPropertiesUseCase } from './use-cases/properties/listar-properties';
+import { ListarAdminPropertiesUseCase } from './use-cases/properties/listar-admin-properties';
 import { ObtenerPropertyUseCase } from './use-cases/properties/obtener-property';
 import { OcultarPropertyUseCase } from './use-cases/properties/ocultar-property';
 import { CrearConsignmentUseCase } from './use-cases/consignments/crear-consignment';
@@ -39,6 +40,7 @@ export interface UseCases {
   readonly activarProperty: ActivarPropertyUseCase;
   readonly ocultarProperty: OcultarPropertyUseCase;
   readonly listarProperties: ListarPropertiesUseCase;
+  readonly listarAdminProperties: ListarAdminPropertiesUseCase;
   readonly listarFeaturedProperties: ListarFeaturedPropertiesUseCase;
   readonly obtenerProperty: ObtenerPropertyUseCase;
   readonly listarServices: ListarServicesUseCase;
@@ -109,6 +111,7 @@ export function buildUseCases(
     activarProperty: new ActivarPropertyUseCase(ports.properties, revalidateContent, ports.logger),
     ocultarProperty: new OcultarPropertyUseCase(ports.properties, revalidateContent, ports.logger),
     listarProperties: new ListarPropertiesUseCase(ports.properties, ports.logger),
+    listarAdminProperties: new ListarAdminPropertiesUseCase(ports.properties, ports.logger),
     listarFeaturedProperties: new ListarFeaturedPropertiesUseCase(ports.properties, ports.logger),
     obtenerProperty: new ObtenerPropertyUseCase(ports.properties, ports.logger),
     listarServices: new ListarServicesUseCase(ports.services, ports.logger),

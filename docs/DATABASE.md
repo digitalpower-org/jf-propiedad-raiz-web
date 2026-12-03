@@ -271,6 +271,7 @@ Notas:
 
 - **Desempate por `__name__`:** cada índice termina en `__name__` porque el campo `id` no está almacenado en el documento; `__name__` es el id del documento y es el mismo valor que viaja como `id` en el cursor `{ createdAt, id }`. La paginación usa `startAfter` con ese cursor y no produce duplicados ni huecos, incluso con `createdAt` iguales (AC1.10.2).
 - **Igualdades base fijas** de los presets 1 a 8: `status = ACTIVE`, la `operacion` de la pestaña y `destacada` con un único valor (`true` o `false`, nunca ambos). Opcionales: `tipo`; `departamento` + `municipio` siempre juntos (D24); y el rango `precioMin`/`precioMax` sobre `precio` (D9, D28).
+- **Listado admin (`GET /api/v1/admin/properties`):** reutiliza el índice #1 sin tocar `firestore.indexes.json`. Las tres igualdades se envían siempre con `in` (`status ∈ {ACTIVE,HIDDEN}` por defecto, `operacion ∈ {VENTA,ALQUILER,PROYECTO_SOBRE_PLANOS}` por defecto, `destacada ∈ {true,false}` cuando se omite) y el orden es `createdAt DESC, __name__ DESC`; el DNF máximo es 2×3×2 = 12 (≤ 30). Nunca se consulta `DELETED`.
 - **Un preset es un índice:** el rango de precio no comparte índice con el mismo preset sin precio, y el preset sin precio necesita su propia fila sin la columna `precio` (AC1.10.4).
 - **Combinación fuera de la tabla:** 422 `VALIDATION_ERROR` en el backend (AC1.10.5) y bloqueo previo en el cliente; nunca `FAILED_PRECONDITION` ni 500.
 - **Consulta de la insignia «Nuevo» (US1.11):** se evalúa en el frontend con `isNewProperty(createdAt)`; no hay campo `nuevo` ni consulta en backend.

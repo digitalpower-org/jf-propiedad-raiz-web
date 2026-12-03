@@ -92,6 +92,7 @@ function makePropertiesRepository(
     create: vi.fn().mockResolvedValue({ property: validPropertyDto }),
     findByIdOrSlug: vi.fn(),
     listPublico: vi.fn(),
+    listAdmin: vi.fn(),
     getFeatured: vi.fn(),
     update: vi.fn(),
     activate: vi.fn(),

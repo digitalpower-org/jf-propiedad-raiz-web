@@ -166,6 +166,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/properties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listado de inmuebles para administración con filtros combinables
+         * @description Endpoint administrativo (requiere sesión de admin). Devuelve inmuebles `ACTIVE` y
+         *     `HIDDEN` (nunca `DELETED`), ordenados por `createdAt` descendente con desempate por
+         *     `id` y paginados por cursor `{ createdAt, id }`. A diferencia del listado público,
+         *     los tres filtros (`status`, `operacion`, `destacada`) son opcionales y combinables;
+         *     al aplicarse como `in`, la consulta reutiliza el índice compuesto de la colección
+         *     sin exigir índices nuevos.
+         */
+        get: operations["listAdminProperties"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/media/presigned-url": {
         parameters: {
             query?: never;
@@ -649,6 +674,35 @@ export interface components {
         PropertyListData: {
             items: components["schemas"]["PropertyCard"][];
             /** @description Cursor `{ createdAt, id }` de la siguiente página; `null` al final (AC1.10.2). */
+            nextCursor: string | null;
+        };
+        /**
+         * @description Estados visibles en administración (excluye `DELETED`, AC1.7.6/1.7.7).
+         * @enum {string}
+         */
+        EstadoVisiblePropiedad: "ACTIVE" | "HIDDEN";
+        /** @description Fila del listado administrativo: proyección ligera ordenada por `createdAt`. */
+        AdminPropertyListItem: {
+            id: string;
+            /** @description Código secuencial `JF-XXXX` (D6, AC2.2.11). */
+            codigo: string;
+            slug: string;
+            titulo: {
+                es: string;
+                en?: string;
+            };
+            operacion: components["schemas"]["Operacion"];
+            status: components["schemas"]["EstadoVisiblePropiedad"];
+            destacada: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description Página del listado administrativo: `{ items, nextCursor }`. */
+        AdminPropertyListData: {
+            items: components["schemas"]["AdminPropertyListItem"][];
+            /** @description Cursor `{ createdAt, id }` de la siguiente página; `null` al final. */
             nextCursor: string | null;
         };
         /** @description Ficha completa del inmueble devuelta por el detalle público y por las mutaciones de administración; DTO plano `PropertyDto` (US2.4, AC1.7.7, US4.1). */
@@ -1389,6 +1443,51 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             405: components["responses"]["MethodNotAllowed"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    listAdminProperties: {
+        parameters: {
+            query?: {
+                /** @description Estado visible: `active`, `hidden` o `all` (ambos). `DELETED` nunca se devuelve. */
+                status?: "active" | "hidden" | "all";
+                /** @description Una o varias operaciones (parámetro repetido o separado por comas). Si se omite, se devuelven las tres. */
+                operacion?: components["schemas"]["Operacion"][];
+                /** @description Filtra por `destacada`; si se omite, se devuelven destacadas y no destacadas. */
+                destacada?: boolean;
+                /** @description Cursor opaco `{ createdAt, id }` de la serie. */
+                cursor?: string;
+                /** @description Tamaño de página: 12 por defecto, máx. 50. */
+                limit?: number;
+            };
+            header: {
+                /** @description UID de la sesión del BFF, propagado al backend (AC1.3.2). El BFF siempre lo sobrescribe con su propia sesión (AC1.3.5). */
+                "X-User-Id": components["parameters"]["XUserId"];
+                /** @description Rol de la sesión; el backend autoriza las rutas de administrador con este valor (AC1.3.3, D27). Ausente en una ruta de escritura → 401 (AC0.2.4). */
+                "X-User-Role": components["parameters"]["XUserRole"];
+                /** @description Email de la sesión del BFF (AC1.3.2). Obligatorio en rutas de administración; el guard rechaza identidad parcial o inválida con 401. */
+                "X-User-Email": components["parameters"]["XUserEmail"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de inmuebles para administración. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["AdminPropertyListData"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            405: components["responses"]["MethodNotAllowed"];
+            422: components["responses"]["ValidationError"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
         };

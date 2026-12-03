@@ -13,6 +13,7 @@ const useCases = {
   activarProperty: { execute: vi.fn() },
   ocultarProperty: { execute: vi.fn() },
   listarProperties: { execute: vi.fn() },
+  listarAdminProperties: { execute: vi.fn() },
   obtenerProperty: { execute: vi.fn() },
   obtenerService: { execute: vi.fn() },
   obtenerAbout: { execute: vi.fn() },
@@ -45,6 +46,11 @@ const expectedGuards: Record<string, readonly string[]> = {
     'guard-internal',
     'require-user-identity',
     'rate-admin-write',
+  ],
+  [`get:${API_PATHS.adminProperties}`]: [
+    'guard-internal',
+    'require-user-identity',
+    'rate-admin-read',
   ],
   [`get:${API_PATHS.properties}`]: [
     'guard-internal',
@@ -121,7 +127,7 @@ describe('apiRouter', () => {
     expect(paths.length).toBeGreaterThan(0);
   });
 
-  it('registra el número y orden de guards por nombre en las 25 rutas', () => {
+  it('registra el número y orden de guards por nombre en las 26 rutas', () => {
     const router = apiRouter(useCases, deps);
 
     const actual: Record<string, string[]> = {};
@@ -140,7 +146,7 @@ describe('apiRouter', () => {
     for (const [key, expected] of Object.entries(expectedGuards)) {
       expect(actual[key], `ruta ${key}`).toEqual(expected);
     }
-    // Ninguna ruta de más ni de menos: exactamente las 25 esperadas.
+    // Ninguna ruta de más ni de menos: exactamente las 26 esperadas.
     expect(Object.keys(actual).sort()).toEqual(Object.keys(expectedGuards).sort());
   });
 });

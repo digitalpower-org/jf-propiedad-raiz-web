@@ -56,6 +56,41 @@ export interface ListadoPublicoResult {
   readonly nextCursor: string | undefined;
 }
 
+/** Estados visibles en el listado administrativo (nunca `DELETED`). */
+export type EstadoVisiblePropiedad = Extract<EstadoPropiedad, 'ACTIVE' | 'HIDDEN'>;
+
+/**
+ * Filtros del listado administrativo. Los tres arrays llegan ya resueltos y no vacíos
+ * y se aplican siempre como `in`, de modo que la consulta reutiliza el índice compuesto
+ * `status, operacion, destacada, createdAt, __name__` sin exigir índices nuevos.
+ */
+export interface FiltrosListadoAdmin {
+  readonly status: readonly EstadoVisiblePropiedad[];
+  readonly operacion: readonly Operacion[];
+  readonly destacada: readonly boolean[];
+  readonly cursor?: string;
+  readonly limit?: number;
+}
+
+/** Fila del listado administrativo. */
+export interface AdminPropertyListItemDto {
+  readonly id: string;
+  readonly codigo: string;
+  readonly slug: string;
+  readonly titulo: { readonly es: string; readonly en?: string };
+  readonly operacion: Operacion;
+  readonly status: EstadoVisiblePropiedad;
+  readonly destacada: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+/** Resultado paginado del listado administrativo. */
+export interface ListadoAdminResult {
+  readonly items: readonly AdminPropertyListItemDto[];
+  readonly nextCursor: string | undefined;
+}
+
 /** DTO de entrada para campos traducibles (solo es, en?, autoTranslate?). */
 export interface TranslatableInputDto {
   readonly es: string;
@@ -214,6 +249,7 @@ export interface PropertiesRepository {
     includeHidden?: boolean,
   ) => Promise<ObtenerPropertyResult | null>;
   readonly listPublico: (filtros: FiltrosListadoPublico) => Promise<ListadoPublicoResult>;
+  readonly listAdmin: (filtros: FiltrosListadoAdmin) => Promise<ListadoAdminResult>;
   readonly getFeatured: () => Promise<readonly PropertyCardDto[]>;
   readonly update: (
     idOrSlug: string,

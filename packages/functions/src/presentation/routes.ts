@@ -120,6 +120,16 @@ export function apiRouter(useCases: UseCases, deps: ApiDeps): Router {
     }),
     'rate-admin-write',
   );
+  const rateAdminRead = withName(
+    makeRateLimitGuard(useCases.rateLimiter, deps.logger, {
+      name: 'rate-admin-read',
+      keyFrom: identityKey('admin-read'),
+      limit: 120,
+      windowSeconds: 60,
+      message: 'Límite de solicitudes excedido',
+    }),
+    'rate-admin-read',
+  );
 
   const readGuard = (name: string, limit: number) => publicReadGuard(useCases, deps, name, limit);
   const rateMediaPresign = withName(
@@ -226,6 +236,12 @@ export function apiRouter(useCases: UseCases, deps: ApiDeps): Router {
       path: API_PATHS.hideProperty,
       guards: [guardInternal, requireUserIdentityGuard, rateAdminWrite],
       handler: handlers.hideProperty,
+    },
+    {
+      method: 'get',
+      path: API_PATHS.adminProperties,
+      guards: [guardInternal, requireUserIdentityGuard, rateAdminRead],
+      handler: handlers.listAdminProperties,
     },
     // Propiedades — lectura pública (sin sesión obligatoria; identidad opcional para incluir HIDDEN)
     {

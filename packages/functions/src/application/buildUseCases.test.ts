@@ -42,6 +42,7 @@ function makePorts(): ApplicationPorts {
       create: vi.fn(),
       findByIdOrSlug: vi.fn(),
       listPublico: vi.fn(),
+      listAdmin: vi.fn(),
       getFeatured: vi.fn(),
       update: vi.fn(),
       activate: vi.fn(),
