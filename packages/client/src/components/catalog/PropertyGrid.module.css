@@ -99,6 +99,10 @@
   margin: 0;
 }
 
+.errorRetry {
+  margin-top: var(--spacing-24);
+}
+
 /* Disparador de carga al final de la lista */
 .loadMore {
   display: flex;

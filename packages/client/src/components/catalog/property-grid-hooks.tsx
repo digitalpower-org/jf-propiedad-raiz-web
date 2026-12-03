@@ -115,11 +115,11 @@ export function renderReserva(): ReactElement {
 }
 
 /**
- * Función pura de render: estado de error (carga inicial).
+ * Función pura de render: estado de error (carga inicial), con «Reintentar».
  */
-export function renderError(t: Translator): ReactElement {
+export function renderError(t: Translator, onRetry: () => void): ReactElement {
   return (
-    <div className={styles.errorState}>
+    <div className={styles.errorState} role="alert">
       <svg
         className={styles.errorIcon}
         fill="none"
@@ -136,6 +136,13 @@ export function renderError(t: Translator): ReactElement {
       </svg>
       <h3 className={styles.errorTitle}>{t('loadError')}</h3>
       <p className={styles.errorMessage}>{t('loadErrorHint')}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className={`${styles.loadMoreButton} ${styles.loadMoreRetry} ${styles.errorRetry}`}
+      >
+        {t('retry')}
+      </button>
     </div>
   );
 }
