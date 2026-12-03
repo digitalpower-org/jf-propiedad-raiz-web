@@ -32,33 +32,37 @@ const svc = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-describe('fetchServiceBySlugServer', () => {
-  it('devuelve el servicio con su cuerpo y llama al listado con la llave interna', async () => {
-    fetchMock.mockResolvedValue(ok([svc()]));
+describe('fetchServiceBySlugServer (detalle, AC5.1.2/AC5.1.3)', () => {
+  const detalle = (over: Record<string, unknown> = {}) =>
+    reply(200, { success: true, data: svc({ fotos: [], ...over }) });
+
+  it('lee el endpoint de detalle con la llave interna y devuelve cuerpo y fotos', async () => {
+    fetchMock.mockResolvedValue(detalle());
 
     const result = await fetchServiceBySlugServer('asesoria-legal');
 
     expect(result?.cuerpo).toEqual({ es: 'Cuerpo es', en: 'Body en' });
     expect(result?.titulo.en).toBe('Legal Advisory');
+    expect(result?.fotos).toEqual([]);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('http://backend.test/api/v1/services');
+    expect(url).toBe('http://backend.test/api/v1/services/asesoria-legal');
     expect((init.headers as Record<string, string>)['X-Internal-Key']).toBe('key-test');
-    expect(init.cache).toBe('no-store');
   });
 
-  it('devuelve null si el slug no está en el listado', async () => {
-    fetchMock.mockResolvedValue(ok([svc()]));
+  it('codifica el slug en la URL', async () => {
+    fetchMock.mockResolvedValue(reply(404, { success: false }));
+    await fetchServiceBySlugServer('a/b c');
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('http://backend.test/api/v1/services/a%2Fb%20c');
+  });
+
+  it('devuelve null si el backend responde 404 (inexistente, HIDDEN o DELETED)', async () => {
+    fetchMock.mockResolvedValue(reply(404, { success: false }));
     expect(await fetchServiceBySlugServer('no-existe-xyz')).toBeNull();
   });
 
-  it('el slug se compara exacto, no por prefijo', async () => {
-    fetchMock.mockResolvedValue(ok([svc()]));
-    expect(await fetchServiceBySlugServer('asesoria')).toBeNull();
-  });
-
-  it('devuelve null para un servicio que no está ACTIVE aunque venga en el listado', async () => {
-    fetchMock.mockResolvedValue(ok([svc({ slug: 'oculto', status: 'HIDDEN' })]));
-    expect(await fetchServiceBySlugServer('oculto')).toBeNull();
+  it('devuelve null si el detalle no está ACTIVE (defensa en profundidad)', async () => {
+    fetchMock.mockResolvedValue(detalle({ status: 'HIDDEN' }));
+    expect(await fetchServiceBySlugServer('asesoria-legal')).toBeNull();
   });
 
   it('lanza (no devuelve null) si el backend falla', async () => {
