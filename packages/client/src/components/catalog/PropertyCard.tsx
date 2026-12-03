@@ -14,6 +14,7 @@ import {
 import React, { ReactElement } from 'react';
 import styles from './PropertyCard.module.css';
 import { HouseLineIcon, WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
+import { urlMedia } from '@/lib/media-url';
 
 interface PropertyCardProps {
   readonly property: PropertyCard;
@@ -48,7 +49,7 @@ export function PropertyCardComponent({ property, locale }: PropertyCardProps) {
       <div className={styles.imageContainer}>
         {portada ? (
           <Image
-            src={`/${portada}`}
+            src={urlMedia(portada)}
             alt={titulo}
             fill
             sizes={sizes}

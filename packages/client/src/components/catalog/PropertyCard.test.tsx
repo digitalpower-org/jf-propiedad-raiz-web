@@ -122,3 +122,21 @@ describe('características en la tarjeta', () => {
     expect(container.querySelector('[data-spec]')).not.toBeInTheDocument();
   });
 });
+
+describe('PropertyCard | URL pública de la portada', () => {
+  it('la portada sale del dominio de medios, en derivados/foto/', () => {
+    vi.stubEnv('NEXT_PUBLIC_MEDIA_BASE_URL', 'https://media.test');
+    const conPortada: PropertyCard = {
+      ...makeProperty(daysAgo(60)),
+      portada: [
+        { clave: 'abc-320.webp', ancho: 320 },
+        { clave: 'abc-640.webp', ancho: 640 },
+      ],
+    };
+    render(<PropertyCardComponent property={conPortada} locale="es" />);
+    expect(screen.getByTestId('next-image')).toHaveAttribute(
+      'src',
+      'https://media.test/derivados/foto/abc-640.webp',
+    );
+  });
+});

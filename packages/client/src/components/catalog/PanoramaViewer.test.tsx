@@ -41,7 +41,9 @@ describe('PanoramaViewer', () => {
     const images = screen.getAllByAltText(/Tour virtual 360° \d+/);
     expect(images).toHaveLength(2);
     images.forEach((img) => {
-      expect(img.getAttribute('src')).toMatch(/propiedades\/JF-0001\/panorama1-4096\.webp/);
+      expect(img.getAttribute('src')).toMatch(
+        /\/derivados\/panorama\/propiedades\/JF-0001\/panorama1-4096\.webp$/,
+      );
     });
   });
 

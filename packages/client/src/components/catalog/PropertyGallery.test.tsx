@@ -112,3 +112,19 @@ describe('PropertyGallery', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
+
+describe('PropertyGallery | URL pública de las fotos', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('las imágenes salen del dominio de medios, en derivados/foto/', () => {
+    vi.stubEnv('NEXT_PUBLIC_MEDIA_BASE_URL', 'https://media.test');
+    render(<PropertyGallery fotos={mockFotos} titulo="Casa" locale="es" />);
+    const fuentes = screen.getAllByRole('img').map((img) => img.getAttribute('src') ?? '');
+    expect(fuentes.length).toBeGreaterThan(0);
+    for (const src of fuentes) {
+      expect(src).toMatch(/^https:\/\/media\.test\/derivados\/foto\/propiedades\/JF-0001\/foto\d-/);
+    }
+  });
+});
