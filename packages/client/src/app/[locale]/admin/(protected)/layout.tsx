@@ -1,6 +1,11 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { verifySession } from '@/server/session/jwt';
+import { AdminShell } from '@/components/admin/AdminShell';
+
 export const dynamic = 'force-dynamic';
+
+/** Guardia de /admin/** (AC1.5.x): sin cookie __session válida, al login. */
 export default async function ProtectedLayout({
   children,
   params,
@@ -10,6 +15,12 @@ export default async function ProtectedLayout({
 }) {
   const { locale } = await params;
   const cookieStore = await cookies();
-  if (!cookieStore.get('__session')) redirect(`/${locale}/admin/login`);
-  return <>{children}</>;
+  const valor = cookieStore.get('__session')?.value;
+  const claims = valor ? verifySession(valor) : null;
+  if (!claims) redirect(`/${locale}/admin/login`);
+  return (
+    <AdminShell locale={locale} email={claims.email}>
+      {children}
+    </AdminShell>
+  );
 }

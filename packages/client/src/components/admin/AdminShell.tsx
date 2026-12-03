@@ -1,0 +1,113 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { AppShell, Badge, Burger, Group, NavLink, Text } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import {
+  BuildingsIcon,
+  HouseLineIcon,
+  UsersThreeIcon,
+  WrenchIcon,
+} from '@phosphor-icons/react/ssr';
+import { BrandLogo } from '@/components/BrandLogo';
+import { LogoutButton } from '@/app/[locale]/admin/(protected)/LogoutButton';
+import { SECCIONES_ADMIN, rutaAdmin, type SeccionAdmin } from './secciones';
+import styles from './AdminShell.module.css';
+
+const ICONOS: Record<SeccionAdmin['clave'], ReactNode> = {
+  inicio: <HouseLineIcon size={20} aria-hidden />,
+  inmuebles: <BuildingsIcon size={20} aria-hidden />,
+  servicios: <WrenchIcon size={20} aria-hidden />,
+  nosotros: <UsersThreeIcon size={20} aria-hidden />,
+};
+
+interface AdminShellProps {
+  readonly locale: string;
+  readonly email: string;
+  readonly children: ReactNode;
+}
+
+/** Marco del panel: cabecera con marca, usuario y salida; navegación lateral (móvil: Burger). */
+export function AdminShell({ locale, email, children }: AdminShellProps) {
+  const [abierto, { toggle, close }] = useDisclosure(false);
+  const pathname = usePathname();
+
+  return (
+    <AppShell
+      header={{ height: 64 }}
+      navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !abierto } }}
+      padding="md"
+      className={styles.shell}
+    >
+      <AppShell.Header className={styles.header}>
+        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
+          <Group gap="sm" wrap="nowrap">
+            <Burger
+              opened={abierto}
+              onClick={toggle}
+              hiddenFrom="sm"
+              size="sm"
+              aria-label="Abrir menú del panel"
+              aria-expanded={abierto}
+              aria-controls="admin-navegacion"
+            />
+            <Link href={`/${locale}/admin`} className={styles.marca}>
+              <BrandLogo className={styles.logo} />
+              <span className={styles.marcaTexto}>Administración</span>
+            </Link>
+          </Group>
+          <Group gap="md" wrap="nowrap">
+            <Text size="sm" c="dimmed" visibleFrom="sm" className={styles.email}>
+              {email}
+            </Text>
+            <LogoutButton />
+          </Group>
+        </Group>
+      </AppShell.Header>
+
+      <AppShell.Navbar p="sm" id="admin-navegacion">
+        <nav aria-label="Secciones del panel">
+          <Text size="xs" c="dimmed" hiddenFrom="sm" className={styles.emailMovil}>
+            {email}
+          </Text>
+          {SECCIONES_ADMIN.map((seccion) => {
+            const href = rutaAdmin(locale, seccion);
+            if (!seccion.disponible) {
+              return (
+                <NavLink
+                  key={seccion.clave}
+                  component="div"
+                  label={seccion.etiqueta}
+                  leftSection={ICONOS[seccion.clave]}
+                  rightSection={
+                    <Badge size="xs" variant="light" color="gray">
+                      Próximamente
+                    </Badge>
+                  }
+                  disabled
+                />
+              );
+            }
+            const activo = pathname === href;
+            return (
+              <NavLink
+                key={seccion.clave}
+                component={Link}
+                href={href}
+                label={seccion.etiqueta}
+                leftSection={ICONOS[seccion.clave]}
+                active={activo}
+                aria-current={activo ? 'page' : undefined}
+                onClick={close}
+              />
+            );
+          })}
+        </nav>
+      </AppShell.Navbar>
+
+      <AppShell.Main className={styles.main}>{children}</AppShell.Main>
+    </AppShell>
+  );
+}
