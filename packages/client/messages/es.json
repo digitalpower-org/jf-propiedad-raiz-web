@@ -57,6 +57,7 @@
     "amenities": "Amenidades",
     "pointsOfInterest": "Puntos de interés",
     "contactAgent": "Contactar agente",
+    "contactShort": "Contactar",
     "whatsappMessage": "Hola, me interesa la propiedad {codigo} - {titulo}. ¿Podrían darme más información?",
     "price": "Precio",
     "area": "Área",
