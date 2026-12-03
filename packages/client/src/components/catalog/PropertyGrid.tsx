@@ -53,6 +53,8 @@ export function PropertyGrid({
     hasNextPage: hasFeaturedNextPage,
     isLoading: isLoadingFeatured,
     isPlaceholderData: filtroPendiente,
+    isError: isFeaturedError,
+    refetch: refetchFeatured,
   } = usePropertiesQuery(featuredParams, httpClient);
 
   const featuredItems = React.useMemo(() => {
@@ -126,9 +128,20 @@ export function PropertyGrid({
     return mostrarEsqueleto ? renderSkeletons() : renderReserva();
   }
 
+  // Reintenta solo las consultas que fallaron (destacadas, la activa o ambas).
+  const reintentar = () => {
+    if (isFeaturedError) void refetchFeatured();
+    if (isError) void activa.refetch();
+  };
+
   // Initial load error (no data yet)
   if (isError && !data) {
-    return renderError(t);
+    return renderError(t, reintentar);
+  }
+
+  // Si fallaron las destacadas y no hay nada que mostrar, es un error, no «sin resultados».
+  if (visibleItems.length === 0 && isFeaturedError && !featuredData) {
+    return renderError(t, reintentar);
   }
 
   if (visibleItems.length === 0) {
