@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import {
   QueryClient,
   QueryClientProvider,
@@ -61,7 +62,7 @@ function mensajeAccionFallida(error: unknown, inmueble: InmuebleAdmin): string {
   return `No se pudo ${ocultar ? 'ocultar' : 'activar'} ${inmueble.codigo}. Intente de nuevo.`;
 }
 
-function ListaInmuebles() {
+function ListaInmuebles({ locale }: { readonly locale: string }) {
   const queryClient = useQueryClient();
   const lista = useQuery({ queryKey: CLAVE, queryFn: listarInmueblesAdmin });
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
@@ -78,9 +79,14 @@ function ListaInmuebles() {
 
   return (
     <div className={styles.contenido}>
-      <Title order={1} className={styles.titulo}>
-        Inmuebles
-      </Title>
+      <Group justify="space-between" align="center" mb="md" gap="sm">
+        <Title order={1} className={styles.titulo}>
+          Inmuebles
+        </Title>
+        <Button component={Link} href={`/${locale}/admin/propiedades/nueva`}>
+          Nuevo inmueble
+        </Button>
+      </Group>
 
       {lista.isPending && (
         <Group gap="sm" py="lg">
@@ -141,15 +147,25 @@ function ListaInmuebles() {
                     </Badge>
                   </Table.Td>
                   <Table.Td className={styles.acciones}>
-                    <Button
-                      size="xs"
-                      variant="default"
-                      loading={enCurso === inmueble.id}
-                      disabled={cambio.isPending && enCurso !== inmueble.id}
-                      onClick={() => cambio.mutate(inmueble)}
-                    >
-                      {activo ? 'Ocultar' : 'Activar'}
-                    </Button>
+                    <Group gap="xs" justify="flex-end" wrap="nowrap">
+                      <Button
+                        component={Link}
+                        href={`/${locale}/admin/propiedades/${inmueble.id}`}
+                        size="xs"
+                        variant="light"
+                      >
+                        Editar
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="default"
+                        loading={enCurso === inmueble.id}
+                        disabled={cambio.isPending && enCurso !== inmueble.id}
+                        onClick={() => cambio.mutate(inmueble)}
+                      >
+                        {activo ? 'Ocultar' : 'Activar'}
+                      </Button>
+                    </Group>
                   </Table.Td>
                 </Table.Tr>
               );
@@ -162,7 +178,7 @@ function ListaInmuebles() {
 }
 
 /** Listado de inmuebles del panel (AC4.1.1): código, título, operación, estado; ocultar/activar. */
-export function AdminPropiedades() {
+export function AdminPropiedades({ locale }: { readonly locale: string }) {
   // Sin reintentos automáticos: el error se muestra enseguida con «Reintentar».
   const [cliente] = useState(
     () =>
@@ -172,7 +188,7 @@ export function AdminPropiedades() {
   );
   return (
     <QueryClientProvider client={cliente}>
-      <ListaInmuebles />
+      <ListaInmuebles locale={locale} />
     </QueryClientProvider>
   );
 }

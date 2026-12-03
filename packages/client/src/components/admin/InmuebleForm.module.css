@@ -1,0 +1,33 @@
+.formulario {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+.titulo {
+  font-weight: var(--font-weight-regular);
+  color: var(--color-tinta);
+}
+
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+/* En móvil el botón ocupa todo el ancho. (No es sticky: un ancestro con overflow lo impide.) */
+.acciones {
+  padding: var(--spacing-12) 0;
+}
+
+.acciones button {
+  width: 100%;
+}
+
+@media (min-width: 48em) {
+  .acciones button {
+    width: auto;
+  }
+}

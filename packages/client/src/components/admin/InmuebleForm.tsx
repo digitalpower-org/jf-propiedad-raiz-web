@@ -1,0 +1,320 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useForm } from '@mantine/form';
+import {
+  Alert,
+  Badge,
+  Button,
+  Checkbox,
+  Fieldset,
+  Group,
+  List,
+  Select,
+  SimpleGrid,
+  Switch,
+  Text,
+  TextInput,
+  Textarea,
+  Title,
+} from '@mantine/core';
+import type { PropertyDetail } from '@jf/shared-types';
+import {
+  aCuerpo,
+  desdeInmueble,
+  faltantesParaPublicar,
+  formularioVacio,
+  validarFormulario,
+  type FormInmueble,
+} from '@/lib/admin-inmueble-form';
+import { actualizarInmueble, crearInmueble } from '@/lib/admin-propiedades';
+import { ApiError } from '@/lib/api-error';
+import { TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
+import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
+import styles from './InmuebleForm.module.css';
+
+const OPERACIONES = [
+  { value: 'VENTA', label: 'Venta' },
+  { value: 'ALQUILER', label: 'Alquiler' },
+  { value: 'PROYECTO_SOBRE_PLANOS', label: 'Proyecto sobre planos' },
+];
+const TIPOS = TIPOS_INMUEBLE_CATALOGO.map((t) => ({ value: t.value, label: t.label.es }));
+const AMENIDADES = [
+  { value: 'PISCINA', label: 'Piscina' },
+  { value: 'CANCHA', label: 'Cancha' },
+  { value: 'GIMNASIO', label: 'Gimnasio' },
+];
+
+const MENSAJE_CONFLICTO =
+  'Otra persona guardó cambios en este inmueble mientras usted editaba. Lo que escribió sigue aquí: ' +
+  'copie lo que necesite, recargue la página y vuelva a aplicarlo.';
+
+function mensajeDeError(error: unknown): string {
+  if (error instanceof ApiError && error.status === 409) return MENSAJE_CONFLICTO;
+  if (error instanceof ApiError && error.status === 422)
+    return 'El servidor rechazó algunos datos. Revise los campos e intente de nuevo.';
+  return 'No se pudo guardar. Revise su conexión e intente de nuevo.';
+}
+
+interface InmuebleFormProps {
+  readonly locale: string;
+  /** Sin inmueble se crea uno nuevo; con inmueble se edita. */
+  readonly inmueble?: PropertyDetail;
+}
+
+/** Editor de inmuebles del panel (AC4.1.2–AC4.1.8), solo en español (US4.1). */
+export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
+  const router = useRouter();
+  const editando = inmueble !== undefined;
+  // Versión que el backend conoce; se envía en cada PUT para detectar conflictos (AC4.1.8).
+  const [updatedAt, setUpdatedAt] = useState(inmueble?.updatedAt ?? '');
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [guardado, setGuardado] = useState(false);
+
+  const form = useForm<FormInmueble>({
+    mode: 'controlled',
+    initialValues: inmueble ? desdeInmueble(inmueble) : formularioVacio(),
+    validate: (valores) => validarFormulario(valores) as Record<string, string>,
+  });
+  const v = form.getValues();
+  const municipios = municipiosDe(v.departamento).map((m) => ({ value: m, label: m }));
+  const faltan = faltantesParaPublicar(v, inmueble?.fotos?.length ?? 0);
+
+  const guardar = form.onSubmit(async (valores) => {
+    setGuardando(true);
+    setError(null);
+    setGuardado(false);
+    try {
+      if (!editando) {
+        const creado = await crearInmueble(aCuerpo(valores, 'crear'));
+        router.push(`/${locale}/admin/propiedades/${creado.id}`);
+        return;
+      }
+      const actualizado = await actualizarInmueble(
+        inmueble.id,
+        aCuerpo(valores, 'editar'),
+        updatedAt,
+      );
+      setUpdatedAt(actualizado.updatedAt);
+      setGuardado(true);
+    } catch (e) {
+      setError(mensajeDeError(e));
+    } finally {
+      setGuardando(false);
+    }
+  });
+
+  const bilingue = (campo: 'titulo' | 'descripcion' | 'acabados', etiqueta: string) => {
+    const Campo = campo === 'titulo' ? TextInput : Textarea;
+    const extra = campo === 'titulo' ? {} : { autosize: true, minRows: 3 };
+    return (
+      <SimpleGrid cols={{ base: 1, sm: 2 }}>
+        <Campo
+          label={`${etiqueta} (español)`}
+          withAsterisk={campo === 'titulo'}
+          {...extra}
+          {...form.getInputProps(`${campo}.es`)}
+        />
+        <Campo
+          label={`${etiqueta} (inglés)`}
+          description="Opcional. Si lo deja vacío, el sitio en inglés muestra el español."
+          {...extra}
+          {...form.getInputProps(`${campo}.en`)}
+        />
+      </SimpleGrid>
+    );
+  };
+
+  return (
+    <form onSubmit={guardar} noValidate className={styles.formulario}>
+      <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
+        <div>
+          <Title order={1} className={styles.titulo}>
+            {editando ? 'Editar inmueble' : 'Nuevo inmueble'}
+          </Title>
+          {editando ? (
+            <Group gap="xs" mt={4}>
+              <Badge variant="outline">{inmueble.codigo}</Badge>
+              <Badge variant="light" color={inmueble.status === 'ACTIVE' ? 'myGreen' : 'gray'}>
+                {inmueble.status === 'ACTIVE' ? 'Activo' : 'Oculto'}
+              </Badge>
+            </Group>
+          ) : (
+            <Text c="dimmed" size="sm">
+              Se guarda oculto y recibe su código. Se publica cuando tenga todos los datos y fotos.
+            </Text>
+          )}
+        </div>
+      </Group>
+
+      {editando && faltan.length > 0 && (
+        <Alert color="yellow" variant="light" role="status" title="Falta para publicarlo">
+          <List size="sm">
+            {faltan.map((f) => (
+              <List.Item key={f}>{f}</List.Item>
+            ))}
+          </List>
+        </Alert>
+      )}
+
+      <Fieldset legend="Operación y tipo">
+        <SimpleGrid cols={{ base: 1, sm: 2 }}>
+          <Select
+            label="Operación"
+            withAsterisk
+            data={OPERACIONES}
+            {...form.getInputProps('operacion')}
+          />
+          <Select
+            label="Tipo de inmueble"
+            withAsterisk
+            data={TIPOS}
+            {...form.getInputProps('tipo')}
+          />
+        </SimpleGrid>
+        <Switch
+          mt="md"
+          label="Destacado en la portada"
+          {...form.getInputProps('destacada', { type: 'checkbox' })}
+        />
+      </Fieldset>
+
+      <Fieldset legend="Textos">
+        <div className={styles.pila}>
+          {bilingue('titulo', 'Título')}
+          {bilingue('descripcion', 'Descripción')}
+          {bilingue('acabados', 'Acabados')}
+        </div>
+      </Fieldset>
+
+      <Fieldset legend="Ubicación">
+        <SimpleGrid cols={{ base: 1, sm: 2 }}>
+          <Select
+            label="Departamento"
+            withAsterisk
+            data={[...DEPARTAMENTOS]}
+            {...form.getInputProps('departamento')}
+            onChange={(valor) => {
+              form.setFieldValue('departamento', valor ?? '');
+              form.setFieldValue('municipio', '');
+            }}
+          />
+          <Select
+            label="Municipio"
+            withAsterisk
+            data={municipios}
+            disabled={!v.departamento}
+            {...form.getInputProps('municipio')}
+          />
+        </SimpleGrid>
+      </Fieldset>
+
+      <Fieldset legend="Precio y costos">
+        <SimpleGrid cols={{ base: 1, sm: 3 }}>
+          <TextInput
+            label={v.operacion === 'ALQUILER' ? 'Precio mensual (COP)' : 'Precio (COP)'}
+            withAsterisk
+            inputMode="numeric"
+            {...form.getInputProps('precio')}
+          />
+          <TextInput
+            label="Administración mensual (COP)"
+            inputMode="numeric"
+            {...form.getInputProps('administracion')}
+          />
+          <TextInput
+            label="Predial anual (COP)"
+            inputMode="numeric"
+            {...form.getInputProps('predial')}
+          />
+        </SimpleGrid>
+      </Fieldset>
+
+      <Fieldset legend="Características">
+        <SimpleGrid cols={{ base: 2, sm: 4 }}>
+          <TextInput label="Estrato" inputMode="numeric" {...form.getInputProps('estrato')} />
+          <TextInput
+            label="Antigüedad"
+            placeholder="p. ej. 5 años"
+            {...form.getInputProps('antiguedad')}
+          />
+          <TextInput
+            label="Área construida (m²)"
+            inputMode="decimal"
+            {...form.getInputProps('areaConstruida')}
+          />
+          <TextInput
+            label="Área del lote (m²)"
+            inputMode="decimal"
+            {...form.getInputProps('areaLote')}
+          />
+          <TextInput
+            label="Habitaciones"
+            inputMode="numeric"
+            {...form.getInputProps('dormitorios')}
+          />
+          <TextInput label="Baños" inputMode="numeric" {...form.getInputProps('banos')} />
+          <TextInput
+            label="Parqueaderos"
+            inputMode="numeric"
+            {...form.getInputProps('parqueaderos')}
+          />
+          <TextInput
+            label="Cuartos útiles"
+            inputMode="numeric"
+            {...form.getInputProps('deposito')}
+          />
+        </SimpleGrid>
+        <Checkbox.Group mt="md" label="Amenidades" {...form.getInputProps('amenidades')}>
+          <Group mt="xs">
+            {AMENIDADES.map((a) => (
+              <Checkbox key={a.value} value={a.value} label={a.label} />
+            ))}
+          </Group>
+        </Checkbox.Group>
+      </Fieldset>
+
+      {v.operacion === 'PROYECTO_SOBRE_PLANOS' && (
+        <Fieldset legend="Proyecto sobre planos">
+          <div className={styles.pila}>
+            <SimpleGrid cols={{ base: 1, sm: 2 }}>
+              <TextInput label="Etapa (español)" {...form.getInputProps('proyecto.etapa.es')} />
+              <TextInput label="Etapa (inglés)" {...form.getInputProps('proyecto.etapa.en')} />
+            </SimpleGrid>
+            <SimpleGrid cols={{ base: 1, sm: 2 }}>
+              <TextInput
+                label="Entrega estimada"
+                placeholder="AAAA-MM"
+                {...form.getInputProps('proyecto.fechaEntregaEstimada')}
+              />
+              <TextInput
+                label="Unidades disponibles"
+                inputMode="numeric"
+                {...form.getInputProps('proyecto.unidadesDisponibles')}
+              />
+            </SimpleGrid>
+          </div>
+        </Fieldset>
+      )}
+
+      {error && (
+        <Alert color="red" variant="light" role="alert">
+          {error}
+        </Alert>
+      )}
+      {guardado && (
+        <Alert color="myGreen" variant="light">
+          Cambios guardados.
+        </Alert>
+      )}
+
+      <div className={styles.acciones}>
+        <Button type="submit" loading={guardando} size="md">
+          Guardar
+        </Button>
+      </div>
+    </form>
+  );
+}

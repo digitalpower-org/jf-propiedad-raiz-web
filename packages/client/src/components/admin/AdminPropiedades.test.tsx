@@ -59,7 +59,7 @@ afterEach(cleanup);
 function renderLista() {
   return render(
     <MantineProvider>
-      <AdminPropiedades />
+      <AdminPropiedades locale="es" />
     </MantineProvider>,
   );
 }
@@ -188,5 +188,32 @@ describe('AdminPropiedades (AC4.1.1)', () => {
     renderLista();
     expect(await screen.findByText('Aún no hay inmuebles.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).toBeNull();
+  });
+});
+
+describe('AdminPropiedades | abrir el editor (AC4.1.1)', () => {
+  it('tiene «Nuevo inmueble» y un enlace «Editar» por fila', async () => {
+    listarInmueblesAdmin.mockResolvedValue([ACTIVO, OCULTO]);
+    renderLista();
+    await screen.findByText('JF-0001');
+    expect(screen.getByRole('link', { name: /Nuevo inmueble/ })).toHaveAttribute(
+      'href',
+      '/es/admin/propiedades/nueva',
+    );
+    expect(within(fila('JF-0001')).getByRole('link', { name: /Editar/ })).toHaveAttribute(
+      'href',
+      '/es/admin/propiedades/p1',
+    );
+    expect(within(fila('JF-0002')).getByRole('link', { name: /Editar/ })).toHaveAttribute(
+      'href',
+      '/es/admin/propiedades/p2',
+    );
+  });
+
+  it('con la lista vacía también ofrece «Nuevo inmueble»', async () => {
+    listarInmueblesAdmin.mockResolvedValue([]);
+    renderLista();
+    await screen.findByText('Aún no hay inmuebles.');
+    expect(screen.getByRole('link', { name: /Nuevo inmueble/ })).toBeInTheDocument();
   });
 });
