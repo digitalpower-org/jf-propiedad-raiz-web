@@ -90,7 +90,9 @@ export function AdminShell({ locale, email, children }: AdminShellProps) {
                 />
               );
             }
-            const activo = pathname === href;
+            // Inicio solo en su ruta exacta; las demás también en sus subrutas.
+            const activo =
+              pathname === href || (seccion.clave !== 'inicio' && pathname.startsWith(`${href}/`));
             return (
               <NavLink
                 key={seccion.clave}
