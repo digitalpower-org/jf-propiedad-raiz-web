@@ -87,27 +87,28 @@ export default async function Sitemap(): Promise<MetadataRoute.Sitemap> {
     if (servicesRes.ok) {
       const servicesData = await servicesRes.json();
       if (servicesData.success && Array.isArray(servicesData.data?.items)) {
-        for (const service of servicesData.data.items) {
-          for (const locale of locales) {
-            const alternateEs = `${baseUrl}${getRoute('serviceDetail', 'es', { slug: service.slug })}`;
-            const alternateEn = `${baseUrl}${getRoute('serviceDetail', 'en', { slug: service.slug })}`;
-            const canonicalUrl = locale === 'es' ? alternateEs : alternateEn;
+        const servicios = servicesData.data.items as { slug: string }[];
+        // AC0.4.5: el listado no trae `cuerpo`; el inglés se decide con el detalle de cada uno.
+        const traducidos = await Promise.all(servicios.map((s) => servicioEnIngles(s.slug)));
+        servicios.forEach((service, i) => {
+          const hasEnglish = traducidos[i];
+          const alternateEs = `${baseUrl}${getRoute('serviceDetail', 'es', { slug: service.slug })}`;
+          const alternateEn = `${baseUrl}${getRoute('serviceDetail', 'en', { slug: service.slug })}`;
+          const languages = hasEnglish
+            ? { 'es-CO': alternateEs, en: alternateEn, 'x-default': alternateEs }
+            : { 'es-CO': alternateEs, 'x-default': alternateEs };
 
+          for (const locale of locales) {
+            if (locale === 'en' && !hasEnglish) continue;
             urls.push({
-              url: canonicalUrl,
+              url: locale === 'es' ? alternateEs : alternateEn,
               lastModified: new Date(),
               changeFrequency: 'weekly',
               priority: 0.8,
-              alternates: {
-                languages: {
-                  'es-CO': alternateEs,
-                  en: alternateEn,
-                  'x-default': alternateEs,
-                },
-              },
+              alternates: { languages },
             });
           }
-        }
+        });
       }
     }
   } catch {
@@ -145,4 +146,28 @@ export default async function Sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   return urls;
+}
+
+const conTexto = (valor: unknown): boolean => typeof valor === 'string' && valor.trim() !== '';
+
+/**
+ * AC0.4.5: un servicio tiene página en inglés indexable solo si `titulo`, `resumen` y `cuerpo`
+ * existen en inglés. Si no se puede leer el detalle, se trata como sin traducir (solo español).
+ */
+async function servicioEnIngles(slug: string): Promise<boolean> {
+  try {
+    const res = await fetch(backendUrl(`/api/v1/services/${encodeURIComponent(slug)}`), {
+      headers: { 'X-Internal-Key': env.BFF_INTERNAL_KEY, Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`El backend respondió ${res.status}`);
+    const body = (await res.json()) as {
+      data?: { titulo?: { en?: unknown }; resumen?: { en?: unknown }; cuerpo?: { en?: unknown } };
+    };
+    const d = body.data;
+    return conTexto(d?.titulo?.en) && conTexto(d?.resumen?.en) && conTexto(d?.cuerpo?.en);
+  } catch (error) {
+    console.error(`Sitemap: no se pudo leer el servicio ${slug}`, error);
+    return false;
+  }
 }
