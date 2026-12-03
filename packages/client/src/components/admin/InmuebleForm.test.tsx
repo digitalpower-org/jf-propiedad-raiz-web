@@ -188,3 +188,23 @@ describe('InmuebleForm | editar (AC4.1.6, AC4.1.8)', () => {
     expect(campo('Título (español)')).toHaveValue('Título nuevo sin guardar');
   });
 });
+
+describe('InmuebleForm | fotos y publicación (US4.2, AC4.1.6)', () => {
+  it('tiene la sección de fotos', () => {
+    renderForm({ inmueble: EXISTENTE });
+    expect(screen.getByRole('group', { name: 'Fotos' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Elegir fotos/ })).toBeInTheDocument();
+  });
+
+  it('si al guardar el backend lo publica, lo muestra como activo y lo avisa', async () => {
+    actualizarInmueble.mockResolvedValue({
+      ...EXISTENTE,
+      status: 'ACTIVE',
+      updatedAt: '2026-12-03T10:00:00.000Z',
+    });
+    renderForm({ inmueble: EXISTENTE });
+    guardar();
+    expect(await screen.findByText(/Publicado: ya aparece en el sitio/)).toBeInTheDocument();
+    expect(screen.getByText('Activo')).toBeInTheDocument();
+  });
+});

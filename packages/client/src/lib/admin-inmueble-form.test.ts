@@ -209,3 +209,20 @@ describe('faltantesParaPublicar (AC1.7.3, AC4.1.6)', () => {
     ]);
   });
 });
+
+describe('fotos en el cuerpo (US4.2)', () => {
+  const unaFoto = { derivados: [{ clave: 'x-320.webp', ancho: 320, alto: 240 }] };
+
+  it('al crear envía las fotos solo si hay alguna', () => {
+    expect(aCuerpo(minimo(), 'crear')).not.toHaveProperty('fotos');
+    expect(aCuerpo(minimo({ fotos: [unaFoto] }), 'crear')).toMatchObject({ fotos: [unaFoto] });
+  });
+
+  it('al editar siempre envía la lista (vacía permite quitar todas)', () => {
+    expect(aCuerpo(minimo(), 'editar')).toMatchObject({ fotos: [] });
+  });
+
+  it('desdeInmueble trae las fotos del detalle', () => {
+    expect(desdeInmueble(detalle({ fotos: [unaFoto] })).fotos).toEqual([unaFoto]);
+  });
+});

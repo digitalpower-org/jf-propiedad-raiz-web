@@ -3,7 +3,7 @@
  * validación en español, conversión al cuerpo de POST/PUT /api/v1/properties y lista de lo
  * que falta para publicar. Sin React, para probarla aparte.
  */
-import type { Amenidad, Operacion, PropertyDetail, TipoInmueble } from '@jf/shared-types';
+import type { Amenidad, Foto, Operacion, PropertyDetail, TipoInmueble } from '@jf/shared-types';
 import { DEPARTAMENTOS, municipiosDe } from './consignment/locations';
 
 export interface TextoBilingue {
@@ -33,6 +33,8 @@ export interface FormInmueble {
   parqueaderos: string;
   deposito: string;
   amenidades: Amenidad[];
+  /** Orden = posición; la primera es la portada (US4.2). */
+  fotos: Foto[];
   proyecto: { etapa: TextoBilingue; fechaEntregaEstimada: string; unidadesDisponibles: string };
 }
 
@@ -62,6 +64,7 @@ export function formularioVacio(): FormInmueble {
     parqueaderos: '',
     deposito: '',
     amenidades: [],
+    fotos: [],
     proyecto: { etapa: vacio(), fechaEntregaEstimada: '', unidadesDisponibles: '' },
   };
 }
@@ -95,6 +98,7 @@ export function desdeInmueble(p: PropertyDetail): FormInmueble {
     parqueaderos: texto(p.parqueaderos),
     deposito: texto(p.deposito),
     amenidades: [...(p.amenidades ?? [])],
+    fotos: [...(p.fotos ?? [])],
     proyecto: {
       etapa: bilingue(p.proyecto?.etapa),
       fechaEntregaEstimada: p.proyecto?.fechaEntregaEstimada ?? '',
@@ -210,6 +214,8 @@ export function aCuerpo(f: FormInmueble, modo: Modo): Record<string, unknown> {
     if (valor !== undefined && valor !== null && valor !== '') cuerpo[clave] = valor;
   };
 
+  // Al editar siempre se envía la lista (vacía permite quitar todas); al crear, solo si hay fotos.
+  if (modo === 'editar' || f.fotos.length > 0) cuerpo.fotos = [...f.fotos];
   poner('descripcion', traducible(f.descripcion, modo, true));
   poner('acabados', traducible(f.acabados, modo, true));
   for (const campo of DINERO) {
