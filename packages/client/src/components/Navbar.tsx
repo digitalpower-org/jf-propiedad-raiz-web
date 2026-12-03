@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { getRoute, type RouteKey } from '@/i18n/routes';
 import { useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/config';
@@ -8,6 +9,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getWhatsAppNumber, BRAND_NAME, buildWhatsAppUrl } from '@/lib/whatsapp';
 import { MobileMenu } from '@/components/MobileMenu';
+import { esEnlaceActivo } from '@/lib/enlace-activo';
 
 import styles from './Navbar.module.css';
 import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
@@ -25,6 +27,7 @@ export default function Navbar({ locale }: NavbarProps) {
   const t = useTranslations('navbar');
   const whatsappNumber = getWhatsAppNumber();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   const handleWhatsAppClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!whatsappNumber) return;
@@ -67,15 +70,13 @@ export default function Navbar({ locale }: NavbarProps) {
           <div className={styles.navbarLinks}>
             {links.map((link) => {
               const href = getRoute(link.key, locale as 'es' | 'en');
-              const isHome = link.key === 'home';
+              const activo = esEnlaceActivo(pathname, href);
               return (
                 <a
                   key={link.key}
                   href={href}
-                  className={`
-                    ${styles.navbarLink}
-                    ${isHome ? styles.navbarLinkActive : ''}
-                  `}
+                  aria-current={activo ? 'page' : undefined}
+                  className={`${styles.navbarLink} ${activo ? styles.navbarLinkActive : ''}`}
                 >
                   {link.label.es === link.label.en
                     ? link.label.es

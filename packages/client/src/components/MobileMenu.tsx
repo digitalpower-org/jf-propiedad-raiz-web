@@ -7,6 +7,8 @@ import { getRoute } from '@/i18n/routes';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getWhatsAppNumber, BRAND_NAME, buildWhatsAppUrl } from '@/lib/whatsapp';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { esEnlaceActivo } from '@/lib/enlace-activo';
 
 import styles from './MobileMenu.module.css';
 import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
@@ -33,6 +35,7 @@ const links: {
 
 export function MobileMenu({ isOpen, onClose, locale }: MobileMenuProps) {
   const t = useTranslations('navbar');
+  const pathname = usePathname();
   const whatsappNumber = getWhatsAppNumber();
   const menuRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<HTMLElement | null>(null);
@@ -140,12 +143,13 @@ export function MobileMenu({ isOpen, onClose, locale }: MobileMenuProps) {
           <ul className={styles.drawerLinks}>
             {links.map((link) => {
               const href = getRoute(link.key, locale);
-              const isHome = link.key === 'home';
+              const activo = esEnlaceActivo(pathname, href);
               return (
                 <li key={link.key} className={styles.drawerLinkItem}>
                   <Link
                     href={href}
-                    className={`${styles.drawerLink} ${isHome ? styles.drawerLinkActive : ''}`}
+                    aria-current={activo ? 'page' : undefined}
+                    className={`${styles.drawerLink} ${activo ? styles.drawerLinkActive : ''}`}
                     onClick={onClose}
                   >
                     {link.label.es === link.label.en
