@@ -59,14 +59,24 @@ describe('AdminShell', () => {
     expect(inicio).toHaveAttribute('aria-current', 'page');
   });
 
+  it('Inmuebles enlaza a /admin/propiedades y se marca dentro de esa sección', () => {
+    pathname.value = '/es/admin/propiedades';
+    renderShell();
+    const nav = screen.getByRole('navigation', { name: 'Secciones del panel' });
+    const inmuebles = within(nav).getByRole('link', { name: /Inmuebles/ });
+    expect(inmuebles).toHaveAttribute('href', '/es/admin/propiedades');
+    expect(inmuebles).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: /Inicio/ })).not.toHaveAttribute('aria-current');
+  });
+
   it('las secciones que aún no existen no son enlaces y dicen «Próximamente»', () => {
     renderShell();
     const nav = screen.getByRole('navigation', { name: 'Secciones del panel' });
-    for (const seccion of ['Inmuebles', 'Servicios', 'Nosotros']) {
+    for (const seccion of ['Servicios', 'Nosotros']) {
       expect(within(nav).queryByRole('link', { name: new RegExp(seccion) })).toBeNull();
       expect(within(nav).getByText(seccion)).toBeInTheDocument();
     }
-    expect(within(nav).getAllByText('Próximamente')).toHaveLength(3);
+    expect(within(nav).getAllByText('Próximamente')).toHaveLength(2);
   });
 
   it('tiene un botón de menú para móvil que abre y cierra la navegación', () => {
@@ -89,7 +99,7 @@ describe('AdminHome', () => {
   it('titula «Panel de Administración» sin datos técnicos de la sesión', () => {
     const { container } = render(
       <MantineProvider>
-        <AdminHome />
+        <AdminHome locale="es" />
       </MantineProvider>,
     );
     expect(
@@ -98,16 +108,19 @@ describe('AdminHome', () => {
     expect(container.textContent).not.toMatch(/UID|Ruta protegida|__session/);
   });
 
-  it('muestra una tarjeta por sección, deshabilitada con «Próximamente»', () => {
+  it('muestra una tarjeta por sección; solo Inmuebles enlaza, el resto «Próximamente»', () => {
     render(
       <MantineProvider>
-        <AdminHome />
+        <AdminHome locale="es" />
       </MantineProvider>,
     );
     for (const seccion of ['Inmuebles', 'Servicios', 'Nosotros']) {
       expect(screen.getByRole('heading', { level: 2, name: seccion })).toBeInTheDocument();
     }
-    expect(screen.getAllByText('Próximamente')).toHaveLength(3);
-    expect(screen.queryAllByRole('link')).toHaveLength(0);
+    expect(screen.getAllByText('Próximamente')).toHaveLength(2);
+    const enlaces = screen.getAllByRole('link');
+    expect(enlaces).toHaveLength(1);
+    expect(enlaces[0]).toHaveAttribute('href', '/es/admin/propiedades');
+    expect(enlaces[0]).toHaveTextContent('Inmuebles');
   });
 });

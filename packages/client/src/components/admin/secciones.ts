@@ -23,7 +23,7 @@ export const SECCIONES_ADMIN: readonly SeccionAdmin[] = [
     clave: 'inmuebles',
     etiqueta: 'Inmuebles',
     ruta: '/propiedades',
-    disponible: false,
+    disponible: true,
     descripcion: 'Ver, ocultar y activar los inmuebles publicados.',
   },
   {
