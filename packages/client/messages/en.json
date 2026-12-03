@@ -417,6 +417,8 @@
     "emptyTitle": "No services available yet",
     "emptyHint": "Please check back later.",
     "unavailableTitle": "We couldn't load the services",
-    "unavailableHint": "Please try again in a few minutes."
+    "unavailableHint": "Please try again in a few minutes.",
+    "quoteWhatsapp": "Get a quote on WhatsApp",
+    "quoteMessage": "Hello, I'd like a quote for the {titulo} service."
   }
 }

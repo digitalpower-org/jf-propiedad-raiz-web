@@ -417,6 +417,8 @@
     "emptyTitle": "Aún no hay servicios disponibles",
     "emptyHint": "Vuelve más tarde.",
     "unavailableTitle": "No pudimos cargar los servicios",
-    "unavailableHint": "Inténtalo de nuevo en unos minutos."
+    "unavailableHint": "Inténtalo de nuevo en unos minutos.",
+    "quoteWhatsapp": "Cotizar por WhatsApp",
+    "quoteMessage": "Hola, quiero cotizar el servicio {titulo}."
   }
 }

@@ -99,3 +99,14 @@ describe('buildPageMetadata | indexación y Open Graph', () => {
     });
   });
 });
+
+describe('buildPageMetadata | rutas con parámetros (detalle de servicio)', () => {
+  it('canonical y hreflang del detalle usan el slug', () => {
+    const base = getBaseUrl();
+    const m = construir('en', { routeKey: 'serviceDetail', params: { slug: 'asesoria-legal' } });
+    const es = `${base}${getRoute('serviceDetail', 'es', { slug: 'asesoria-legal' })}`;
+    const en = `${base}${getRoute('serviceDetail', 'en', { slug: 'asesoria-legal' })}`;
+    expect(m.alternates?.canonical).toBe(en);
+    expect(m.alternates?.languages).toEqual({ 'es-CO': es, en, 'x-default': es });
+  });
+});

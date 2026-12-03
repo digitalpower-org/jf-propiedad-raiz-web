@@ -1,11 +1,11 @@
 /**
- * Servicios públicos con su contenido completo (listado y detalle).
- * El backend no tiene detalle público por slug: el listado `/api/v1/services`
- * ya trae `cuerpo` y solo devuelve los ACTIVE, así que el detalle se busca ahí.
+ * Servicios públicos: el listado `/api/v1/services` devuelve tarjetas ligeras de los ACTIVE
+ * (titulo, resumen, orden, portada; sin `cuerpo`), y el detalle `/api/v1/services/{slug}`
+ * devuelve el servicio completo con `cuerpo` y `fotos` (404 si no existe, está HIDDEN o DELETED).
  */
 
 import 'server-only';
-import type { Translatable } from '@jf/shared-types';
+import type { Foto, Translatable } from '@jf/shared-types';
 import { backendUrl } from '@/server/backend-url';
 import { env } from '@/server/config/server-config';
 
@@ -15,6 +15,7 @@ export interface ServiceDetail {
   readonly titulo: Translatable;
   readonly resumen?: Translatable | undefined;
   readonly cuerpo?: Translatable | undefined;
+  readonly fotos?: readonly Foto[] | undefined;
 }
 
 interface RawService {
@@ -24,6 +25,7 @@ interface RawService {
   titulo?: Translatable | undefined;
   resumen?: Translatable | undefined;
   cuerpo?: Translatable | undefined;
+  fotos?: readonly Foto[] | undefined;
 }
 
 interface ShowableService extends RawService {
@@ -69,7 +71,21 @@ export async function fetchActiveServicesServer(): Promise<ServiceDetail[]> {
     .map(({ slug, orden, titulo, resumen, cuerpo }) => ({ slug, orden, titulo, resumen, cuerpo }));
 }
 
+/** Detalle completo de un servicio ACTIVE (AC5.1.2); `null` si no existe o no es público (AC5.1.3). */
 export async function fetchServiceBySlugServer(slug: string): Promise<ServiceDetail | null> {
-  const services = await fetchActiveServicesServer();
-  return services.find((service) => service.slug === slug) ?? null;
+  const res = await fetch(backendUrl(`/api/v1/services/${encodeURIComponent(slug)}`), {
+    headers: { 'X-Internal-Key': env.BFF_INTERNAL_KEY, Accept: 'application/json' },
+    cache: 'no-store',
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(`El backend respondió ${res.status} al pedir el servicio ${slug}.`);
+  }
+
+  const body = (await res.json()) as { success?: boolean; data?: RawService };
+  const servicio = body.data;
+  if (!body.success || !servicio || !isShowable(servicio)) return null;
+
+  const { orden, titulo, resumen, cuerpo, fotos } = servicio;
+  return { slug: servicio.slug, orden, titulo, resumen, cuerpo, fotos: fotos ?? [] };
 }
