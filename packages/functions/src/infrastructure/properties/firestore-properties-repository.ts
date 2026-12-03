@@ -4,9 +4,13 @@ import { z } from 'zod';
 import type { PropertiesRepository } from '../../application/ports/properties-repository';
 import type {
   ActivarPropertyResult,
+  AdminPropertyListItemDto,
   CrearPropertyResult,
   EliminarPropertyResult,
+  EstadoVisiblePropiedad,
+  FiltrosListadoAdmin,
   FiltrosListadoPublico,
+  ListadoAdminResult,
   ListadoPublicoResult,
   ObtenerPropertyResult,
   OcultarPropertyResult,
@@ -462,6 +466,65 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
     return { items, nextCursor };
   }
 
+  async function listAdmin(filtros: FiltrosListadoAdmin): Promise<ListadoAdminResult> {
+    // Los tres filtros van siempre como `in` para reutilizar el índice compuesto
+    // status+operacion+destacada+createdAt sin exigir índices nuevos.
+    const limite = filtros.limit ?? 12;
+
+    let consulta = propiedades
+      .where('status', 'in', filtros.status)
+      .where('operacion', 'in', filtros.operacion)
+      .where('destacada', 'in', filtros.destacada)
+      .orderBy('createdAt', 'desc')
+      .orderBy('__name__', 'desc')
+      .limit(limite + 1);
+
+    if (filtros.cursor) {
+      const cursorData: { createdAt: unknown; id: string } = JSON.parse(
+        Buffer.from(filtros.cursor, 'base64').toString('utf-8'),
+      );
+      const cursorSnap = await db.doc(`properties/${cursorData.id}`).get();
+      if (!cursorSnap.exists) {
+        return { items: [], nextCursor: undefined };
+      }
+      consulta = consulta.startAfter(cursorSnap);
+    }
+
+    const snap = await consulta.get();
+    const docs = snap.docs.slice(0, limite);
+
+    const items: AdminPropertyListItemDto[] = docs.map((docSnap) => {
+      const data = docSnap.data() as Record<string, unknown>;
+      return {
+        id: docSnap.id,
+        codigo: String(data.codigo ?? ''),
+        slug: String(data.slug ?? ''),
+        titulo: {
+          es: String((data.titulo as { es?: string })?.es ?? ''),
+          en: (data.titulo as { en?: string })?.en,
+        },
+        operacion: data.operacion as import('@jf/shared-types').Operacion,
+        status: data.status as EstadoVisiblePropiedad,
+        destacada: !!data.destacada,
+        createdAt: data.createdAt ? toISO(data.createdAt) : '',
+        updatedAt: data.updatedAt ? toISO(data.updatedAt) : '',
+      };
+    });
+
+    let nextCursor: string | undefined;
+    if (snap.docs.length > limite) {
+      const ultimo = docs[docs.length - 1];
+      const ultimoData = ultimo.data() as Record<string, unknown>;
+      const cursorObj = {
+        createdAt: ultimoData.createdAt ? toISO(ultimoData.createdAt) : '',
+        id: ultimo.id,
+      };
+      nextCursor = Buffer.from(JSON.stringify(cursorObj)).toString('base64');
+    }
+
+    return { items, nextCursor };
+  }
+
   async function getFeatured(): Promise<readonly PropertyCardDto[]> {
     const snap = await propiedades
       .where('status', '==', 'ACTIVE')
@@ -698,6 +761,7 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
     create: crear,
     findByIdOrSlug,
     listPublico,
+    listAdmin,
     getFeatured,
     update,
     activate,

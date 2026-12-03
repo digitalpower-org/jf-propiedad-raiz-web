@@ -12,6 +12,7 @@ const useCases = {
   activarProperty: { execute: vi.fn() },
   ocultarProperty: { execute: vi.fn() },
   listarProperties: { execute: vi.fn() },
+  listarAdminProperties: { execute: vi.fn() },
   obtenerProperty: { execute: vi.fn() },
   listarServices: { execute: vi.fn() },
   crearService: { execute: vi.fn() },
@@ -38,6 +39,7 @@ describe('buildHandlers', () => {
     expect(handlers.activateProperty).toBeInstanceOf(Function);
     expect(handlers.hideProperty).toBeInstanceOf(Function);
     expect(handlers.listProperties).toBeInstanceOf(Function);
+    expect(handlers.listAdminProperties).toBeInstanceOf(Function);
     expect(handlers.obtenerProperty).toBeInstanceOf(Function);
     expect(handlers.listServices).toBeInstanceOf(Function);
     expect(handlers.createService).toBeInstanceOf(Function);
@@ -63,6 +65,7 @@ describe('buildHandlers', () => {
       handlers.activateProperty,
       handlers.hideProperty,
       handlers.listProperties,
+      handlers.listAdminProperties,
       handlers.obtenerProperty,
       handlers.listServices,
       handlers.createService,

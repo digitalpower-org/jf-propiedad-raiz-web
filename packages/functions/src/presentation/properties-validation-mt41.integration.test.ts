@@ -53,6 +53,7 @@ function makePropertiesRepository(
     create: vi.fn().mockResolvedValue({ property: { ...validPropertyDto, status: 'HIDDEN' } }),
     findByIdOrSlug: vi.fn(),
     listPublico: vi.fn().mockResolvedValue({ items: [], nextCursor: undefined }),
+    listAdmin: vi.fn(),
     getFeatured: vi.fn(),
     update: vi.fn().mockResolvedValue({
       property: {
