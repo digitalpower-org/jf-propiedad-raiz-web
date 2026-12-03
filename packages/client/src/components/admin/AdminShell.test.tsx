@@ -1,0 +1,113 @@
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MantineProvider } from '@mantine/core';
+import { AdminShell } from '@/components/admin/AdminShell';
+import { AdminHome } from '@/components/admin/AdminHome';
+
+const { pathname } = vi.hoisted(() => ({ pathname: { value: '/es/admin' } }));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  useParams: () => ({ locale: 'es' }),
+  usePathname: () => pathname.value,
+}));
+vi.mock('@/lib/logout', () => ({ cerrarSesion: vi.fn() }));
+
+beforeAll(() => {
+  window.matchMedia ??= ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener() {},
+    removeListener() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia;
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+});
+afterEach(cleanup);
+
+function renderShell(children: React.ReactNode = <p>contenido</p>) {
+  return render(
+    <MantineProvider>
+      <AdminShell locale="es" email="admin@jfpropiedadraiz.com">
+        {children}
+      </AdminShell>
+    </MantineProvider>,
+  );
+}
+
+describe('AdminShell', () => {
+  it('muestra el correo del usuario y «Cerrar sesión»', () => {
+    renderShell();
+    // Cabecera (escritorio) y cajón de navegación (móvil).
+    expect(screen.getAllByText('admin@jfpropiedadraiz.com').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
+  });
+
+  it('navega a Inicio y marca la sección actual', () => {
+    pathname.value = '/es/admin';
+    renderShell();
+    const nav = screen.getByRole('navigation', { name: 'Secciones del panel' });
+    const inicio = within(nav).getByRole('link', { name: /Inicio/ });
+    expect(inicio).toHaveAttribute('href', '/es/admin');
+    expect(inicio).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('las secciones que aún no existen no son enlaces y dicen «Próximamente»', () => {
+    renderShell();
+    const nav = screen.getByRole('navigation', { name: 'Secciones del panel' });
+    for (const seccion of ['Inmuebles', 'Servicios', 'Nosotros']) {
+      expect(within(nav).queryByRole('link', { name: new RegExp(seccion) })).toBeNull();
+      expect(within(nav).getByText(seccion)).toBeInTheDocument();
+    }
+    expect(within(nav).getAllByText('Próximamente')).toHaveLength(3);
+  });
+
+  it('tiene un botón de menú para móvil que abre y cierra la navegación', () => {
+    renderShell();
+    // jsdom no tiene viewport: la clase hidden-from-sm lo deja «oculto» para getByRole.
+    const burger = screen.getByLabelText('Abrir menú del panel');
+    expect(burger.tagName).toBe('BUTTON');
+    expect(burger).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(burger);
+    expect(burger).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('pinta el contenido de la página', () => {
+    renderShell(<p>contenido de prueba</p>);
+    expect(screen.getByText('contenido de prueba')).toBeInTheDocument();
+  });
+});
+
+describe('AdminHome', () => {
+  it('titula «Panel de Administración» sin datos técnicos de la sesión', () => {
+    const { container } = render(
+      <MantineProvider>
+        <AdminHome />
+      </MantineProvider>,
+    );
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Panel de Administración' }),
+    ).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/UID|Ruta protegida|__session/);
+  });
+
+  it('muestra una tarjeta por sección, deshabilitada con «Próximamente»', () => {
+    render(
+      <MantineProvider>
+        <AdminHome />
+      </MantineProvider>,
+    );
+    for (const seccion of ['Inmuebles', 'Servicios', 'Nosotros']) {
+      expect(screen.getByRole('heading', { level: 2, name: seccion })).toBeInTheDocument();
+    }
+    expect(screen.getAllByText('Próximamente')).toHaveLength(3);
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
+  });
+});
