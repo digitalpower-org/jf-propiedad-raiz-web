@@ -2,7 +2,7 @@
  * Tests del SEO de la ficha (AC2.7.1, 2.7.2, 2.7.3, 2.7.6).
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { PropertyDetail } from '@jf/shared-types';
 import { getRoute } from '@/i18n/routes';
 import { buildPropertyJsonLd, buildPropertyMetadata, serializeJsonLd } from './property-seo';
@@ -69,7 +69,7 @@ describe('buildPropertyMetadata (AC2.7.1 / 2.7.2)', () => {
 
   it('usa la derivada más grande como og:image y og-default.jpg si no hay fotos', () => {
     const conFoto = buildPropertyMetadata(input('es')).openGraph?.images as { url: string }[];
-    expect(conFoto[0]?.url).toBe(`${BASE}/f/1280.webp`);
+    expect(conFoto[0]?.url).toBe(`${BASE}/derivados/foto/f/1280.webp`);
     const sinFoto = buildPropertyMetadata(input('es', makeProperty({ fotos: [] }))).openGraph
       ?.images as { url: string }[];
     expect(sinFoto[0]?.url).toBe(`${BASE}/og-default.jpg`);
@@ -110,5 +110,14 @@ describe('buildPropertyJsonLd / serializeJsonLd (AC2.7.6)', () => {
     const texto = serializeJsonLd(buildPropertyJsonLd(input('es', peligrosa)));
     expect(texto).not.toContain('</script>');
     expect(JSON.parse(texto).description).toBe('</script><b>hola</b>');
+  });
+});
+
+describe('og:image con el dominio público de medios', () => {
+  it('usa NEXT_PUBLIC_MEDIA_BASE_URL cuando está configurada', () => {
+    vi.stubEnv('NEXT_PUBLIC_MEDIA_BASE_URL', 'https://media.test');
+    const imagenes = buildPropertyMetadata(input('es')).openGraph?.images as { url: string }[];
+    expect(imagenes[0]?.url).toBe('https://media.test/derivados/foto/f/1280.webp');
+    vi.unstubAllEnvs();
   });
 });

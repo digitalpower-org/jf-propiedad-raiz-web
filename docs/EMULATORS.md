@@ -59,6 +59,7 @@ npm run r2:init    # bucket + CORS + lifecycle + lectura anónima
 | CORS | `infra/r2/cors.xml` (orígenes 3000 y 5002) |
 | Lifecycle | `pending/` expira a 1 día (AC1.9.16) |
 | Lectura pública | `mc anonymous set download` (emula el dominio público de R2) |
+| URL pública en el cliente | `NEXT_PUBLIC_MEDIA_BASE_URL=http://127.0.0.1:9000/jf-media` en `packages/client/.env.local` (las imágenes salen de `<base>/derivados/<foto\|panorama>/<clave>`) |
 
 Verificación: `mc cors get local/jf-media` y `mc ilm rule ls local/jf-media`.
 

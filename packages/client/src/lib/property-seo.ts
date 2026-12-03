@@ -6,6 +6,7 @@
 import type { Metadata } from 'next';
 import type { PropertyDetail } from '@jf/shared-types';
 import { getRoute } from '@/i18n/routes';
+import { urlMedia } from './media-url';
 
 export type SeoLocale = 'es' | 'en';
 
@@ -22,6 +23,10 @@ export interface PropertySeoInput {
   baseUrl: string;
 }
 
+/** Open Graph exige URL absoluta: si el medio sale relativo (sin dominio de medios), se le pone el del sitio. */
+const absoluta = (url: string, baseUrl: string) =>
+  /^https?:\/\//.test(url) ? url : `${baseUrl}${url}`;
+
 function resolveSeoBasics({ property, locale, slug, baseUrl }: PropertySeoInput) {
   const titulo = property.titulo[locale] ?? property.titulo.es ?? '';
   const descripcion = property.descripcion[locale] ?? property.descripcion.es ?? '';
@@ -34,7 +39,7 @@ function resolveSeoBasics({ property, locale, slug, baseUrl }: PropertySeoInput)
     canonicalUrl: `${baseUrl}${getRoute('property', locale, { slug })}`,
     alternateEs: `${baseUrl}${getRoute('property', 'es', { slug })}`,
     alternateEn: `${baseUrl}${getRoute('property', 'en', { slug })}`,
-    imageUrl: portada ? `${baseUrl}/${portada}` : `${baseUrl}/og-default.jpg`,
+    imageUrl: portada ? absoluta(urlMedia(portada), baseUrl) : `${baseUrl}/og-default.jpg`,
   };
 }
 

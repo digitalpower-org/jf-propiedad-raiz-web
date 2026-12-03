@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Panorama, DerivadoImagen } from '@jf/shared-types';
 import styles from './PanoramaViewer.module.css';
+import { urlMedia } from '@/lib/media-url';
 
 interface PanoramaViewerProps {
   readonly panoramas: readonly Panorama[];
@@ -58,7 +59,7 @@ export function PanoramaViewer({ panoramas, locale }: PanoramaViewerProps) {
       panorama.derivados[0]!,
     );
 
-    const panoramaUrl = `/${bestDerivative.clave}`;
+    const panoramaUrl = urlMedia(bestDerivative.clave, 'panorama');
 
     try {
       // @ts-expect-error - pannellum is dynamically loaded
@@ -119,7 +120,7 @@ export function PanoramaViewer({ panoramas, locale }: PanoramaViewerProps) {
             <article key={index} className={styles.card} role="listitem">
               <div className={styles.thumbnailWrapper}>
                 <img
-                  src={`/${bestDerivative.clave}`}
+                  src={urlMedia(bestDerivative.clave, 'panorama')}
                   alt={`${t('virtualTour')} ${index + 1}`}
                   className={styles.thumbnail}
                   loading="lazy"

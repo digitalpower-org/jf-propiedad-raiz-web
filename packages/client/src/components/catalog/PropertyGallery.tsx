@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { Foto, VideoYouTube, Panorama } from '@jf/shared-types';
 import styles from './PropertyGallery.module.css';
+import { urlMedia } from '@/lib/media-url';
 
 interface PropertyGalleryProps {
   readonly fotos: readonly Foto[];
@@ -27,7 +28,7 @@ export function PropertyGallery({
 
   const allImages = fotos.flatMap((foto, fotoIndex) =>
     foto.derivados.map((derivado) => ({
-      src: `/${derivado.clave}`,
+      src: urlMedia(derivado.clave),
       ancho: derivado.ancho,
       alt: `${titulo} - ${t('gallery')} ${fotoIndex + 1}`,
       fotoIndex,
@@ -179,7 +180,7 @@ export function PropertyGallery({
                 className={`${styles.thumb} ${mainIndex >= fotoIndex * foto.derivados.length && mainIndex < (fotoIndex + 1) * foto.derivados.length ? styles.thumbActive : ''}`}
               >
                 <Image
-                  src={`/${foto.derivados[0]?.clave}`}
+                  src={urlMedia(foto.derivados[0]?.clave ?? '')}
                   alt={`${titulo} - ${t('gallery')} ${fotoIndex + 1}`}
                   width={80}
                   height={60}
