@@ -5,12 +5,13 @@ import type { PropertyDetail } from '@jf/shared-types';
 import { InmuebleForm } from '@/components/admin/InmuebleForm';
 import { ApiError } from '@/lib/api-error';
 
-const { crearInmueble, actualizarInmueble, push } = vi.hoisted(() => ({
+const { crearInmueble, actualizarInmueble, eliminarInmueble, push } = vi.hoisted(() => ({
   crearInmueble: vi.fn(),
   actualizarInmueble: vi.fn(),
+  eliminarInmueble: vi.fn(),
   push: vi.fn(),
 }));
-vi.mock('@/lib/admin-propiedades', () => ({ crearInmueble, actualizarInmueble }));
+vi.mock('@/lib/admin-propiedades', () => ({ crearInmueble, actualizarInmueble, eliminarInmueble }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn() }),
 }));
@@ -43,6 +44,7 @@ beforeAll(() => {
 beforeEach(() => {
   crearInmueble.mockReset();
   actualizarInmueble.mockReset();
+  eliminarInmueble.mockReset();
   push.mockReset();
 });
 afterEach(cleanup);
@@ -206,5 +208,49 @@ describe('InmuebleForm | fotos y publicación (US4.2, AC4.1.6)', () => {
     guardar();
     expect(await screen.findByText(/Publicado: ya aparece en el sitio/)).toBeInTheDocument();
     expect(screen.getByText('Activo')).toBeInTheDocument();
+  });
+});
+
+describe('InmuebleForm | eliminar (AC4.1.7)', () => {
+  const botonEliminar = () => screen.getByRole('button', { name: 'Eliminar inmueble' });
+
+  it('al crear no hay botón de eliminar', () => {
+    renderForm();
+    expect(screen.queryByRole('button', { name: 'Eliminar inmueble' })).toBeNull();
+  });
+
+  it('pide confirmación; «Cancelar» no elimina', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    fireEvent.click(botonEliminar());
+    const dialogo = await screen.findByRole('dialog');
+    expect(dialogo).toHaveTextContent(/JF-0001/);
+    expect(dialogo).toHaveTextContent(/dejará de aparecer en el sitio/i);
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(eliminarInmueble).not.toHaveBeenCalled();
+  });
+
+  it('al confirmar elimina y vuelve al listado', async () => {
+    eliminarInmueble.mockResolvedValue(undefined);
+    renderForm({ inmueble: EXISTENTE });
+    fireEvent.click(botonEliminar());
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sí, eliminar' }),
+    );
+    await waitFor(() => expect(eliminarInmueble).toHaveBeenCalledWith('p1'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/es/admin/propiedades'));
+  });
+
+  it('si falla, avisa en español y no navega', async () => {
+    eliminarInmueble.mockRejectedValue(new Error('red'));
+    renderForm({ inmueble: EXISTENTE });
+    fireEvent.click(botonEliminar());
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sí, eliminar' }),
+    );
+    expect(
+      await screen.findByText('No se pudo eliminar el inmueble. Intente de nuevo.'),
+    ).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
   });
 });

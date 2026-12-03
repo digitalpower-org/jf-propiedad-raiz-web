@@ -11,6 +11,7 @@ import {
   Fieldset,
   Group,
   List,
+  Modal,
   Select,
   SimpleGrid,
   Switch,
@@ -28,7 +29,7 @@ import {
   validarFormulario,
   type FormInmueble,
 } from '@/lib/admin-inmueble-form';
-import { actualizarInmueble, crearInmueble } from '@/lib/admin-propiedades';
+import { actualizarInmueble, crearInmueble, eliminarInmueble } from '@/lib/admin-propiedades';
 import { ApiError } from '@/lib/api-error';
 import { FotosEditor } from '@/components/admin/FotosEditor';
 import { TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
@@ -75,6 +76,22 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
   const [guardado, setGuardado] = useState(false);
   const [estado, setEstado] = useState(inmueble?.status);
   const [recienPublicado, setRecienPublicado] = useState(false);
+  const [confirmarEliminar, setConfirmarEliminar] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
+
+  const eliminar = async () => {
+    if (!inmueble) return;
+    setEliminando(true);
+    setErrorEliminar(null);
+    try {
+      await eliminarInmueble(inmueble.id);
+      router.push(`/${locale}/admin/propiedades`);
+    } catch {
+      setErrorEliminar('No se pudo eliminar el inmueble. Intente de nuevo.');
+      setEliminando(false);
+    }
+  };
 
   const form = useForm<FormInmueble>({
     mode: 'controlled',
@@ -326,7 +343,46 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         <Button type="submit" loading={guardando} size="md">
           Guardar
         </Button>
+        {editando && (
+          <Button
+            variant="subtle"
+            color="red"
+            size="md"
+            onClick={() => {
+              setErrorEliminar(null);
+              setConfirmarEliminar(true);
+            }}
+          >
+            Eliminar inmueble
+          </Button>
+        )}
       </div>
+
+      {editando && (
+        <Modal
+          opened={confirmarEliminar}
+          onClose={() => setConfirmarEliminar(false)}
+          title={`¿Eliminar ${inmueble.codigo}?`}
+          centered
+        >
+          <Text size="sm" mb="md">
+            El inmueble {inmueble.codigo} dejará de aparecer en el sitio y en el panel.
+          </Text>
+          {errorEliminar && (
+            <Alert color="red" variant="light" mb="md">
+              {errorEliminar}
+            </Alert>
+          )}
+          <Group justify="flex-end" gap="sm">
+            <Button variant="default" onClick={() => setConfirmarEliminar(false)}>
+              Cancelar
+            </Button>
+            <Button color="red" loading={eliminando} onClick={() => void eliminar()}>
+              Sí, eliminar
+            </Button>
+          </Group>
+        </Modal>
+      )}
     </form>
   );
 }

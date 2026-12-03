@@ -97,3 +97,8 @@ export async function actualizarInmueble(
   if (!res.success) throw new Error('Respuesta inesperada al guardar el inmueble.');
   return res.data;
 }
+
+/** «Eliminar» es un soft delete: deja de ser público y sale del panel (AC4.1.7). */
+export async function eliminarInmueble(id: string): Promise<void> {
+  await httpClient(`/api/properties/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}

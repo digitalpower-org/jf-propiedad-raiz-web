@@ -3,6 +3,7 @@ import {
   activarInmueble,
   actualizarInmueble,
   crearInmueble,
+  eliminarInmueble,
   listarInmueblesAdmin,
   obtenerInmuebleAdmin,
   ocultarInmueble,
@@ -104,5 +105,13 @@ describe('editor: leer, crear y actualizar (AC4.1.2, AC4.1.8)', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ precio: 5, updatedAt: '2026-12-02T10:00:00.000Z' }),
     });
+  });
+});
+
+describe('eliminarInmueble (AC4.1.7)', () => {
+  it('hace DELETE (soft delete) del inmueble', async () => {
+    httpClient.mockResolvedValue({ success: true, data: { id: 'p1', status: 'DELETED' } });
+    await eliminarInmueble('p1');
+    expect(httpClient).toHaveBeenCalledWith('/api/properties/p1', { method: 'DELETE' });
   });
 });
