@@ -1,0 +1,181 @@
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MantineProvider } from '@mantine/core';
+import { useState } from 'react';
+import type { Foto } from '@jf/shared-types';
+import { FotosEditor } from '@/components/admin/FotosEditor';
+import { ErrorSubida } from '@/lib/admin-fotos';
+
+beforeAll(() => {
+  window.matchMedia ??= ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener() {},
+    removeListener() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia;
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
+
+const foto = (id: string): Foto => ({
+  derivados: [
+    { clave: `${id}-320.webp`, ancho: 320 },
+    { clave: `${id}-640.webp`, ancho: 640 },
+  ],
+});
+
+/** Envoltorio con estado real, como lo usa el formulario. */
+function Probar({
+  inicial = [],
+  subir,
+  reintentar,
+}: {
+  inicial?: Foto[];
+  subir: React.ComponentProps<typeof FotosEditor>['subir'];
+  reintentar?: React.ComponentProps<typeof FotosEditor>['reintentar'];
+}) {
+  const [fotos, setFotos] = useState<Foto[]>(inicial);
+  return (
+    <MantineProvider>
+      <FotosEditor
+        fotos={fotos}
+        onChange={setFotos}
+        subir={subir}
+        {...(reintentar ? { reintentar } : {})}
+      />
+      <output data-testid="orden">
+        {fotos.map((f) => f.derivados[0]!.clave.split('-')[0]).join(',')}
+      </output>
+    </MantineProvider>
+  );
+}
+
+const orden = () => screen.getByTestId('orden').textContent;
+const elegirArchivos = (...nombres: string[]) =>
+  fireEvent.change(screen.getByLabelText('Elegir fotos'), {
+    target: { files: nombres.map((n) => new File(['x'], n, { type: 'image/jpeg' })) },
+  });
+const tarjeta = (n: number) => screen.getAllByTestId('foto')[n]!;
+
+describe('FotosEditor | grilla y portada (AC4.2.2, AC4.2.3, AC4.2.5)', () => {
+  it('la primera foto lleva la insignia «Portada» y las imágenes salen del dominio de medios', () => {
+    vi.stubEnv('NEXT_PUBLIC_MEDIA_BASE_URL', 'https://media.test');
+    render(<Probar inicial={[foto('a'), foto('b')]} subir={vi.fn()} />);
+    expect(within(tarjeta(0)).getByText('Portada')).toBeInTheDocument();
+    expect(within(tarjeta(1)).queryByText('Portada')).toBeNull();
+    expect(within(tarjeta(0)).getByRole('img')).toHaveAttribute(
+      'src',
+      'https://media.test/derivados/foto/a-640.webp',
+    );
+  });
+
+  it('«Establecer como portada» y mover antes/después cambian el orden', () => {
+    render(<Probar inicial={[foto('a'), foto('b'), foto('c')]} subir={vi.fn()} />);
+    fireEvent.click(within(tarjeta(2)).getByRole('button', { name: /Establecer como portada/ }));
+    expect(orden()).toBe('c,a,b');
+    fireEvent.click(within(tarjeta(1)).getByRole('button', { name: 'Mover después' }));
+    expect(orden()).toBe('c,b,a');
+    fireEvent.click(within(tarjeta(1)).getByRole('button', { name: 'Mover antes' }));
+    expect(orden()).toBe('b,c,a');
+  });
+
+  it('la portada no ofrece «Mover antes» ni la última «Mover después»', () => {
+    render(<Probar inicial={[foto('a'), foto('b')]} subir={vi.fn()} />);
+    expect(within(tarjeta(0)).getByRole('button', { name: 'Mover antes' })).toBeDisabled();
+    expect(within(tarjeta(1)).getByRole('button', { name: 'Mover después' })).toBeDisabled();
+  });
+
+  it('eliminar pide confirmación y la siguiente pasa a portada (AC4.2.7)', () => {
+    render(<Probar inicial={[foto('a'), foto('b')]} subir={vi.fn()} />);
+    fireEvent.click(within(tarjeta(0)).getByRole('button', { name: 'Eliminar' }));
+    expect(orden()).toBe('a,b');
+    fireEvent.click(within(tarjeta(0)).getByRole('button', { name: 'Sí, eliminar' }));
+    expect(orden()).toBe('b');
+    expect(within(tarjeta(0)).getByText('Portada')).toBeInTheDocument();
+  });
+});
+
+describe('FotosEditor | subida (AC4.2.1, AC4.2.4, AC4.2.6)', () => {
+  it('sube varios archivos y los añade al final, sin reemplazar la portada', async () => {
+    const subir = vi.fn(async (archivo: File, onProgreso: (p: number) => void) => {
+      onProgreso(50);
+      return foto(archivo.name.replace('.jpg', ''));
+    });
+    render(<Probar inicial={[foto('a')]} subir={subir} />);
+    elegirArchivos('n1.jpg', 'n2.jpg');
+    await waitFor(() => expect(orden()).toBe('a,n1,n2'));
+    expect(subir).toHaveBeenCalledTimes(2);
+  });
+
+  it('muestra el progreso mientras sube', async () => {
+    let terminar: (f: Foto) => void = () => {};
+    const subir = vi.fn(
+      (_archivo: File, onProgreso: (p: number) => void) =>
+        new Promise<Foto>((resolve) => {
+          onProgreso(40);
+          terminar = resolve;
+        }),
+    );
+    render(<Probar subir={subir} />);
+    elegirArchivos('casa.jpg');
+    const barra = await screen.findByRole('progressbar', { name: /casa\.jpg/ });
+    expect(barra).toHaveAttribute('aria-valuenow', '40');
+    await act(async () => terminar(foto('casa')));
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(orden()).toBe('casa');
+  });
+
+  it('si un archivo falla, muestra su error en español sin afectar a los demás', async () => {
+    const subir = vi.fn(async (archivo: File) => {
+      if (archivo.name === 'mala.jpg') {
+        throw new ErrorSubida(
+          'La foto es muy pequeña: su lado mayor debe medir al menos 800 px.',
+          'confirmacion',
+          'pending/k.jpg',
+        );
+      }
+      return foto('buena');
+    });
+    render(<Probar subir={subir} />);
+    elegirArchivos('mala.jpg', 'buena.jpg');
+    expect(await screen.findByRole('alert')).toHaveTextContent(/mala\.jpg.*800 px/);
+    await waitFor(() => expect(orden()).toBe('buena'));
+  });
+
+  it('«Reintentar» tras una confirmación fallida reutiliza la clave sin volver a subir', async () => {
+    const subir = vi.fn(async () => {
+      throw new ErrorSubida(
+        'No se pudo subir la foto. Intente de nuevo.',
+        'confirmacion',
+        'pending/k.jpg',
+      );
+    });
+    const reintentar = vi.fn(async () => foto('ok'));
+    render(<Probar subir={subir} reintentar={reintentar} />);
+    elegirArchivos('casa.jpg');
+    fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
+    await waitFor(() => expect(orden()).toBe('ok'));
+    expect(reintentar).toHaveBeenCalledWith('pending/k.jpg');
+    expect(subir).toHaveBeenCalledTimes(1);
+  });
+
+  it('«Reintentar» tras una subida fallida vuelve a subir el archivo', async () => {
+    const subir = vi
+      .fn()
+      .mockRejectedValueOnce(
+        new ErrorSubida('No se pudo subir la foto. Intente de nuevo.', 'subida'),
+      )
+      .mockResolvedValueOnce(foto('ok'));
+    render(<Probar subir={subir} />);
+    elegirArchivos('casa.jpg');
+    fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
+    await waitFor(() => expect(orden()).toBe('ok'));
+    expect(subir).toHaveBeenCalledTimes(2);
+  });
+});

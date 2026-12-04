@@ -30,6 +30,7 @@ import {
 } from '@/lib/admin-inmueble-form';
 import { actualizarInmueble, crearInmueble } from '@/lib/admin-propiedades';
 import { ApiError } from '@/lib/api-error';
+import { FotosEditor } from '@/components/admin/FotosEditor';
 import { TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
 import styles from './InmuebleForm.module.css';
@@ -72,6 +73,8 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guardado, setGuardado] = useState(false);
+  const [estado, setEstado] = useState(inmueble?.status);
+  const [recienPublicado, setRecienPublicado] = useState(false);
 
   const form = useForm<FormInmueble>({
     mode: 'controlled',
@@ -80,7 +83,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
   });
   const v = form.getValues();
   const municipios = municipiosDe(v.departamento).map((m) => ({ value: m, label: m }));
-  const faltan = faltantesParaPublicar(v, inmueble?.fotos?.length ?? 0);
+  const faltan = faltantesParaPublicar(v, v.fotos.length);
 
   const guardar = form.onSubmit(async (valores) => {
     setGuardando(true);
@@ -98,6 +101,9 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         updatedAt,
       );
       setUpdatedAt(actualizado.updatedAt);
+      // El backend lo publica solo al quedar completo (AC4.1.6).
+      setRecienPublicado(estado !== 'ACTIVE' && actualizado.status === 'ACTIVE');
+      setEstado(actualizado.status);
       setGuardado(true);
     } catch (e) {
       setError(mensajeDeError(e));
@@ -137,8 +143,8 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
           {editando ? (
             <Group gap="xs" mt={4}>
               <Badge variant="outline">{inmueble.codigo}</Badge>
-              <Badge variant="light" color={inmueble.status === 'ACTIVE' ? 'myGreen' : 'gray'}>
-                {inmueble.status === 'ACTIVE' ? 'Activo' : 'Oculto'}
+              <Badge variant="light" color={estado === 'ACTIVE' ? 'myGreen' : 'gray'}>
+                {estado === 'ACTIVE' ? 'Activo' : 'Oculto'}
               </Badge>
             </Group>
           ) : (
@@ -179,6 +185,10 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
           label="Destacado en la portada"
           {...form.getInputProps('destacada', { type: 'checkbox' })}
         />
+      </Fieldset>
+
+      <Fieldset legend="Fotos">
+        <FotosEditor fotos={v.fotos} onChange={(fotos) => form.setFieldValue('fotos', fotos)} />
       </Fieldset>
 
       <Fieldset legend="Textos">
@@ -306,7 +316,9 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
       )}
       {guardado && (
         <Alert color="myGreen" variant="light">
-          Cambios guardados.
+          {recienPublicado
+            ? 'Cambios guardados. Publicado: ya aparece en el sitio.'
+            : 'Cambios guardados.'}
         </Alert>
       )}
 
