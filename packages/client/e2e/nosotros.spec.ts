@@ -15,23 +15,29 @@ const PAGINAS = [
   {
     locale: 'es',
     ruta: '/es/nosotros',
-    titulo: 'JF Propiedad Raíz',
-    extracto: 'Tu socio de confianza en transacciones inmobiliarias',
-    secciones: ['Nuestra Visión', 'Nuestra Misión'],
+    titulo: 'JF PROPIEDAD RAÍZ SAS',
+    extracto:
+      'JF PROPIEDAD RAÍZ SAS: soluciones integrales en el sector inmobiliario y de ingeniería en Rionegro, Antioquia. Venta, alquiler y asesoría técnica.',
+    secciones: [
+      '¿Quiénes somos?',
+      'Misión',
+      'Visión',
+      'Nuestros valores corporativos',
+      'Nuestro compromiso',
+    ],
     integrantes: [
-      { nombre: 'Santiago González', iniciales: 'SG', cargo: 'Fundador y CEO' },
-      { nombre: 'María Rodríguez', iniciales: 'MR', cargo: 'Gerente Comercial' },
+      { nombre: 'Juan Fernando', iniciales: 'JF', cargo: 'Fundador y Gerente General' },
     ],
   },
   {
     locale: 'en',
     ruta: '/en/about-us',
-    titulo: 'JF Real Estate',
-    extracto: 'Your trusted partner in real estate transactions',
-    secciones: ['Our Vision', 'Our Mission'],
+    titulo: 'JF PROPIEDAD RAÍZ SAS',
+    extracto:
+      'JF PROPIEDAD RAÍZ SAS: comprehensive real estate and engineering solutions in Rionegro, Antioquia. Sales, rentals, and technical advisory.',
+    secciones: ['Who We Are', 'Mission', 'Vision', 'Our Corporate Values', 'Our Commitment'],
     integrantes: [
-      { nombre: 'Santiago González', iniciales: 'SG', cargo: 'Founder and CEO' },
-      { nombre: 'María Rodríguez', iniciales: 'MR', cargo: 'Commercial Manager' },
+      { nombre: 'Juan Fernando', iniciales: 'JF', cargo: 'Founder and General Manager' },
     ],
   },
 ] as const;
