@@ -19,6 +19,9 @@
 
 /* En móvil el botón ocupa todo el ancho. (No es sticky: un ancestro con overflow lo impide.) */
 .acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
   padding: var(--spacing-12) 0;
 }
 
@@ -27,6 +30,11 @@
 }
 
 @media (min-width: 48em) {
+  .acciones {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
   .acciones button {
     width: auto;
   }
