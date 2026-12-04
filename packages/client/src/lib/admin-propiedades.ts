@@ -1,4 +1,5 @@
 import type { PropertyDetail } from '@jf/shared-types';
+import { ApiError } from './api-error';
 import { httpClient } from './http-client';
 
 export type EstadoInmuebleAdmin = 'ACTIVE' | 'HIDDEN';
@@ -58,12 +59,16 @@ export async function activarInmueble(id: string): Promise<void> {
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 /**
- * Detalle de un inmueble para el editor, también si está oculto. Va por la ruta de admin porque
- * `GET /api/properties/{id}` es pública en el BFF y no envía la identidad del admin al backend.
+ * Detalle de un inmueble para el editor, también si está oculto. Va por la ruta de admin del BFF
+ * (con sesión), que envía la identidad del admin; la ruta pública no la envía. Un inmueble
+ * eliminado se trata como no encontrado (el backend aún lo devuelve con sesión de admin).
  */
 export async function obtenerInmuebleAdmin(id: string): Promise<PropertyDetail> {
   const res = await httpClient<PropertyDetail>(`/api/admin/properties/${encodeURIComponent(id)}`);
   if (!res.success) throw new Error('Respuesta inesperada al leer el inmueble.');
+  if (res.data.status === 'DELETED') {
+    throw new ApiError({ code: 'PROPERTY_NOT_FOUND', message: 'Inmueble eliminado', status: 404 });
+  }
   return res.data;
 }
 

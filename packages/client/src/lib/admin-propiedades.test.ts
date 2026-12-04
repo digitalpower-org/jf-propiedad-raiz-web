@@ -74,6 +74,11 @@ describe('admin-propiedades (AC4.1.1)', () => {
 });
 
 describe('editor: leer, crear y actualizar (AC4.1.2, AC4.1.8)', () => {
+  it('un inmueble eliminado (DELETED) se trata como no encontrado', async () => {
+    httpClient.mockResolvedValue({ success: true, data: { id: 'p1', status: 'DELETED' } });
+    await expect(obtenerInmuebleAdmin('p1')).rejects.toMatchObject({ status: 404 });
+  });
+
   it('lee un inmueble por id incluyendo los ocultos', async () => {
     httpClient.mockResolvedValue({ success: true, data: { id: 'p1', codigo: 'JF-0001' } });
     await expect(obtenerInmuebleAdmin('p1')).resolves.toMatchObject({ codigo: 'JF-0001' });
