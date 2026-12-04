@@ -1,10 +1,20 @@
 'use client';
+// AC7.3.10: con `images.unoptimized`, next/image no emite `srcset`; el <img> nativo lleva srcset, sizes,
+// width/height, loading y decoding con los derivados WebP del backend (AC7.3.1).
+/* eslint-disable @next/next/no-img-element */
 import { useState, useEffect, useCallback } from 'react';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { Foto, VideoYouTube, Panorama } from '@jf/shared-types';
 import styles from './PropertyGallery.module.css';
-import { urlMedia } from '@/lib/media-url';
+import { derivadoHasta, srcsetMedia, urlMedia } from '@/lib/media-url';
+
+/**
+ * Ancho real de la foto principal según la rejilla de la ficha (1fr + barra lateral de 300 px
+ * desde 768 y de 380 px desde 1024, página de 1280 como máximo). En móvil con DPR 3 el navegador
+ * elige el derivado 1280 (AC7.3.3).
+ */
+const SIZES_PRINCIPAL =
+  '(min-width: 1280px) 860px, (min-width: 1024px) calc(100vw - 440px), (min-width: 768px) calc(100vw - 360px), 100vw';
 
 interface PropertyGalleryProps {
   readonly fotos: readonly Foto[];
@@ -26,14 +36,22 @@ export function PropertyGallery({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenIndex, setFullscreenIndex] = useState(0);
 
-  const allImages = fotos.flatMap((foto, fotoIndex) =>
-    foto.derivados.map((derivado) => ({
-      src: urlMedia(derivado.clave),
-      ancho: derivado.ancho,
+  // Una entrada por FOTO: sus derivados (320/640/1280/2048) son tamaños del mismo encuadre y van
+  // juntos en el `srcset`; nunca se navegan como fotos distintas.
+  const allImages = fotos
+    .filter((foto) => foto.derivados.length > 0)
+    .map((foto, fotoIndex) => ({
+      srcSet: srcsetMedia(foto.derivados),
+      principal: derivadoHasta(foto.derivados, 1280)!,
+      completa: derivadoHasta(foto.derivados, 2048)!,
+      miniatura: derivadoHasta(foto.derivados, 320)!,
       alt: `${titulo} - ${t('gallery')} ${fotoIndex + 1}`,
-      fotoIndex,
-    })),
-  );
+    }));
+
+  const openFullscreen = () => {
+    setFullscreenIndex(mainIndex);
+    setIsFullscreen(true);
+  };
 
   const closeFullscreen = useCallback(() => {
     setMainIndex(fullscreenIndex);
@@ -115,13 +133,16 @@ export function PropertyGallery({
                 <path d="M15 18l-6-6 6-6" />
               </svg>
             </button>
-            <Image
-              src={allImages[fullscreenIndex]!.src}
+            <img
+              src={urlMedia(allImages[fullscreenIndex]!.completa.clave)}
+              srcSet={allImages[fullscreenIndex]!.srcSet}
+              sizes="90vw"
+              width={allImages[fullscreenIndex]!.completa.ancho}
+              height={allImages[fullscreenIndex]!.completa.alto}
               alt={allImages[fullscreenIndex]!.alt}
-              fill
-              sizes="100vw"
               className={styles.fullscreenImage}
-              priority
+              loading="eager"
+              decoding="async"
             />
             <button
               className={`${styles.fullscreenNav} ${styles.fullscreenNavNext}`}
@@ -138,19 +159,24 @@ export function PropertyGallery({
           </div>
         ) : (
           <div>
-            <Image
-              src={currentImage!.src}
+            <img
+              data-testid="galeria-principal"
+              src={urlMedia(currentImage!.principal.clave)}
+              srcSet={currentImage!.srcSet}
+              sizes={SIZES_PRINCIPAL}
+              width={currentImage!.principal.ancho}
+              height={currentImage!.principal.alto}
               alt={currentImage!.alt}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1024px) 33vw, 25vw"
               className={styles.mainImg}
-              priority={mainIndex === 0}
-              onClick={() => setIsFullscreen(true)}
+              loading={mainIndex === 0 ? 'eager' : 'lazy'}
+              fetchPriority={mainIndex === 0 ? 'high' : 'auto'}
+              decoding="async"
+              onClick={openFullscreen}
             />
-            {fotos.length > 1 && (
+            {allImages.length > 1 && (
               <button
                 className={styles.fullscreenBtn}
-                onClick={() => setIsFullscreen(true)}
+                onClick={openFullscreen}
                 aria-label={t('virtualTour')}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -165,25 +191,26 @@ export function PropertyGallery({
         )}
 
         {/* Thumbnails */}
-        {fotos.length > 1 && (
+        {allImages.length > 1 && (
           <div className={styles.thumbnails} role="tablist" aria-label={t('gallery')}>
-            {fotos.map((foto, fotoIndex) => (
+            {allImages.map((imagen, fotoIndex) => (
               <button
                 key={fotoIndex}
                 role="tab"
-                aria-selected={
-                  mainIndex >= fotoIndex * foto.derivados.length &&
-                  mainIndex < (fotoIndex + 1) * foto.derivados.length
-                }
+                aria-selected={mainIndex === fotoIndex}
                 aria-label={`${t('gallery')} ${fotoIndex + 1}`}
-                onClick={() => setMainIndex(fotoIndex * foto.derivados.length)}
-                className={`${styles.thumb} ${mainIndex >= fotoIndex * foto.derivados.length && mainIndex < (fotoIndex + 1) * foto.derivados.length ? styles.thumbActive : ''}`}
+                onClick={() => setMainIndex(fotoIndex)}
+                className={`${styles.thumb} ${mainIndex === fotoIndex ? styles.thumbActive : ''}`}
               >
-                <Image
-                  src={urlMedia(foto.derivados[0]?.clave ?? '')}
-                  alt={`${titulo} - ${t('gallery')} ${fotoIndex + 1}`}
+                <img
+                  src={urlMedia(imagen.miniatura.clave)}
+                  srcSet={imagen.srcSet}
+                  sizes="80px"
+                  alt={imagen.alt}
                   width={80}
                   height={60}
+                  loading="lazy"
+                  decoding="async"
                   className={styles.thumbImg}
                 />
               </button>
