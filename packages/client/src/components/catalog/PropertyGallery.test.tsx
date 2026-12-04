@@ -4,10 +4,10 @@ import { PropertyGallery } from './PropertyGallery';
 import type { Foto, DerivadoImagen, VideoYouTube, Panorama } from '@jf/shared-types';
 
 const createMockDerivados = (base: string): DerivadoImagen[] => [
-  { clave: `${base}-320.webp`, ancho: 320 },
-  { clave: `${base}-640.webp`, ancho: 640 },
-  { clave: `${base}-1280.webp`, ancho: 1280 },
-  { clave: `${base}-2048.webp`, ancho: 2048 },
+  { clave: `${base}-320.webp`, ancho: 320, alto: 240 },
+  { clave: `${base}-640.webp`, ancho: 640, alto: 480 },
+  { clave: `${base}-1280.webp`, ancho: 1280, alto: 960 },
+  { clave: `${base}-2048.webp`, ancho: 2048, alto: 1536 },
 ];
 
 const createMockFoto = (base: string): Foto => ({
@@ -126,5 +126,69 @@ describe('PropertyGallery | URL pública de las fotos', () => {
     for (const src of fuentes) {
       expect(src).toMatch(/^https:\/\/media\.test\/derivados\/foto\/propiedades\/JF-0001\/foto\d-/);
     }
+  });
+});
+
+// Cada foto trae 4 derivados (320/640/1280/2048) del MISMO encuadre: son tamaños, no fotos distintas.
+describe('PropertyGallery | derivados y navegación por foto', () => {
+  const fotoPrincipal = () => screen.getByTestId('galeria-principal');
+
+  it('la foto principal no usa el derivado de 320 px: src 1280 + srcset completo (AC7.3.1, AC7.3.3)', () => {
+    render(<PropertyGallery fotos={mockFotos} titulo="Casa" locale="es" />);
+    const img = fotoPrincipal();
+    expect(img.getAttribute('src')).toMatch(/foto1-1280\.webp$/);
+    const srcset = img.getAttribute('srcset') ?? '';
+    for (const ancho of [320, 640, 1280, 2048]) {
+      expect(srcset).toContain(`foto1-${ancho}.webp ${ancho}w`);
+    }
+    expect(img.getAttribute('sizes')).toBeTruthy();
+    expect(img).toHaveAttribute('width', '1280');
+    expect(img).toHaveAttribute('height', '960');
+    expect(img).toHaveAttribute('decoding', 'async');
+  });
+
+  it('el contador de pantalla completa cuenta fotos, no derivados', () => {
+    render(<PropertyGallery fotos={mockFotos} titulo="Casa" locale="es" />);
+    fireEvent.click(screen.getByLabelText(/tour virtual|virtual tour/i));
+    expect(screen.getByText('1 / 3')).toBeInTheDocument();
+  });
+
+  it('en pantalla completa la flecha derecha pasa a la foto siguiente, no a otro tamaño', () => {
+    render(<PropertyGallery fotos={mockFotos} titulo="Casa" locale="es" />);
+    fireEvent.click(screen.getByLabelText(/tour virtual|virtual tour/i));
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByText('2 / 3')).toBeInTheDocument();
+    const visor = screen.getByRole('dialog').querySelector('img');
+    expect(visor?.getAttribute('src')).toMatch(/foto2-2048\.webp$/);
+  });
+
+  it('al elegir una miniatura cambia la foto principal y la marca seleccionada', () => {
+    render(<PropertyGallery fotos={mockFotos} titulo="Casa" locale="es" />);
+    const miniaturas = screen.getAllByRole('tab');
+    fireEvent.click(miniaturas[2]!);
+    expect(fotoPrincipal().getAttribute('src')).toMatch(/foto3-1280\.webp$/);
+    expect(miniaturas[2]).toHaveAttribute('aria-selected', 'true');
+    expect(miniaturas[0]).toHaveAttribute('aria-selected', 'false');
+  });
+
+  it('la pantalla completa abre en la foto elegida, no en la primera', () => {
+    render(<PropertyGallery fotos={mockFotos} titulo="Casa" locale="es" />);
+    fireEvent.click(screen.getAllByRole('tab')[2]!);
+    fireEvent.click(screen.getByLabelText(/tour virtual|virtual tour/i));
+    expect(screen.getByText('3 / 3')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(fotoPrincipal().getAttribute('src')).toMatch(/foto3-1280\.webp$/);
+  });
+
+  it('las miniaturas declaran srcset, sizes de 80px y carga diferida (AC7.3.10)', () => {
+    render(<PropertyGallery fotos={mockFotos} titulo="Casa" locale="es" />);
+    const mini = screen.getAllByRole('tab')[1]!.querySelector('img')!;
+    expect(mini.getAttribute('src')).toMatch(/foto2-320\.webp$/);
+    expect(mini.getAttribute('srcset')).toContain('foto2-640.webp 640w');
+    expect(mini).toHaveAttribute('sizes', '80px');
+    expect(mini).toHaveAttribute('loading', 'lazy');
+    expect(mini).toHaveAttribute('decoding', 'async');
+    expect(mini).toHaveAttribute('width', '80');
+    expect(mini).toHaveAttribute('height', '60');
   });
 });
