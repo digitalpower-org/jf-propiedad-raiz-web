@@ -7,7 +7,7 @@ import { isLocale } from '@/i18n/config';
 
 import type { PropertyCard } from '@jf/shared-types';
 import { HeroSearchForm } from '@/components/catalog/HeroSearchForm';
-import { PropertyCardComponent } from '@/components/catalog/PropertyCard';
+import { PropertyCardComponent, SIZES_TARJETA_DESTACADAS } from '@/components/catalog/PropertyCard';
 import { fetchFeaturedPropertiesServer } from '@/server/featured-properties';
 import { fetchServicesPreviewServer, type ServicePreview } from '@/server/services-preview';
 import { fetchAboutExtractServer } from '@/server/about-extract';
@@ -104,7 +104,12 @@ export default async function HomePage({ params }: HomePageProps) {
               </header>
               <div className={styles.featuredGrid}>
                 {featured.map((property) => (
-                  <PropertyCardComponent key={property.id} property={property} locale={locale} />
+                  <PropertyCardComponent
+                    key={property.id}
+                    property={property}
+                    locale={locale}
+                    sizes={SIZES_TARJETA_DESTACADAS}
+                  />
                 ))}
               </div>
               <footer className={styles.sectionFooter}>
