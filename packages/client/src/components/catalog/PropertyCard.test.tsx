@@ -4,7 +4,11 @@ import type { PropertyCard } from '@jf/shared-types';
 import es from '../../../messages/es.json';
 import en from '../../../messages/en.json';
 import { setLocale } from '../../test/setup';
-import { PropertyCardComponent } from './PropertyCard';
+import {
+  PropertyCardComponent,
+  SIZES_TARJETA_CATALOGO,
+  SIZES_TARJETA_DESTACADAS,
+} from './PropertyCard';
 
 const NOW = new Date('2026-11-16T12:00:00.000Z');
 const DAY = 86_400_000;
@@ -129,14 +133,64 @@ describe('PropertyCard | URL pública de la portada', () => {
     const conPortada: PropertyCard = {
       ...makeProperty(daysAgo(60)),
       portada: [
-        { clave: 'abc-320.webp', ancho: 320 },
-        { clave: 'abc-640.webp', ancho: 640 },
+        { clave: 'abc-320.webp', ancho: 320, alto: 240 },
+        { clave: 'abc-640.webp', ancho: 640, alto: 480 },
       ],
     };
     render(<PropertyCardComponent property={conPortada} locale="es" />);
-    expect(screen.getByTestId('next-image')).toHaveAttribute(
+    expect(screen.getByRole('img', { name: conPortada.titulo.es })).toHaveAttribute(
       'src',
       'https://media.test/derivados/foto/abc-640.webp',
     );
+  });
+});
+
+// AC7.3.1/AC7.3.10: la portada declara srcset con sus derivados; con `images.unoptimized`
+// next/image no lo emite, así que la tarjeta usa <img> nativo.
+describe('PropertyCard | srcset de la portada', () => {
+  const portada = [
+    { clave: 'p-2048.webp', ancho: 2048, alto: 1536 },
+    { clave: 'p-320.webp', ancho: 320, alto: 240 },
+    { clave: 'p-1280.webp', ancho: 1280, alto: 960 },
+    { clave: 'p-640.webp', ancho: 640, alto: 480 },
+  ];
+  const conPortada = (): PropertyCard => ({ ...makeProperty(daysAgo(60)), portada });
+  const imagen = () => screen.getByRole('img', { name: 'Apartamento en Venta en Quinta' });
+
+  it('src de 640 sin depender del orden, srcset con los 4 derivados y medidas', () => {
+    render(<PropertyCardComponent property={conPortada()} locale="es" />);
+    const img = imagen();
+    expect(img.getAttribute('src')).toMatch(/p-640\.webp$/);
+    const srcset = img.getAttribute('srcset') ?? '';
+    for (const ancho of [320, 640, 1280, 2048]) {
+      expect(srcset).toContain(`p-${ancho}.webp ${ancho}w`);
+    }
+    expect(img).toHaveAttribute('width', '640');
+    expect(img).toHaveAttribute('height', '480');
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(img).toHaveAttribute('decoding', 'async');
+  });
+
+  it('sizes por defecto sigue la rejilla del catálogo (1/2/3/4 columnas)', () => {
+    render(<PropertyCardComponent property={conPortada()} locale="es" />);
+    expect(imagen()).toHaveAttribute('sizes', SIZES_TARJETA_CATALOGO);
+    expect(SIZES_TARJETA_CATALOGO).toContain('(min-width: 1024px) 33vw');
+  });
+
+  it('acepta sizes propio (destacadas en la portada: 4 columnas desde 1024)', () => {
+    render(
+      <PropertyCardComponent
+        property={conPortada()}
+        locale="es"
+        sizes={SIZES_TARJETA_DESTACADAS}
+      />,
+    );
+    expect(imagen()).toHaveAttribute('sizes', SIZES_TARJETA_DESTACADAS);
+    expect(SIZES_TARJETA_DESTACADAS).toContain('(min-width: 1024px) 25vw');
+  });
+
+  it('sin portada muestra el marcador y ninguna imagen', () => {
+    render(<PropertyCardComponent property={makeProperty(daysAgo(60))} locale="es" />);
+    expect(screen.queryByRole('img', { name: 'Apartamento en Venta en Quinta' })).toBeNull();
   });
 });
