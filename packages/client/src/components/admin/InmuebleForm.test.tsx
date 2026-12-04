@@ -154,6 +154,49 @@ describe('InmuebleForm | crear (AC4.1.2)', () => {
   });
 });
 
+describe('InmuebleForm | ayuda de traducción y estrato', () => {
+  it('los campos en inglés avisan que, vacíos, se traducen solos al guardar (AC0.5.1)', () => {
+    renderForm();
+    const avisos = screen.getAllByText(
+      'Opcional. Si lo deja vacío, se traduce automáticamente del español al guardar.',
+    );
+    expect(avisos).toHaveLength(3);
+    expect(screen.queryByText(/el sitio en inglés muestra el español/)).toBeNull();
+  });
+
+  it('el estrato se elige de 1 a 6 y no admite texto libre', () => {
+    renderForm();
+    const estrato = campo('Estrato');
+    expect(estrato).toHaveAttribute('readonly');
+    fireEvent.click(estrato);
+    const opciones = screen
+      .getAllByRole('option', { hidden: true })
+      .map((o) => o.textContent)
+      .filter((t) => /^\d+$/.test(t ?? ''));
+    expect(opciones).toEqual(['1', '2', '3', '4', '5', '6']);
+  });
+
+  it('el estrato elegido se envía como número', async () => {
+    crearInmueble.mockResolvedValue({ ...EXISTENTE, id: 'nuevo' });
+    renderForm();
+    elegir('Operación', 'Venta');
+    elegir('Tipo de inmueble', 'Casa');
+    escribir('Título (español)', 'Casa en Envigado');
+    elegir('Departamento', 'Antioquia');
+    elegir('Municipio', 'Envigado');
+    escribir(/Precio/, '450.000.000');
+    elegir('Estrato', '4');
+    guardar();
+    await waitFor(() => expect(crearInmueble).toHaveBeenCalledTimes(1));
+    expect(crearInmueble.mock.calls[0]?.[0]).toMatchObject({ estrato: 4 });
+  });
+
+  it('un inmueble existente muestra su estrato elegido', () => {
+    renderForm({ inmueble: { ...EXISTENTE, estrato: 3 } as PropertyDetail });
+    expect(campo('Estrato')).toHaveValue('3');
+  });
+});
+
 describe('InmuebleForm | editar (AC4.1.6, AC4.1.8)', () => {
   it('muestra el código y lo que falta para publicar', () => {
     renderForm({ inmueble: EXISTENTE });

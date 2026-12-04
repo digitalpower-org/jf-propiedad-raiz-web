@@ -36,6 +36,9 @@ import { TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
 import styles from './InmuebleForm.module.css';
 
+/** Estratos socioeconómicos de Colombia (1 a 6); el backend rechaza otros valores. */
+const ESTRATOS = ['1', '2', '3', '4', '5', '6'];
+
 const OPERACIONES = [
   { value: 'VENTA', label: 'Venta' },
   { value: 'ALQUILER', label: 'Alquiler' },
@@ -142,7 +145,8 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         />
         <Campo
           label={`${etiqueta} (inglés)`}
-          description="Opcional. Si lo deja vacío, el sitio en inglés muestra el español."
+          // AC0.5.1: con el inglés vacío, el backend lo traduce al guardar (autoTranslate activo por defecto).
+          description="Opcional. Si lo deja vacío, se traduce automáticamente del español al guardar."
           {...extra}
           {...form.getInputProps(`${campo}.en`)}
         />
@@ -261,7 +265,15 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
 
       <Fieldset legend="Características">
         <SimpleGrid cols={{ base: 2, sm: 4 }}>
-          <TextInput label="Estrato" inputMode="numeric" {...form.getInputProps('estrato')} />
+          <Select
+            label="Estrato"
+            placeholder="Sin estrato"
+            data={ESTRATOS}
+            clearable
+            allowDeselect
+            {...form.getInputProps('estrato')}
+            onChange={(valor) => form.setFieldValue('estrato', valor ?? '')}
+          />
           <TextInput
             label="Antigüedad"
             placeholder="p. ej. 5 años"
