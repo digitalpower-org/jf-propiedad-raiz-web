@@ -1,0 +1,249 @@
+/**
+ * Lógica pura del editor de inmuebles del panel (AC4.1.2–AC4.1.6): estado del formulario,
+ * validación en español, conversión al cuerpo de POST/PUT /api/v1/properties y lista de lo
+ * que falta para publicar. Sin React, para probarla aparte.
+ */
+import type { Amenidad, Operacion, PropertyDetail, TipoInmueble } from '@jf/shared-types';
+import { DEPARTAMENTOS, municipiosDe } from './consignment/locations';
+
+export interface TextoBilingue {
+  es: string;
+  en: string;
+}
+
+export interface FormInmueble {
+  operacion: Operacion | '';
+  tipo: TipoInmueble | '';
+  destacada: boolean;
+  titulo: TextoBilingue;
+  descripcion: TextoBilingue;
+  acabados: TextoBilingue;
+  departamento: string;
+  municipio: string;
+  /** Pesos colombianos; se aceptan puntos de miles. */
+  precio: string;
+  administracion: string;
+  predial: string;
+  estrato: string;
+  antiguedad: string;
+  areaConstruida: string;
+  areaLote: string;
+  dormitorios: string;
+  banos: string;
+  parqueaderos: string;
+  deposito: string;
+  amenidades: Amenidad[];
+  proyecto: { etapa: TextoBilingue; fechaEntregaEstimada: string; unidadesDisponibles: string };
+}
+
+export type ErroresInmueble = Partial<Record<string, string>>;
+
+const vacio = (): TextoBilingue => ({ es: '', en: '' });
+
+export function formularioVacio(): FormInmueble {
+  return {
+    operacion: '',
+    tipo: '',
+    destacada: false,
+    titulo: vacio(),
+    descripcion: vacio(),
+    acabados: vacio(),
+    departamento: '',
+    municipio: '',
+    precio: '',
+    administracion: '',
+    predial: '',
+    estrato: '',
+    antiguedad: '',
+    areaConstruida: '',
+    areaLote: '',
+    dormitorios: '',
+    banos: '',
+    parqueaderos: '',
+    deposito: '',
+    amenidades: [],
+    proyecto: { etapa: vacio(), fechaEntregaEstimada: '', unidadesDisponibles: '' },
+  };
+}
+
+const texto = (v?: number | string) => (v === undefined || v === null ? '' : String(v));
+const bilingue = (t?: { es?: string; en?: string }): TextoBilingue => ({
+  es: t?.es ?? '',
+  en: t?.en ?? '',
+});
+
+/** Detalle del backend → estado del formulario (para editar). */
+export function desdeInmueble(p: PropertyDetail): FormInmueble {
+  return {
+    operacion: p.operacion,
+    tipo: p.tipo,
+    destacada: p.destacada,
+    titulo: bilingue(p.titulo),
+    descripcion: bilingue(p.descripcion),
+    acabados: bilingue(p.acabados),
+    departamento: p.departamento,
+    municipio: p.municipio,
+    precio: texto(p.precio),
+    administracion: texto(p.administracion),
+    predial: texto(p.predial),
+    estrato: texto(p.estrato),
+    antiguedad: texto(p.antiguedad),
+    areaConstruida: texto(p.areaConstruida),
+    areaLote: texto(p.areaLote),
+    dormitorios: texto(p.dormitorios),
+    banos: texto(p.banos),
+    parqueaderos: texto(p.parqueaderos),
+    deposito: texto(p.deposito),
+    amenidades: [...(p.amenidades ?? [])],
+    proyecto: {
+      etapa: bilingue(p.proyecto?.etapa),
+      fechaEntregaEstimada: p.proyecto?.fechaEntregaEstimada ?? '',
+      unidadesDisponibles: texto(p.proyecto?.unidadesDisponibles),
+    },
+  };
+}
+
+/** «450.000.000» o «450 000 000» → 450000000; `null` si no es un entero. */
+function entero(valor: string): number | null {
+  const limpio = valor.trim().replace(/\s/g, '');
+  // Puntos solo como separadores de miles bien formados: «450.000.000» sí, «12.5» no.
+  if (!/^-?(\d+|\d{1,3}(\.\d{3})+)$/.test(limpio)) return null;
+  return Number(limpio.replace(/\./g, ''));
+}
+
+/** «85,5» o «85.5» → 85.5; `null` si no es un número. */
+function decimal(valor: string): number | null {
+  const limpio = valor.trim().replace(',', '.');
+  return /^-?\d+(\.\d+)?$/.test(limpio) ? Number(limpio) : null;
+}
+
+const CONTEOS = ['dormitorios', 'banos', 'parqueaderos', 'deposito'] as const;
+const AREAS = ['areaConstruida', 'areaLote'] as const;
+const DINERO = ['administracion', 'predial'] as const;
+const esProyecto = (f: FormInmueble) => f.operacion === 'PROYECTO_SOBRE_PLANOS';
+
+export function validarFormulario(f: FormInmueble): ErroresInmueble {
+  const e: ErroresInmueble = {};
+  if (!f.operacion) e.operacion = 'Elija la operación.';
+  if (!f.tipo) e.tipo = 'Elija el tipo de inmueble.';
+  if (!f.titulo.es.trim()) e['titulo.es'] = 'Escriba el título en español.';
+
+  if (!f.departamento) e.departamento = 'Elija el departamento.';
+  else if (!(DEPARTAMENTOS as readonly string[]).includes(f.departamento))
+    e.departamento = 'Elija un departamento de la lista.';
+  if (!f.municipio) e.municipio = 'Elija el municipio.';
+  else if (f.departamento && !municipiosDe(f.departamento).includes(f.municipio))
+    e.municipio = `Elija un municipio de ${f.departamento}.`;
+
+  if (!f.precio.trim()) e.precio = 'Escriba el precio.';
+  else {
+    const precio = entero(f.precio);
+    if (precio === null || precio <= 0)
+      e.precio = 'El precio debe ser un número entero mayor que 0.';
+  }
+
+  for (const campo of DINERO) {
+    if (!f[campo].trim()) continue;
+    const valor = entero(f[campo]);
+    if (valor === null || valor < 0) e[campo] = 'Escriba un valor en pesos, sin decimales.';
+  }
+
+  if (f.estrato.trim()) {
+    const estrato = entero(f.estrato);
+    if (estrato === null || estrato < 1 || estrato > 6) e.estrato = 'El estrato va de 1 a 6.';
+  }
+
+  for (const campo of CONTEOS) {
+    if (!f[campo].trim()) continue;
+    const valor = entero(f[campo]);
+    if (valor === null || valor < 0) e[campo] = 'Escriba un número entero (0 o más).';
+  }
+
+  for (const campo of AREAS) {
+    if (!f[campo].trim()) continue;
+    const valor = decimal(f[campo]);
+    if (valor === null || valor <= 0) e[campo] = 'Escriba un número mayor que 0.';
+  }
+
+  if (esProyecto(f)) {
+    const fecha = f.proyecto.fechaEntregaEstimada.trim();
+    if (fecha && !/^\d{4}-(0[1-9]|1[0-2])$/.test(fecha))
+      e['proyecto.fechaEntregaEstimada'] = 'Use el formato AAAA-MM (por ejemplo 2027-05).';
+    const unidades = f.proyecto.unidadesDisponibles.trim();
+    if (unidades) {
+      const valor = entero(unidades);
+      if (valor === null || valor < 0)
+        e['proyecto.unidadesDisponibles'] = 'Escriba un número entero (0 o más).';
+    }
+  }
+  return e;
+}
+
+type Modo = 'crear' | 'editar';
+
+/**
+ * Traducible para el backend. Al crear se omite el inglés vacío; al editar se envía vacío para
+ * poder borrarlo. Los opcionales (descripción, acabados, etapa) al editar se envían aunque estén
+ * vacíos para poder vaciarlos; al crear se omiten.
+ */
+function traducible(t: TextoBilingue, modo: Modo, opcional: boolean) {
+  const es = t.es.trim();
+  const en = t.en.trim();
+  if (opcional && modo === 'crear' && !es) return undefined;
+  if (modo === 'editar') return { es, en };
+  return en ? { es, en } : { es };
+}
+
+/** Estado del formulario → cuerpo de POST (crear) o PUT (editar; el llamador añade `updatedAt`). */
+export function aCuerpo(f: FormInmueble, modo: Modo): Record<string, unknown> {
+  const cuerpo: Record<string, unknown> = {
+    operacion: f.operacion,
+    tipo: f.tipo,
+    titulo: traducible(f.titulo, modo, false),
+    departamento: f.departamento,
+    municipio: f.municipio,
+    precio: entero(f.precio),
+    destacada: f.destacada,
+    amenidades: [...f.amenidades],
+  };
+  const poner = (clave: string, valor: unknown) => {
+    if (valor !== undefined && valor !== null && valor !== '') cuerpo[clave] = valor;
+  };
+
+  poner('descripcion', traducible(f.descripcion, modo, true));
+  poner('acabados', traducible(f.acabados, modo, true));
+  for (const campo of DINERO) {
+    const valor = entero(f[campo]);
+    poner(campo, valor === null ? undefined : String(valor));
+  }
+  poner('estrato', entero(f.estrato));
+  poner('antiguedad', f.antiguedad.trim());
+  for (const campo of AREAS) poner(campo, decimal(f[campo]));
+  for (const campo of CONTEOS) poner(campo, entero(f[campo]));
+
+  if (esProyecto(f)) {
+    const proyecto: Record<string, unknown> = {};
+    const etapa = traducible(f.proyecto.etapa, modo, true);
+    if (etapa) proyecto.etapa = etapa;
+    const fecha = f.proyecto.fechaEntregaEstimada.trim();
+    if (fecha) proyecto.fechaEntregaEstimada = fecha;
+    const unidades = entero(f.proyecto.unidadesDisponibles);
+    if (unidades !== null) proyecto.unidadesDisponibles = unidades;
+    cuerpo.proyecto = proyecto;
+  }
+  return cuerpo;
+}
+
+/** Datos que faltan para que el inmueble pueda publicarse (AC1.7.3), con nombres en español. */
+export function faltantesParaPublicar(f: FormInmueble, numFotos: number): string[] {
+  const faltan: string[] = [];
+  if (!f.operacion) faltan.push('Operación');
+  if (!f.tipo) faltan.push('Tipo de inmueble');
+  if (!f.titulo.es.trim()) faltan.push('Título en español');
+  if (!f.departamento) faltan.push('Departamento');
+  if (!f.municipio) faltan.push('Municipio');
+  const precio = entero(f.precio);
+  if (precio === null || precio <= 0) faltan.push('Precio');
+  if (numFotos < 1) faltan.push('Al menos una foto');
+  return faltan;
+}

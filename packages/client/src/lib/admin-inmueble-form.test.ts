@@ -1,0 +1,211 @@
+import { describe, expect, it } from 'vitest';
+import type { PropertyDetail } from '@jf/shared-types';
+import {
+  aCuerpo,
+  desdeInmueble,
+  faltantesParaPublicar,
+  formularioVacio,
+  validarFormulario,
+  type FormInmueble,
+} from './admin-inmueble-form';
+
+/** Formulario mínimo válido (lo obligatorio para crear, AC1.7.3 sin fotos). */
+const minimo = (over: Partial<FormInmueble> = {}): FormInmueble => ({
+  ...formularioVacio(),
+  operacion: 'VENTA',
+  tipo: 'CASA',
+  titulo: { es: 'Casa en Envigado', en: '' },
+  departamento: 'Antioquia',
+  municipio: 'Envigado',
+  precio: '450000000',
+  ...over,
+});
+
+const detalle = (over: Partial<PropertyDetail> = {}): PropertyDetail =>
+  ({
+    id: 'p1',
+    codigo: 'JF-0001',
+    slug: 'casa-JF-0001',
+    status: 'HIDDEN',
+    operacion: 'ALQUILER',
+    tipo: 'APARTAMENTO',
+    titulo: { es: 'Apto', en: 'Flat' },
+    descripcion: { es: 'Desc', en: '' },
+    precio: 1200000,
+    departamento: 'Antioquia',
+    municipio: 'Medellín',
+    estrato: 4,
+    administracion: '250000',
+    dormitorios: 3,
+    areaConstruida: 85.5,
+    amenidades: ['PISCINA'],
+    destacada: true,
+    createdAt: '2026-12-01T10:00:00.000Z',
+    updatedAt: '2026-12-02T10:00:00.000Z',
+    ...over,
+  }) as PropertyDetail;
+
+describe('validarFormulario', () => {
+  it('control: el mínimo no tiene errores', () => {
+    expect(validarFormulario(minimo())).toEqual({});
+  });
+
+  it('exige los campos obligatorios, en español', () => {
+    const errores = validarFormulario(formularioVacio());
+    expect(errores).toMatchObject({
+      operacion: 'Elija la operación.',
+      tipo: 'Elija el tipo de inmueble.',
+      'titulo.es': 'Escriba el título en español.',
+      departamento: 'Elija el departamento.',
+      municipio: 'Elija el municipio.',
+      precio: 'Escriba el precio.',
+    });
+  });
+
+  it('el precio debe ser un entero mayor que cero', () => {
+    expect(validarFormulario(minimo({ precio: '0' })).precio).toBe(
+      'El precio debe ser un número entero mayor que 0.',
+    );
+    expect(validarFormulario(minimo({ precio: '12.5' })).precio).toBeDefined();
+    expect(validarFormulario(minimo({ precio: 'abc' })).precio).toBeDefined();
+  });
+
+  it('el municipio debe pertenecer al departamento', () => {
+    expect(validarFormulario(minimo({ municipio: 'Cali' })).municipio).toBe(
+      'Elija un municipio de Antioquia.',
+    );
+  });
+
+  it('estrato entre 1 y 6 y conteos enteros no negativos', () => {
+    expect(validarFormulario(minimo({ estrato: '7' })).estrato).toBe('El estrato va de 1 a 6.');
+    expect(validarFormulario(minimo({ dormitorios: '-1' })).dormitorios).toBe(
+      'Escriba un número entero (0 o más).',
+    );
+    expect(validarFormulario(minimo({ areaConstruida: '0' })).areaConstruida).toBe(
+      'Escriba un número mayor que 0.',
+    );
+  });
+
+  it('la fecha de entrega del proyecto es AAAA-MM, solo si es proyecto', () => {
+    const proyecto = {
+      etapa: { es: '', en: '' },
+      fechaEntregaEstimada: '2027/05',
+      unidadesDisponibles: '',
+    };
+    expect(
+      validarFormulario(minimo({ operacion: 'PROYECTO_SOBRE_PLANOS', proyecto }))[
+        'proyecto.fechaEntregaEstimada'
+      ],
+    ).toBe('Use el formato AAAA-MM (por ejemplo 2027-05).');
+    expect(validarFormulario(minimo({ proyecto }))).toEqual({});
+  });
+});
+
+describe('aCuerpo', () => {
+  it('al crear envía lo obligatorio y omite lo vacío', () => {
+    expect(aCuerpo(minimo(), 'crear')).toEqual({
+      operacion: 'VENTA',
+      tipo: 'CASA',
+      titulo: { es: 'Casa en Envigado' },
+      departamento: 'Antioquia',
+      municipio: 'Envigado',
+      precio: 450000000,
+      destacada: false,
+      amenidades: [],
+    });
+  });
+
+  it('convierte números, recorta textos e incluye el inglés solo si existe', () => {
+    const cuerpo = aCuerpo(
+      minimo({
+        titulo: { es: '  Casa  ', en: ' House ' },
+        descripcion: { es: 'Bonita', en: '' },
+        estrato: '4',
+        areaConstruida: '85,5',
+        dormitorios: '3',
+        administracion: '250.000',
+        amenidades: ['PISCINA', 'GIMNASIO'],
+      }),
+      'crear',
+    );
+    expect(cuerpo).toMatchObject({
+      titulo: { es: 'Casa', en: 'House' },
+      descripcion: { es: 'Bonita' },
+      estrato: 4,
+      areaConstruida: 85.5,
+      dormitorios: 3,
+      administracion: '250000',
+      amenidades: ['PISCINA', 'GIMNASIO'],
+    });
+  });
+
+  it('al editar permite vaciar descripción, acabados y el inglés', () => {
+    const cuerpo = aCuerpo(minimo(), 'editar');
+    expect(cuerpo).toMatchObject({
+      titulo: { es: 'Casa en Envigado', en: '' },
+      descripcion: { es: '', en: '' },
+      acabados: { es: '', en: '' },
+    });
+  });
+
+  it('el bloque de proyecto solo va con operación «Proyecto» (AC4.1.5)', () => {
+    const proyecto = {
+      etapa: { es: 'Preventa', en: '' },
+      fechaEntregaEstimada: '2027-05',
+      unidadesDisponibles: '12',
+    };
+    expect(aCuerpo(minimo({ proyecto }), 'crear')).not.toHaveProperty('proyecto');
+    expect(
+      aCuerpo(minimo({ operacion: 'PROYECTO_SOBRE_PLANOS', proyecto }), 'crear'),
+    ).toMatchObject({
+      proyecto: {
+        etapa: { es: 'Preventa' },
+        fechaEntregaEstimada: '2027-05',
+        unidadesDisponibles: 12,
+      },
+    });
+  });
+});
+
+describe('desdeInmueble', () => {
+  it('lleva el detalle al formulario y vuelve igual al cuerpo', () => {
+    const f = desdeInmueble(detalle());
+    expect(f).toMatchObject({
+      operacion: 'ALQUILER',
+      tipo: 'APARTAMENTO',
+      titulo: { es: 'Apto', en: 'Flat' },
+      descripcion: { es: 'Desc', en: '' },
+      precio: '1200000',
+      estrato: '4',
+      administracion: '250000',
+      dormitorios: '3',
+      areaConstruida: '85.5',
+      amenidades: ['PISCINA'],
+      destacada: true,
+      banos: '',
+    });
+    expect(aCuerpo(f, 'crear')).toMatchObject({ precio: 1200000, areaConstruida: 85.5 });
+  });
+});
+
+describe('faltantesParaPublicar (AC1.7.3, AC4.1.6)', () => {
+  it('sin fotos falta al menos una foto', () => {
+    expect(faltantesParaPublicar(minimo(), 0)).toEqual(['Al menos una foto']);
+  });
+
+  it('con todo y una foto no falta nada', () => {
+    expect(faltantesParaPublicar(minimo(), 1)).toEqual([]);
+  });
+
+  it('nombra en español los datos que faltan', () => {
+    expect(faltantesParaPublicar(formularioVacio(), 0)).toEqual([
+      'Operación',
+      'Tipo de inmueble',
+      'Título en español',
+      'Departamento',
+      'Municipio',
+      'Precio',
+      'Al menos una foto',
+    ]);
+  });
+});

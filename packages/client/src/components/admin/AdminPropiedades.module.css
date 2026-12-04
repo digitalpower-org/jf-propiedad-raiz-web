@@ -6,7 +6,6 @@
 .titulo {
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
-  margin-bottom: var(--spacing-16);
 }
 
 .soloLectores {

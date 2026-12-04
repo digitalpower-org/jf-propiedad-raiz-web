@@ -1,3 +1,5 @@
+import type { PropertyDetail } from '@jf/shared-types';
+import { ApiError } from './api-error';
 import { httpClient } from './http-client';
 
 export type EstadoInmuebleAdmin = 'ACTIVE' | 'HIDDEN';
@@ -52,4 +54,46 @@ export async function ocultarInmueble(id: string): Promise<void> {
 
 export async function activarInmueble(id: string): Promise<void> {
   await accion(id, 'activate');
+}
+
+const JSON_HEADERS = { 'Content-Type': 'application/json' };
+
+/**
+ * Detalle de un inmueble para el editor, también si está oculto. Va por la ruta de admin del BFF
+ * (con sesión), que envía la identidad del admin; la ruta pública no la envía. Un inmueble
+ * eliminado se trata como no encontrado (el backend aún lo devuelve con sesión de admin).
+ */
+export async function obtenerInmuebleAdmin(id: string): Promise<PropertyDetail> {
+  const res = await httpClient<PropertyDetail>(`/api/admin/properties/${encodeURIComponent(id)}`);
+  if (!res.success) throw new Error('Respuesta inesperada al leer el inmueble.');
+  if (res.data.status === 'DELETED') {
+    throw new ApiError({ code: 'PROPERTY_NOT_FOUND', message: 'Inmueble eliminado', status: 404 });
+  }
+  return res.data;
+}
+
+/** Crea un inmueble (queda HIDDEN con su código asignado, AC4.1.2). */
+export async function crearInmueble(cuerpo: Record<string, unknown>): Promise<PropertyDetail> {
+  const res = await httpClient<PropertyDetail>('/api/properties', {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify(cuerpo),
+  });
+  if (!res.success) throw new Error('Respuesta inesperada al crear el inmueble.');
+  return res.data;
+}
+
+/** Actualiza un inmueble; `updatedAt` permite al backend responder 409 si cambió (AC4.1.8). */
+export async function actualizarInmueble(
+  id: string,
+  cuerpo: Record<string, unknown>,
+  updatedAt: string,
+): Promise<PropertyDetail> {
+  const res = await httpClient<PropertyDetail>(`/api/properties/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ ...cuerpo, updatedAt }),
+  });
+  if (!res.success) throw new Error('Respuesta inesperada al guardar el inmueble.');
+  return res.data;
 }
