@@ -130,7 +130,7 @@ Colección técnica para persistir notificaciones de entrega de correo de Resend
  
 ## 9. Colección `properties`
 
-Un documento por inmueble. El listado público exige siempre `status = ACTIVE` más la `operacion` de la pestaña (D9); el admin ve `HIDDEN` solo por su API y nunca `DELETED` (AC1.7.6, AC1.7.7). Los tres estados se crean y se retiran sin estado de disponibilidad (vendido o alquilado) y sin `DRAFT`: un inmueble nuevo nace en `HIDDEN` y se valida al activar (D7, supuesto 2, AC1.7.9).
+Un documento por inmueble. El listado público exige siempre `status = ACTIVE` más la `operacion` de la pestaña (D9); el admin ve `HIDDEN` solo por su API y `DELETED` solo en la vista «Papelera» del panel (AC1.7.6, AC1.7.7, AC4.1.1). Un `DELETED` con `deletedAt` de más de 30 días se purga físicamente junto con sus objetos en R2 (AC1.7.10). Los tres estados se crean y se retiran sin estado de disponibilidad (vendido o alquilado) y sin `DRAFT`: un inmueble nuevo nace en `HIDDEN` y se valida al activar (D7, supuesto 2, AC1.7.9).
 
 ### Campos
 
@@ -168,6 +168,7 @@ Un documento por inmueble. El listado público exige siempre `status = ACTIVE` m
 | `fechaPublicacion` | marca de tiempo | Solo lectura. Se fija en la primera activación; ocultar y reactivar no la cambia (AC1.7.5). Ordena las destacadas de portada (AC1.10.6). |
 | `createdAt` | marca de tiempo | Registrada al crear (AC1.7.1). Orden del listado (descendente) y componente del cursor (D17). |
 | `updatedAt` | marca de tiempo | Solo lectura. Concurrencia optimista (AC1.7.8). |
+| `deletedAt` | marca de tiempo, opcional | Solo lectura. Se fija al eliminar (papelera) y se borra al restaurar; la purga diaria borra los `DELETED` con `deletedAt` de más de 30 días (AC1.7.10, AC1.7.11). |
 
 ### Enumeraciones
 
