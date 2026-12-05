@@ -293,7 +293,7 @@ test.describe('US2.2 | la URL manda sin recargar desde el servidor', () => {
 });
 
 test.describe('US2.2 | barra de progreso', () => {
-  test('AC2.2.4 | al filtrar muestra la barra amarilla y atenúa las tarjetas anteriores', async ({
+  test('AC2.2.4 | al filtrar muestra la barra dorada y atenúa las tarjetas anteriores', async ({
     page,
   }) => {
     await simular(page);
@@ -312,7 +312,7 @@ test.describe('US2.2 | barra de progreso', () => {
     await aplicar(page).click();
 
     await expect(contenedor).toHaveCSS('opacity', '1');
-    await expect(barra).toHaveCSS('background-color', 'rgb(249, 234, 27)');
+    await expect(barra).toHaveCSS('background-color', 'rgb(211, 162, 71)');
     await expect(page.getByTestId('property-grid')).toHaveCSS('opacity', '0.5');
 
     retenida.liberar();
