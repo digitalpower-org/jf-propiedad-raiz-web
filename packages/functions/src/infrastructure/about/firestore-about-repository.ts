@@ -72,6 +72,10 @@ function toISO(value: unknown): string {
   if (value instanceof Date) {
     return value.toISOString();
   }
+  // Timestamp de Firestore (p. ej. escrito por la consola o por otra herramienta).
+  if (typeof (value as { toDate?: unknown })?.toDate === 'function') {
+    return (value as { toDate: () => Date }).toDate().toISOString();
+  }
   if (typeof value === 'string') {
     return value;
   }
@@ -121,11 +125,15 @@ export function createFirestoreAboutRepository(db: Firestore): AboutRepository {
 
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(db.doc(DOCUMENTO_NOSOTROS));
-      if (!snap.exists) {
-        throw new ApiError(errorCode.conflict, 'Documento Nosotros no existe');
-      }
-      const actual = snap.data() as Record<string, unknown>;
-      if (String(actual.updatedAt ?? '') !== expectedUpdatedAt) {
+      // Sin documento, o sin `updatedAt` guardado, la lectura sirvió el seed con un `updatedAt`
+      // generado al leer, que nunca coincidiría: se acepta como primera versión del documento
+      // (US4.5). Con versión guardada rige la OCC estricta (AC4.5.5).
+      const actual = snap.exists ? (snap.data() as Record<string, unknown>) : undefined;
+      const versionGuardada =
+        actual?.updatedAt === undefined || actual.updatedAt === null
+          ? undefined
+          : toISO(actual.updatedAt);
+      if (versionGuardada !== undefined && versionGuardada !== expectedUpdatedAt) {
         throw new ApiError(errorCode.conflict, 'updatedAt desactualizado');
       }
 
