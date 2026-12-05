@@ -37,7 +37,7 @@ export const SECCIONES_ADMIN: readonly SeccionAdmin[] = [
     clave: 'nosotros',
     etiqueta: 'Nosotros',
     ruta: '/nosotros',
-    disponible: false,
+    disponible: true,
     descripcion: 'Actualizar el texto y el equipo de la página Nosotros.',
   },
 ];

@@ -69,14 +69,21 @@ describe('AdminShell', () => {
     expect(within(nav).getByRole('link', { name: /Inicio/ })).not.toHaveAttribute('aria-current');
   });
 
+  it('Nosotros enlaza a /admin/nosotros (US4.5)', () => {
+    renderShell();
+    const nav = screen.getByRole('navigation', { name: 'Secciones del panel' });
+    expect(within(nav).getByRole('link', { name: /Nosotros/ })).toHaveAttribute(
+      'href',
+      '/es/admin/nosotros',
+    );
+  });
+
   it('las secciones que aún no existen no son enlaces y dicen «Próximamente»', () => {
     renderShell();
     const nav = screen.getByRole('navigation', { name: 'Secciones del panel' });
-    for (const seccion of ['Servicios', 'Nosotros']) {
-      expect(within(nav).queryByRole('link', { name: new RegExp(seccion) })).toBeNull();
-      expect(within(nav).getByText(seccion)).toBeInTheDocument();
-    }
-    expect(within(nav).getAllByText('Próximamente')).toHaveLength(2);
+    expect(within(nav).queryByRole('link', { name: /Servicios/ })).toBeNull();
+    expect(within(nav).getByText('Servicios')).toBeInTheDocument();
+    expect(within(nav).getAllByText('Próximamente')).toHaveLength(1);
   });
 
   it('tiene un botón de menú para móvil que abre y cierra la navegación', () => {
@@ -108,7 +115,7 @@ describe('AdminHome', () => {
     expect(container.textContent).not.toMatch(/UID|Ruta protegida|__session/);
   });
 
-  it('muestra una tarjeta por sección; solo Inmuebles enlaza, el resto «Próximamente»', () => {
+  it('muestra una tarjeta por sección; Inmuebles y Nosotros enlazan, Servicios «Próximamente»', () => {
     render(
       <MantineProvider>
         <AdminHome locale="es" />
@@ -117,10 +124,11 @@ describe('AdminHome', () => {
     for (const seccion of ['Inmuebles', 'Servicios', 'Nosotros']) {
       expect(screen.getByRole('heading', { level: 2, name: seccion })).toBeInTheDocument();
     }
-    expect(screen.getAllByText('Próximamente')).toHaveLength(2);
+    expect(screen.getAllByText('Próximamente')).toHaveLength(1);
     const enlaces = screen.getAllByRole('link');
-    expect(enlaces).toHaveLength(1);
-    expect(enlaces[0]).toHaveAttribute('href', '/es/admin/propiedades');
-    expect(enlaces[0]).toHaveTextContent('Inmuebles');
+    expect(enlaces.map((a) => a.getAttribute('href'))).toEqual([
+      '/es/admin/propiedades',
+      '/es/admin/nosotros',
+    ]);
   });
 });
