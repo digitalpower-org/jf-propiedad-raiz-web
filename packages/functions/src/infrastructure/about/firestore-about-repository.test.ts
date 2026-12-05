@@ -108,6 +108,40 @@ describe('createFirestoreAboutRepository.guardar', () => {
     expect(escrito.titulo).toEqual({ es: 'Sobre nosotros', en: 'About us', autoTranslate: false });
   });
 
+  it('crea el documento si aún no existe (la lectura sirvió el seed por defecto)', async () => {
+    const db = makeFakeFirestore();
+    const repo = createFirestoreAboutRepository(db as unknown as Firestore);
+
+    const resultado = await repo.guardar(input, '2026-12-05T10:00:00.000Z');
+
+    const escrito = db._docs.get('pages/nosotros') as Record<string, unknown>;
+    expect(escrito.updatedAt).toBe(resultado.updatedAt);
+    expect(resultado.titulo.es).toBe('Sobre nosotros');
+  });
+
+  it('acepta el primer guardado de un documento sembrado sin updatedAt', async () => {
+    const db = makeFakeFirestore();
+    const repo = createFirestoreAboutRepository(db as unknown as Firestore);
+    await db.doc('pages/nosotros').set({ titulo: { es: 'Sembrado' } });
+
+    const resultado = await repo.guardar(input, '2026-12-05T10:00:00.000Z');
+
+    expect(resultado.titulo.es).toBe('Sobre nosotros');
+  });
+
+  it('compara un updatedAt guardado como Timestamp de Firestore', async () => {
+    const db = makeFakeFirestore();
+    const repo = createFirestoreAboutRepository(db as unknown as Firestore);
+    const fecha = new Date('2024-01-01T00:00:00.000Z');
+    await db.doc('pages/nosotros').set({ updatedAt: { toDate: () => fecha } });
+
+    await expect(repo.guardar(input, fecha.toISOString())).resolves.toBeDefined();
+    await db.doc('pages/nosotros').set({ updatedAt: { toDate: () => fecha } });
+    await expect(repo.guardar(input, '2024-01-02T00:00:00.000Z')).rejects.toMatchObject({
+      code: errorCode.conflict,
+    });
+  });
+
   it('lanza ApiError con código CONFLICT cuando updatedAt está desactualizado', async () => {
     const db = makeFakeFirestore();
     const repo = createFirestoreAboutRepository(db as unknown as Firestore);

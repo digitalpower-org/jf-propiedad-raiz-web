@@ -64,6 +64,9 @@ export interface SeedCatalogResult {
  * @param dryRun - Si true, solo reporta qué haría sin persistir.
  * @returns Resultado del seed con conteo de cambios.
  */
+/** Versión fija del documento Nosotros sembrado. */
+const ACTUALIZADO_NOSOTROS_SEED = '2026-12-04T00:00:00.000Z';
+
 export async function seedCatalog(
   db: FirestoreLike,
   dryRun: boolean = true,
@@ -165,7 +168,9 @@ export async function seedCatalog(
   });
 
   // 3) Documento Nosotros (único: pages/nosotros)
-  batch.set(db.doc('pages/nosotros'), aboutCatalogo);
+  // Con `updatedAt` fijo: la primera edición del panel tiene una versión con la que comparar
+  // (AC4.5.5) y el seed sigue siendo idempotente.
+  batch.set(db.doc('pages/nosotros'), { ...aboutCatalogo, updatedAt: ACTUALIZADO_NOSOTROS_SEED });
 
   if (!dryRun) {
     await batch.commit();
