@@ -274,6 +274,19 @@ describe('createFirestorePropertiesRepository', () => {
     expect(resultado).toBeNull();
   });
 
+  it('findByIdOrSlug público: HIDDEN solo con sesión y DELETED nunca (AC1.7.7)', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestorePropertiesRepository(db);
+    const base = { codigo: 'JF-0009', slug: 'x', titulo: { es: 'X' }, operacion: 'VENTA' };
+    db._docs.set('properties/oculto', { ...base, status: 'HIDDEN' });
+    db._docs.set('properties/borrado', { ...base, status: 'DELETED' });
+
+    expect(await repo.findByIdOrSlug('oculto', true)).toBeNull();
+    expect((await repo.findByIdOrSlug('oculto', true, true))?.property.status).toBe('HIDDEN');
+    expect(await repo.findByIdOrSlug('borrado', true, true)).toBeNull();
+    expect((await repo.findByIdOrSlug('borrado', false, true))?.property.status).toBe('DELETED');
+  });
+
   it('listPublico devuelve items vacíos por defecto', async () => {
     const db = makeMockFirestore();
     const repo = createFirestorePropertiesRepository(db);

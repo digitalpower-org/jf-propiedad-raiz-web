@@ -46,7 +46,6 @@ describe('makeListPropertiesHandler', () => {
     expect(useCase.execute).toHaveBeenCalledWith({
       operacion: 'VENTA',
       destacada: false,
-      includeHidden: false,
     });
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith({
@@ -136,7 +135,6 @@ describe('makeListPropertiesHandler', () => {
       destacada: false,
       precioMin: 100000000,
       precioMax: 200000000,
-      includeHidden: false,
     });
     expect(res.status).toHaveBeenCalledWith(200);
     expect(next).not.toHaveBeenCalled();
@@ -164,7 +162,6 @@ describe('makeListPropertiesHandler', () => {
       destacada: false,
       departamento: 'Antioquia',
       municipio: 'Envigado',
-      includeHidden: false,
     });
     expect(res.status).toHaveBeenCalledWith(200);
     expect(next).not.toHaveBeenCalled();
@@ -386,7 +383,7 @@ describe('makeListPropertiesHandler', () => {
       expect(res.status).not.toHaveBeenCalled();
     });
 
-    it('acepta cursor, limit e includeHidden sin afectar preset (excluidos de membresía)', async () => {
+    it('acepta cursor y limit sin afectar preset e ignora includeHidden (AC1.7.6)', async () => {
       const useCase = { execute: vi.fn() } as unknown as ListarPropertiesUseCase;
       (useCase.execute as ReturnType<typeof vi.fn>).mockResolvedValue({
         items: [],
@@ -400,7 +397,7 @@ describe('makeListPropertiesHandler', () => {
         tipo: 'CASA',
         cursor: 'abc123',
         limit: '10',
-        includeHidden: 'false',
+        includeHidden: 'true',
       });
 
       await (handler as AsyncHandler)(req, res, next);
@@ -412,7 +409,6 @@ describe('makeListPropertiesHandler', () => {
           tipo: 'CASA',
           cursor: 'abc123',
           limit: 10,
-          includeHidden: false,
         }),
       );
       expect(res.status).toHaveBeenCalledWith(200);

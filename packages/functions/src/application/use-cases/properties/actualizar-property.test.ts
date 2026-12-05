@@ -202,4 +202,54 @@ describe('ActualizarPropertyUseCase', () => {
 
     expect(ports.properties.update).not.toHaveBeenCalled();
   });
+
+  describe('estado al guardar (AC4.1.6)', () => {
+    const foto = { derivados: [] };
+    const crear = (ports: ReturnType<typeof makePorts>) =>
+      new ActualizarPropertyUseCase(
+        ports.properties,
+        ports.revalidateContent,
+        ports.videoValidator,
+        ports.logger,
+        ports.translationService,
+      );
+
+    it('un HIDDEN completo sigue HIDDEN: guardar no lo activa', async () => {
+      const ports = makePorts();
+      const completo = { ...makeIncompleteProperty(), fotos: [foto] };
+      ports.properties.findByIdOrSlug.mockResolvedValue({ property: completo, esPublico: false });
+      ports.properties.update.mockResolvedValue({ property: completo });
+
+      const resultado = await crear(ports).execute({ idOrSlug: 'doc-1', input: { precio: 1 } });
+
+      expect(resultado.property.status).toBe('HIDDEN');
+      expect(ports.properties.activate).not.toHaveBeenCalled();
+    });
+
+    it('un ACTIVE que queda incompleto responde 422 con los campos y no escribe', async () => {
+      const ports = makePorts();
+      const activo = { ...makeIncompleteProperty(), status: 'ACTIVE' as const, fotos: [foto] };
+      ports.properties.findByIdOrSlug.mockResolvedValue({ property: activo, esPublico: false });
+
+      await expect(
+        crear(ports).execute({ idOrSlug: 'doc-1', input: { fotos: [] } }),
+      ).rejects.toMatchObject({
+        code: 'VALIDATION_ERROR',
+        details: [{ field: 'fotos', issue: 'Se requiere al menos una foto' }],
+      });
+      expect(ports.properties.update).not.toHaveBeenCalled();
+    });
+
+    it('un ACTIVE que sigue completo se guarda y sigue ACTIVE', async () => {
+      const ports = makePorts();
+      const activo = { ...makeIncompleteProperty(), status: 'ACTIVE' as const, fotos: [foto] };
+      ports.properties.findByIdOrSlug.mockResolvedValue({ property: activo, esPublico: false });
+      ports.properties.update.mockResolvedValue({ property: { ...activo, precio: 1 } });
+
+      const resultado = await crear(ports).execute({ idOrSlug: 'doc-1', input: { precio: 1 } });
+
+      expect(resultado.property.status).toBe('ACTIVE');
+      expect(ports.properties.update).toHaveBeenCalledTimes(1);
+    });
+  });
 });

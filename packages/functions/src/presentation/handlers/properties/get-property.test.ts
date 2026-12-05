@@ -162,4 +162,19 @@ describe('makeObtenerPropertyHandler', () => {
     expect(next).toHaveBeenCalledWith(expect.any(Error));
     expect(res.status).not.toHaveBeenCalled();
   });
+
+  it('responde 404 a un DELETED aunque haya sesión de administrador (AC1.7.7)', async () => {
+    const useCase = { execute: vi.fn() } as unknown as ObtenerPropertyUseCase;
+    (useCase.execute as ReturnType<typeof vi.fn>).mockResolvedValue({
+      property: { codigo: 'JF-0001', status: 'DELETED' },
+      esPublico: true,
+    });
+    const handler = makeObtenerPropertyHandler(useCase);
+    const res = makeRes({ uid: 'user-1', role: 'admin', email: 'admin@example.com' });
+
+    await (handler as AsyncHandler)(makeReq({ idOrSlug: 'doc-1' }), res, next);
+
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ code: 'PROPERTY_NOT_FOUND' }));
+    expect(res.status).not.toHaveBeenCalled();
+  });
 });

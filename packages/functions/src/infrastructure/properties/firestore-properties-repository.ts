@@ -141,6 +141,15 @@ function documentoAPropertyDto(snap: { id: string; data(): unknown }): PropertyD
 }
 
 /** Convierte un valor de timestamp de Firestore a string ISO. */
+/**
+ * Visibilidad en lectura pública por id o slug (AC1.7.7): `ACTIVE` siempre; `HIDDEN` solo con
+ * identidad de administrador; `DELETED` nunca, ni con sesión (está en la papelera).
+ */
+function visibleEnPublico(status: PropertyDto['status'], includeHidden?: boolean): boolean {
+  if (status === 'ACTIVE') return true;
+  return status === 'HIDDEN' && includeHidden === true;
+}
+
 function toISO(value: unknown): string {
   if (value instanceof Date) {
     return value.toISOString();
@@ -359,7 +368,7 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
     const porIdSnap = await db.doc(`properties/${idOrSlug}`).get();
     if (porIdSnap.exists) {
       const property = documentoAPropertyDto(porIdSnap);
-      if (esPublico && property.status !== 'ACTIVE' && !includeHidden) return null;
+      if (esPublico && !visibleEnPublico(property.status, includeHidden)) return null;
       return { property, esPublico };
     }
 
@@ -369,7 +378,7 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
       return null;
     }
     const property = documentoAPropertyDto(porSlugSnap.docs[0]);
-    if (esPublico && property.status !== 'ACTIVE' && !includeHidden) return null;
+    if (esPublico && !visibleEnPublico(property.status, includeHidden)) return null;
     return { property, esPublico };
   }
 
@@ -380,9 +389,7 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
       .where('operacion', '==', filtros.operacion)
       .where('destacada', '==', filtros.destacada);
 
-    if (!filtros.includeHidden) {
-      consulta = consulta.where('status', '==', 'ACTIVE');
-    }
+    consulta = consulta.where('status', '==', 'ACTIVE');
 
     if (filtros.tipo) {
       consulta = consulta.where('tipo', '==', filtros.tipo);
