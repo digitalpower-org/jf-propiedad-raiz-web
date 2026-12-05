@@ -4,8 +4,6 @@ import type { ListarPropertiesUseCase } from '../../../application/use-cases/pro
 import type { FiltrosListadoPublico } from '../../../application/ports/properties-repository';
 import { OPERACIONES } from '../../../domain/value-objects/operacion';
 import { TIPOS_INMUEBLE } from '../../../domain/value-objects/tipo-propiedad';
-import { ApiError } from '../../../domain/errors/api-error';
-import { errorCode } from '../../../domain/errors/errorCatalog';
 import { writeSuccess } from '../../protocol';
 import type { AsyncHandler } from '../types';
 import type { Request, Response, NextFunction } from 'express';
@@ -21,10 +19,6 @@ const querySchema = z
     precioMax: z.coerce.number().int().positive().optional(),
     cursor: z.string().optional(),
     limit: z.coerce.number().int().min(1).max(50).optional(),
-    includeHidden: z
-      .enum(['true', 'false'])
-      .transform((v) => v === 'true')
-      .optional(),
   })
   .refine(
     (data) =>
@@ -44,7 +38,7 @@ const querySchema = z
   .refine(
     (data) => {
       // Validar que la combinación de filtros sea uno de los 8 presets válidos.
-      // Excluimos cursor, limit, includeHidden de la membresía del preset.
+      // Excluimos cursor y limit de la membresía del preset.
       const hasTipo = data.tipo !== undefined;
       const hasUbicacion = data.departamento !== undefined && data.municipio !== undefined;
       const hasRangoPrecio = data.precioMin !== undefined && data.precioMax !== undefined;
@@ -99,33 +93,19 @@ function buildFiltrosListadoPublico(raw: z.infer<typeof querySchema>): FiltrosLi
     ...(raw.precioMax !== undefined ? { precioMax: raw.precioMax } : {}),
     ...(raw.cursor !== undefined ? { cursor: raw.cursor } : {}),
     ...(raw.limit !== undefined ? { limit: raw.limit } : {}),
-    ...(raw.includeHidden !== undefined ? { includeHidden: raw.includeHidden } : {}),
   };
 }
 
 /**
  * GET /api/v1/properties — Listado público de inmuebles con filtros y paginación por cursor.
- * Solo devuelve inmuebles `ACTIVE`. No requiere sesión.
- * Si `includeHidden=true` y hay sesión admin válida, incluye inmuebles `HIDDEN`.
+ * Solo devuelve inmuebles `ACTIVE`, con o sin sesión (AC1.7.6): no hay parámetro para incluir
+ * ocultos; el panel usa `GET /api/v1/admin/properties`.
  */
 export const makeListPropertiesHandler =
   (useCase: ListarPropertiesUseCase): AsyncHandler =>
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const filtrosRaw = querySchema.parse(req.query);
-
-      if (filtrosRaw.includeHidden === true && !res.locals.userIdentity) {
-        throw new ApiError(
-          errorCode.unauthorized,
-          'Se requiere sesión de administrador para ver inmuebles ocultos',
-        );
-      }
-
-      const includeHidden = filtrosRaw.includeHidden === true && !!res.locals.userIdentity;
-      const filtros = buildFiltrosListadoPublico({
-        ...filtrosRaw,
-        includeHidden,
-      });
+      const filtros = buildFiltrosListadoPublico(querySchema.parse(req.query));
       const resultado = await useCase.execute(filtros);
 
       writeSuccess(res, resultado, 'Listado de inmuebles');

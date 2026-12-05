@@ -6,6 +6,11 @@
   gap: var(--spacing-16);
 }
 
+.volver {
+  align-self: flex-start;
+  margin-bottom: calc(var(--spacing-8) * -1);
+}
+
 .titulo {
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
@@ -29,7 +34,17 @@
   width: 100%;
 }
 
+/* En móvil los dos botones de guardar se apilan a todo el ancho. */
+.botonesGuardar {
+  flex-direction: column;
+  align-items: stretch;
+}
+
 @media (min-width: 48em) {
+  .botonesGuardar {
+    flex-direction: row;
+  }
+
   .acciones {
     flex-direction: row;
     justify-content: space-between;

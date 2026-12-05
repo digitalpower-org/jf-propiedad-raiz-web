@@ -16,6 +16,15 @@
     #ae751c 100%
   );
   --gradiente-esmeralda: linear-gradient(135deg, #023c1b 0%, #06743e 50%, #035028 100%);
+  /* Esmeralda con brillo para insignias: el punto más claro mantiene texto blanco ≥4.5:1. */
+  --gradiente-esmeralda-brillo: linear-gradient(
+    135deg,
+    #023c1b 0%,
+    #06743e 30%,
+    #0b8549 50%,
+    #06743e 70%,
+    #023c1b 100%
+  );
 
   /* Colors - Neutrals & Surfaces */
   --color-tinta: #111611;

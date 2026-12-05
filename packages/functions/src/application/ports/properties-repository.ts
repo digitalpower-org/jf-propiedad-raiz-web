@@ -24,7 +24,6 @@ export interface FiltrosListadoPublico {
   readonly precioMax?: number;
   readonly cursor?: string;
   readonly limit?: number;
-  readonly includeHidden?: boolean;
 }
 
 /**

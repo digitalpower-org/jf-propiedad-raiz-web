@@ -5,13 +5,21 @@ import type { PropertyDetail } from '@jf/shared-types';
 import { InmuebleForm } from '@/components/admin/InmuebleForm';
 import { ApiError } from '@/lib/api-error';
 
-const { crearInmueble, actualizarInmueble, eliminarInmueble, push } = vi.hoisted(() => ({
-  crearInmueble: vi.fn(),
-  actualizarInmueble: vi.fn(),
-  eliminarInmueble: vi.fn(),
-  push: vi.fn(),
+const { crearInmueble, actualizarInmueble, eliminarInmueble, activarInmueble, push } = vi.hoisted(
+  () => ({
+    crearInmueble: vi.fn(),
+    actualizarInmueble: vi.fn(),
+    eliminarInmueble: vi.fn(),
+    activarInmueble: vi.fn(),
+    push: vi.fn(),
+  }),
+);
+vi.mock('@/lib/admin-propiedades', () => ({
+  crearInmueble,
+  actualizarInmueble,
+  eliminarInmueble,
+  activarInmueble,
 }));
-vi.mock('@/lib/admin-propiedades', () => ({ crearInmueble, actualizarInmueble, eliminarInmueble }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn() }),
 }));
@@ -45,6 +53,7 @@ beforeEach(() => {
   crearInmueble.mockReset();
   actualizarInmueble.mockReset();
   eliminarInmueble.mockReset();
+  activarInmueble.mockReset();
   push.mockReset();
 });
 afterEach(cleanup);
@@ -97,7 +106,9 @@ function elegir(etiqueta: string, opcion: string) {
 const escribir = (etiqueta: string | RegExp, valor: string) =>
   fireEvent.change(campo(etiqueta), { target: { value: valor } });
 
-const guardar = () => fireEvent.click(screen.getByRole('button', { name: /Guardar/ }));
+/** Botón de guardar que no cambia el estado: «Guardar» al crear o si está activo, «Guardar sin activar» si está oculto. */
+const guardar = () =>
+  fireEvent.click(screen.getByRole('button', { name: /^Guardar( sin activar)?$/ }));
 
 describe('InmuebleForm | crear (AC4.1.2)', () => {
   it('al guardar vacío muestra los errores en español y no llama al backend', async () => {
@@ -219,7 +230,8 @@ describe('InmuebleForm | editar (AC4.1.6, AC4.1.8)', () => {
     expect(id).toBe('p1');
     expect(cuerpo).toMatchObject({ precio: 360000000 });
     expect(updatedAt).toBe('2026-12-02T10:00:00.000Z');
-    expect(await screen.findByText('Cambios guardados.')).toBeInTheDocument();
+    expect(await screen.findByText('Cambios guardados. Sigue oculto.')).toBeInTheDocument();
+    expect(activarInmueble).not.toHaveBeenCalled();
   });
 
   it('ante un conflicto (409) avisa y conserva lo escrito', async () => {
@@ -241,16 +253,63 @@ describe('InmuebleForm | fotos y publicación (US4.2, AC4.1.6)', () => {
     expect(screen.getByRole('button', { name: /Elegir fotos/ })).toBeInTheDocument();
   });
 
-  it('si al guardar el backend lo publica, lo muestra como activo y lo avisa', async () => {
-    actualizarInmueble.mockResolvedValue({
-      ...EXISTENTE,
-      status: 'ACTIVE',
-      updatedAt: '2026-12-03T10:00:00.000Z',
-    });
-    renderForm({ inmueble: EXISTENTE });
-    guardar();
+  const COMPLETO = {
+    ...EXISTENTE,
+    fotos: [{ derivados: [{ clave: 'p1/a-640.webp', ancho: 640, alto: 480 }] }],
+  } as unknown as PropertyDetail;
+
+  it('oculto y completo: «Guardar y activar» guarda y luego activa', async () => {
+    actualizarInmueble.mockResolvedValue({ ...COMPLETO, updatedAt: '2026-12-03T10:00:00.000Z' });
+    activarInmueble.mockResolvedValue(undefined);
+    renderForm({ inmueble: COMPLETO });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar y activar' }));
+    await waitFor(() => expect(activarInmueble).toHaveBeenCalledWith('p1'));
+    expect(actualizarInmueble).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(/Publicado: ya aparece en el sitio/)).toBeInTheDocument();
     expect(screen.getByText('Activo')).toBeInTheDocument();
+  });
+
+  it('oculto e incompleto: «Guardar y activar» está deshabilitado', () => {
+    renderForm({ inmueble: EXISTENTE });
+    expect(screen.getByRole('button', { name: 'Guardar y activar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Guardar sin activar' })).toBeEnabled();
+  });
+
+  it('activo: solo «Guardar» y no lo deja quedar incompleto', async () => {
+    renderForm({ inmueble: { ...COMPLETO, status: 'ACTIVE' } as PropertyDetail });
+    expect(screen.queryByRole('button', { name: 'Guardar y activar' })).toBeNull();
+    escribir('Título (español)', '');
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(/Falta para mantenerlo publicado/)).toBeInTheDocument();
+    expect(actualizarInmueble).not.toHaveBeenCalled();
+  });
+});
+
+describe('InmuebleForm | volver al listado', () => {
+  const volver = () => screen.getByRole('link', { name: 'Volver a inmuebles' });
+
+  it('enlaza al listado del panel', () => {
+    renderForm({ inmueble: EXISTENTE });
+    expect(volver()).toHaveAttribute('href', '/es/admin/propiedades');
+  });
+
+  it('con cambios sin guardar pide confirmación y, si se cancela, no sale', () => {
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    renderForm({ inmueble: EXISTENTE });
+    escribir('Título (español)', 'Cambio sin guardar');
+    const evento = new MouseEvent('click', { bubbles: true, cancelable: true });
+    volver().dispatchEvent(evento);
+    expect(confirmar).toHaveBeenCalled();
+    expect(evento.defaultPrevented).toBe(true);
+    confirmar.mockRestore();
+  });
+
+  it('sin cambios no pregunta', () => {
+    const confirmar = vi.spyOn(window, 'confirm');
+    renderForm({ inmueble: EXISTENTE });
+    fireEvent.click(volver());
+    expect(confirmar).not.toHaveBeenCalled();
+    confirmar.mockRestore();
   });
 });
 

@@ -53,7 +53,7 @@ export function validatePropertyCompleteness(property: PropertyDto): Completenes
 
 /**
  * Lanza un ApiError VALIDATION_ERROR con los campos faltantes si el inmueble no está completo.
- * Usado por activate y update (auto-activación).
+ * Usado por activate y por update (un inmueble ACTIVE no puede quedar incompleto).
  */
 export function assertPropertyComplete(property: PropertyDto): void {
   const result = validatePropertyCompleteness(property);

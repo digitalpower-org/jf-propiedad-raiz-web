@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from '@mantine/form';
 import {
@@ -29,8 +30,14 @@ import {
   validarFormulario,
   type FormInmueble,
 } from '@/lib/admin-inmueble-form';
-import { actualizarInmueble, crearInmueble, eliminarInmueble } from '@/lib/admin-propiedades';
+import {
+  activarInmueble,
+  actualizarInmueble,
+  crearInmueble,
+  eliminarInmueble,
+} from '@/lib/admin-propiedades';
 import { ApiError } from '@/lib/api-error';
+import { ArrowLeftIcon } from '@phosphor-icons/react/ssr';
 import { FotosEditor } from '@/components/admin/FotosEditor';
 import { TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
@@ -105,32 +112,48 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
   const municipios = municipiosDe(v.departamento).map((m) => ({ value: m, label: m }));
   const faltan = faltantesParaPublicar(v, v.fotos.length);
 
-  const guardar = form.onSubmit(async (valores) => {
-    setGuardando(true);
-    setError(null);
-    setGuardado(false);
-    try {
-      if (!editando) {
-        const creado = await crearInmueble(aCuerpo(valores, 'crear'));
-        router.push(`/${locale}/admin/propiedades/${creado.id}`);
+  const activo = estado === 'ACTIVE';
+
+  // AC4.1.6: guardar nunca cambia el estado; «Guardar y activar» guarda y luego activa.
+  const guardarCon = (activar: boolean) =>
+    form.onSubmit(async (valores) => {
+      setError(null);
+      setGuardado(false);
+      setRecienPublicado(false);
+      if (activo && faltan.length > 0) {
+        setError(
+          `No se puede guardar: un inmueble publicado debe estar completo. Falta: ${faltan.join(', ')}.`,
+        );
         return;
       }
-      const actualizado = await actualizarInmueble(
-        inmueble.id,
-        aCuerpo(valores, 'editar'),
-        updatedAt,
-      );
-      setUpdatedAt(actualizado.updatedAt);
-      // El backend lo publica solo al quedar completo (AC4.1.6).
-      setRecienPublicado(estado !== 'ACTIVE' && actualizado.status === 'ACTIVE');
-      setEstado(actualizado.status);
-      setGuardado(true);
-    } catch (e) {
-      setError(mensajeDeError(e));
-    } finally {
-      setGuardando(false);
-    }
-  });
+      setGuardando(true);
+      try {
+        if (!editando) {
+          const creado = await crearInmueble(aCuerpo(valores, 'crear'));
+          router.push(`/${locale}/admin/propiedades/${creado.id}`);
+          return;
+        }
+        const actualizado = await actualizarInmueble(
+          inmueble.id,
+          aCuerpo(valores, 'editar'),
+          updatedAt,
+        );
+        setUpdatedAt(actualizado.updatedAt);
+        setEstado(actualizado.status);
+        if (activar && faltan.length === 0) {
+          await activarInmueble(inmueble.id);
+          setEstado('ACTIVE');
+          setRecienPublicado(true);
+        }
+        setGuardado(true);
+      } catch (e) {
+        setError(mensajeDeError(e));
+      } finally {
+        setGuardando(false);
+      }
+    });
+  const guardar = guardarCon(false);
+  const guardarYActivar = guardarCon(true);
 
   const bilingue = (campo: 'titulo' | 'descripcion' | 'acabados', etiqueta: string) => {
     const Campo = campo === 'titulo' ? TextInput : Textarea;
@@ -156,6 +179,25 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
 
   return (
     <form onSubmit={guardar} noValidate className={styles.formulario}>
+      <Button
+        component={Link}
+        href={`/${locale}/admin/propiedades`}
+        variant="subtle"
+        size="compact-sm"
+        leftSection={<ArrowLeftIcon size={16} aria-hidden />}
+        className={styles.volver}
+        onClick={(evento) => {
+          // Volver descarta lo no guardado: se pide confirmación solo si hay cambios.
+          if (
+            form.isDirty() &&
+            !window.confirm('Tiene cambios sin guardar. ¿Volver al listado sin guardarlos?')
+          ) {
+            evento.preventDefault();
+          }
+        }}
+      >
+        Volver a inmuebles
+      </Button>
       <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
         <div>
           <Title order={1} className={styles.titulo}>
@@ -170,14 +212,20 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             </Group>
           ) : (
             <Text c="dimmed" size="sm">
-              Se guarda oculto y recibe su código. Se publica cuando tenga todos los datos y fotos.
+              Se guarda oculto y recibe su código. Después agregue las fotos y use «Guardar y
+              activar».
             </Text>
           )}
         </div>
       </Group>
 
       {editando && faltan.length > 0 && (
-        <Alert color="yellow" variant="light" role="status" title="Falta para publicarlo">
+        <Alert
+          color="yellow"
+          variant="light"
+          role="status"
+          title={activo ? 'Falta para mantenerlo publicado' : 'Falta para publicarlo'}
+        >
           <List size="sm">
             {faltan.map((f) => (
               <List.Item key={f}>{f}</List.Item>
@@ -347,14 +395,32 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         <Alert color="myGreen" variant="light">
           {recienPublicado
             ? 'Cambios guardados. Publicado: ya aparece en el sitio.'
-            : 'Cambios guardados.'}
+            : activo
+              ? 'Cambios guardados. Sigue publicado.'
+              : 'Cambios guardados. Sigue oculto.'}
         </Alert>
       )}
 
       <div className={styles.acciones}>
-        <Button type="submit" loading={guardando} size="md">
-          Guardar
-        </Button>
+        {editando && !activo ? (
+          <Group gap="sm" className={styles.botonesGuardar}>
+            <Button
+              loading={guardando}
+              size="md"
+              onClick={() => guardarYActivar()}
+              disabled={faltan.length > 0}
+            >
+              Guardar y activar
+            </Button>
+            <Button type="submit" variant="default" loading={guardando} size="md">
+              Guardar sin activar
+            </Button>
+          </Group>
+        ) : (
+          <Button type="submit" loading={guardando} size="md">
+            Guardar
+          </Button>
+        )}
         {editando && (
           <Button
             variant="subtle"
