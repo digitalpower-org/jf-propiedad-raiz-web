@@ -24,6 +24,7 @@
   left: var(--spacing-3);
   z-index: 2;
   background: var(--color-amarillo-sol);
+  background-image: var(--gradiente-oro);
   color: var(--color-tinta);
   text-transform: uppercase;
   font-size: var(--text-caption-sm);
@@ -73,6 +74,7 @@
   top: var(--spacing-3);
   right: var(--spacing-3);
   background: var(--color-amarillo-sol);
+  background-image: var(--gradiente-oro);
   color: var(--color-tinta);
   text-transform: uppercase;
   font-size: var(--text-caption-sm);

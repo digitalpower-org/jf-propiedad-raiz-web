@@ -27,16 +27,16 @@ const theme = createTheme({
   fontFamily: plusJakartaSans.style.fontFamily ?? 'Plus Jakarta Sans, sans-serif',
   colors: {
     myGreen: [
-      '#f7f9f8',
-      '#e9f2ec',
-      '#d0e6da',
-      '#b7dac9',
-      '#9eceb7',
-      '#5a9a7c',
-      '#336650',
-      '#2d5a48',
-      '#277730',
-      '#1e5a26',
+      '#e8f5ee',
+      '#d1ebdc',
+      '#a3d6ba',
+      '#72c096',
+      '#48ad78',
+      '#1f9a5c',
+      '#06743e',
+      '#035028',
+      '#023c1b',
+      '#013014',
     ],
   },
 });
@@ -85,7 +85,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         <AuthProvider>
           <NextIntlClientProvider locale={locale} messages={messages} timeZone="America/Bogota">
             <MantineProvider theme={theme}>
-              <NavigationProgress color="#f9ea1b" aria-hidden="true" />
+              <NavigationProgress color="#d3a247" aria-hidden="true" />
               <LayoutWrapper locale={locale}>{children}</LayoutWrapper>
             </MantineProvider>
           </NextIntlClientProvider>
