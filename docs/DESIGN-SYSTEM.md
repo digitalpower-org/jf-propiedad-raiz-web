@@ -49,6 +49,7 @@ Estos principios gobiernan las decisiones del sistema por encima del gusto esté
 | Oro Profundo | `#935a0c` | `--color-oro-profundo` | Único oro apto para texto sobre fondos claros (≈5.5:1 sobre Marfil). Uso puntual. |
 | Degradado Oro | `#ae751c → #d3a247 → #fbec9e → #d3a247 → #ae751c` | `--gradiente-oro` | Brillo metálico del logo. Solo fondos de insignias o CTA dorados, con texto Tinta; siempre con `--color-amarillo-sol` como color de respaldo. |
 | Degradado Esmeralda | `#023c1b → #06743e → #035028` | `--gradiente-esmeralda` | Brillo metálico del logo para bandas verdes (footer). Texto blanco u Oro Claro encima. |
+| Degradado Esmeralda Brillo | `#023c1b → #06743e → #0b8549 → #06743e → #023c1b` | `--gradiente-esmeralda-brillo` | Insignia «Nuevo» (la «Destacada» va en oro). Texto blanco; el punto más claro da ≈4.7:1. |
 | Tinta | `#111611` | `--color-tinta` | Titulares, texto de cuerpo, etiquetas de interfaz. Negro con matiz verde casi imperceptible. |
 | Blanco Puro | `#ffffff` | `--color-blanco-puro` | Texto sobre verde o fondos oscuros, texto de botones primarios. |
 | Marfil Elegante | `#fbfbf6` | `--color-marfil-elegante` | Fondo principal de página: el blanco elegante del cliente, cálido y nunca clínico. Derivado del marfil `#ddddd1` aclarado. |
@@ -191,7 +192,7 @@ Background: #efefe6 (Arena Suave) o #ffffff sobre bandas Piedra Clara. Radius: 1
 
 Estructura de arriba hacia abajo:
 1. **Imagen** en proporción 4:3 (esquinas superiores 12px), con carrusel discreto en hover/swipe, `loading="lazy"` y dimensiones explícitas. Equivale al derivado de 640 del listado (AC2.2.11).
-2. **Insignia** superpuesta arriba a la izquierda: tipo de negocio (Venta o Alquiler) en pill blanco con texto Tinta; "Nuevo" (cuando `isNewProperty(createdAt)` es `true` en el frontend, AC2.2.11) o "Destacado" en pill Oro con texto Tinta (máximo una insignia dorada por tarjeta).
+2. **Insignia** superpuesta arriba a la izquierda: tipo de negocio (Venta o Alquiler) en pill blanco con texto Tinta; "Nuevo" (cuando `isNewProperty(createdAt)` es `true` en el frontend, AC2.2.11) en pill esmeralda metálico con texto blanco, y "Destacado" en pill Oro metálico con texto Tinta; así se distinguen cuando coinciden.
 3. **Precio** en `body-lg` o `heading-sm`, peso 400, numerales tabulares. Administración (si aplica) en caption Grafito.
 4. **Código y título/ubicación** en body-sm: código del inmueble, tipo de inmueble y municipio (AC2.2.11).
 5. **Fila de datos** con íconos lineales Verde Bosque 20px y texto caption: área m², dormitorios, baños y estrato (AC2.2.11).
