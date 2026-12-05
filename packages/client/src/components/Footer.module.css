@@ -10,6 +10,7 @@
 
 .footer {
   background: var(--color-verde-bosque);
+  background-image: var(--gradiente-esmeralda);
   color: var(--color-blanco-puro);
   width: 100%;
 }
@@ -81,7 +82,7 @@
 }
 
 .link:hover {
-  color: var(--color-amarillo-sol);
+  color: var(--color-oro-claro);
 }
 
 .contactSection {
@@ -111,7 +112,7 @@
 }
 
 .languageLink:hover {
-  color: var(--color-amarillo-sol);
+  color: var(--color-oro-claro);
 }
 
 .bottomBar {
@@ -141,7 +142,7 @@
 }
 
 .legalLink:hover {
-  color: var(--color-amarillo-sol);
+  color: var(--color-oro-claro);
 }
 
 @media (min-width: 768px) {

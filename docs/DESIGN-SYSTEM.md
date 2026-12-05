@@ -6,7 +6,7 @@
 
 Derivado del sistema de diseño Samara y adaptado a una inmobiliaria local del sur de Medellín y su área de influencia (Envigado, Sabaneta, Itagüí, La Estrella, Caldas, El Poblado y zonas aledañas). Los valores de color provienen del logo y materiales del cliente; los roles, componentes y recomendaciones son interpretados. Las listas de fuentes son independientes, no emparejadas por posición. Los ejemplos HTML son reconstrucciones, no componentes de origen.
 
-El diseño se siente como un plano arquitectónico impreso sobre papel cálido y premium. La autoridad nace de la contención: mucho espacio negativo y una tipografía display de trazo finísimo (Regola Light) en los titulares, que se sienten amplios y serenos en vez de ruidosos. La paleta está estrictamente controlada: un blanco marfil elegante como fondo, tinta casi negra para el texto, un verde bosque profundo (#277730) para todas las acciones primarias, un verde hoja más claro (#559433) como apoyo secundario, y un único amarillo sol vibrante (#f9ea1b), el mismo del sol del logo, usado con extrema moderación como acento de alta visibilidad. El inmueble es el protagonista: fotografía luminosa, natural, rodeada de vegetación. Radios suaves de 12px en tarjetas y botones aportan un toque humano a la precisión geométrica de la tipografía.
+El diseño se siente como un plano arquitectónico impreso sobre papel cálido y premium. La autoridad nace de la contención: mucho espacio negativo y una tipografía display de trazo finísimo (Regola Light) en los titulares, que se sienten amplios y serenos en vez de ruidosos. La paleta está estrictamente controlada: un blanco marfil elegante como fondo, tinta casi negra para el texto, un verde esmeralda profundo (#06743e) para todas las acciones primarias, un esmeralda más claro (#0a9353) como apoyo secundario, y un oro claro (#f2cf76) usado con extrema moderación como acento de alta visibilidad. Los colores salen del logo oficial metálico (esmeralda y oro con brillos); el brillo se reproduce con dos degradados (`--gradiente-oro`, `--gradiente-esmeralda`) reservados para fondos decorativos. El inmueble es el protagonista: fotografía luminosa, natural, rodeada de vegetación. Radios suaves de 12px en tarjetas y botones aportan un toque humano a la precisión geométrica de la tipografía.
 
 ## Relación con TASKS.md (vinculante)
 
@@ -42,25 +42,30 @@ Estos principios gobiernan las decisiones del sistema por encima del gusto esté
 
 | Name | Value | Token | Role |
 |------|-------|-------|------|
-| Verde Bosque | `#277730` | `--color-verde-bosque` | Color principal de acento: CTAs primarios, enlaces, iconografía activa, footer, estados seleccionados. Contraste ≈5.5:1 sobre Marfil Elegante; apto para texto. |
-| Verde Hoja | `#559433` | `--color-verde-hoja` | Acento secundario, similar pero más claro: hovers, gráficos, etiquetas, detalles decorativos, iconos grandes. Contraste ≈3.7:1 con blanco: solo para texto grande (≥24px, o ≥18.66px en negrita) y componentes de interfaz; nunca texto pequeño. |
-| Amarillo Sol | `#f9ea1b` | `--color-amarillo-sol` | Acento de alta visibilidad, escaso. CTA sobre fondos verdes u oscuros, insignias "Nuevo"/"Destacado", resaltados puntuales. Siempre con texto Tinta. Nunca como texto sobre fondo claro. |
+| Verde Bosque (esmeralda) | `#06743e` | `--color-verde-bosque` | Color principal de acento: CTAs primarios, enlaces, iconografía activa, footer, estados seleccionados. Contraste ≈5.9:1 con blanco y ≈5.7:1 sobre Marfil Elegante; apto para texto. |
+| Verde Hoja (esmeralda claro) | `#0a9353` | `--color-verde-hoja` | Acento secundario, el brillo del esmeralda del logo: hovers, gráficos, etiquetas, detalles decorativos, iconos grandes. Contraste ≈3.9:1 con blanco: solo para texto grande (≥24px, o ≥18.66px en negrita) y componentes de interfaz; nunca texto pequeño. |
+| Oro (token `amarillo-sol`) | `#f2cf76` | `--color-amarillo-sol` | Acento de alta visibilidad, escaso, el oro del logo. CTA sobre fondos verdes u oscuros, insignias "Nuevo"/"Destacado" (con `--gradiente-oro`), resaltados puntuales. Siempre con texto Tinta (≈12:1). Nunca como texto sobre fondo claro. |
+| Oro Claro | `#f8e2a2` | `--color-oro-claro` | Texto o hover dorado sobre Verde Bosque (≈4.6:1), p. ej. enlaces del footer. |
+| Oro Profundo | `#935a0c` | `--color-oro-profundo` | Único oro apto para texto sobre fondos claros (≈5.5:1 sobre Marfil). Uso puntual. |
+| Degradado Oro | `#ae751c → #d3a247 → #fbec9e → #d3a247 → #ae751c` | `--gradiente-oro` | Brillo metálico del logo. Solo fondos de insignias o CTA dorados, con texto Tinta; siempre con `--color-amarillo-sol` como color de respaldo. |
+| Degradado Esmeralda | `#023c1b → #06743e → #035028` | `--gradiente-esmeralda` | Brillo metálico del logo para bandas verdes (footer). Texto blanco u Oro Claro encima. |
 | Tinta | `#111611` | `--color-tinta` | Titulares, texto de cuerpo, etiquetas de interfaz. Negro con matiz verde casi imperceptible. |
 | Blanco Puro | `#ffffff` | `--color-blanco-puro` | Texto sobre verde o fondos oscuros, texto de botones primarios. |
 | Marfil Elegante | `#fbfbf6` | `--color-marfil-elegante` | Fondo principal de página: el blanco elegante del cliente, cálido y nunca clínico. Derivado del marfil `#ddddd1` aclarado. |
 | Piedra Clara | `#ddddd1` | `--color-piedra-clara` | Color de marfil provisto por el cliente. Superficies de tarjetas, bandas de sección alternas, bordes marcados, botones terciarios. |
 | Arena Suave | `#efefe6` | `--color-arena-suave` | Punto intermedio entre Marfil Elegante y Piedra Clara. Fondo de tarjetas estándar y campos de entrada. |
-| Bruma Verde | `#e7efe3` | `--color-bruma-verde` | Tinte muy claro de Verde Bosque. Chips de filtro seleccionados, fondos de insignias informativas, resaltado de fila. |
-| Verde Profundo | `#1f6227` | `--color-verde-profundo` | Estado hover/active del botón primario (Verde Bosque oscurecido). |
+| Bruma Verde | `#e4f1e9` | `--color-bruma-verde` | Tinte muy claro de Verde Bosque. Chips de filtro seleccionados, fondos de insignias informativas, resaltado de fila. |
+| Verde Profundo | `#035028` | `--color-verde-profundo` | Estado hover/active del botón primario (Verde Bosque oscurecido). |
 | Ceniza | `#d3d3d3` | `--color-ceniza` | Elementos decorativos, estados deshabilitados. |
 | Piedra | `#999999` | `--color-piedra` | Bordes sutiles, texto de marcador de posición. |
 | Grafito | `#666666` | `--color-grafito` | Texto secundario, metadatos (área, estrato, ubicación). |
 
 ### Reglas de uso del color
-- Proporción aproximada por pantalla: Marfil/Piedra 80%, Tinta 12%, Verde Bosque 6%, Verde Hoja 1.5%, Amarillo Sol 0.5%.
-- El amarillo aparece como máximo una vez por pantalla visible.
+- Proporción aproximada por pantalla: Marfil/Piedra 80%, Tinta 12%, Verde Bosque 6%, Verde Hoja 1.5%, Oro 0.5%.
+- El oro aparece como máximo una vez por pantalla visible.
 - Texto sobre Verde Hoja: solo blanco y solo en tamaños grandes. Para texto pequeño sobre verde, usar Verde Bosque.
-- Texto Verde Bosque sobre Amarillo Sol ≈4.5:1: evitarlo; usar Tinta.
+- Texto Verde Bosque sobre Oro ≈3.9:1: no usarlo; usar Tinta.
+- Los degradados metálicos nunca llevan texto pequeño de color de marca encima y no se usan en botones primarios (estos van en Verde Bosque sólido).
 - Estado de error recomendado: `#b3261e` (fuera de la paleta de marca, solo para validación de formularios).
 
 ## Tokens: Typography
@@ -157,12 +162,12 @@ Estos principios gobiernan las decisiones del sistema por encima del gusto esté
 ### Primary Button
 **Role:** Llamada a la acción principal (Ver inmueble, Buscar, Consignar propiedad).
 
-Background: #277730 (Verde Bosque). Text: #ffffff (Blanco Puro). Padding: 14px (mínimo 44px de alto táctil). Radius: 12px. Font: regola, 14 a 15px, peso 500. Hover/active: #1f6227 (Verde Profundo). Focus: anillo de 2px #277730 con offset de 2px.
+Background: #06743e (Verde Bosque). Text: #ffffff (Blanco Puro). Padding: 14px (mínimo 44px de alto táctil). Radius: 12px. Font: regola, 14 a 15px, peso 500. Hover/active: #035028 (Verde Profundo). Focus: anillo de 2px #06743e con offset de 2px.
 
-### Accent CTA Button (Amarillo Sol)
+### Accent CTA Button (Oro)
 **Role:** CTA de alta visibilidad sobre bandas verdes, el hero oscuro o el footer (Hablemos por WhatsApp, Cotiza tu inmueble). Uno por pantalla como máximo.
 
-Background: #f9ea1b (Amarillo Sol). Text: #111611 (Tinta). Padding: ~8px 18px (14px si es botón principal de sección). Radius: 12px. Hover: oscurecer ~6%. Focus sobre verde: anillo de 2px #ffffff.
+Background: #f2cf76 (Oro). Text: #111611 (Tinta). Padding: ~8px 18px (14px si es botón principal de sección). Radius: 12px. Hover: oscurecer ~6%. Focus sobre verde: anillo de 2px #ffffff.
 
 ### Secondary Button
 **Role:** Acción secundaria junto a un primario (Ver todos los inmuebles, Más información).
@@ -177,7 +182,7 @@ Background: rgba(0, 0, 0, 0.04). Text: #111611 (Tinta). Radius: 24px. Padding va
 ### WhatsApp Button
 **Role:** Contacto inmediato; el canal principal de conversión en el mercado local. Presente en header (escritorio), barra fija inferior (móvil), la ficha y footer.
 
-Fijo/flotante: Background #277730, ícono y texto blancos, Radius 24px (pill), altura 48px, shadow `--shadow-sm`. En la ficha: el único botón de WhatsApp de la página, con el texto «Preguntar por este inmueble» (AC2.5.1). El número nunca aparece como literal: sale de `NEXT_PUBLIC_WHATSAPP_NUMBER` y todo enlace lo construye el helper `buildWhatsAppUrl` (T3, AC2.5.3). El mensaje precargado incluye el código y el título del inmueble, en el idioma de la página (AC2.5.2).
+Fijo/flotante: Background #06743e, ícono y texto blancos, Radius 24px (pill), altura 48px, shadow `--shadow-sm`. En la ficha: el único botón de WhatsApp de la página, con el texto «Preguntar por este inmueble» (AC2.5.1). El número nunca aparece como literal: sale de `NEXT_PUBLIC_WHATSAPP_NUMBER` y todo enlace lo construye el helper `buildWhatsAppUrl` (T3, AC2.5.3). El mensaje precargado incluye el código y el título del inmueble, en el idioma de la página (AC2.5.2).
 
 ### Property Card (Tarjeta de inmueble)
 **Role:** Unidad principal del sitio; se repite en listados y destacados.
@@ -186,7 +191,7 @@ Background: #efefe6 (Arena Suave) o #ffffff sobre bandas Piedra Clara. Radius: 1
 
 Estructura de arriba hacia abajo:
 1. **Imagen** en proporción 4:3 (esquinas superiores 12px), con carrusel discreto en hover/swipe, `loading="lazy"` y dimensiones explícitas. Equivale al derivado de 640 del listado (AC2.2.11).
-2. **Insignia** superpuesta arriba a la izquierda: tipo de negocio (Venta o Alquiler) en pill blanco con texto Tinta; "Nuevo" (cuando `isNewProperty(createdAt)` es `true` en el frontend, AC2.2.11) o "Destacado" en pill Amarillo Sol con texto Tinta (máximo una insignia amarilla por tarjeta).
+2. **Insignia** superpuesta arriba a la izquierda: tipo de negocio (Venta o Alquiler) en pill blanco con texto Tinta; "Nuevo" (cuando `isNewProperty(createdAt)` es `true` en el frontend, AC2.2.11) o "Destacado" en pill Oro con texto Tinta (máximo una insignia dorada por tarjeta).
 3. **Precio** en `body-lg` o `heading-sm`, peso 400, numerales tabulares. Administración (si aplica) en caption Grafito.
 4. **Código y título/ubicación** en body-sm: código del inmueble, tipo de inmueble y municipio (AC2.2.11).
 5. **Fila de datos** con íconos lineales Verde Bosque 20px y texto caption: área m², dormitorios, baños y estrato (AC2.2.11).
@@ -205,20 +210,20 @@ Contenedor flotante, Background #ffffff, Radius 18px, Shadow `--shadow-search`, 
 ### Filter Chip
 **Role:** Filtros rápidos y selección múltiple (habitaciones, características).
 
-Reposo: Background rgba(0,0,0,0.04), Text Tinta, Radius 24px, Padding 8px 14px. Seleccionado: Background #e7efe3 (Bruma Verde), borde 1px #277730, Text #277730.
+Reposo: Background rgba(0,0,0,0.04), Text Tinta, Radius 24px, Padding 8px 14px. Seleccionado: Background #e4f1e9 (Bruma Verde), borde 1px #06743e, Text #06743e.
 
 ### Text Input Field
 **Role:** Campo estándar de formulario. El único formulario del sitio es el de consignación (US3.1).
 
-Background: rgba(0, 0, 0, 0.03). Border: 1px solid rgba(0, 0, 0, 0.1). Radius: 12px. Padding: 15px. Text: #111611 (Tinta). Focus: borde 1px #277730 y anillo de 2px rgba(39,119,48,0.25). Error: borde #b3261e con mensaje en caption debajo. Etiquetas siempre visibles (no solo placeholder). Campos según AC3.1.1: obligatorios nombre, teléfono, email, tipo de inmueble, ubicación y consentimiento; el resto es opcional.
+Background: rgba(0, 0, 0, 0.03). Border: 1px solid rgba(0, 0, 0, 0.1). Radius: 12px. Padding: 15px. Text: #111611 (Tinta). Focus: borde 1px #06743e y anillo de 2px rgba(6,116,62,0.25). Error: borde #b3261e con mensaje en caption debajo. Etiquetas siempre visibles (no solo placeholder). Campos según AC3.1.1: obligatorios nombre, teléfono, email, tipo de inmueble, ubicación y consentimiento; el resto es opcional.
 
 ### Hero Banner
 **Role:** Introducción de la página principal.
 
 Opción A (recomendada): fotografía a sangre completa de un inmueble o paisaje del sur del Valle de Aburrá, con degradado sutil oscuro en la parte inferior para legibilidad, titular blanco en `display`/`heading-lg`, y el Search Bar flotando sobre el borde inferior.
-Opción B: banda en #277730 con titular blanco, CTA Amarillo Sol y buscador debajo; transiciona al fondo Marfil Elegante al hacer scroll.
+Opción B: banda en #06743e con titular blanco, CTA Oro y buscador debajo; transiciona al fondo Marfil Elegante al hacer scroll.
 
-El hero de la portada incluye accesos directos a Venta, Alquiler y Proyectos (AC2.6.1). El sol del logo puede insinuarse como un círculo Amarillo Sol suave de gran tamaño tras el titular, como único elemento gráfico decorativo permitido.
+El hero de la portada incluye accesos directos a Venta, Alquiler y Proyectos (AC2.6.1). El sol del logo puede insinuarse como un círculo dorado suave de gran tamaño tras el titular, como único elemento gráfico decorativo permitido.
 
 ### Inline-Render Headline
 **Role:** Componente firma que mezcla texto grande con pequeñas miniaturas de inmuebles.
@@ -261,16 +266,16 @@ Galería con una imagen principal grande y 4 miniaturas (radius 12px), visor en 
 ### Footer
 **Role:** Cierre del sitio con contacto y navegación.
 
-Background #277730 (Verde Bosque), texto blanco, enlaces con subrayado al hover, CTA Amarillo Sol (WhatsApp). Incluye logo, enlaces a Nosotros y Contacto en el idioma actual (AC5.2.1), datos de contacto leídos de `NEXT_PUBLIC_CONTACT_*` (sin teléfonos, direcciones ni correos literales, AC5.2.1/AC5.2.3/T2), el sitio desde `NEXT_PUBLIC_SITE_URL`, enlaces legales, selector de idioma (AC0.4.3) y redes sociales si existen. Radio de 0 en el borde superior del footer a sangre completa.
+Background #06743e (Verde Bosque), texto blanco, enlaces con subrayado al hover, CTA Oro (WhatsApp). Incluye logo, enlaces a Nosotros y Contacto en el idioma actual (AC5.2.1), datos de contacto leídos de `NEXT_PUBLIC_CONTACT_*` (sin teléfonos, direcciones ni correos literales, AC5.2.1/AC5.2.3/T2), el sitio desde `NEXT_PUBLIC_SITE_URL`, enlaces legales, selector de idioma (AC0.4.3) y redes sociales si existen. Radio de 0 en el borde superior del footer a sangre completa.
 
 ## Do's and Don'ts
 
 ### Do
 - Usar `regola-light` con tracking negativo ajustado en todos los titulares sobre 30px (o la familia resultante de la decisión pendiente de Tipografía).
 - Fijar el fondo principal en #fbfbf6 (Marfil Elegante), nunca #ffffff en áreas grandes.
-- Reservar #277730 (Verde Bosque) para elementos interactivos primarios: CTAs, enlaces, íconos activos, footer.
-- Usar #559433 (Verde Hoja) como apoyo: hovers, gráficos y detalles, siempre respetando sus límites de contraste.
-- Usar #f9ea1b (Amarillo Sol) como puntuación: una vez por pantalla, con texto Tinta.
+- Reservar #06743e (Verde Bosque) para elementos interactivos primarios: CTAs, enlaces, íconos activos, footer.
+- Usar #0a9353 (Verde Hoja) como apoyo: hovers, gráficos y detalles, siempre respetando sus límites de contraste.
+- Usar #f2cf76 (Oro) como puntuación: una vez por pantalla, con texto Tinta.
 - Aplicar un radio de 12px a casi todos los botones, campos y tarjetas.
 - Dejar generoso espacio en blanco (96px a 120px) entre secciones principales (64px en móvil).
 - Usar sombras sutiles y cortas, como `rgba(0, 0, 0, 0.12) 0px 0.5px 2px 0px`, para elevar con delicadeza.
@@ -286,7 +291,7 @@ Background #277730 (Verde Bosque), texto blanco, enlaces con subrayado al hover,
 - No usar blanco puro (#ffffff) para grandes áreas de fondo.
 - No usar pesos tipográficos bold o pesados en titulares; usar tamaño y peso ligero.
 - No usar esquinas de 0px en componentes primarios como botones y tarjetas (el borde recto solo en bandas a sangre completa).
-- No usar #559433 para texto pequeño ni #f9ea1b como texto sobre fondos claros.
+- No usar #0a9353 para texto pequeño ni #f2cf76 como texto sobre fondos claros.
 - No saturar con más de un acento vibrante: nada de naranja, azul u otros colores fuera de la paleta.
 - No usar sombras fuertes, profundas o coloreadas.
 - No descuidar detalles tipográficos; los valores de interletrado y altura de línea son críticos.
@@ -314,7 +319,7 @@ El lenguaje visual es una dicotomía entre aspiración cálida y objetividad lim
 - Tratamiento cromático consistente: cálido y ligero, sin filtros. Las fotos con vegetación refuerzan la paleta verde de forma natural.
 - Toda imagen vive en contenedores con radio de 12px (18px en tarjetas especiales); sin gráficos abstractos ni decorativos.
 - Los íconos son lineales, de trazo fino (1.5px), en Verde Bosque o Tinta.
-- El motivo de casa/tejado del logo y el sol amarillo pueden aparecer como marca de agua sutil o elemento decorativo único, nunca recargado.
+- El motivo de casa/tejado del logo y el círculo dorado pueden aparecer como marca de agua sutil o elemento decorativo único, nunca recargado.
 - Formatos WebP/AVIF con tamaños responsivos y `loading="lazy"`; hero con prioridad de carga.
 
 ## Layout
@@ -343,19 +348,19 @@ Portada, Venta, Alquiler y Proyectos (pestañas independientes), listado/resulta
 ### Quick Color Reference
 - **Background**: `#fbfbf6` (Marfil Elegante)
 - **Text**: `#111611` (Tinta)
-- **Primary CTA**: `#277730` (Verde Bosque), hover `#1f6227`
-- **Secondary accent**: `#559433` (Verde Hoja)
-- **Highlight (escaso)**: `#f9ea1b` (Amarillo Sol)
+- **Primary CTA**: `#06743e` (Verde Bosque), hover `#035028`
+- **Secondary accent**: `#0a9353` (Verde Hoja)
+- **Highlight (escaso)**: `#f2cf76` (Oro), brillo `--gradiente-oro`
 - **Surface / Card**: `#efefe6` (Arena Suave) y `#ddddd1` (Piedra Clara)
 - **Border**: `rgba(0, 0, 0, 0.1)`
 
 ### Example Component Prompts
-1. **Primary Button:** "Crea un botón con el texto 'Consignar propiedad'. Fondo #277730, texto blanco, radio de 12px, padding de 14px y altura mínima de 44px. Fuente según la decisión pendiente de Tipografía (regola o Plus Jakarta Sans, máximo 2 familias vía next/font) de 15px, peso 500. En hover, fondo #1f6227."
+1. **Primary Button:** "Crea un botón con el texto 'Consignar propiedad'. Fondo #06743e, texto blanco, radio de 12px, padding de 14px y altura mínima de 44px. Fuente según la decisión pendiente de Tipografía (regola o Plus Jakarta Sans, máximo 2 familias vía next/font) de 15px, peso 500. En hover, fondo #035028."
 2. **Display Headline:** "Crea un titular 'Tu hogar en el sur del Valle' con la fuente regola a 96px, peso 400 (light), color #111611, line-height 0.9 y letter-spacing -4.51px. En móvil, 48px."
-3. **Property Card:** "Crea una tarjeta de inmueble con fondo #efefe6, radio de 12px y sombra `rgba(0,0,0,0.12) 0px 0.5px 2px 0px`. Imagen 4:3 arriba con insignia 'Venta' en pill blanco. Precio '$ 450.000.000' en 23px con numerales tabulares. Debajo, código del inmueble y ubicación 'Apartamento en Envigado' en 16px y una fila de íconos lineales verdes (#277730) con '85 m²', '3 hab.', '2 baños' y 'Estrato 4'. Enlace 'Ver inmueble' en #277730."
-4. **Search Hero:** "Genera un hero a sangre completa con una fotografía de un apartamento luminoso, degradado inferior oscuro, titular blanco en 60px, accesos directos a Venta, Alquiler y Proyectos, y un buscador flotante blanco con radio de 18px y sombra `rgba(0,0,0,0.08) 0px 8px 30px 0px`, con los campos Tipo, Ubicación (departamento y municipio), Presupuesto y un botón primario 'Buscar' (#277730). Sin campo de zona ni control de orden."
-5. **Footer:** "Crea un footer con fondo #277730, texto blanco, los datos de contacto leídos de NEXT_PUBLIC_CONTACT_* (sin teléfonos ni direcciones literales), el sitio desde NEXT_PUBLIC_SITE_URL, el selector de idioma, los enlaces legales y un botón con fondo #f9ea1b, texto #111611 y radio de 12px que diga 'Hablemos por WhatsApp'."
-6. **Filter Chip:** "Crea chips de filtro (1, 2, 3, 4+ habitaciones) en pill de 24px; reposo con fondo rgba(0,0,0,0.04); seleccionado con fondo #e7efe3, borde 1px #277730 y texto #277730."
+3. **Property Card:** "Crea una tarjeta de inmueble con fondo #efefe6, radio de 12px y sombra `rgba(0,0,0,0.12) 0px 0.5px 2px 0px`. Imagen 4:3 arriba con insignia 'Venta' en pill blanco. Precio '$ 450.000.000' en 23px con numerales tabulares. Debajo, código del inmueble y ubicación 'Apartamento en Envigado' en 16px y una fila de íconos lineales verdes (#06743e) con '85 m²', '3 hab.', '2 baños' y 'Estrato 4'. Enlace 'Ver inmueble' en #06743e."
+4. **Search Hero:** "Genera un hero a sangre completa con una fotografía de un apartamento luminoso, degradado inferior oscuro, titular blanco en 60px, accesos directos a Venta, Alquiler y Proyectos, y un buscador flotante blanco con radio de 18px y sombra `rgba(0,0,0,0.08) 0px 8px 30px 0px`, con los campos Tipo, Ubicación (departamento y municipio), Presupuesto y un botón primario 'Buscar' (#06743e). Sin campo de zona ni control de orden."
+5. **Footer:** "Crea un footer con fondo #06743e, texto blanco, los datos de contacto leídos de NEXT_PUBLIC_CONTACT_* (sin teléfonos ni direcciones literales), el sitio desde NEXT_PUBLIC_SITE_URL, el selector de idioma, los enlaces legales y un botón con fondo #f2cf76, texto #111611 y radio de 12px que diga 'Hablemos por WhatsApp'."
+6. **Filter Chip:** "Crea chips de filtro (1, 2, 3, 4+ habitaciones) en pill de 24px; reposo con fondo rgba(0,0,0,0.04); seleccionado con fondo #e4f1e9, borde 1px #06743e y texto #06743e."
 
 ## Referencias
 
@@ -371,9 +376,13 @@ Portada, Venta, Alquiler y Proyectos (pestañas independientes), listado/resulta
 ```css
 :root {
   /* Colors - Brand */
-  --color-verde-bosque: #277730;
-  --color-verde-hoja: #559433;
-  --color-amarillo-sol: #f9ea1b;
+  --color-verde-bosque: #06743e;
+  --color-verde-hoja: #0a9353;
+  --color-amarillo-sol: #f2cf76;
+  --color-oro-claro: #f8e2a2;
+  --color-oro-profundo: #935a0c;
+  --gradiente-oro: linear-gradient(135deg, #ae751c 0%, #d3a247 30%, #fbec9e 50%, #d3a247 70%, #ae751c 100%);
+  --gradiente-esmeralda: linear-gradient(135deg, #023c1b 0%, #06743e 50%, #035028 100%);
 
   /* Colors - Neutrals & Surfaces */
   --color-tinta: #111611;
@@ -381,8 +390,8 @@ Portada, Venta, Alquiler y Proyectos (pestañas independientes), listado/resulta
   --color-marfil-elegante: #fbfbf6;
   --color-piedra-clara: #ddddd1;
   --color-arena-suave: #efefe6;
-  --color-bruma-verde: #e7efe3;
-  --color-verde-profundo: #1f6227;
+  --color-bruma-verde: #e4f1e9;
+  --color-verde-profundo: #035028;
   --color-ceniza: #d3d3d3;
   --color-piedra: #999999;
   --color-grafito: #666666;

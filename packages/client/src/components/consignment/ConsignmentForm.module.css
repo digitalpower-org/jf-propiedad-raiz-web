@@ -63,7 +63,7 @@
 .form .input:focus {
   outline: none;
   border-color: var(--color-verde-bosque);
-  box-shadow: 0 0 0 2px rgba(39, 119, 48, 0.25);
+  box-shadow: 0 0 0 2px rgba(6, 116, 62, 0.25);
 }
 
 .form .input[data-error] {
@@ -186,7 +186,7 @@
 .success {
   padding: var(--spacing-32) var(--spacing-24);
   background: var(--color-bruma-verde);
-  border: 1px solid rgba(39, 119, 48, 0.25);
+  border: 1px solid rgba(6, 116, 62, 0.25);
   border-radius: var(--radius-cards);
 }
 

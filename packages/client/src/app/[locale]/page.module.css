@@ -254,6 +254,7 @@
   top: var(--spacing-4);
   left: var(--spacing-4);
   background: var(--color-amarillo-sol);
+  background-image: var(--gradiente-oro);
   color: var(--color-tinta);
   text-transform: uppercase;
   font-size: var(--text-caption-sm);

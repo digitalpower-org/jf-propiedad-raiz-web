@@ -1,8 +1,21 @@
 :root {
-  /* Colors - Brand */
-  --color-verde-bosque: #277730;
-  --color-verde-hoja: #559433;
-  --color-amarillo-sol: #f9ea1b;
+  /* Colors - Brand (logo metálico: esmeralda y oro) */
+  --color-verde-bosque: #06743e;
+  --color-verde-hoja: #0a9353;
+  --color-amarillo-sol: #f2cf76;
+  --color-oro-claro: #f8e2a2;
+  --color-oro-profundo: #935a0c;
+
+  /* Brillo metálico del logo: solo fondos decorativos (insignias, footer), nunca texto. */
+  --gradiente-oro: linear-gradient(
+    135deg,
+    #ae751c 0%,
+    #d3a247 30%,
+    #fbec9e 50%,
+    #d3a247 70%,
+    #ae751c 100%
+  );
+  --gradiente-esmeralda: linear-gradient(135deg, #023c1b 0%, #06743e 50%, #035028 100%);
 
   /* Colors - Neutrals & Surfaces */
   --color-tinta: #111611;
@@ -10,8 +23,8 @@
   --color-marfil-elegante: #fbfbf6;
   --color-piedra-clara: #ddddd1;
   --color-arena-suave: #efefe6;
-  --color-bruma-verde: #e7efe3;
-  --color-verde-profundo: #1f6227;
+  --color-bruma-verde: #e4f1e9;
+  --color-verde-profundo: #035028;
   --color-ceniza: #d3d3d3;
   --color-piedra: #999999;
   --color-grafito: #4d4d4d;
