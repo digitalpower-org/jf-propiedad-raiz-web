@@ -47,10 +47,8 @@
   transform: scale(1.1);
 }
 
-.fullscreenBtn svg {
-  width: 24px;
-  height: 24px;
-  stroke: var(--color-blanco-puro);
+.fullscreenBtn {
+  color: var(--color-blanco-puro);
 }
 
 .thumbnails {

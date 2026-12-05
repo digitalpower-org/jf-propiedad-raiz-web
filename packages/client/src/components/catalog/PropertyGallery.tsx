@@ -5,6 +5,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Foto, VideoYouTube, Panorama } from '@jf/shared-types';
+import { FrameCornersIcon } from '@phosphor-icons/react/ssr';
 import styles from './PropertyGallery.module.css';
 import { derivadoHasta, srcsetMedia, urlMedia } from '@/lib/media-url';
 
@@ -177,14 +178,9 @@ export function PropertyGallery({
               <button
                 className={styles.fullscreenBtn}
                 onClick={openFullscreen}
-                aria-label={t('virtualTour')}
+                aria-label={t('fullscreen')}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7" />
-                  <path d="M16 3h5v5" />
-                  <path d="M8 21V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7" />
-                  <path d="M3 10h18" />
-                </svg>
+                <FrameCornersIcon size={24} weight="bold" aria-hidden />
               </button>
             )}
           </div>
