@@ -13,6 +13,12 @@
 import { test, expect, type Page } from './helpers/client-ip';
 
 const HOME_URLS = ['/es', '/en'] as const;
+const EXTRACTO_NOSOTROS: Record<(typeof HOME_URLS)[number], string> = {
+  '/es':
+    'JF PROPIEDAD RAÍZ SAS: soluciones integrales en el sector inmobiliario y de ingeniería en Rionegro, Antioquia. Venta, alquiler y asesoría técnica.',
+  '/en':
+    'JF PROPIEDAD RAÍZ SAS: comprehensive real estate and engineering solutions in Rionegro, Antioquia. Sales, rentals, and technical advisory.',
+};
 const VIEWPORTS = [
   { name: 'desktop', width: 1280, height: 900 },
   { name: 'mobile', width: 375, height: 800 },
@@ -160,13 +166,8 @@ for (const locale of HOME_URLS) {
         expect(text).toBeTruthy();
         expect(text!.length).toBeGreaterThan(20);
 
-        // En español: "Tu socio de confianza en transacciones inmobiliarias"
-        // En inglés: "Your trusted partner in real estate transactions"
-        if (locale === '/es') {
-          expect(text).toMatch(/socio de confianza|transacciones inmobiliarias/i);
-        } else {
-          expect(text).toMatch(/trusted partner|real estate transactions/i);
-        }
+        // Extracto exacto del seed (aboutCatalogo en catalog-data.ts)
+        expect(text).toContain(EXTRACTO_NOSOTROS[locale]);
 
         // Verificar botón CTA a /nosotros o /about-us
         const ctaHref = locale === '/es' ? '/es/nosotros' : '/en/about-us';
