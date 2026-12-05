@@ -1936,7 +1936,8 @@ components:
             properties:
               categoria:
                 type: string
-                description: 'Categoría predefinida (educación, gimnasio, zona comercial, avenida principal, transporte público, salud — AC2.4.4); ausente = ítem personalizado.'
+                enum: [EDUCACION, SALUD, TRANSPORTE_PUBLICO, AVENIDA_PRINCIPAL, AEROPUERTO, ZONA_COMERCIAL, GASTRONOMIA, NATURALEZA, TURISMO, DEPORTE_RECREACION]
+                description: 'Categoría predefinida (AC2.4.4); ausente = ítem personalizado.'
               etiqueta:
                 $ref: '#/components/schemas/TranslatableInput'
         fotos:

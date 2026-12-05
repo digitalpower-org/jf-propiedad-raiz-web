@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from '@mantine/form';
 import {
+  ActionIcon,
   Alert,
   Badge,
   Button,
@@ -25,8 +26,11 @@ import type { PropertyDetail } from '@jf/shared-types';
 import {
   aCuerpo,
   desdeInmueble,
+  filasPuntosInteres,
   faltantesParaPublicar,
   formularioVacio,
+  nuevaFilaPuntoInteres,
+  PERSONALIZADO,
   validarFormulario,
   type FormInmueble,
 } from '@/lib/admin-inmueble-form';
@@ -37,8 +41,10 @@ import {
   eliminarInmueble,
 } from '@/lib/admin-propiedades';
 import { ApiError } from '@/lib/api-error';
-import { ArrowLeftIcon } from '@phosphor-icons/react/ssr';
+import { ArrowLeftIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react/ssr';
 import { FotosEditor } from '@/components/admin/FotosEditor';
+import { IconoPuntoInteres } from '@/components/catalog/IconoPuntoInteres';
+import { CATEGORIAS_PUNTO_INTERES } from '@/lib/puntos-interes';
 import { TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
 import styles from './InmuebleForm.module.css';
@@ -52,6 +58,10 @@ const OPERACIONES = [
   { value: 'PROYECTO_SOBRE_PLANOS', label: 'Proyecto sobre planos' },
 ];
 const TIPOS = TIPOS_INMUEBLE_CATALOGO.map((t) => ({ value: t.value, label: t.label.es }));
+const CATEGORIAS = [
+  ...CATEGORIAS_PUNTO_INTERES.map((c) => ({ value: c.value, label: c.es })),
+  { value: PERSONALIZADO, label: 'Otro' },
+];
 const AMENIDADES = [
   { value: 'PISCINA', label: 'Piscina' },
   { value: 'CANCHA', label: 'Cancha' },
@@ -140,6 +150,13 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         );
         setUpdatedAt(actualizado.updatedAt);
         setEstado(actualizado.status);
+        // Las etiquetas vuelven traducidas: sin esto, el siguiente guardado traduciría de nuevo.
+        const guardados = {
+          ...valores,
+          puntosInteres: filasPuntosInteres(actualizado.puntosInteres),
+        };
+        form.setValues(guardados);
+        form.resetDirty(guardados);
         if (activar && faltan.length === 0) {
           await activarInmueble(inmueble.id);
           setEstado('ACTIVE');
@@ -361,6 +378,74 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             ))}
           </Group>
         </Checkbox.Group>
+      </Fieldset>
+
+      <Fieldset legend="Puntos de interés">
+        <div className={styles.pila}>
+          {v.puntosInteres.length === 0 && (
+            <Text size="sm" c="dimmed">
+              Sin puntos de interés. Agregue colegios, transporte, comercio u otros lugares
+              cercanos.
+            </Text>
+          )}
+          {v.puntosInteres.map((p, i) => {
+            const personalizado = p.categoria === PERSONALIZADO;
+            return (
+              <div key={p.id} className={styles.puntoInteres}>
+                <Select
+                  label="Categoría"
+                  withAsterisk
+                  placeholder="Elija una categoría"
+                  data={CATEGORIAS}
+                  allowDeselect={false}
+                  // El mismo icono que verá el visitante en la ficha (AC2.4.4).
+                  leftSection={
+                    p.categoria ? <IconoPuntoInteres categoria={p.categoria} size={18} /> : null
+                  }
+                  renderOption={({ option }) => (
+                    <Group gap="xs" wrap="nowrap">
+                      <IconoPuntoInteres categoria={option.value} size={18} />
+                      <span>{option.label}</span>
+                    </Group>
+                  )}
+                  {...form.getInputProps(`puntosInteres.${i}.categoria`)}
+                />
+                <TextInput
+                  label={personalizado ? 'Punto de interés (español)' : 'Detalle (español)'}
+                  withAsterisk={personalizado}
+                  description={
+                    personalizado ? undefined : 'Opcional. Sin detalle se muestra la categoría.'
+                  }
+                  placeholder={personalizado ? 'Parque principal' : 'Colegio a 5 minutos'}
+                  {...form.getInputProps(`puntosInteres.${i}.etiqueta.es`)}
+                />
+                <TextInput
+                  label={personalizado ? 'Punto de interés (inglés)' : 'Detalle (inglés)'}
+                  description="Opcional. Vacío: se traduce del español al guardar."
+                  {...form.getInputProps(`puntosInteres.${i}.etiqueta.en`)}
+                />
+                <ActionIcon
+                  variant="subtle"
+                  color="red"
+                  size="lg"
+                  className={styles.quitarPunto}
+                  aria-label={`Quitar punto de interés ${i + 1}`}
+                  onClick={() => form.removeListItem('puntosInteres', i)}
+                >
+                  <TrashIcon size={18} aria-hidden />
+                </ActionIcon>
+              </div>
+            );
+          })}
+          <Button
+            variant="light"
+            leftSection={<PlusIcon size={16} aria-hidden />}
+            className={styles.agregarPunto}
+            onClick={() => form.insertListItem('puntosInteres', nuevaFilaPuntoInteres())}
+          >
+            Agregar punto de interés
+          </Button>
+        </div>
       </Fieldset>
 
       {v.operacion === 'PROYECTO_SOBRE_PLANOS' && (

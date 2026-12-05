@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { PropertyPOIs } from './PropertyPOIs';
 import type { PuntoInteres } from '@jf/shared-types';
@@ -11,7 +11,7 @@ const mockPOIs: PuntoInteres[] = [
     etiqueta: { es: 'Metro Industriales', en: 'Industriales Metro' },
   },
   { categoria: 'ZONA_COMERCIAL', etiqueta: undefined },
-  { categoria: 'PERSONALIZADO', etiqueta: { es: 'Mi lugar favorito', en: 'My favorite place' } },
+  { etiqueta: { es: 'Mi lugar favorito', en: 'My favorite place' } },
 ];
 
 describe('PropertyPOIs', () => {
@@ -28,8 +28,31 @@ describe('PropertyPOIs', () => {
     render(<PropertyPOIs puntosInteres={mockPOIs} locale="es" />);
     expect(screen.getByText('Colegio San José')).toBeInTheDocument();
     expect(screen.getByText('Metro Industriales')).toBeInTheDocument();
-    expect(screen.getByText('Zona comercial')).toBeInTheDocument();
+    expect(screen.getByText('Comercio')).toBeInTheDocument();
     expect(screen.getByText('Mi lugar favorito')).toBeInTheDocument();
+    // Un icono por punto, también el personalizado (marcador de mapa neutro).
+    expect(document.querySelectorAll('li svg')).toHaveLength(mockPOIs.length);
+  });
+
+  it('con el inglés vacío muestra el español, no un texto vacío', () => {
+    setLocale('en');
+    render(
+      <PropertyPOIs
+        puntosInteres={[{ categoria: 'NATURALEZA', etiqueta: { es: 'Embalse a 10 min', en: '' } }]}
+        locale="en"
+      />,
+    );
+    expect(screen.getByText('Embalse a 10 min')).toBeInTheDocument();
+  });
+
+  it('las categorías nuevas tienen nombre en los dos idiomas', () => {
+    const puntos: PuntoInteres[] = [
+      { categoria: 'AVENIDA_PRINCIPAL' },
+      { categoria: 'AEROPUERTO' },
+    ];
+    render(<PropertyPOIs puntosInteres={puntos} locale="es" />);
+    expect(screen.getByText('Vía principal')).toBeInTheDocument();
+    expect(screen.getByText('Aeropuerto')).toBeInTheDocument();
   });
 
   it('usa etiqueta personalizada cuando existe', () => {
@@ -39,7 +62,7 @@ describe('PropertyPOIs', () => {
 
   it('usa etiqueta genérica por categoría cuando no hay personalizada', () => {
     render(<PropertyPOIs puntosInteres={mockPOIs} locale="es" />);
-    expect(screen.getByText('Zona comercial')).toBeInTheDocument();
+    expect(screen.getByText('Comercio')).toBeInTheDocument();
   });
 
   it('usa inglés cuando locale es en', () => {
@@ -47,7 +70,7 @@ describe('PropertyPOIs', () => {
     render(<PropertyPOIs puntosInteres={mockPOIs} locale="en" />);
     expect(screen.getByText('San José School')).toBeInTheDocument();
     expect(screen.getByText('Industriales Metro')).toBeInTheDocument();
-    expect(screen.getByText('Commercial area')).toBeInTheDocument();
+    expect(screen.getByText('Shopping')).toBeInTheDocument();
     expect(screen.getByText('My favorite place')).toBeInTheDocument();
   });
 

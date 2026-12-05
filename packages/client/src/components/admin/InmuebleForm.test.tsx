@@ -313,6 +313,69 @@ describe('InmuebleForm | volver al listado', () => {
   });
 });
 
+describe('InmuebleForm | puntos de interés (AC2.4.4, AC4.1.3)', () => {
+  const agregar = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar punto de interés' }));
+
+  it('agrega un punto con categoría y detalle, y lo envía al guardar', async () => {
+    actualizarInmueble.mockResolvedValue({ ...EXISTENTE, updatedAt: '2026-12-03T10:00:00.000Z' });
+    renderForm({ inmueble: EXISTENTE });
+    agregar();
+    elegir('Categoría', 'Salud');
+    escribir('Detalle (español)', 'Hospital a 10 minutos');
+    guardar();
+    await waitFor(() => expect(actualizarInmueble).toHaveBeenCalledTimes(1));
+    expect(actualizarInmueble.mock.calls[0]![1]).toMatchObject({
+      puntosInteres: [{ categoria: 'SALUD', etiqueta: { es: 'Hospital a 10 minutos' } }],
+    });
+  });
+
+  it('un ítem personalizado sin texto no se guarda', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    agregar();
+    elegir('Categoría', 'Otro');
+    guardar();
+    expect(await screen.findByText('Escriba el punto de interés en español.')).toBeInTheDocument();
+    expect(actualizarInmueble).not.toHaveBeenCalled();
+  });
+
+  it('una fila nueva no trae categoría: hay que elegirla', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    agregar();
+    expect(campo('Categoría')).toHaveValue('');
+    guardar();
+    expect(await screen.findByText('Elija la categoría.')).toBeInTheDocument();
+    expect(actualizarInmueble).not.toHaveBeenCalled();
+  });
+
+  it('quita un punto', () => {
+    renderForm({
+      inmueble: { ...EXISTENTE, puntosInteres: [{ etiqueta: { es: 'Parque', en: 'Park' } }] },
+    });
+    expect(campo('Punto de interés (español)')).toHaveValue('Parque');
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar punto de interés 1' }));
+    expect(screen.queryByLabelText(/Punto de interés \(español\)/)).not.toBeInTheDocument();
+  });
+
+  it('tras guardar muestra la traducción del backend y no pide confirmar al volver', async () => {
+    actualizarInmueble.mockResolvedValue({
+      ...EXISTENTE,
+      puntosInteres: [{ etiqueta: { es: 'Parque', en: 'Park' } }],
+      updatedAt: '2026-12-03T10:00:00.000Z',
+    });
+    const confirmar = vi.spyOn(window, 'confirm');
+    renderForm({ inmueble: EXISTENTE });
+    agregar();
+    elegir('Categoría', 'Otro');
+    escribir('Punto de interés (español)', 'Parque');
+    guardar();
+    await waitFor(() => expect(campo('Punto de interés (inglés)')).toHaveValue('Park'));
+    fireEvent.click(screen.getByRole('link', { name: 'Volver a inmuebles' }));
+    expect(confirmar).not.toHaveBeenCalled();
+    confirmar.mockRestore();
+  });
+});
+
 describe('InmuebleForm | eliminar (AC4.1.7)', () => {
   const botonEliminar = () => screen.getByRole('button', { name: 'Eliminar inmueble' });
 

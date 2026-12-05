@@ -42,14 +42,19 @@ export type RecursoMedia = "foto" | "panorama";
  * GIMNASIO»). El catálogo es cerrado; ampliarlo es un cambio aquí. */
 export type Amenidad = "PISCINA" | "CANCHA" | "GIMNASIO";
 
-/** Categorías predefinidas de puntos de interés (AC2.4.4). */
+/** Categorías predefinidas de puntos de interés (AC2.4.4). `AVENIDA_PRINCIPAL` se muestra como
+ * «Vía principal» y `ZONA_COMERCIAL` como «Comercio». */
 export type PuntoInteresCategoria =
     | "EDUCACION"
-    | "GIMNASIO"
-    | "ZONA_COMERCIAL"
-    | "AVENIDA_PRINCIPAL"
+    | "SALUD"
     | "TRANSPORTE_PUBLICO"
-    | "SALUD";
+    | "AVENIDA_PRINCIPAL"
+    | "AEROPUERTO"
+    | "ZONA_COMERCIAL"
+    | "GASTRONOMIA"
+    | "NATURALEZA"
+    | "TURISMO"
+    | "DEPORTE_RECREACION";
 
 /** Punto de interés de categoría predefinida, con etiqueta opcional. */
 export interface PuntoInteresPredefinido {
