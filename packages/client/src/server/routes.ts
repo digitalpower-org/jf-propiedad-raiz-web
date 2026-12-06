@@ -47,6 +47,12 @@ export const ROUTES = [
     internalPath: '/api/v1/properties/{idOrSlug}',
   },
   {
+    method: 'POST',
+    path: '/api/properties/{idOrSlug}/activate',
+    auth: 'session',
+    internalPath: '/api/v1/properties/{idOrSlug}/activate',
+  },
+  {
     method: 'GET',
     path: '/api/admin/properties',
     auth: 'session',
@@ -57,12 +63,6 @@ export const ROUTES = [
     path: '/api/admin/properties/{idOrSlug}',
     auth: 'session',
     internalPath: '/api/v1/properties/{idOrSlug}',
-  },
-  {
-    method: 'POST',
-    path: '/api/properties/{idOrSlug}/activate',
-    auth: 'session',
-    internalPath: '/api/v1/properties/{idOrSlug}/activate',
   },
   {
     method: 'POST',

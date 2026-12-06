@@ -1257,6 +1257,7 @@ paths:
     get:
       tags: [ops]
       operationId: healthCheck
+      x-bff-exempt: 'Sonda de salud del servicio: la llaman la plataforma y el monitoreo, no el BFF.'
       summary: Comprobación de salud del servicio (operativo)
       description: |
         Endpoint operativo para liveness/readiness interno. No forma parte del contrato funcional
@@ -1282,6 +1283,7 @@ paths:
     post:
       tags: [consignments]
       operationId: resendDeliveryWebhook
+      x-bff-exempt: 'Webhook que llama Resend directamente, firmado por Svix (AC3.2.9); no pasa por el BFF.'
       summary: Webhook público de notificaciones de entrega de Resend (firmado por Svix)
       description: |
         Recibe notificaciones de eventos de correo (entregado, rebotado, abierto, clic, etc.) firmadas
@@ -1352,6 +1354,7 @@ paths:
     get:
       tags: [consignments]
       operationId: getConsignmentEmailNotifications
+      x-bff-exempt: 'Pendiente: aún no hay ruta del BFF que la consuma (nota de monitoreo de US3.2). Quitar esta marca al crearla.'
       summary: Consulta interna de notificaciones de correo persistidas para una solicitud
       description: |
         Devuelve la lista de notificaciones de Resend persistidas para el `requestId` dado.
