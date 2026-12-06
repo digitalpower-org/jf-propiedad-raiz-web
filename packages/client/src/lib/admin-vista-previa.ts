@@ -14,6 +14,7 @@ import type {
 import {
   decimal,
   entero,
+  esEnlaceYouTube,
   faltantesParaPublicar,
   inglesVigente,
   PERSONALIZADO,
@@ -47,6 +48,20 @@ function puntoPrevio(p: FilaPuntoInteres): PuntoInteres | undefined {
   const categoria = categoriaPuntoInteres(p.categoria);
   if (!categoria) return undefined;
   return es ? { categoria: categoria.value, etiqueta } : { categoria: categoria.value };
+}
+
+/** El contrato los tipa como tuplas con huecos: 2 videos y 3 panorámicas como máximo (US4.3). */
+function tupla2<T>(lista: readonly T[]): readonly [T?, T?] | undefined {
+  const [a, b] = lista;
+  if (a === undefined) return undefined;
+  return b === undefined ? [a] : [a, b];
+}
+
+function tupla3<T>(lista: readonly T[]): readonly [T?, T?, T?] | undefined {
+  const [a, b, c] = lista;
+  if (a === undefined) return undefined;
+  if (b === undefined) return [a];
+  return c === undefined ? [a, b] : [a, b, c];
 }
 
 /** Número del campo solo si es válido (sin error de validación). */
@@ -130,9 +145,8 @@ export function fichaPrevia(
     ...opcional('parqueaderos', numero(e, 'parqueaderos', f.parqueaderos, entero)),
     ...opcional('deposito', numero(e, 'deposito', f.deposito, entero)),
     ...opcional('proyecto', proyecto),
-    // Videos y panorámicas no se editan en este formulario: se muestran los guardados.
-    ...opcional('videos', guardado?.videos),
-    ...opcional('panoramas', guardado?.panoramas),
+    ...opcional('videos', tupla2(f.videos.map((url) => url.trim()).filter(esEnlaceYouTube))),
+    ...opcional('panoramas', tupla3(f.panoramas)),
     ...opcional('fechaPublicacion', guardado?.fechaPublicacion),
     createdAt: guardado?.createdAt ?? ahora,
     updatedAt: guardado?.updatedAt ?? ahora,

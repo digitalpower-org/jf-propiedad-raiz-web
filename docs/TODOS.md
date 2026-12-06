@@ -131,9 +131,9 @@
   - [ ] US4.2 `[D1+D2]` Uploader de fotos con reordenamiento y portada
     - [x] `[D1]` Presigned URL + confirmación R2 (`/api/media/presigned-url`, `/api/media/confirm`) — evidencia `edff459` + tests integración
     - [x] `[D2]` Uploader UI: subida, portada y orden (#134)
-  - [ ] US4.3 `[D1+D2]` Videos y panorámicas 360°
+  - [x] US4.3 `[D1+D2]` Videos y panorámicas 360°
     - [x] `[D1]` Endpoints/media BFF/Functions — evidencia `edff459` + tests integración
-    - [ ] `[D2]` UI panel añadir videos/panorámicas 360°
+    - [x] `[D2]` UI panel: bloque «Videos de YouTube» (hasta 2 enlaces, formato validado en el cliente) y bloque «Panorámicas 360°» (hasta 3 JPG 2:1, subida con `recurso: 'panorama'`, comprobación 2:1 antes de subir), separados de la grilla de fotos. La vista previa los muestra sin guardar. Límites del backend con mensaje en español. Al quitar una panorámica sus derivados quedan en R2, igual que las fotos (papelera pendiente con Daniel).
   - [ ] US7.4 `[D2]` (panel) TanStack Query, debounce, timeouts
   - [ ] US7.5 `[D2]` Panel y subidas con datos móviles
 - [ ] **MT4.2** `[D1+D2]` CMS de contenido ← MT1.4, MT1.3, MT1.2, MT4.1

@@ -7,6 +7,7 @@ import type {
   Amenidad,
   Foto,
   Operacion,
+  Panorama,
   PropertyDetail,
   PuntoInteres,
   PuntoInteresCategoria,
@@ -59,6 +60,10 @@ export interface FormInmueble {
   puntosInteres: FilaPuntoInteres[];
   /** Orden = posición; la primera es la portada (US4.2). */
   fotos: Foto[];
+  /** Enlaces de YouTube, como máximo `MAX_VIDEOS` (AC4.3.1); una fila vacía es un error. */
+  videos: string[];
+  /** Panorámicas 360°, como máximo `MAX_PANORAMAS` (AC4.3.3). */
+  panoramas: Panorama[];
   proyecto: { etapa: TextoBilingue; fechaEntregaEstimada: string; unidadesDisponibles: string };
 }
 
@@ -90,6 +95,8 @@ export function formularioVacio(): FormInmueble {
     amenidades: [],
     puntosInteres: [],
     fotos: [],
+    videos: [],
+    panoramas: [],
     proyecto: { etapa: vacio(), fechaEntregaEstimada: '', unidadesDisponibles: '' },
   };
 }
@@ -127,6 +134,26 @@ export function filasPuntosInteres(puntos?: readonly PuntoInteres[]): FilaPuntoI
   });
 }
 
+/** Videos y panorámicas llegan como tuplas con huecos opcionales: se quedan solo los presentes. */
+const definidos = <T>(lista: readonly (T | undefined)[] | undefined): T[] =>
+  (lista ?? []).filter((x): x is T => x !== undefined);
+
+export const MAX_VIDEOS = 2;
+export const MAX_PANORAMAS = 3;
+
+/**
+ * Enlace de video de YouTube en uno de los formatos admitidos (AC4.3.1): `youtube.com/watch?v=`,
+ * `youtu.be/` o `youtube.com/embed/`. El backend además comprueba que el video exista (oEmbed).
+ */
+export function esEnlaceYouTube(url: string): boolean {
+  const id = '[\\w-]{11}';
+  return [
+    new RegExp(`^https?://(www\\.|m\\.)?youtube\\.com/watch\\?(\\S*&)?v=${id}(&\\S*)?$`),
+    new RegExp(`^https?://youtu\\.be/${id}([?&]\\S*)?$`),
+    new RegExp(`^https?://(www\\.)?youtube(-nocookie)?\\.com/embed/${id}([?&]\\S*)?$`),
+  ].some((formato) => formato.test(url.trim()));
+}
+
 /** Detalle del backend → estado del formulario (para editar). */
 export function desdeInmueble(p: PropertyDetail): FormInmueble {
   return {
@@ -152,6 +179,8 @@ export function desdeInmueble(p: PropertyDetail): FormInmueble {
     amenidades: [...(p.amenidades ?? [])],
     puntosInteres: filasPuntosInteres(p.puntosInteres),
     fotos: [...(p.fotos ?? [])],
+    videos: definidos(p.videos),
+    panoramas: definidos(p.panoramas),
     proyecto: {
       etapa: bilingue(p.proyecto?.etapa),
       fechaEntregaEstimada: p.proyecto?.fechaEntregaEstimada ?? '',
@@ -230,6 +259,15 @@ export function validarFormulario(f: FormInmueble): ErroresInmueble {
     if (p.categoria === PERSONALIZADO) e[ruta] = 'Escriba el punto de interés en español.';
     else if (p.etiqueta.en.trim()) e[ruta] = 'Escriba también el detalle en español.';
   });
+
+  f.videos.forEach((url, i) => {
+    if (!url.trim()) e[`videos.${i}`] = 'Pegue el enlace de YouTube o quite esta fila.';
+    else if (!esEnlaceYouTube(url))
+      e[`videos.${i}`] =
+        'Use un enlace de YouTube: youtube.com/watch?v=…, youtu.be/… o youtube.com/embed/….';
+  });
+  if (f.videos.length > MAX_VIDEOS) e.videos = `Como máximo ${MAX_VIDEOS} videos.`;
+  if (f.panoramas.length > MAX_PANORAMAS) e.panoramas = `Como máximo ${MAX_PANORAMAS} panorámicas.`;
 
   if (esProyecto(f)) {
     const fecha = f.proyecto.fechaEntregaEstimada.trim();
@@ -327,6 +365,15 @@ export function aCuerpo(
 
   // Al editar siempre se envía la lista (vacía permite quitar todas); al crear, solo si hay fotos.
   if (modo === 'editar' || f.fotos.length > 0) cuerpo.fotos = [...f.fotos];
+  // Igual que las fotos: al editar, la lista vacía quita todas las panorámicas.
+  if (modo === 'editar' || f.panoramas.length > 0) cuerpo.panoramas = [...f.panoramas];
+  // Los videos solo se envían si cambiaron: el backend consulta YouTube por cada uno al guardar.
+  const videos = f.videos.map((url) => url.trim());
+  const videosGuardados = definidos(guardado?.videos);
+  const mismosVideos =
+    videos.length === videosGuardados.length &&
+    videos.every((url, i) => url === videosGuardados[i]);
+  if (modo === 'editar' ? !mismosVideos : videos.length > 0) cuerpo.videos = videos;
   // Igual que las fotos: al editar, la lista vacía quita todos los puntos.
   if (modo === 'editar' || f.puntosInteres.length > 0)
     cuerpo.puntosInteres = f.puntosInteres.map(aPuntoInteres);

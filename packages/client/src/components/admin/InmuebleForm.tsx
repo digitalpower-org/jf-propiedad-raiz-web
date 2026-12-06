@@ -32,6 +32,7 @@ import {
   entero,
   faltantesParaPublicar,
   formularioVacio,
+  MAX_VIDEOS,
   nuevaFilaPuntoInteres,
   PERSONALIZADO,
   validarFormulario,
@@ -46,6 +47,7 @@ import {
 import { ApiError } from '@/lib/api-error';
 import { ArrowLeftIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react/ssr';
 import { FotosEditor } from '@/components/admin/FotosEditor';
+import { PanoramasEditor } from '@/components/admin/PanoramasEditor';
 import { IconoPuntoInteres } from '@/components/catalog/IconoPuntoInteres';
 import { VistaPreviaInmueble } from '@/components/admin/VistaPreviaInmueble';
 import { CATEGORIAS_PUNTO_INTERES } from '@/lib/puntos-interes';
@@ -340,6 +342,52 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
               <FotosEditor
                 fotos={v.fotos}
                 onChange={(fotos) => form.setFieldValue('fotos', fotos)}
+              />
+            </Fieldset>
+
+            {/* Bloques aparte de la grilla de fotos (AC4.3.6): los videos son enlaces, no archivos. */}
+            <Fieldset legend="Videos de YouTube">
+              <div className={styles.pila}>
+                <Text size="sm" c="dimmed">
+                  Hasta {MAX_VIDEOS} enlaces: youtube.com/watch?v=…, youtu.be/… o
+                  youtube.com/embed/…. Al guardar se comprueba que el video exista.
+                </Text>
+                {v.videos.map((_, i) => (
+                  <div key={i} className={styles.filaVideo}>
+                    <TextInput
+                      label={`Video ${i + 1}`}
+                      placeholder="https://youtu.be/…"
+                      inputMode="url"
+                      {...form.getInputProps(`videos.${i}`)}
+                    />
+                    <ActionIcon
+                      variant="subtle"
+                      color="red"
+                      size="lg"
+                      className={styles.quitarPunto}
+                      aria-label={`Quitar video ${i + 1}`}
+                      onClick={() => form.removeListItem('videos', i)}
+                    >
+                      <TrashIcon size={18} aria-hidden />
+                    </ActionIcon>
+                  </div>
+                ))}
+                <Button
+                  variant="light"
+                  leftSection={<PlusIcon size={16} aria-hidden />}
+                  className={styles.agregarPunto}
+                  disabled={v.videos.length >= MAX_VIDEOS}
+                  onClick={() => form.insertListItem('videos', '')}
+                >
+                  Agregar video
+                </Button>
+              </div>
+            </Fieldset>
+
+            <Fieldset legend="Panorámicas 360°">
+              <PanoramasEditor
+                panoramas={v.panoramas}
+                onChange={(panoramas) => form.setFieldValue('panoramas', panoramas)}
               />
             </Fieldset>
 

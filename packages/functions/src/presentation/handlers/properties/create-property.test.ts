@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ZodError } from 'zod';
 
 import type { CrearPropertyUseCase } from '../../../application/use-cases/properties/crear-property';
 import type { CrearPropertyInputDto } from '../../../application/ports/properties-repository';
@@ -526,6 +527,49 @@ describe('makeCreatePropertyHandler', () => {
       expect(next).toHaveBeenCalledWith(expect.any(Error));
       expect(res.status).not.toHaveBeenCalled();
       expect(received).toHaveLength(0);
+    });
+  });
+
+  describe('videos y panorámicas: límites con mensaje en español (AC4.3.2, AC4.3.4, AC4.3.5)', () => {
+    const crear = async (extra: Record<string, unknown>) => {
+      const useCase = {
+        execute: async () => ({ property: { codigo: 'JF-0001' } }),
+      } as unknown as CrearPropertyUseCase;
+      const res = makeRes();
+      await (makeCreatePropertyHandler(useCase) as AsyncHandler)(
+        makeReq({ ...validBody, ...extra }),
+        res,
+        next as unknown as Parameters<AsyncHandler>[2],
+      );
+      return res;
+    };
+    const panorama = (ancho: number, alto: number) => ({
+      derivados: [{ clave: `p-${ancho}.webp`, ancho, alto }],
+    });
+    const mensajes = () => {
+      const llamadas = next.mock.calls;
+      const error: unknown = llamadas[llamadas.length - 1]?.[0];
+      return error instanceof ZodError ? error.issues.map((i) => i.message) : [];
+    };
+
+    it('una cuarta panorámica responde 422 con mensaje en español', async () => {
+      const res = await crear({ panoramas: [1, 2, 3, 4].map(() => panorama(2048, 1024)) });
+      expect(res.status).not.toHaveBeenCalled();
+      expect(mensajes()).toContain('Como máximo 3 panorámicas 360°.');
+    });
+
+    it('una panorámica que no es 2:1 responde 422 con mensaje en español', async () => {
+      await crear({ panoramas: [panorama(2048, 1536)] });
+      expect(mensajes()).toContain(
+        'Cada derivado de una panorámica debe tener proporción 2:1 ±1 %',
+      );
+    });
+
+    it('un tercer video responde 422 con mensaje en español', async () => {
+      await crear({
+        videos: ['https://youtu.be/a', 'https://youtu.be/b', 'https://youtu.be/c'],
+      });
+      expect(mensajes()).toContain('Como máximo 2 videos de YouTube.');
     });
   });
 
