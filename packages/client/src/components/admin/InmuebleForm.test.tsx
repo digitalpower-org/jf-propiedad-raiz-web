@@ -213,8 +213,10 @@ describe('InmuebleForm | editar (AC4.1.6, AC4.1.8)', () => {
   it('muestra el código y lo que falta para publicar', () => {
     renderForm({ inmueble: EXISTENTE });
     expect(screen.getByText('JF-0001')).toBeInTheDocument();
-    const aviso = screen.getByRole('status');
-    expect(within(aviso).getByText(/Al menos una foto/)).toBeInTheDocument();
+    const aviso = screen
+      .getAllByRole('status')
+      .find((el) => /Al menos una foto/.test(el.textContent ?? ''));
+    expect(aviso).toBeDefined();
   });
 
   it('guarda con PUT y confirma', async () => {
@@ -334,6 +336,75 @@ describe('InmuebleForm | videos y panorámicas (US4.3)', () => {
   it('carga los videos guardados', () => {
     renderForm({ inmueble: { ...EXISTENTE, videos: [VIDEO] } });
     expect(campo('Video 1')).toHaveValue(VIDEO);
+  });
+});
+
+describe('InmuebleForm | traducción automática (AC4.1.4, AC0.5.6, AC0.5.11)', () => {
+  const GUARDADO = {
+    ...EXISTENTE,
+    titulo: { es: 'Apartamento en Laureles', en: 'Apartment in Laureles' },
+    descripcion: { es: 'Luminoso', en: '', enPendiente: true },
+  } as unknown as PropertyDetail;
+  const interruptor = (nombre: string) =>
+    screen.getByRole('switch', { name: `Traducción automática: ${nombre}` });
+
+  it('cada campo guardado muestra su estado y su interruptor, encendido por defecto', () => {
+    renderForm({ inmueble: GUARDADO });
+    expect(screen.getByText('Inglés: Actualizada')).toBeInTheDocument();
+    expect(screen.getByText('Inglés: Pendiente')).toBeInTheDocument();
+    expect(interruptor('Título')).toBeChecked();
+    expect(interruptor('Acabados')).toBeChecked();
+  });
+
+  it('apagar un campo cambia la ayuda del inglés y envía autoTranslate: false', async () => {
+    actualizarInmueble.mockResolvedValue(GUARDADO);
+    renderForm({ inmueble: GUARDADO });
+    fireEvent.click(interruptor('Título'));
+    expect(
+      screen.getByText('Traducción automática apagada: escriba el inglés a mano.'),
+    ).toBeInTheDocument();
+    guardar();
+    await waitFor(() => expect(actualizarInmueble).toHaveBeenCalledTimes(1));
+    expect(actualizarInmueble.mock.calls[0]![1]).toMatchObject({
+      titulo: { es: 'Apartamento en Laureles', en: 'Apartment in Laureles', autoTranslate: false },
+    });
+    expect(actualizarInmueble.mock.calls[0]![1].descripcion).not.toHaveProperty('autoTranslate');
+  });
+
+  it('el interruptor global apaga y enciende todos los campos', () => {
+    renderForm({ inmueble: GUARDADO });
+    const global = screen.getByRole('switch', {
+      name: /Traducir automáticamente todos los campos/,
+    });
+    expect(global).toBeChecked();
+    fireEvent.click(global);
+    expect(interruptor('Título')).not.toBeChecked();
+    expect(interruptor('Descripción')).not.toBeChecked();
+    expect(global).not.toBeChecked();
+    fireEvent.click(global);
+    expect(interruptor('Acabados')).toBeChecked();
+  });
+
+  it('con campos «Pendiente», «Reintentar traducción» guarda y los nombra', async () => {
+    actualizarInmueble.mockResolvedValue({
+      ...GUARDADO,
+      descripcion: { es: 'Luminoso', en: 'Bright' },
+    });
+    renderForm({ inmueble: GUARDADO });
+    const aviso = screen.getByRole('status', { name: 'Traducción al inglés pendiente' });
+    expect(aviso).toHaveTextContent('Quedó pendiente en: Descripción.');
+    fireEvent.click(within(aviso).getByRole('button', { name: 'Reintentar traducción' }));
+    await waitFor(() => expect(actualizarInmueble).toHaveBeenCalledTimes(1));
+    // Tras guardar, el inglés quedó al día: el aviso desaparece.
+    await waitFor(() =>
+      expect(screen.queryByRole('status', { name: 'Traducción al inglés pendiente' })).toBeNull(),
+    );
+  });
+
+  it('un campo pendiente con la traducción apagada no se ofrece para reintentar', () => {
+    renderForm({ inmueble: GUARDADO });
+    fireEvent.click(interruptor('Descripción'));
+    expect(screen.queryByRole('button', { name: 'Reintentar traducción' })).toBeNull();
   });
 });
 

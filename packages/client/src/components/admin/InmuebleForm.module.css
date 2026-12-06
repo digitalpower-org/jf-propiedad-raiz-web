@@ -39,6 +39,16 @@
   align-self: flex-start;
 }
 
+/* Estado del inglés e interruptor de traducción automática, bajo cada campo traducible. */
+.traduccion {
+  margin-top: var(--spacing-8);
+}
+
+/* En la fila de un punto de interés, ocupa todo el ancho de la cuadrícula. */
+.traduccionPunto {
+  grid-column: 1 / -1;
+}
+
 /* Enlace de video y su botón de quitar en una fila; el campo toma el ancho libre. */
 .filaVideo {
   display: grid;

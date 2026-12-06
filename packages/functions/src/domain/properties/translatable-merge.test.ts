@@ -248,3 +248,39 @@ describe('mergeTranslatable — batch: varios campos donde uno falla', () => {
     expect(r2.status).toBe('Pendiente');
   });
 });
+
+describe('mergeTranslatable — reintento de un campo «Pendiente» (AC0.5.6)', () => {
+  it('con autoTranslate activo traduce aunque el español no cambie', async () => {
+    const result = await mergeTranslatable(
+      { es: 'Casa en venta', en: 'Old house', autoTranslate: false, enPendiente: true },
+      { es: 'Casa en venta' },
+      true,
+      translateOk,
+    );
+    expect(result).toMatchObject({
+      en: 'Casa en venta (EN)',
+      enPendiente: false,
+      status: 'Actualizada',
+    });
+  });
+
+  it('sin «Pendiente» y con el español igual no traduce (control de costo, AC0.5.2)', async () => {
+    let called = false;
+    const result = await mergeTranslatable(existing, { es: existing.es }, true, () => {
+      called = true;
+      return Promise.resolve('never');
+    });
+    expect(called).toBe(false);
+    expect(result.en).toBe('House for sale');
+  });
+
+  it('con autoTranslate inactivo sigue sin traducir', async () => {
+    const result = await mergeTranslatable(
+      { es: 'Casa en venta', en: 'Old house', enPendiente: true },
+      { es: 'Casa en venta', autoTranslate: false },
+      false,
+      translateOk,
+    );
+    expect(result).toMatchObject({ en: 'Old house', enPendiente: true, status: 'Pendiente' });
+  });
+});

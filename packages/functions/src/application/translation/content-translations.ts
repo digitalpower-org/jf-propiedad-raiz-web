@@ -59,7 +59,8 @@ function needsTranslation(
   if (input.en !== undefined && input.en !== '') return false;
   if (!autoTranslate) return false;
   const esChanged = existing.es !== input.es;
-  return esChanged || !existing.en;
+  // Un campo «Pendiente» se reintenta aunque el español no cambie (AC0.5.6).
+  return esChanged || !existing.en || existing.enPendiente === true;
 }
 
 async function resolveField(

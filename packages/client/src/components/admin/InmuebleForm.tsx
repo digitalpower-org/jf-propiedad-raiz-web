@@ -24,7 +24,7 @@ import {
   Textarea,
   Title,
 } from '@mantine/core';
-import type { PropertyDetail } from '@jf/shared-types';
+import type { PropertyDetail, Translatable } from '@jf/shared-types';
 import {
   aCuerpo,
   decimal,
@@ -33,7 +33,11 @@ import {
   faltantesParaPublicar,
   formularioVacio,
   MAX_VIDEOS,
+  conTraduccionAutomatica,
   nuevaFilaPuntoInteres,
+  todasConTraduccionAutomatica,
+  traduccionesPorReintentar,
+  type TextoBilingue,
   PERSONALIZADO,
   validarFormulario,
   type FormInmueble,
@@ -51,6 +55,7 @@ import { PanoramasEditor } from '@/components/admin/PanoramasEditor';
 import { IconoPuntoInteres } from '@/components/catalog/IconoPuntoInteres';
 import { VistaPreviaInmueble } from '@/components/admin/VistaPreviaInmueble';
 import { CATEGORIAS_PUNTO_INTERES } from '@/lib/puntos-interes';
+import { estadoTraduccion, type EstadoTraduccion } from '@/lib/traduccion';
 import { TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
 import styles from './InmuebleForm.module.css';
@@ -227,27 +232,67 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
   const guardar = guardarCon(false);
   const guardarYActivar = guardarCon(true);
 
+  /** Estado del inglés tal como está guardado; sin español guardado no hay nada que traducir. */
+  const estadoGuardado = (campo: Translatable | undefined): EstadoTraduccion | undefined =>
+    campo?.es?.trim() ? estadoTraduccion(campo) : undefined;
+
+  /**
+   * Indicador «Actualizada»/«Pendiente» (AC0.5.11) e interruptor de traducción automática del
+   * campo (AC4.1.4). Sin valor, la traducción automática está activa.
+   */
+  const controlTraduccion = (
+    ruta: string,
+    texto: TextoBilingue,
+    nombre: string,
+    estado: EstadoTraduccion | undefined,
+  ) => (
+    <Group gap="sm" wrap="wrap" className={styles.traduccion}>
+      {estado && (
+        <Badge size="sm" variant="light" color={estado === 'Actualizada' ? 'myGreen' : 'yellow'}>
+          Inglés: {estado}
+        </Badge>
+      )}
+      <Switch
+        size="sm"
+        label="Traducción automática"
+        aria-label={`Traducción automática: ${nombre}`}
+        checked={texto.auto !== false}
+        onChange={(e) => form.setFieldValue(`${ruta}.auto`, e.currentTarget.checked)}
+      />
+    </Group>
+  );
+
+  /** Ayuda del campo en inglés según el interruptor (AC0.5.1, AC0.5.11). */
+  const ayudaIngles = (texto: TextoBilingue) =>
+    texto.auto === false
+      ? 'Traducción automática apagada: escriba el inglés a mano.'
+      : 'Opcional. Si lo deja vacío, se traduce automáticamente del español al guardar.';
+
   const bilingue = (campo: 'titulo' | 'descripcion' | 'acabados', etiqueta: string) => {
     const Campo = campo === 'titulo' ? TextInput : Textarea;
     const extra = campo === 'titulo' ? {} : { autosize: true, minRows: 3 };
     return (
-      <SimpleGrid cols={{ base: 1, sm: 2 }}>
-        <Campo
-          label={`${etiqueta} (español)`}
-          withAsterisk={campo === 'titulo'}
-          {...extra}
-          {...form.getInputProps(`${campo}.es`)}
-        />
-        <Campo
-          label={`${etiqueta} (inglés)`}
-          // AC0.5.1: con el inglés vacío, el backend lo traduce al guardar (autoTranslate activo por defecto).
-          description="Opcional. Si lo deja vacío, se traduce automáticamente del español al guardar."
-          {...extra}
-          {...form.getInputProps(`${campo}.en`)}
-        />
-      </SimpleGrid>
+      <div>
+        <SimpleGrid cols={{ base: 1, sm: 2 }}>
+          <Campo
+            label={`${etiqueta} (español)`}
+            withAsterisk={campo === 'titulo'}
+            {...extra}
+            {...form.getInputProps(`${campo}.es`)}
+          />
+          <Campo
+            label={`${etiqueta} (inglés)`}
+            description={ayudaIngles(v[campo])}
+            {...extra}
+            {...form.getInputProps(`${campo}.en`)}
+          />
+        </SimpleGrid>
+        {controlTraduccion(campo, v[campo], etiqueta, estadoGuardado(guardadoBase?.[campo]))}
+      </div>
     );
   };
+
+  const porReintentar = editando ? traduccionesPorReintentar(v, guardadoBase) : [];
 
   return (
     <form onSubmit={guardar} noValidate className={styles.formulario}>
@@ -393,6 +438,15 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
 
             <Fieldset legend="Textos">
               <div className={styles.pila}>
+                {/* Interruptor global (AC4.1.4): mismo valor para todos los campos traducibles. */}
+                <Switch
+                  label="Traducir automáticamente todos los campos al inglés"
+                  description="Incluye la etapa del proyecto y los puntos de interés."
+                  checked={todasConTraduccionAutomatica(v)}
+                  onChange={(e) =>
+                    form.setValues(conTraduccionAutomatica(v, e.currentTarget.checked))
+                  }
+                />
                 {bilingue('titulo', 'Título')}
                 {bilingue('descripcion', 'Descripción')}
                 {bilingue('acabados', 'Acabados')}
@@ -510,7 +564,11 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
                       />
                       <TextInput
                         label={personalizado ? 'Punto de interés (inglés)' : 'Detalle (inglés)'}
-                        description="Opcional. Vacío: se traduce del español al guardar."
+                        description={
+                          p.etiqueta.auto === false
+                            ? 'Traducción automática apagada: escriba el inglés a mano.'
+                            : 'Opcional. Vacío: se traduce del español al guardar.'
+                        }
                         {...form.getInputProps(`puntosInteres.${i}.etiqueta.en`)}
                       />
                       <ActionIcon
@@ -523,6 +581,14 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
                       >
                         <TrashIcon size={18} aria-hidden />
                       </ActionIcon>
+                      <div className={styles.traduccionPunto}>
+                        {controlTraduccion(
+                          `puntosInteres.${i}.etiqueta`,
+                          p.etiqueta,
+                          `punto de interés ${i + 1}`,
+                          p.estado,
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -540,16 +606,25 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             {v.operacion === 'PROYECTO_SOBRE_PLANOS' && (
               <Fieldset legend="Proyecto sobre planos">
                 <div className={styles.pila}>
-                  <SimpleGrid cols={{ base: 1, sm: 2 }}>
-                    <TextInput
-                      label="Etapa (español)"
-                      {...form.getInputProps('proyecto.etapa.es')}
-                    />
-                    <TextInput
-                      label="Etapa (inglés)"
-                      {...form.getInputProps('proyecto.etapa.en')}
-                    />
-                  </SimpleGrid>
+                  <div>
+                    <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                      <TextInput
+                        label="Etapa (español)"
+                        {...form.getInputProps('proyecto.etapa.es')}
+                      />
+                      <TextInput
+                        label="Etapa (inglés)"
+                        description={ayudaIngles(v.proyecto.etapa)}
+                        {...form.getInputProps('proyecto.etapa.en')}
+                      />
+                    </SimpleGrid>
+                    {controlTraduccion(
+                      'proyecto.etapa',
+                      v.proyecto.etapa,
+                      'Etapa',
+                      estadoGuardado(guardadoBase?.proyecto?.etapa),
+                    )}
+                  </div>
                   <SimpleGrid cols={{ base: 1, sm: 2 }}>
                     <TextInput
                       label="Entrega estimada"
@@ -586,6 +661,19 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             : activo
               ? 'Cambios guardados. Sigue publicado.'
               : 'Cambios guardados. Sigue oculto.'}
+        </Alert>
+      )}
+
+      {/* AC0.5.6: reintentar traduce solo los campos «Pendiente» con traducción automática. */}
+      {porReintentar.length > 0 && (
+        <Alert color="yellow" variant="light" role="status" title="Traducción al inglés pendiente">
+          <Text size="sm" mb="sm">
+            Quedó pendiente en: {porReintentar.join(', ')}. Mientras tanto, la página en inglés
+            muestra el español o la traducción anterior.
+          </Text>
+          <Button size="xs" variant="default" loading={guardando} onClick={() => guardar()}>
+            Reintentar traducción
+          </Button>
         </Alert>
       )}
 

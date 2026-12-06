@@ -15,10 +15,16 @@ import type {
 } from '@jf/shared-types';
 import { DEPARTAMENTOS, municipiosDe } from './consignment/locations';
 import { categoriaPuntoInteres } from './puntos-interes';
+import { estadoTraduccion, type EstadoTraduccion } from './traduccion';
 
 export interface TextoBilingue {
   es: string;
   en: string;
+  /**
+   * Traducción automática de este campo (AC4.1.4). `false` la apaga: el inglés se escribe a mano.
+   * Sin valor está activa, como en el backend (AC0.5.10).
+   */
+  auto?: boolean;
 }
 
 /** Valor del selector para un ítem sin categoría (AC2.4.4: «se permiten ítems personalizados»). */
@@ -33,6 +39,8 @@ export interface FilaPuntoInteres {
   etiqueta: TextoBilingue;
   /** Etiqueta tal como llegó del backend: si el español cambia, su inglés deja de valer. */
   original: TextoBilingue;
+  /** Estado de la traducción guardada (AC0.5.11); sin valor si la fila es nueva. */
+  estado?: EstadoTraduccion;
 }
 
 export interface FormInmueble {
@@ -102,9 +110,10 @@ export function formularioVacio(): FormInmueble {
 }
 
 const texto = (v?: number | string) => (v === undefined || v === null ? '' : String(v));
-const bilingue = (t?: { es?: string; en?: string }): TextoBilingue => ({
+const bilingue = (t?: { es?: string; en?: string; autoTranslate?: boolean }): TextoBilingue => ({
   es: t?.es ?? '',
   en: t?.en ?? '',
+  ...(t?.autoTranslate === false ? { auto: false } : {}),
 });
 
 export function nuevaFilaPuntoInteres(): FilaPuntoInteres {
@@ -130,6 +139,8 @@ export function filasPuntosInteres(puntos?: readonly PuntoInteres[]): FilaPuntoI
       categoria: categoria?.value ?? PERSONALIZADO,
       etiqueta: soloNombre ? vacio() : { ...original },
       original,
+      // Una categoría sin detalle no se traduce: no lleva estado.
+      ...(soloNombre ? {} : { estado: estadoTraduccion(p.etiqueta) }),
     };
   });
 }
@@ -308,7 +319,7 @@ export function inglesVigente(t: TextoBilingue, guardado: Guardado): string {
  */
 export function seTraduceAlGuardar(t: TextoBilingue, guardado: Guardado): boolean {
   const es = t.es.trim();
-  if (!es || inglesVigente(t, guardado)) return false;
+  if (t.auto === false || !es || inglesVigente(t, guardado)) return false;
   return es !== (guardado?.es ?? '').trim() || !guardado?.en;
 }
 
@@ -321,8 +332,10 @@ function traducible(t: TextoBilingue, modo: Modo, opcional: boolean, guardado?: 
   const es = t.es.trim();
   const en = inglesVigente(t, guardado);
   if (opcional && modo === 'crear' && !es) return undefined;
-  if (modo === 'editar') return { es, en };
-  return en ? { es, en } : { es };
+  // Solo se envía apagada: si se omite, el backend la toma como activa (AC0.5.10).
+  const auto = t.auto === false ? { autoTranslate: false } : {};
+  if (modo === 'editar') return { es, en, ...auto };
+  return en ? { es, en, ...auto } : { es, ...auto };
 }
 
 /**
@@ -338,8 +351,74 @@ export function aPuntoInteres(p: FilaPuntoInteres): Record<string, unknown> {
   }
   const enVigente = es === p.original.es || p.etiqueta.en !== p.original.en;
   const en = enVigente ? p.etiqueta.en.trim() : '';
-  const etiqueta = en ? { es, en } : { es };
+  const auto = p.etiqueta.auto === false ? { autoTranslate: false } : {};
+  const etiqueta = en ? { es, en, ...auto } : { es, ...auto };
   return categoria ? { categoria: categoria.value, etiqueta } : { etiqueta };
+}
+
+/** Textos traducibles del formulario con su nombre en español (US0.5). */
+function traducibles(f: FormInmueble): { nombre: string; texto: TextoBilingue }[] {
+  return [
+    { nombre: 'Título', texto: f.titulo },
+    { nombre: 'Descripción', texto: f.descripcion },
+    { nombre: 'Acabados', texto: f.acabados },
+    ...(esProyecto(f) ? [{ nombre: 'Etapa', texto: f.proyecto.etapa }] : []),
+    ...f.puntosInteres.map((p, i) => ({
+      nombre: `Punto de interés ${i + 1}`,
+      texto: p.etiqueta,
+    })),
+  ];
+}
+
+/** ¿Todos los campos traducibles tienen la traducción automática activa? (interruptor global). */
+export function todasConTraduccionAutomatica(f: FormInmueble): boolean {
+  return traducibles(f).every(({ texto }) => texto.auto !== false);
+}
+
+/**
+ * El interruptor global aplica el mismo valor a todos los campos traducibles (AC4.1.4), también
+ * a los de proyecto y puntos de interés aunque no se vean.
+ */
+export function conTraduccionAutomatica(f: FormInmueble, activa: boolean): FormInmueble {
+  const poner = (t: TextoBilingue): TextoBilingue => ({ ...t, auto: activa });
+  return {
+    ...f,
+    titulo: poner(f.titulo),
+    descripcion: poner(f.descripcion),
+    acabados: poner(f.acabados),
+    proyecto: { ...f.proyecto, etapa: poner(f.proyecto.etapa) },
+    puntosInteres: f.puntosInteres.map((p) => ({ ...p, etiqueta: poner(p.etiqueta) })),
+  };
+}
+
+/**
+ * Campos guardados con la traducción «Pendiente» que se reintentan al guardar: los que tienen
+ * español y la traducción automática activa (AC0.5.6). Con ella apagada, el inglés se corrige a
+ * mano y reintentar no lo arreglaría.
+ */
+export function traduccionesPorReintentar(
+  f: FormInmueble,
+  guardado: PropertyDetail | undefined,
+): string[] {
+  if (!guardado) return [];
+  const guardados = [guardado.titulo, guardado.descripcion, guardado.acabados];
+  const campos = [
+    { nombre: 'Título', texto: f.titulo, guardado: guardados[0] },
+    { nombre: 'Descripción', texto: f.descripcion, guardado: guardados[1] },
+    { nombre: 'Acabados', texto: f.acabados, guardado: guardados[2] },
+    ...(esProyecto(f)
+      ? [{ nombre: 'Etapa', texto: f.proyecto.etapa, guardado: guardado.proyecto?.etapa }]
+      : []),
+  ];
+  const nombres = campos
+    .filter((c) => c.guardado?.es?.trim() && c.texto.auto !== false)
+    .filter((c) => estadoTraduccion(c.guardado) === 'Pendiente')
+    .map((c) => c.nombre);
+  f.puntosInteres.forEach((p, i) => {
+    if (p.estado === 'Pendiente' && p.etiqueta.auto !== false)
+      nombres.push(`Punto de interés ${i + 1}`);
+  });
+  return nombres;
 }
 
 /** Estado del formulario → cuerpo de POST (crear) o PUT (editar; el llamador añade `updatedAt`). */
