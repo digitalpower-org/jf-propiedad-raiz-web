@@ -2,18 +2,18 @@
   background: var(--color-blanco-puro);
   border-radius: var(--radius-cards);
   border: 1px solid rgba(0, 0, 0, 0.1);
-  padding: var(--spacing-16);
+  padding: var(--spacing-10);
 }
 
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--spacing-16);
+  margin-bottom: var(--spacing-12);
 }
 
 .title {
-  font-size: var(--text-subheading);
+  font-size: var(--text-body);
   line-height: var(--leading-subheading);
   letter-spacing: var(--tracking-subheading);
   font-weight: var(--font-weight-regular);
@@ -27,7 +27,7 @@
 }
 
 .grid {
-  margin-bottom: var(--spacing-16);
+  margin-bottom: var(--spacing-12);
 }
 
 .field {
@@ -45,8 +45,8 @@
 }
 
 .actions {
-  margin-top: var(--spacing-8);
-  padding-top: var(--spacing-16);
+  margin-top: var(--spacing-6);
+  padding-top: var(--spacing-12);
   border-top: 1px solid rgba(0, 0, 0, 0.1);
   display: flex;
   justify-content: flex-end;
@@ -63,36 +63,31 @@
   gap: var(--spacing-8);
 }
 
-@media (max-width: 1024px) {
+@media (min-width: 641px) {
   .container {
     padding: var(--spacing-12);
   }
 
-  .header {
-    margin-bottom: var(--spacing-12);
-  }
-
-  .grid {
-    margin-bottom: var(--spacing-12);
-  }
-
-  .actions {
-    margin-top: var(--spacing-6);
-    padding-top: var(--spacing-12);
+  .title {
+    font-size: var(--text-subheading);
   }
 }
 
-@media (max-width: 640px) {
+@media (min-width: 1025px) {
   .container {
-    padding: var(--spacing-10);
-    border-radius: var(--radius-cards);
+    padding: var(--spacing-16);
   }
 
-  .title {
-    font-size: var(--text-body);
+  .header {
+    margin-bottom: var(--spacing-16);
   }
 
-  .label {
-    font-size: var(--text-caption);
+  .grid {
+    margin-bottom: var(--spacing-16);
+  }
+
+  .actions {
+    margin-top: var(--spacing-8);
+    padding-top: var(--spacing-16);
   }
 }
