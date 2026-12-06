@@ -3,6 +3,7 @@ import type { PropertyDetail } from '@jf/shared-types';
 import {
   aCuerpo,
   desdeInmueble,
+  esEnlaceYouTube,
   faltantesParaPublicar,
   filasPuntosInteres,
   formularioVacio,
@@ -355,5 +356,83 @@ describe('administración y predial: pesos enteros (AC4.1.12)', () => {
       minimo({ precio: '45O.000', estrato: '-3', dormitorios: 'tres', areaLote: '+12' }),
     );
     expect(Object.keys(e).sort()).toEqual(['areaLote', 'dormitorios', 'estrato', 'precio']);
+  });
+});
+
+describe('videos y panorámicas (US4.3)', () => {
+  const VIDEO = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+  const PANORAMA = { derivados: [{ clave: 'p-640.webp', ancho: 640, alto: 320 }] };
+
+  it('reconoce los tres formatos de YouTube (AC4.3.1)', () => {
+    for (const url of [
+      VIDEO,
+      'https://youtube.com/watch?feature=share&v=dQw4w9WgXcQ',
+      'https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=30',
+      'https://youtu.be/dQw4w9WgXcQ',
+      'https://youtu.be/dQw4w9WgXcQ?si=abc',
+      'https://www.youtube.com/embed/dQw4w9WgXcQ',
+      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+      `  ${VIDEO}  `,
+    ])
+      expect(esEnlaceYouTube(url), url).toBe(true);
+  });
+
+  it('rechaza lo que no es un video de YouTube (AC4.3.2)', () => {
+    for (const url of [
+      'https://vimeo.com/123456',
+      'https://www.youtube.com/channel/UC123',
+      'https://youtu.be/corto',
+      'https://evil.com/?u=https://youtu.be/dQw4w9WgXcQ',
+      'youtube.com/watch?v=dQw4w9WgXcQ',
+      'hola',
+    ])
+      expect(esEnlaceYouTube(url), url).toBe(false);
+  });
+
+  it('valida cada fila de video con su mensaje en español', () => {
+    const e = validarFormulario(minimo({ videos: [VIDEO, '', 'https://vimeo.com/1'] }));
+    expect(e['videos.0']).toBeUndefined();
+    expect(e['videos.1']).toBe('Pegue el enlace de YouTube o quite esta fila.');
+    expect(e['videos.2']).toMatch(/^Use un enlace de YouTube/);
+    expect(e.videos).toBe('Como máximo 2 videos.');
+  });
+
+  it('no permite más de 3 panorámicas', () => {
+    const e = validarFormulario(minimo({ panoramas: [PANORAMA, PANORAMA, PANORAMA, PANORAMA] }));
+    expect(e.panoramas).toBe('Como máximo 3 panorámicas.');
+    expect(validarFormulario(minimo({ panoramas: [PANORAMA] })).panoramas).toBeUndefined();
+  });
+
+  it('carga los videos y panorámicas guardados', () => {
+    const f = desdeInmueble(detalle({ videos: [VIDEO], panoramas: [PANORAMA] }));
+    expect(f.videos).toEqual([VIDEO]);
+    expect(f.panoramas).toEqual([PANORAMA]);
+    expect(desdeInmueble(detalle()).videos).toEqual([]);
+  });
+
+  it('al crear, solo envía videos y panorámicas si hay', () => {
+    expect(aCuerpo(minimo(), 'crear')).not.toHaveProperty('videos');
+    expect(aCuerpo(minimo(), 'crear')).not.toHaveProperty('panoramas');
+    const cuerpo = aCuerpo(minimo({ videos: [` ${VIDEO} `], panoramas: [PANORAMA] }), 'crear');
+    expect(cuerpo.videos).toEqual([VIDEO]);
+    expect(cuerpo.panoramas).toEqual([PANORAMA]);
+  });
+
+  it('al editar, siempre envía las panorámicas (la lista vacía las quita)', () => {
+    const guardado = detalle({ panoramas: [PANORAMA] });
+    expect(aCuerpo(minimo(), 'editar', guardado).panoramas).toEqual([]);
+  });
+
+  it('al editar, envía los videos solo si cambiaron: el backend consulta YouTube por cada uno', () => {
+    const guardado = detalle({ videos: [VIDEO] });
+    expect(aCuerpo(minimo({ videos: [VIDEO] }), 'editar', guardado)).not.toHaveProperty('videos');
+    expect(aCuerpo(minimo({ videos: [] }), 'editar', guardado).videos).toEqual([]);
+    const otro = 'https://youtu.be/aaaaaaaaaaa';
+    expect(aCuerpo(minimo({ videos: [VIDEO, otro] }), 'editar', guardado).videos).toEqual([
+      VIDEO,
+      otro,
+    ]);
+    // Sin el inmueble guardado no hay con qué comparar: se envían.
+    expect(aCuerpo(minimo({ videos: [VIDEO] }), 'editar').videos).toEqual([VIDEO]);
   });
 });

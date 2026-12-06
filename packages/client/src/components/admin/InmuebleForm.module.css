@@ -39,6 +39,18 @@
   align-self: flex-start;
 }
 
+/* Enlace de video y su botón de quitar en una fila; el campo toma el ancho libre. */
+.filaVideo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--spacing-8);
+}
+
+.filaVideo .quitarPunto {
+  margin-top: 26px;
+}
+
 @media (min-width: 48em) {
   .puntoInteres {
     grid-template-columns: 200px 1fr 1fr auto;

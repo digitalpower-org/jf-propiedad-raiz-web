@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Foto } from '@jf/shared-types';
 import {
+  ErrorMedia,
   ErrorSubida,
   confirmarConReintentos,
+  esProporcionPanoramica,
+  reintentarPanorama,
+  subirPanorama,
   dimensionesReducidas,
   hacerPortada,
   mensajeErrorMedia,
@@ -152,5 +156,87 @@ describe('confirmarConReintentos (AC1.9.15)', () => {
     const confirmar = vi.fn().mockRejectedValue(new Error('500'));
     await expect(confirmarConReintentos('k', confirmar)).rejects.toThrow('500');
     expect(confirmar).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('panorámicas 360° (AC4.3.3, AC4.3.5)', () => {
+  it('2:1 con la misma tolerancia de ±1 % que el backend', () => {
+    expect(esProporcionPanoramica(4000, 2000)).toBe(true);
+    expect(esProporcionPanoramica(2048, 1024)).toBe(true);
+    expect(esProporcionPanoramica(4040, 2000)).toBe(true);
+    expect(esProporcionPanoramica(4100, 2000)).toBe(false);
+    expect(esProporcionPanoramica(4000, 3000)).toBe(false);
+    expect(esProporcionPanoramica(0, 0)).toBe(false);
+  });
+
+  it('mensajes en español que hablan de la panorámica', () => {
+    expect(mensajeErrorMedia('PANORAMA_PROPORCION', 'panorama')).toBe(
+      'La panorámica debe tener proporción 2:1: el ancho, el doble del alto.',
+    );
+    expect(mensajeErrorMedia('UNSUPPORTED_MEDIA', 'panorama')).toBe(
+      'Formato no admitido. Las panorámicas deben ser JPG.',
+    );
+    expect(mensajeErrorMedia('IMAGE_TOO_LARGE', 'panorama')).toMatch(/^La panorámica es demasiado/);
+    expect(mensajeErrorMedia('IMAGE_TOO_SMALL', 'panorama')).toMatch(/^La panorámica es muy/);
+    expect(mensajeErrorMedia(undefined, 'panorama')).toBe(
+      'No se pudo subir la panorámica. Intente de nuevo.',
+    );
+  });
+
+  it('una imagen que no es 2:1 se rechaza antes de pedir la URL de subida', async () => {
+    const deps = dependencias({
+      reducir: vi.fn(async () => {
+        throw new ErrorMedia('PANORAMA_PROPORCION');
+      }),
+    });
+    const error = (await subirPanorama(archivo, () => {}, deps).catch(
+      (e: unknown) => e,
+    )) as ErrorSubida;
+    expect(error).toBeInstanceOf(ErrorSubida);
+    expect(error.etapa).toBe('subida');
+    expect(error.message).toMatch(/2:1/);
+    expect(deps.firmar).not.toHaveBeenCalled();
+  });
+
+  it('sube y confirma con el mismo flujo que las fotos', async () => {
+    const deps = dependencias();
+    await expect(subirPanorama(archivo, () => {}, deps)).resolves.toEqual({
+      derivados: [{ clave: 'x-320.webp', ancho: 320, alto: 240 }],
+    });
+    expect(deps.confirmar).toHaveBeenCalledWith('pending/x.jpg');
+  });
+
+  it('el reintento confirma la misma clave y no reintenta un error de validación', async () => {
+    const confirmar = vi.fn(async () => {
+      throw new ErrorMedia('PANORAMA_PROPORCION');
+    });
+    const error = (await reintentarPanorama('pending/p.jpg', { confirmar }).catch(
+      (e: unknown) => e,
+    )) as ErrorSubida;
+    expect(error.etapa).toBe('confirmacion');
+    expect(error.key).toBe('pending/p.jpg');
+    expect(confirmar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('subirPanorama con la comprobación real del navegador (AC4.3.5)', () => {
+  it('una imagen 4:3 se rechaza al leerla, sin pedir URL de subida, y libera la imagen', async () => {
+    const close = vi.fn();
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => ({ width: 4000, height: 3000, close })),
+    );
+    try {
+      const error = (await subirPanorama(archivo, () => {}).catch(
+        (e: unknown) => e,
+      )) as ErrorSubida;
+      expect(error).toBeInstanceOf(ErrorSubida);
+      expect(error.message).toBe(
+        'La panorámica debe tener proporción 2:1: el ancho, el doble del alto.',
+      );
+      expect(close).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

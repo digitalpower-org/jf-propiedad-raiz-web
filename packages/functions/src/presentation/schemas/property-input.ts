@@ -75,7 +75,7 @@ export const propertyInputBaseSchema = z.object({
       }),
     )
     .optional(),
-  videos: z.array(z.string()).max(2).optional(),
+  videos: z.array(z.string()).max(2, 'Como máximo 2 videos de YouTube.').optional(),
   panoramas: z
     .array(
       z.object({
@@ -90,7 +90,7 @@ export const propertyInputBaseSchema = z.object({
           .nonempty(),
       }),
     )
-    .max(3)
+    .max(3, 'Como máximo 3 panorámicas 360°.')
     .refine(
       (panoramas) =>
         panoramas.every((p) =>

@@ -79,17 +79,34 @@ describe('fichaPrevia (AC4.1.9)', () => {
     expect(manual?.titulo).toEqual({ es: 'Casa campestre', en: 'Country house' });
   });
 
-  it('conserva código, videos y fechas de lo guardado', () => {
+  it('conserva código y fechas de lo guardado', () => {
     const ficha = fichaPrevia(
       minimo({ titulo: { es: 'Casa en Rionegro', en: 'House in Rionegro' } }),
       guardado,
       AHORA,
     );
-    expect(ficha).toMatchObject({
-      codigo: 'JF-0007',
-      videos: guardado.videos,
-      createdAt: guardado.createdAt,
-    });
+    expect(ficha).toMatchObject({ codigo: 'JF-0007', createdAt: guardado.createdAt });
+  });
+
+  it('videos y panorámicas salen del formulario, aunque no estén guardados (US4.3)', () => {
+    const panorama = { derivados: [{ clave: 'p-640.webp', ancho: 640, alto: 320 }] };
+    const ficha = fichaPrevia(
+      minimo({
+        videos: ['https://youtu.be/dQw4w9WgXcQ', 'no es un enlace'],
+        panoramas: [panorama],
+      }),
+      guardado,
+      AHORA,
+    );
+    // Solo los enlaces válidos entran a la vista previa.
+    expect(ficha?.videos).toEqual(['https://youtu.be/dQw4w9WgXcQ']);
+    expect(ficha?.panoramas).toEqual([panorama]);
+  });
+
+  it('sin videos ni panorámicas en el formulario no los muestra, aunque estén guardados', () => {
+    const ficha = fichaPrevia(minimo({}), guardado, AHORA);
+    expect(ficha).not.toHaveProperty('videos');
+    expect(ficha).not.toHaveProperty('panoramas');
   });
 
   it('puntos de interés: solo los completos', () => {

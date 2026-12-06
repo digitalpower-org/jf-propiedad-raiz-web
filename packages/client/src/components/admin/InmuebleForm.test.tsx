@@ -294,6 +294,49 @@ describe('InmuebleForm | fotos y publicación (US4.2, AC4.1.6)', () => {
   });
 });
 
+describe('InmuebleForm | videos y panorámicas (US4.3)', () => {
+  const VIDEO = 'https://youtu.be/dQw4w9WgXcQ';
+  const agregarVideo = () => screen.getByRole('button', { name: 'Agregar video' });
+
+  it('son bloques aparte de las fotos (AC4.3.6)', () => {
+    renderForm({ inmueble: EXISTENTE });
+    expect(screen.getByRole('group', { name: 'Videos de YouTube' })).toBeInTheDocument();
+    const panoramicas = screen.getByRole('group', { name: 'Panorámicas 360°' });
+    expect(within(panoramicas).getByRole('button', { name: 'Subir panorámica' })).toBeEnabled();
+    const fotos = screen.getByRole('group', { name: 'Fotos' });
+    expect(within(fotos).queryByRole('button', { name: 'Subir panorámica' })).toBeNull();
+  });
+
+  it('admite hasta 2 enlaces y valida el formato en español (AC4.3.1, AC4.3.2)', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    fireEvent.click(agregarVideo());
+    fireEvent.click(agregarVideo());
+    expect(agregarVideo()).toBeDisabled();
+    escribir('Video 1', VIDEO);
+    escribir('Video 2', 'https://vimeo.com/123');
+    guardar();
+    expect(await screen.findByText(/^Use un enlace de YouTube/)).toBeInTheDocument();
+    expect(actualizarInmueble).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar video 2' }));
+    expect(agregarVideo()).toBeEnabled();
+  });
+
+  it('guarda los videos nuevos en el PUT', async () => {
+    actualizarInmueble.mockResolvedValue({ ...EXISTENTE, videos: [VIDEO] });
+    renderForm({ inmueble: EXISTENTE });
+    fireEvent.click(agregarVideo());
+    escribir('Video 1', VIDEO);
+    guardar();
+    await waitFor(() => expect(actualizarInmueble).toHaveBeenCalledTimes(1));
+    expect(actualizarInmueble.mock.calls[0]![1]).toMatchObject({ videos: [VIDEO], panoramas: [] });
+  });
+
+  it('carga los videos guardados', () => {
+    renderForm({ inmueble: { ...EXISTENTE, videos: [VIDEO] } });
+    expect(campo('Video 1')).toHaveValue(VIDEO);
+  });
+});
+
 describe('InmuebleForm | volver al listado', () => {
   const volver = () => screen.getByRole('link', { name: 'Volver a inmuebles' });
 
