@@ -59,7 +59,7 @@ describe('PropertyGallery', () => {
     render(
       <PropertyGallery fotos={mockFotos} videos={[]} panoramas={[]} titulo="Test" locale="es" />,
     );
-    expect(screen.getByLabelText(/tour virtual|virtual tour/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/pantalla completa|fullscreen/i)).toBeInTheDocument();
   });
 
   it('muestra indicadores de video cuando hay videos', () => {
@@ -102,7 +102,7 @@ describe('PropertyGallery', () => {
     render(
       <PropertyGallery fotos={mockFotos} videos={[]} panoramas={[]} titulo="Test" locale="es" />,
     );
-    const fullscreenBtn = screen.getByLabelText(/tour virtual|virtual tour/i);
+    const fullscreenBtn = screen.getByLabelText(/pantalla completa|fullscreen/i);
     fireEvent.click(fullscreenBtn);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
@@ -149,13 +149,13 @@ describe('PropertyGallery | derivados y navegación por foto', () => {
 
   it('el contador de pantalla completa cuenta fotos, no derivados', () => {
     render(<PropertyGallery fotos={mockFotos} titulo="Casa" locale="es" />);
-    fireEvent.click(screen.getByLabelText(/tour virtual|virtual tour/i));
+    fireEvent.click(screen.getByLabelText(/pantalla completa|fullscreen/i));
     expect(screen.getByText('1 / 3')).toBeInTheDocument();
   });
 
   it('en pantalla completa la flecha derecha pasa a la foto siguiente, no a otro tamaño', () => {
     render(<PropertyGallery fotos={mockFotos} titulo="Casa" locale="es" />);
-    fireEvent.click(screen.getByLabelText(/tour virtual|virtual tour/i));
+    fireEvent.click(screen.getByLabelText(/pantalla completa|fullscreen/i));
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(screen.getByText('2 / 3')).toBeInTheDocument();
     const visor = screen.getByRole('dialog').querySelector('img');
@@ -174,7 +174,7 @@ describe('PropertyGallery | derivados y navegación por foto', () => {
   it('la pantalla completa abre en la foto elegida, no en la primera', () => {
     render(<PropertyGallery fotos={mockFotos} titulo="Casa" locale="es" />);
     fireEvent.click(screen.getAllByRole('tab')[2]!);
-    fireEvent.click(screen.getByLabelText(/tour virtual|virtual tour/i));
+    fireEvent.click(screen.getByLabelText(/pantalla completa|fullscreen/i));
     expect(screen.getByText('3 / 3')).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(fotoPrincipal().getAttribute('src')).toMatch(/foto3-1280\.webp$/);

@@ -62,28 +62,34 @@ export function PropertyCardComponent({
       message: buildWhatsAppMessage(t, property, locale),
     });
 
+  const hrefDetalle = `/${locale}/propiedad/${property.slug}`;
+
   return (
     <article className={styles.card}>
       {isNew && <div className={styles.newBadge}>{t('newBadge')}</div>}
 
       <div className={styles.imageContainer}>
-        {portada ? (
-          <img
-            src={urlMedia(portada.clave)}
-            srcSet={srcsetMedia(derivadosPortada)}
-            sizes={sizes}
-            width={portada.ancho}
-            height={portada.alto}
-            alt={titulo}
-            className={styles.image}
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <div className={styles.imagePlaceholder}>
-            <HouseLineIcon className={styles.placeholderIcon} size="1em" aria-hidden="true" />
-          </div>
-        )}
+        {/* La foto también abre la ficha. Fuera del orden de tabulación: el teclado ya llega con
+            «Ver detalle» y así no hay dos paradas al mismo destino. */}
+        <Link href={hrefDetalle} className={styles.imageLink} prefetch={false} tabIndex={-1}>
+          {portada ? (
+            <img
+              src={urlMedia(portada.clave)}
+              srcSet={srcsetMedia(derivadosPortada)}
+              sizes={sizes}
+              width={portada.ancho}
+              height={portada.alto}
+              alt={titulo}
+              className={styles.image}
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <div className={styles.imagePlaceholder}>
+              <HouseLineIcon className={styles.placeholderIcon} size="1em" aria-hidden="true" />
+            </div>
+          )}
+        </Link>
 
         {property.destacada && (
           <div className={styles.featuredBadge}>{locale === 'es' ? 'Destacada' : 'Featured'}</div>
@@ -103,11 +109,7 @@ export function PropertyCardComponent({
         <p className={styles.price}>{price}</p>
 
         <div className={styles.actions}>
-          <Link
-            href={`/${locale}/propiedad/${property.slug}`}
-            className={styles.detailsLink}
-            prefetch={false}
-          >
+          <Link href={hrefDetalle} className={styles.detailsLink} prefetch={false}>
             {t('details')}
           </Link>
           {whatsappUrl && (

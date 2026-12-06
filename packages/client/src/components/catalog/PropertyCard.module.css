@@ -20,6 +20,8 @@
 
 .newBadge {
   position: absolute;
+  /* La insignia está sobre la foto: el clic pasa a la foto, que abre la ficha. */
+  pointer-events: none;
   top: var(--spacing-3);
   left: var(--spacing-3);
   z-index: 2;
@@ -41,6 +43,13 @@
   aspect-ratio: 4 / 3;
   background: var(--color-piedra-clara);
   overflow: hidden;
+}
+
+.imageLink {
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: pointer;
 }
 
 .image {
@@ -73,6 +82,8 @@
 
 .featuredBadge {
   position: absolute;
+  /* La insignia está sobre la foto: el clic pasa a la foto, que abre la ficha. */
+  pointer-events: none;
   top: var(--spacing-3);
   right: var(--spacing-3);
   background: var(--color-amarillo-sol);
