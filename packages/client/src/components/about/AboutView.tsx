@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/config';
 import type { AboutData } from '@/server/about';
 import { pickTranslatable } from '@/lib/translatable';
+import { derivadoHasta, srcsetMedia, urlMedia } from '@/lib/media-url';
 import styles from './AboutView.module.css';
 
 interface AboutViewProps {
@@ -86,11 +87,29 @@ export function AboutView({ about, locale, noDisponible = false }: AboutViewProp
               {equipo.map((integrante) => {
                 const cargo = pickTranslatable(integrante.cargo, locale);
                 const descripcion = pickTranslatable(integrante.descripcion, locale);
+                // AC5.6.1: derivado de 640 px como respaldo; el navegador elige con srcset.
+                const derivados = integrante.foto?.derivados ?? [];
+                const foto = derivadoHasta(derivados, 640);
                 return (
                   <article key={integrante.id} className={styles.teamCard}>
-                    <div className={styles.avatar} aria-hidden="true">
-                      {iniciales(integrante.nombre)}
-                    </div>
+                    {foto ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- srcset propio (AC7.3.10)
+                      <img
+                        src={urlMedia(foto.clave)}
+                        srcSet={srcsetMedia(derivados)}
+                        sizes="96px"
+                        width={foto.ancho}
+                        height={foto.alto}
+                        alt={integrante.nombre}
+                        className={styles.fotoIntegrante}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <div className={styles.avatar} aria-hidden="true">
+                        {iniciales(integrante.nombre)}
+                      </div>
+                    )}
                     <div className={styles.memberContent}>
                       <h3 className={styles.memberName}>{integrante.nombre}</h3>
                       {cargo && <p className={styles.memberRole}>{cargo}</p>}

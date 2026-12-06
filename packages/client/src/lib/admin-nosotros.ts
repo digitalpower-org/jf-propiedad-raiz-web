@@ -1,4 +1,4 @@
-import type { Translatable } from '@jf/shared-types';
+import type { Foto, Translatable } from '@jf/shared-types';
 import { httpClient } from './http-client';
 
 /** Máximo de caracteres del extracto (AC4.5.3; el backend responde 422 si se supera). */
@@ -18,7 +18,7 @@ export interface AboutAdmin {
     readonly nombre: string;
     readonly cargo: Translatable;
     readonly descripcion?: Translatable;
-    readonly foto?: string;
+    readonly foto?: Foto;
   }[];
   readonly updatedAt: string;
 }
@@ -35,8 +35,8 @@ export interface IntegranteForm {
   readonly nombre: string;
   readonly cargo: string;
   readonly descripcion: string;
-  /** Clave de R2; se conserva tal cual (la subida de fotos llega en otra entrega). */
-  readonly foto?: string;
+  /** Una sola foto con sus derivados (AC4.5.2). */
+  readonly foto?: Foto | undefined;
 }
 
 export interface FormNosotros {

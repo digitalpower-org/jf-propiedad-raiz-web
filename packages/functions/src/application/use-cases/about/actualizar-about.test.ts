@@ -65,7 +65,12 @@ function baseInput(): AboutDtoInput {
         nombre: 'Juan',
         cargo: { es: 'Cargo 1' },
         descripcion: { es: 'Desc 1' },
-        foto: 'foto-nueva',
+        foto: {
+          derivados: [
+            { clave: 'foto-nueva-640.webp', ancho: 640, alto: 640 },
+            { clave: 'foto-nueva-full.webp', ancho: 1024, alto: 1024 },
+          ],
+        },
       },
     ],
   };
@@ -221,7 +226,19 @@ describe('ActualizarAboutUseCase', () => {
     // Given: documento existente con foto, input reemplaza la foto
     const existente: AboutDto = {
       ...seed,
-      equipo: [{ id: 'e1', nombre: 'Juan', cargo: { es: 'Cargo' }, foto: 'foto-vieja' }],
+      equipo: [
+        {
+          id: 'e1',
+          nombre: 'Juan',
+          cargo: { es: 'Cargo' },
+          foto: {
+            derivados: [
+              { clave: 'foto-vieja-640.webp', ancho: 640, alto: 640 },
+              { clave: 'foto-vieja-full.webp', ancho: 1024, alto: 1024 },
+            ],
+          },
+        },
+      ],
     };
     const about = {
       obtener: vi.fn().mockResolvedValue(existente),
@@ -246,21 +263,37 @@ describe('ActualizarAboutUseCase', () => {
       logger,
     });
 
-    const input = { ...baseInput(), equipo: [{ ...baseInput().equipo[0], foto: 'foto-nueva' }] };
+    const input = baseInput();
 
     // When: ejecutar actualizar
     await useCase.execute({ input, expectedUpdatedAt: 'v1', requestId: 'req-1' });
 
     // Then: se purgaron derivados de la foto vieja con recurso 'foto'
-    expect(mediaStorage.deleteDerivados).toHaveBeenCalledWith(['foto-vieja'], 'foto');
-    expect(mediaStorage.deleteDerivados).not.toHaveBeenCalledWith(['foto-nueva'], 'foto');
+    // Todos los derivados de la foto vieja, ninguno de la nueva.
+    expect(mediaStorage.deleteDerivados).toHaveBeenCalledTimes(1);
+    expect(mediaStorage.deleteDerivados).toHaveBeenCalledWith(
+      ['foto-vieja-640.webp', 'foto-vieja-full.webp'],
+      'foto',
+    );
   });
 
   it('no purga foto cuando no cambió', async () => {
     // Given: foto igual en existente e input
     const existente: AboutDto = {
       ...seed,
-      equipo: [{ id: 'e1', nombre: 'Juan', cargo: { es: 'Cargo' }, foto: 'foto-misma' }],
+      equipo: [
+        {
+          id: 'e1',
+          nombre: 'Juan',
+          cargo: { es: 'Cargo' },
+          foto: {
+            derivados: [
+              { clave: 'foto-misma-640.webp', ancho: 640, alto: 640 },
+              { clave: 'foto-misma-full.webp', ancho: 1024, alto: 1024 },
+            ],
+          },
+        },
+      ],
     };
     const about = {
       obtener: vi.fn().mockResolvedValue(existente),
@@ -285,12 +318,68 @@ describe('ActualizarAboutUseCase', () => {
       logger,
     });
 
-    const input = { ...baseInput(), equipo: [{ ...baseInput().equipo[0], foto: 'foto-misma' }] };
+    const input = {
+      ...baseInput(),
+      equipo: [
+        {
+          ...baseInput().equipo[0],
+          foto: {
+            derivados: [
+              { clave: 'foto-misma-640.webp', ancho: 640, alto: 640 },
+              { clave: 'foto-misma-full.webp', ancho: 1024, alto: 1024 },
+            ],
+          },
+        },
+      ],
+    };
 
     // When: ejecutar actualizar
     await useCase.execute({ input, expectedUpdatedAt: 'v1', requestId: 'req-1' });
 
     // Then: no se llamó a deleteDerivados
+    expect(mediaStorage.deleteDerivados).not.toHaveBeenCalled();
+  });
+
+  it('reordenar el equipo no purga fotos que siguen en uso', async () => {
+    const fotoA = {
+      derivados: [
+        { clave: 'a-640.webp', ancho: 640, alto: 640 },
+        { clave: 'a-full.webp', ancho: 1024, alto: 1024 },
+      ],
+    };
+    const fotoB = {
+      derivados: [
+        { clave: 'b-640.webp', ancho: 640, alto: 640 },
+        { clave: 'b-full.webp', ancho: 1024, alto: 1024 },
+      ],
+    };
+    const integrante = (id: string, f: typeof fotoA) => ({
+      id,
+      nombre: id,
+      cargo: { es: 'Cargo' },
+      foto: f,
+    });
+    const existente: AboutDto = {
+      ...seed,
+      equipo: [integrante('e1', fotoA), integrante('e2', fotoB)],
+    };
+    const about = {
+      obtener: vi.fn().mockResolvedValue(existente),
+      guardar: vi.fn().mockResolvedValue({ ...existente, updatedAt: 'v2' }),
+    };
+    const logger = makeLogger();
+    const mediaStorage = makeMediaStorage();
+    const useCase = new ActualizarAboutUseCase({
+      about,
+      revalidateContent: new FakeRevalidateContent(),
+      mediaStorage,
+      translationService: new TranslationService({ translator: makeTranslator([]), logger }),
+      logger,
+    });
+
+    const input = { ...baseInput(), equipo: [integrante('e2', fotoB), integrante('e1', fotoA)] };
+    await useCase.execute({ input, expectedUpdatedAt: 'v1', requestId: 'req-1' });
+
     expect(mediaStorage.deleteDerivados).not.toHaveBeenCalled();
   });
 

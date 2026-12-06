@@ -1,6 +1,7 @@
 // Adaptador Firestore de `AboutRepository`.
 
 import type { Firestore } from 'firebase-admin/firestore';
+import type { Foto } from '@jf/shared-types';
 
 import { ApiError } from '../../domain/errors/api-error';
 import { errorCode } from '../../domain/errors/errorCatalog';
@@ -49,7 +50,7 @@ function documentoAAboutDto(snap: { id: string; data(): unknown }): AboutDto {
             en: (integrante.descripcion as { en?: string })?.en,
           }
         : undefined,
-      foto: (integrante.foto as string) ?? undefined,
+      foto: aFoto(integrante.foto),
     };
   });
 
@@ -111,6 +112,25 @@ function aboutDtoDesdeInput(input: AboutDtoInput, updatedAt: string): AboutDto {
     })),
     updatedAt,
   };
+}
+
+/**
+ * Foto guardada de un integrante. Documentos anteriores guardaban solo una clave de texto: esa
+ * forma no tiene derivados ni medidas y se ignora (el admin vuelve a subir la foto).
+ */
+function aFoto(valor: unknown): Foto | undefined {
+  if (typeof valor !== 'object' || valor === null || !('derivados' in valor)) return undefined;
+  const { derivados } = valor;
+  if (!Array.isArray(derivados)) return undefined;
+  const validos = derivados.flatMap((d: unknown) => {
+    if (typeof d !== 'object' || d === null) return [];
+    if (!('clave' in d) || !('ancho' in d) || !('alto' in d)) return [];
+    const { clave, ancho, alto } = d;
+    return typeof clave === 'string' && typeof ancho === 'number' && typeof alto === 'number'
+      ? [{ clave, ancho, alto }]
+      : [];
+  });
+  return validos.length > 0 ? { derivados: validos } : undefined;
 }
 
 export function createFirestoreAboutRepository(db: Firestore): AboutRepository {

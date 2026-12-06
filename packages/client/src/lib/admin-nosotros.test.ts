@@ -8,6 +8,8 @@ import {
   type AboutAdmin,
 } from './admin-nosotros';
 
+const FOTO = { derivados: [{ clave: 'e1-640.webp', ancho: 640, alto: 640 }] };
+
 const ABOUT: AboutAdmin = {
   titulo: { es: 'JF', en: 'JF', autoTranslate: true },
   extracto: { es: 'Extracto', en: 'Excerpt' },
@@ -20,7 +22,7 @@ const ABOUT: AboutAdmin = {
       id: 'e1',
       nombre: 'Juan',
       cargo: { es: 'Gerente', en: 'Manager', autoTranslate: false },
-      foto: 'about/e1.jpg',
+      foto: FOTO,
     },
   ],
   updatedAt: '2026-12-01T00:00:00.000Z',
@@ -35,9 +37,7 @@ describe('desdeAbout', () => {
         { id: 's1', titulo: 'Misión', cuerpo: 'Uno' },
         { id: 's2', titulo: 'Visión', cuerpo: 'Dos' },
       ],
-      equipo: [
-        { id: 'e1', nombre: 'Juan', cargo: 'Gerente', descripcion: '', foto: 'about/e1.jpg' },
-      ],
+      equipo: [{ id: 'e1', nombre: 'Juan', cargo: 'Gerente', descripcion: '', foto: FOTO }],
     });
   });
 });
@@ -51,7 +51,7 @@ describe('aCuerpoNosotros', () => {
       id: 'e1',
       nombre: 'Juan',
       cargo: { es: 'Gerente', en: 'Manager', autoTranslate: false },
-      foto: 'about/e1.jpg',
+      foto: FOTO,
     });
   });
 

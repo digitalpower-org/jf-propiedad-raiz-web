@@ -965,8 +965,14 @@ export interface components {
                 nombre: string;
                 cargo: components["schemas"]["TranslatableInput"];
                 descripcion?: components["schemas"]["TranslatableInput"];
-                /** @description Clave de R2 de la foto con sus derivados (US4.5.2); una sola por integrante. */
-                foto?: string;
+                /** @description Una sola foto por integrante, con los derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9, AC4.5.2). Al reemplazarla o quitarla se borran sus derivados al guardar. */
+                foto?: {
+                    derivados: {
+                        clave: string;
+                        ancho: number;
+                        alto: number;
+                    }[];
+                };
             }[];
             /**
              * Format: date-time
@@ -991,8 +997,14 @@ export interface components {
                 nombre: string;
                 cargo: components["schemas"]["Translatable"];
                 descripcion?: components["schemas"]["Translatable"];
-                /** @description Clave de R2 de la foto (US4.5.2); el derivado de 640 px que pide AC5.6.1 se resuelve por la convención de US1.9. */
-                foto?: string;
+                /** @description Una sola foto por integrante, con los derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9, AC4.5.2). Al reemplazarla o quitarla se borran sus derivados al guardar. */
+                foto?: {
+                    derivados: {
+                        clave: string;
+                        ancho: number;
+                        alto: number;
+                    }[];
+                };
             }[];
             /** Format: date-time */
             updatedAt: string;
