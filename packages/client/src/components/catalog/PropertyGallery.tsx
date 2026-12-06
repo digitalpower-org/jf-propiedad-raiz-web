@@ -3,8 +3,10 @@
 // width/height, loading y decoding con los derivados WebP del backend (AC7.3.1).
 /* eslint-disable @next/next/no-img-element */
 import { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { Foto, VideoYouTube, Panorama } from '@jf/shared-types';
+import { FrameCornersIcon } from '@phosphor-icons/react/ssr';
 import styles from './PropertyGallery.module.css';
 import { derivadoHasta, srcsetMedia, urlMedia } from '@/lib/media-url';
 
@@ -108,55 +110,60 @@ export function PropertyGallery({
       {/* Main Image */}
       <div className={styles.mainImage}>
         {isFullscreen ? (
-          <div
-            className={styles.fullscreenOverlay}
-            onClick={closeFullscreen}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('gallery')}
-          >
-            <button
-              className={styles.fullscreenClose}
+          // En `body`: ningún ancestro con `transform` (p. ej. el marco de la vista previa del
+          // editor) puede encerrar la pantalla completa.
+          createPortal(
+            <div
+              className={styles.fullscreenOverlay}
               onClick={closeFullscreen}
-              aria-label={locale === 'es' ? 'Cerrar vista completa' : 'Close fullscreen'}
+              role="dialog"
+              aria-modal="true"
+              aria-label={t('gallery')}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
-            </button>
-            <button
-              className={styles.fullscreenNav}
-              onClick={() => setFullscreenIndex((i) => (i > 0 ? i - 1 : allImages.length - 1))}
-              aria-label={locale === 'es' ? 'Anterior' : 'Previous'}
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-            <img
-              src={urlMedia(allImages[fullscreenIndex]!.completa.clave)}
-              srcSet={allImages[fullscreenIndex]!.srcSet}
-              sizes="90vw"
-              width={allImages[fullscreenIndex]!.completa.ancho}
-              height={allImages[fullscreenIndex]!.completa.alto}
-              alt={allImages[fullscreenIndex]!.alt}
-              className={styles.fullscreenImage}
-              loading="eager"
-              decoding="async"
-            />
-            <button
-              className={`${styles.fullscreenNav} ${styles.fullscreenNavNext}`}
-              onClick={() => setFullscreenIndex((i) => (i < allImages.length - 1 ? i + 1 : 0))}
-              aria-label={locale === 'es' ? 'Siguiente' : 'Next'}
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M9 6l6 6-6 6" />
-              </svg>
-            </button>
-            <div className={styles.fullscreenCounter}>
-              {fullscreenIndex + 1} / {allImages.length}
-            </div>
-          </div>
+              <button
+                className={styles.fullscreenClose}
+                onClick={closeFullscreen}
+                aria-label={locale === 'es' ? 'Cerrar vista completa' : 'Close fullscreen'}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+              <button
+                className={styles.fullscreenNav}
+                onClick={() => setFullscreenIndex((i) => (i > 0 ? i - 1 : allImages.length - 1))}
+                aria-label={locale === 'es' ? 'Anterior' : 'Previous'}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <img
+                src={urlMedia(allImages[fullscreenIndex]!.completa.clave)}
+                srcSet={allImages[fullscreenIndex]!.srcSet}
+                sizes="90vw"
+                width={allImages[fullscreenIndex]!.completa.ancho}
+                height={allImages[fullscreenIndex]!.completa.alto}
+                alt={allImages[fullscreenIndex]!.alt}
+                className={styles.fullscreenImage}
+                loading="eager"
+                decoding="async"
+              />
+              <button
+                className={`${styles.fullscreenNav} ${styles.fullscreenNavNext}`}
+                onClick={() => setFullscreenIndex((i) => (i < allImages.length - 1 ? i + 1 : 0))}
+                aria-label={locale === 'es' ? 'Siguiente' : 'Next'}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              </button>
+              <div className={styles.fullscreenCounter}>
+                {fullscreenIndex + 1} / {allImages.length}
+              </div>
+            </div>,
+            document.body,
+          )
         ) : (
           <div>
             <img
@@ -177,14 +184,9 @@ export function PropertyGallery({
               <button
                 className={styles.fullscreenBtn}
                 onClick={openFullscreen}
-                aria-label={t('virtualTour')}
+                aria-label={t('fullscreen')}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7" />
-                  <path d="M16 3h5v5" />
-                  <path d="M8 21V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7" />
-                  <path d="M3 10h18" />
-                </svg>
+                <FrameCornersIcon size={24} weight="bold" aria-hidden />
               </button>
             )}
           </div>

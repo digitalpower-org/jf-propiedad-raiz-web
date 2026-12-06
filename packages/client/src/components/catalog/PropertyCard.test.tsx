@@ -194,3 +194,30 @@ describe('PropertyCard | srcset de la portada', () => {
     expect(screen.queryByRole('img', { name: 'Apartamento en Venta en Quinta' })).toBeNull();
   });
 });
+
+describe('PropertyCard | la foto abre la ficha', () => {
+  it('la foto enlaza al mismo detalle que «Ver detalle», fuera del orden de tabulación', () => {
+    const property: PropertyCard = {
+      ...makeProperty(daysAgo(60)),
+      portada: [{ clave: 'p-640.webp', ancho: 640, alto: 480 }],
+    };
+    render(<PropertyCardComponent property={property} locale="es" />);
+    const enlaceFoto = screen.getByRole('img', { name: property.titulo.es }).closest('a');
+    const detalle = `/es/propiedad/${property.slug}`;
+    expect(enlaceFoto).toHaveAttribute('href', detalle);
+    expect(enlaceFoto).toHaveAttribute('tabindex', '-1');
+    // Dos enlaces a la ficha: la foto y el botón «Ver detalle».
+    expect(
+      screen.getAllByRole('link').filter((a) => a.getAttribute('href') === detalle),
+    ).toHaveLength(2);
+  });
+
+  it('sin foto, el marcador de posición también abre la ficha', () => {
+    const { container } = render(
+      <PropertyCardComponent property={makeProperty(daysAgo(60))} locale="es" />,
+    );
+    expect(
+      container.querySelectorAll('a[href="/es/propiedad/apartamento-en-venta-en-quinta-JF-0001"]'),
+    ).toHaveLength(2);
+  });
+});

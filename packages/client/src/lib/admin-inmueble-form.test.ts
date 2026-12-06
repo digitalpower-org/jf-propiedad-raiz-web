@@ -37,7 +37,7 @@ const detalle = (over: Partial<PropertyDetail> = {}): PropertyDetail =>
     departamento: 'Antioquia',
     municipio: 'Medellín',
     estrato: 4,
-    administracion: '250000',
+    administracion: 250000,
     dormitorios: 3,
     areaConstruida: 85.5,
     amenidades: ['PISCINA'],
@@ -136,7 +136,7 @@ describe('aCuerpo', () => {
       estrato: 4,
       areaConstruida: 85.5,
       dormitorios: 3,
-      administracion: '250000',
+      administracion: 250000,
       amenidades: ['PISCINA', 'GIMNASIO'],
     });
   });
@@ -305,5 +305,55 @@ describe('puntos de interés (AC2.4.4, AC4.1.3)', () => {
       detalle({ puntosInteres: [{ etiqueta: { es: 'Parque', en: 'Park' } }] }),
     );
     expect(form.puntosInteres).toHaveLength(1);
+  });
+});
+
+describe('aCuerpo | inglés viejo al editar (AC0.5.5)', () => {
+  const guardado = {
+    titulo: { es: 'Casa', en: 'House' },
+    descripcion: { es: 'Bonita', en: 'Nice' },
+  };
+  const base = detalle(guardado);
+
+  it('si cambió el español y el inglés es el guardado, envía el inglés vacío para retraducir', () => {
+    const cuerpo = aCuerpo(
+      minimo({
+        titulo: { es: 'Casa grande', en: 'House' },
+        descripcion: { es: 'Bonita', en: 'Nice' },
+      }),
+      'editar',
+      base,
+    );
+    expect(cuerpo.titulo).toEqual({ es: 'Casa grande', en: '' });
+    expect(cuerpo.descripcion).toEqual({ es: 'Bonita', en: 'Nice' });
+  });
+
+  it('un inglés editado a mano se respeta aunque cambie el español', () => {
+    const cuerpo = aCuerpo(
+      minimo({ titulo: { es: 'Casa grande', en: 'Big house' } }),
+      'editar',
+      base,
+    );
+    expect(cuerpo.titulo).toEqual({ es: 'Casa grande', en: 'Big house' });
+  });
+});
+
+describe('administración y predial: pesos enteros (AC4.1.12)', () => {
+  it('rechaza texto y decimales; envía la cifra como número', () => {
+    expect(validarFormulario(minimo({ administracion: 'hola', predial: '2.500,5' }))).toEqual({
+      administracion: 'Escriba un valor en pesos, sin decimales.',
+      predial: 'Escriba un valor en pesos, sin decimales.',
+    });
+    expect(aCuerpo(minimo({ administracion: '350.000', predial: '0' }), 'crear')).toMatchObject({
+      administracion: 350000,
+      predial: 0,
+    });
+  });
+
+  it('los numéricos rechazan letras y signos', () => {
+    const e = validarFormulario(
+      minimo({ precio: '45O.000', estrato: '-3', dormitorios: 'tres', areaLote: '+12' }),
+    );
+    expect(Object.keys(e).sort()).toEqual(['areaLote', 'dormitorios', 'estrato', 'precio']);
   });
 });

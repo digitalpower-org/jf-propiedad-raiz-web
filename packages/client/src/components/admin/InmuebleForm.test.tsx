@@ -4,6 +4,7 @@ import { MantineProvider } from '@mantine/core';
 import type { PropertyDetail } from '@jf/shared-types';
 import { InmuebleForm } from '@/components/admin/InmuebleForm';
 import { ApiError } from '@/lib/api-error';
+import { setLocale } from '@/test/setup';
 
 const { crearInmueble, actualizarInmueble, eliminarInmueble, activarInmueble, push } = vi.hoisted(
   () => ({
@@ -234,6 +235,14 @@ describe('InmuebleForm | editar (AC4.1.6, AC4.1.8)', () => {
     expect(activarInmueble).not.toHaveBeenCalled();
   });
 
+  it('los montos solo admiten cifras y se muestran con separador de miles (AC4.1.12)', () => {
+    renderForm({ inmueble: EXISTENTE });
+    escribir(/Administración/, 'hola');
+    expect(campo(/Administración/)).toHaveValue('');
+    escribir(/Predial/, '2500000');
+    expect(campo(/Predial/)).toHaveValue('2.500.000');
+  });
+
   it('ante un conflicto (409) avisa y conserva lo escrito', async () => {
     actualizarInmueble.mockRejectedValue(
       new ApiError({ code: 'CONFLICT', message: 'x', status: 409 }),
@@ -293,23 +302,34 @@ describe('InmuebleForm | volver al listado', () => {
     expect(volver()).toHaveAttribute('href', '/es/admin/propiedades');
   });
 
-  it('con cambios sin guardar pide confirmación y, si se cancela, no sale', () => {
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  it('con cambios sin guardar pide confirmación en un modal y, si sigue editando, no sale', async () => {
     renderForm({ inmueble: EXISTENTE });
     escribir('Título (español)', 'Cambio sin guardar');
     const evento = new MouseEvent('click', { bubbles: true, cancelable: true });
     volver().dispatchEvent(evento);
-    expect(confirmar).toHaveBeenCalled();
     expect(evento.defaultPrevented).toBe(true);
-    confirmar.mockRestore();
+    const modal = await screen.findByRole('dialog', { name: '¿Salir sin guardar?' });
+    fireEvent.click(within(modal).getByRole('button', { name: 'Seguir editando' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(push).not.toHaveBeenCalled();
+    expect(campo('Título (español)')).toHaveValue('Cambio sin guardar');
+  });
+
+  it('«Salir sin guardar» vuelve al listado', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    escribir('Título (español)', 'Cambio sin guardar');
+    fireEvent.click(volver());
+    const modal = await screen.findByRole('dialog', { name: '¿Salir sin guardar?' });
+    fireEvent.click(within(modal).getByRole('button', { name: 'Salir sin guardar' }));
+    expect(push).toHaveBeenCalledWith('/es/admin/propiedades');
   });
 
   it('sin cambios no pregunta', () => {
-    const confirmar = vi.spyOn(window, 'confirm');
     renderForm({ inmueble: EXISTENTE });
-    fireEvent.click(volver());
-    expect(confirmar).not.toHaveBeenCalled();
-    confirmar.mockRestore();
+    const evento = new MouseEvent('click', { bubbles: true, cancelable: true });
+    volver().dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(false);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
 
@@ -373,6 +393,66 @@ describe('InmuebleForm | puntos de interés (AC2.4.4, AC4.1.3)', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Volver a inmuebles' }));
     expect(confirmar).not.toHaveBeenCalled();
     confirmar.mockRestore();
+  });
+});
+
+describe('InmuebleForm | vistas previas (AC4.1.9)', () => {
+  afterEach(() => setLocale('es'));
+  const pestana = (nombre: string) => fireEvent.click(screen.getByRole('tab', { name: nombre }));
+
+  it('tiene las pestañas Editar, Ver tarjeta y Ver ficha', () => {
+    renderForm({ inmueble: EXISTENTE });
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Editar',
+      'Ver tarjeta',
+      'Ver ficha',
+    ]);
+  });
+
+  it('la ficha muestra lo escrito aunque no esté guardado', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    escribir('Título (español)', 'Apartamento remodelado');
+    pestana('Ver ficha');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Apartamento remodelado' }),
+    ).toBeInTheDocument();
+    expect(actualizarInmueble).not.toHaveBeenCalled();
+  });
+
+  it('la tarjeta enlaza a la ficha pero la vista previa no navega', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    pestana('Ver tarjeta');
+    const enlace = await screen.findByRole('link', { name: 'Detalles' });
+    const evento = new MouseEvent('click', { bubbles: true, cancelable: true });
+    enlace.dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(true);
+  });
+
+  it('en EN muestra el inglés y avisa qué se traducirá al guardar', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    escribir('Descripción (español)', 'Vista a la montaña');
+    pestana('Ver ficha');
+    fireEvent.click(await screen.findByText('EN'));
+    expect(
+      await screen.findByText(/se traducirá automáticamente: Título, Descripción\./),
+    ).toBeInTheDocument();
+  });
+
+  it('sin lo mínimo dice qué falta', () => {
+    renderForm();
+    pestana('Ver ficha');
+    expect(screen.getByText('Falta para ver la vista previa')).toBeInTheDocument();
+  });
+
+  it('al guardar con errores desde una vista previa vuelve a «Editar»', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    escribir(/Precio/, 'abc');
+    pestana('Ver tarjeta');
+    guardar();
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Editar' })).toHaveAttribute('aria-selected', 'true'),
+    );
+    expect(actualizarInmueble).not.toHaveBeenCalled();
   });
 });
 

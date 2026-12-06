@@ -161,7 +161,7 @@ export function desdeInmueble(p: PropertyDetail): FormInmueble {
 }
 
 /** «450.000.000» o «450 000 000» → 450000000; `null` si no es un entero. */
-function entero(valor: string): number | null {
+export function entero(valor: string): number | null {
   const limpio = valor.trim().replace(/\s/g, '');
   // Puntos solo como separadores de miles bien formados: «450.000.000» sí, «12.5» no.
   if (!/^-?(\d+|\d{1,3}(\.\d{3})+)$/.test(limpio)) return null;
@@ -169,13 +169,14 @@ function entero(valor: string): number | null {
 }
 
 /** «85,5» o «85.5» → 85.5; `null` si no es un número. */
-function decimal(valor: string): number | null {
+export function decimal(valor: string): number | null {
   const limpio = valor.trim().replace(',', '.');
   return /^-?\d+(\.\d+)?$/.test(limpio) ? Number(limpio) : null;
 }
 
 const CONTEOS = ['dormitorios', 'banos', 'parqueaderos', 'deposito'] as const;
 const AREAS = ['areaConstruida', 'areaLote'] as const;
+/** Administración y predial: pesos enteros no negativos, como en el backend (AC4.1.12). */
 const DINERO = ['administracion', 'predial'] as const;
 const esProyecto = (f: FormInmueble) => f.operacion === 'PROYECTO_SOBRE_PLANOS';
 
@@ -246,14 +247,41 @@ export function validarFormulario(f: FormInmueble): ErroresInmueble {
 
 type Modo = 'crear' | 'editar';
 
+/** Traducible tal como lo guardó el backend (para comparar con lo editado). */
+type Guardado = { readonly es?: string; readonly en?: string } | undefined;
+
+/**
+ * Inglés que vale enviar. El backend guarda tal cual un inglés no vacío (AC0.5.4): si el español
+ * cambió y el inglés sigue siendo el guardado, ese inglés quedó viejo y se omite para que el
+ * backend lo traduzca de nuevo (AC0.5.5).
+ */
+export function inglesVigente(t: TextoBilingue, guardado: Guardado): string {
+  const en = t.en.trim();
+  if (!guardado) return en;
+  const cambioEspanol = t.es.trim() !== (guardado.es ?? '').trim();
+  const inglesSinTocar = en === (guardado.en ?? '').trim();
+  return cambioEspanol && inglesSinTocar ? '' : en;
+}
+
+/**
+ * ¿El backend traducirá este campo al guardar? Sí si hay español y no se envía inglés, y además
+ * el español cambió o no había traducción guardada (misma regla que el backend, con
+ * `autoTranslate` activo por defecto, AC0.5.1).
+ */
+export function seTraduceAlGuardar(t: TextoBilingue, guardado: Guardado): boolean {
+  const es = t.es.trim();
+  if (!es || inglesVigente(t, guardado)) return false;
+  return es !== (guardado?.es ?? '').trim() || !guardado?.en;
+}
+
 /**
  * Traducible para el backend. Al crear se omite el inglés vacío; al editar se envía vacío para
  * poder borrarlo. Los opcionales (descripción, acabados, etapa) al editar se envían aunque estén
  * vacíos para poder vaciarlos; al crear se omiten.
  */
-function traducible(t: TextoBilingue, modo: Modo, opcional: boolean) {
+function traducible(t: TextoBilingue, modo: Modo, opcional: boolean, guardado?: Guardado) {
   const es = t.es.trim();
-  const en = t.en.trim();
+  const en = inglesVigente(t, guardado);
   if (opcional && modo === 'crear' && !es) return undefined;
   if (modo === 'editar') return { es, en };
   return en ? { es, en } : { es };
@@ -264,7 +292,7 @@ function traducible(t: TextoBilingue, modo: Modo, opcional: boolean) {
  * categoría lleva su propio nombre en los dos idiomas (no gasta traducción). Si el español
  * cambió y el inglés es el de antes, se omite el inglés para que el backend lo traduzca.
  */
-function aPuntoInteres(p: FilaPuntoInteres): Record<string, unknown> {
+export function aPuntoInteres(p: FilaPuntoInteres): Record<string, unknown> {
   const es = p.etiqueta.es.trim();
   const categoria = categoriaPuntoInteres(p.categoria);
   if (categoria && !es) {
@@ -277,11 +305,16 @@ function aPuntoInteres(p: FilaPuntoInteres): Record<string, unknown> {
 }
 
 /** Estado del formulario → cuerpo de POST (crear) o PUT (editar; el llamador añade `updatedAt`). */
-export function aCuerpo(f: FormInmueble, modo: Modo): Record<string, unknown> {
+export function aCuerpo(
+  f: FormInmueble,
+  modo: Modo,
+  /** Inmueble tal como está guardado: decide si el inglés editado sigue vigente. */
+  guardado?: PropertyDetail,
+): Record<string, unknown> {
   const cuerpo: Record<string, unknown> = {
     operacion: f.operacion,
     tipo: f.tipo,
-    titulo: traducible(f.titulo, modo, false),
+    titulo: traducible(f.titulo, modo, false, guardado?.titulo),
     departamento: f.departamento,
     municipio: f.municipio,
     precio: entero(f.precio),
@@ -297,12 +330,9 @@ export function aCuerpo(f: FormInmueble, modo: Modo): Record<string, unknown> {
   // Igual que las fotos: al editar, la lista vacía quita todos los puntos.
   if (modo === 'editar' || f.puntosInteres.length > 0)
     cuerpo.puntosInteres = f.puntosInteres.map(aPuntoInteres);
-  poner('descripcion', traducible(f.descripcion, modo, true));
-  poner('acabados', traducible(f.acabados, modo, true));
-  for (const campo of DINERO) {
-    const valor = entero(f[campo]);
-    poner(campo, valor === null ? undefined : String(valor));
-  }
+  poner('descripcion', traducible(f.descripcion, modo, true, guardado?.descripcion));
+  poner('acabados', traducible(f.acabados, modo, true, guardado?.acabados));
+  for (const campo of DINERO) poner(campo, entero(f[campo]));
   poner('estrato', entero(f.estrato));
   poner('antiguedad', f.antiguedad.trim());
   for (const campo of AREAS) poner(campo, decimal(f[campo]));
@@ -310,7 +340,7 @@ export function aCuerpo(f: FormInmueble, modo: Modo): Record<string, unknown> {
 
   if (esProyecto(f)) {
     const proyecto: Record<string, unknown> = {};
-    const etapa = traducible(f.proyecto.etapa, modo, true);
+    const etapa = traducible(f.proyecto.etapa, modo, true, guardado?.proyecto?.etapa);
     if (etapa) proyecto.etapa = etapa;
     const fecha = f.proyecto.fechaEntregaEstimada.trim();
     if (fecha) proyecto.fechaEntregaEstimada = fecha;

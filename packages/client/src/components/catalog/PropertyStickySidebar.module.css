@@ -17,6 +17,9 @@
   background: var(--color-blanco-puro);
   border-top: 1px solid rgba(0, 0, 0, 0.1);
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+  /* El tamaño del precio y la etiqueta del botón dependen del ancho de la barra, no de la
+     ventana: en la vista previa del editor la barra mide lo que el marco (AC4.1.9). */
+  container: barra-contacto / inline-size;
 }
 
 .priceBlock {
@@ -91,13 +94,14 @@
   flex-shrink: 0;
 }
 
-/* Por debajo de 360 px el botón queda solo con el ícono (su aria-label dice «Contactar agente»). */
+/* Con la barra por debajo de 360 px el botón queda solo con el ícono (su aria-label dice
+   «Contactar agente»). */
 .labelLargo,
 .labelCorto {
   display: none;
 }
 
-@media (min-width: 22.5em) {
+@container barra-contacto (min-width: 22.5em) {
   .price {
     font-size: var(--text-body-lg);
   }

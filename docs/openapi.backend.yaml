@@ -289,8 +289,8 @@ paths:
                   - type: object
                     required: [data]
                     properties:
-                       data:
-                         $ref: '#/components/schemas/PropertyDetail'
+                      data:
+                        $ref: '#/components/schemas/PropertyDetail'
         '404':
           $ref: '#/components/responses/NotFound'
         '401':
@@ -330,17 +330,17 @@ paths:
               $ref: '#/components/schemas/PropertyInput'
       responses:
         '200':
-           description: 'Inmueble actualizado; devuelve el `PropertyDetail` resultante.'
-           content:
-             application/json:
-               schema:
-                 allOf:
-                   - $ref: '#/components/schemas/ApiSuccess'
-                   - type: object
-                     required: [data]
-                     properties:
-                        data:
-                          $ref: '#/components/schemas/PropertyDetail'
+          description: 'Inmueble actualizado; devuelve el `PropertyDetail` resultante.'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PropertyDetail'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -431,8 +431,8 @@ paths:
                   - type: object
                     required: [data]
                     properties:
-                        data:
-                          $ref: '#/components/schemas/PropertyDetail'
+                      data:
+                        $ref: '#/components/schemas/PropertyDetail'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -476,8 +476,8 @@ paths:
                   - type: object
                     required: [data]
                     properties:
-                        data:
-                          $ref: '#/components/schemas/PropertyDetail'
+                      data:
+                        $ref: '#/components/schemas/PropertyDetail'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1639,7 +1639,20 @@ components:
       description: >-
         Tarjeta de listado (AC7.4.1): `Property` sin `descripcion`, sin `puntosInteres` y sin la
         lista completa de fotos. Fuente TS: `shared-types/src/models` (`PropertyCard`).
-      required: [id, codigo, slug, operacion, tipo, titulo, precio, departamento, municipio, destacada, createdAt]
+      required:
+        [
+          id,
+          codigo,
+          slug,
+          operacion,
+          tipo,
+          titulo,
+          precio,
+          departamento,
+          municipio,
+          destacada,
+          createdAt,
+        ]
       properties:
         id:
           type: string
@@ -1753,7 +1766,22 @@ components:
         Ficha completa del inmueble devuelta por el detalle público y por las mutaciones
         de administración; DTO plano `PropertyDto` (US2.4, AC1.7.7, US4.1).
       additionalProperties: false
-      required: [id, codigo, slug, status, operacion, tipo, titulo, precio, departamento, municipio, createdAt, updatedAt, destacada]
+      required:
+        [
+          id,
+          codigo,
+          slug,
+          status,
+          operacion,
+          tipo,
+          titulo,
+          precio,
+          departamento,
+          municipio,
+          createdAt,
+          updatedAt,
+          destacada,
+        ]
       properties:
         id:
           type: string
@@ -1794,9 +1822,13 @@ components:
         estrato:
           type: integer
         predial:
-          type: string
+          type: integer
+          minimum: 0
+          description: 'Predial anual en pesos enteros (COP).'
         administracion:
-          type: string
+          type: integer
+          minimum: 0
+          description: 'Administración mensual en pesos enteros (COP).'
         acabados:
           $ref: '#/components/schemas/Translatable'
         antiguedad:
@@ -1902,9 +1934,13 @@ components:
         estrato:
           type: integer
         predial:
-          type: string
+          type: integer
+          minimum: 0
+          description: 'Predial anual en pesos enteros (COP).'
         administracion:
-          type: string
+          type: integer
+          minimum: 0
+          description: 'Administración mensual en pesos enteros (COP).'
         acabados:
           $ref: '#/components/schemas/TranslatableInput'
         antiguedad:
@@ -1936,7 +1972,19 @@ components:
             properties:
               categoria:
                 type: string
-                enum: [EDUCACION, SALUD, TRANSPORTE_PUBLICO, AVENIDA_PRINCIPAL, AEROPUERTO, ZONA_COMERCIAL, GASTRONOMIA, NATURALEZA, TURISMO, DEPORTE_RECREACION]
+                enum:
+                  [
+                    EDUCACION,
+                    SALUD,
+                    TRANSPORTE_PUBLICO,
+                    AVENIDA_PRINCIPAL,
+                    AEROPUERTO,
+                    ZONA_COMERCIAL,
+                    GASTRONOMIA,
+                    NATURALEZA,
+                    TURISMO,
+                    DEPORTE_RECREACION,
+                  ]
                 description: 'Categoría predefinida (AC2.4.4); ausente = ítem personalizado.'
               etiqueta:
                 $ref: '#/components/schemas/TranslatableInput'

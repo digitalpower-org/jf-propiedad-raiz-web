@@ -8,6 +8,7 @@ const { createTranslator, setLocale } = vi.hoisted(() => {
       gallery: 'Galería',
       details: 'Detalles',
       virtualTour: 'Tour virtual 360°',
+      fullscreen: 'Ver en pantalla completa',
       videos: 'Videos',
       pointsOfInterest: 'Puntos de interés',
       features: 'Características',
@@ -37,6 +38,7 @@ const { createTranslator, setLocale } = vi.hoisted(() => {
       gallery: 'Gallery',
       details: 'Details',
       virtualTour: '360° Virtual Tour',
+      fullscreen: 'View fullscreen',
       videos: 'Videos',
       pointsOfInterest: 'Points of Interest',
       features: 'Features',
@@ -90,6 +92,14 @@ export { setLocale };
 // next-intl (client)
 vi.mock('next-intl', () => ({
   useTranslations: (namespace?: string) => createTranslator(namespace),
+  // La vista previa del editor (AC4.1.9) anida un proveedor con otro idioma: el traductor de
+  // prueba sigue al idioma del proveedor más reciente.
+  useLocale: () => 'es',
+  useMessages: () => ({}),
+  NextIntlClientProvider: ({ locale, children }: { locale: 'es' | 'en'; children: unknown }) => {
+    setLocale(locale);
+    return children;
+  },
 }));
 
 // next-intl/server (server components)

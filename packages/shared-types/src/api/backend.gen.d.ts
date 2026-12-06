@@ -735,8 +735,10 @@ export interface components {
             fechaPublicacion?: string;
             destacada: boolean;
             estrato?: number;
-            predial?: string;
-            administracion?: string;
+            /** @description Predial anual en pesos enteros (COP). */
+            predial?: number;
+            /** @description Administración mensual en pesos enteros (COP). */
+            administracion?: number;
             acabados?: components["schemas"]["Translatable"];
             antiguedad?: string;
             areaConstruida?: number;
@@ -783,8 +785,10 @@ export interface components {
             departamento: string;
             municipio: string;
             estrato?: number;
-            predial?: string;
-            administracion?: string;
+            /** @description Predial anual en pesos enteros (COP). */
+            predial?: number;
+            /** @description Administración mensual en pesos enteros (COP). */
+            administracion?: number;
             acabados?: components["schemas"]["TranslatableInput"];
             antiguedad?: string;
             areaConstruida?: number;

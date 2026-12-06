@@ -7,8 +7,8 @@ const mockProperty = {
   codigo: 'JF-0001',
   operacion: 'VENTA',
   precio: 850000000,
-  administracion: '450000',
-  predial: '2500000',
+  administracion: 450000,
+  predial: 2500000,
   titulo: { es: 'Casa Moderna en Laureles', en: 'Modern House in Laureles' },
   slug: 'casa-moderna-laureles',
 } as const;

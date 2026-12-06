@@ -115,8 +115,8 @@ function documentoAPropertyDto(snap: { id: string; data(): unknown }): PropertyD
     fechaPublicacion: data.fechaPublicacion ? toISO(data.fechaPublicacion) : undefined,
     destacada: !!data.destacada,
     estrato: data.estrato as number | undefined,
-    predial: data.predial as string | undefined,
-    administracion: data.administracion as string | undefined,
+    predial: aPesos(data.predial),
+    administracion: aPesos(data.administracion),
     acabados: data.acabados ? mapTranslatable(data.acabados) : undefined,
     antiguedad: data.antiguedad as string | undefined,
     areaConstruida: data.areaConstruida as number | undefined,
@@ -158,6 +158,18 @@ function toISO(value: unknown): string {
     return value;
   }
   return new Date(value as number).toISOString();
+}
+
+/**
+ * Pesos enteros guardados. Documentos anteriores los tienen como texto («250000» o «250.000»):
+ * se convierten si son una cifra; cualquier otro texto se descarta.
+ */
+function aPesos(valor: unknown): number | undefined {
+  if (typeof valor === 'number' && Number.isInteger(valor) && valor >= 0) return valor;
+  if (typeof valor !== 'string') return undefined;
+  const limpio = valor.trim();
+  if (!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(limpio)) return undefined;
+  return Number(limpio.replace(/\./g, ''));
 }
 
 /** Extrae los campos de portada (posición 1) para la tarjeta. */
