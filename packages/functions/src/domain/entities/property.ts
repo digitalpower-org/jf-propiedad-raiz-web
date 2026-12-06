@@ -34,8 +34,8 @@ export interface CreatePropertyInput {
   readonly departamento: string;
   readonly municipio: string;
   readonly estrato?: number;
-  readonly predial?: string;
-  readonly administracion?: string;
+  readonly predial?: number;
+  readonly administracion?: number;
   readonly acabados?: Translatable;
   readonly antiguedad?: string;
   readonly areaConstruida?: number;
@@ -70,8 +70,8 @@ export interface UpdatePropertyInput {
   readonly departamento?: string;
   readonly municipio?: string;
   readonly estrato?: number;
-  readonly predial?: string;
-  readonly administracion?: string;
+  readonly predial?: number;
+  readonly administracion?: number;
   readonly acabados?: Translatable;
   readonly antiguedad?: string;
   readonly areaConstruida?: number;
@@ -128,8 +128,8 @@ export class Property {
     readonly updatedAt: string,
     readonly fechaPublicacion: string | undefined,
     readonly estrato?: number,
-    readonly predial?: string,
-    readonly administracion?: string,
+    readonly predial?: number,
+    readonly administracion?: number,
     readonly acabados?: Translatable,
     readonly antiguedad?: string,
     readonly areaConstruida?: number,

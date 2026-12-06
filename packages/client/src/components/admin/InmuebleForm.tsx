@@ -14,9 +14,11 @@ import {
   Group,
   List,
   Modal,
+  NumberInput,
   Select,
   SimpleGrid,
   Switch,
+  Tabs,
   Text,
   TextInput,
   Textarea,
@@ -25,8 +27,9 @@ import {
 import type { PropertyDetail } from '@jf/shared-types';
 import {
   aCuerpo,
+  decimal,
   desdeInmueble,
-  filasPuntosInteres,
+  entero,
   faltantesParaPublicar,
   formularioVacio,
   nuevaFilaPuntoInteres,
@@ -44,6 +47,7 @@ import { ApiError } from '@/lib/api-error';
 import { ArrowLeftIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react/ssr';
 import { FotosEditor } from '@/components/admin/FotosEditor';
 import { IconoPuntoInteres } from '@/components/catalog/IconoPuntoInteres';
+import { VistaPreviaInmueble } from '@/components/admin/VistaPreviaInmueble';
 import { CATEGORIAS_PUNTO_INTERES } from '@/lib/puntos-interes';
 import { TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
@@ -86,6 +90,18 @@ interface InmuebleFormProps {
 }
 
 /** Editor de inmuebles del panel (AC4.1.2–AC4.1.8), solo en español (US4.1). */
+type CampoNumerico =
+  | 'precio'
+  | 'administracion'
+  | 'predial'
+  | 'areaConstruida'
+  | 'areaLote'
+  | 'dormitorios'
+  | 'banos'
+  | 'parqueaderos'
+  | 'deposito'
+  | 'proyecto.unidadesDisponibles';
+
 export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
   const router = useRouter();
   const editando = inmueble !== undefined;
@@ -95,8 +111,12 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [guardado, setGuardado] = useState(false);
   const [estado, setEstado] = useState(inmueble?.status);
+  // Último estado guardado: decide qué inglés quedó viejo y alimenta la vista previa (AC4.1.9).
+  const [guardadoBase, setGuardadoBase] = useState(inmueble);
+  const [pestana, setPestana] = useState<string | null>('editar');
   const [recienPublicado, setRecienPublicado] = useState(false);
   const [confirmarEliminar, setConfirmarEliminar] = useState(false);
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
 
@@ -119,6 +139,37 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
     validate: (valores) => validarFormulario(valores) as Record<string, string>,
   });
   const v = form.getValues();
+
+  /**
+   * Campos numéricos como en los filtros del catálogo: teclado numérico en el celular y sin
+   * letras. El formulario guarda texto; la validación y `aCuerpo` lo convierten.
+   */
+  const numerico = (ruta: CampoNumerico) => {
+    const props = form.getInputProps(ruta);
+    const texto: unknown = props.value;
+    // Como número para que el campo lo pinte con sus separadores («85.5» → «85,5»).
+    const valor: number | string =
+      typeof texto !== 'string'
+        ? ''
+        : texto.trim() === ''
+          ? texto
+          : (decimal(texto) ?? entero(texto) ?? texto);
+    return {
+      ...props,
+      value: valor,
+      onChange: (valor: number | string) => form.setFieldValue(ruta, String(valor)),
+      hideControls: true,
+      allowNegative: false,
+    };
+  };
+  const pesos = (ruta: CampoNumerico) => ({
+    ...numerico(ruta),
+    allowDecimal: false,
+    thousandSeparator: '.',
+    decimalSeparator: ',',
+  });
+  const conteo = (ruta: CampoNumerico) => ({ ...numerico(ruta), allowDecimal: false });
+  const area = (ruta: CampoNumerico) => ({ ...numerico(ruta), decimalSeparator: ',' });
   const municipios = municipiosDe(v.departamento).map((m) => ({ value: m, label: m }));
   const faltan = faltantesParaPublicar(v, v.fotos.length);
 
@@ -126,49 +177,51 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
 
   // AC4.1.6: guardar nunca cambia el estado; «Guardar y activar» guarda y luego activa.
   const guardarCon = (activar: boolean) =>
-    form.onSubmit(async (valores) => {
-      setError(null);
-      setGuardado(false);
-      setRecienPublicado(false);
-      if (activo && faltan.length > 0) {
-        setError(
-          `No se puede guardar: un inmueble publicado debe estar completo. Falta: ${faltan.join(', ')}.`,
-        );
-        return;
-      }
-      setGuardando(true);
-      try {
-        if (!editando) {
-          const creado = await crearInmueble(aCuerpo(valores, 'crear'));
-          router.push(`/${locale}/admin/propiedades/${creado.id}`);
+    form.onSubmit(
+      async (valores) => {
+        setError(null);
+        setGuardado(false);
+        setRecienPublicado(false);
+        if (activo && faltan.length > 0) {
+          setError(
+            `No se puede guardar: un inmueble publicado debe estar completo. Falta: ${faltan.join(', ')}.`,
+          );
           return;
         }
-        const actualizado = await actualizarInmueble(
-          inmueble.id,
-          aCuerpo(valores, 'editar'),
-          updatedAt,
-        );
-        setUpdatedAt(actualizado.updatedAt);
-        setEstado(actualizado.status);
-        // Las etiquetas vuelven traducidas: sin esto, el siguiente guardado traduciría de nuevo.
-        const guardados = {
-          ...valores,
-          puntosInteres: filasPuntosInteres(actualizado.puntosInteres),
-        };
-        form.setValues(guardados);
-        form.resetDirty(guardados);
-        if (activar && faltan.length === 0) {
-          await activarInmueble(inmueble.id);
-          setEstado('ACTIVE');
-          setRecienPublicado(true);
+        setGuardando(true);
+        try {
+          if (!editando) {
+            const creado = await crearInmueble(aCuerpo(valores, 'crear'));
+            router.push(`/${locale}/admin/propiedades/${creado.id}`);
+            return;
+          }
+          const actualizado = await actualizarInmueble(
+            inmueble.id,
+            aCuerpo(valores, 'editar', guardadoBase),
+            updatedAt,
+          );
+          setUpdatedAt(actualizado.updatedAt);
+          setEstado(actualizado.status);
+          // Los textos vuelven traducidos: el formulario pasa a lo guardado, sin cambios pendientes.
+          setGuardadoBase(actualizado);
+          const guardados = desdeInmueble(actualizado);
+          form.setValues(guardados);
+          form.resetDirty(guardados);
+          if (activar && faltan.length === 0) {
+            await activarInmueble(inmueble.id);
+            setEstado('ACTIVE');
+            setRecienPublicado(true);
+          }
+          setGuardado(true);
+        } catch (e) {
+          setError(mensajeDeError(e));
+        } finally {
+          setGuardando(false);
         }
-        setGuardado(true);
-      } catch (e) {
-        setError(mensajeDeError(e));
-      } finally {
-        setGuardando(false);
-      }
-    });
+      },
+      // Los errores están en la pestaña «Editar»: si se guarda desde una vista previa, se vuelve.
+      () => setPestana('editar'),
+    );
   const guardar = guardarCon(false);
   const guardarYActivar = guardarCon(true);
 
@@ -205,11 +258,9 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         className={styles.volver}
         onClick={(evento) => {
           // Volver descarta lo no guardado: se pide confirmación solo si hay cambios.
-          if (
-            form.isDirty() &&
-            !window.confirm('Tiene cambios sin guardar. ¿Volver al listado sin guardarlos?')
-          ) {
+          if (form.isDirty()) {
             evento.preventDefault();
+            setConfirmarSalida(true);
           }
         }}
       >
@@ -251,225 +302,229 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         </Alert>
       )}
 
-      <Fieldset legend="Operación y tipo">
-        <SimpleGrid cols={{ base: 1, sm: 2 }}>
-          <Select
-            label="Operación"
-            withAsterisk
-            data={OPERACIONES}
-            {...form.getInputProps('operacion')}
-          />
-          <Select
-            label="Tipo de inmueble"
-            withAsterisk
-            data={TIPOS}
-            {...form.getInputProps('tipo')}
-          />
-        </SimpleGrid>
-        <Switch
-          mt="md"
-          label="Destacado en la portada"
-          {...form.getInputProps('destacada', { type: 'checkbox' })}
-        />
-      </Fieldset>
+      <Tabs value={pestana} onChange={setPestana} keepMounted={false}>
+        {/* Etiquetas cortas: las tres caben en una fila en un celular de 360 px. */}
+        <Tabs.List mb="md" grow>
+          <Tabs.Tab value="editar">Editar</Tabs.Tab>
+          <Tabs.Tab value="tarjeta">Ver tarjeta</Tabs.Tab>
+          <Tabs.Tab value="ficha">Ver ficha</Tabs.Tab>
+        </Tabs.List>
 
-      <Fieldset legend="Fotos">
-        <FotosEditor fotos={v.fotos} onChange={(fotos) => form.setFieldValue('fotos', fotos)} />
-      </Fieldset>
-
-      <Fieldset legend="Textos">
-        <div className={styles.pila}>
-          {bilingue('titulo', 'Título')}
-          {bilingue('descripcion', 'Descripción')}
-          {bilingue('acabados', 'Acabados')}
-        </div>
-      </Fieldset>
-
-      <Fieldset legend="Ubicación">
-        <SimpleGrid cols={{ base: 1, sm: 2 }}>
-          <Select
-            label="Departamento"
-            withAsterisk
-            data={[...DEPARTAMENTOS]}
-            {...form.getInputProps('departamento')}
-            onChange={(valor) => {
-              form.setFieldValue('departamento', valor ?? '');
-              form.setFieldValue('municipio', '');
-            }}
-          />
-          <Select
-            label="Municipio"
-            withAsterisk
-            data={municipios}
-            disabled={!v.departamento}
-            {...form.getInputProps('municipio')}
-          />
-        </SimpleGrid>
-      </Fieldset>
-
-      <Fieldset legend="Precio y costos">
-        <SimpleGrid cols={{ base: 1, sm: 3 }}>
-          <TextInput
-            label={v.operacion === 'ALQUILER' ? 'Precio mensual (COP)' : 'Precio (COP)'}
-            withAsterisk
-            inputMode="numeric"
-            {...form.getInputProps('precio')}
-          />
-          <TextInput
-            label="Administración mensual (COP)"
-            inputMode="numeric"
-            {...form.getInputProps('administracion')}
-          />
-          <TextInput
-            label="Predial anual (COP)"
-            inputMode="numeric"
-            {...form.getInputProps('predial')}
-          />
-        </SimpleGrid>
-      </Fieldset>
-
-      <Fieldset legend="Características">
-        <SimpleGrid cols={{ base: 2, sm: 4 }}>
-          <Select
-            label="Estrato"
-            placeholder="Sin estrato"
-            data={ESTRATOS}
-            clearable
-            allowDeselect
-            {...form.getInputProps('estrato')}
-            onChange={(valor) => form.setFieldValue('estrato', valor ?? '')}
-          />
-          <TextInput
-            label="Antigüedad"
-            placeholder="p. ej. 5 años"
-            {...form.getInputProps('antiguedad')}
-          />
-          <TextInput
-            label="Área construida (m²)"
-            inputMode="decimal"
-            {...form.getInputProps('areaConstruida')}
-          />
-          <TextInput
-            label="Área del lote (m²)"
-            inputMode="decimal"
-            {...form.getInputProps('areaLote')}
-          />
-          <TextInput
-            label="Habitaciones"
-            inputMode="numeric"
-            {...form.getInputProps('dormitorios')}
-          />
-          <TextInput label="Baños" inputMode="numeric" {...form.getInputProps('banos')} />
-          <TextInput
-            label="Parqueaderos"
-            inputMode="numeric"
-            {...form.getInputProps('parqueaderos')}
-          />
-          <TextInput
-            label="Cuartos útiles"
-            inputMode="numeric"
-            {...form.getInputProps('deposito')}
-          />
-        </SimpleGrid>
-        <Checkbox.Group mt="md" label="Amenidades" {...form.getInputProps('amenidades')}>
-          <Group mt="xs">
-            {AMENIDADES.map((a) => (
-              <Checkbox key={a.value} value={a.value} label={a.label} />
-            ))}
-          </Group>
-        </Checkbox.Group>
-      </Fieldset>
-
-      <Fieldset legend="Puntos de interés">
-        <div className={styles.pila}>
-          {v.puntosInteres.length === 0 && (
-            <Text size="sm" c="dimmed">
-              Sin puntos de interés. Agregue colegios, transporte, comercio u otros lugares
-              cercanos.
-            </Text>
-          )}
-          {v.puntosInteres.map((p, i) => {
-            const personalizado = p.categoria === PERSONALIZADO;
-            return (
-              <div key={p.id} className={styles.puntoInteres}>
-                <Select
-                  label="Categoría"
-                  withAsterisk
-                  placeholder="Elija una categoría"
-                  data={CATEGORIAS}
-                  allowDeselect={false}
-                  // El mismo icono que verá el visitante en la ficha (AC2.4.4).
-                  leftSection={
-                    p.categoria ? <IconoPuntoInteres categoria={p.categoria} size={18} /> : null
-                  }
-                  renderOption={({ option }) => (
-                    <Group gap="xs" wrap="nowrap">
-                      <IconoPuntoInteres categoria={option.value} size={18} />
-                      <span>{option.label}</span>
-                    </Group>
-                  )}
-                  {...form.getInputProps(`puntosInteres.${i}.categoria`)}
-                />
-                <TextInput
-                  label={personalizado ? 'Punto de interés (español)' : 'Detalle (español)'}
-                  withAsterisk={personalizado}
-                  description={
-                    personalizado ? undefined : 'Opcional. Sin detalle se muestra la categoría.'
-                  }
-                  placeholder={personalizado ? 'Parque principal' : 'Colegio a 5 minutos'}
-                  {...form.getInputProps(`puntosInteres.${i}.etiqueta.es`)}
-                />
-                <TextInput
-                  label={personalizado ? 'Punto de interés (inglés)' : 'Detalle (inglés)'}
-                  description="Opcional. Vacío: se traduce del español al guardar."
-                  {...form.getInputProps(`puntosInteres.${i}.etiqueta.en`)}
-                />
-                <ActionIcon
-                  variant="subtle"
-                  color="red"
-                  size="lg"
-                  className={styles.quitarPunto}
-                  aria-label={`Quitar punto de interés ${i + 1}`}
-                  onClick={() => form.removeListItem('puntosInteres', i)}
-                >
-                  <TrashIcon size={18} aria-hidden />
-                </ActionIcon>
-              </div>
-            );
-          })}
-          <Button
-            variant="light"
-            leftSection={<PlusIcon size={16} aria-hidden />}
-            className={styles.agregarPunto}
-            onClick={() => form.insertListItem('puntosInteres', nuevaFilaPuntoInteres())}
-          >
-            Agregar punto de interés
-          </Button>
-        </div>
-      </Fieldset>
-
-      {v.operacion === 'PROYECTO_SOBRE_PLANOS' && (
-        <Fieldset legend="Proyecto sobre planos">
+        {/* «Editar» queda montado al cambiar de pestaña: conserva el estado interno (p. ej. fotos
+            subiendo). Las vistas previas se montan solo al abrirlas. */}
+        <Tabs.Panel value="editar" keepMounted>
           <div className={styles.pila}>
-            <SimpleGrid cols={{ base: 1, sm: 2 }}>
-              <TextInput label="Etapa (español)" {...form.getInputProps('proyecto.etapa.es')} />
-              <TextInput label="Etapa (inglés)" {...form.getInputProps('proyecto.etapa.en')} />
-            </SimpleGrid>
-            <SimpleGrid cols={{ base: 1, sm: 2 }}>
-              <TextInput
-                label="Entrega estimada"
-                placeholder="AAAA-MM"
-                {...form.getInputProps('proyecto.fechaEntregaEstimada')}
+            <Fieldset legend="Operación y tipo">
+              <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                <Select
+                  label="Operación"
+                  withAsterisk
+                  data={OPERACIONES}
+                  {...form.getInputProps('operacion')}
+                />
+                <Select
+                  label="Tipo de inmueble"
+                  withAsterisk
+                  data={TIPOS}
+                  {...form.getInputProps('tipo')}
+                />
+              </SimpleGrid>
+              <Switch
+                mt="md"
+                label="Destacado en la portada"
+                {...form.getInputProps('destacada', { type: 'checkbox' })}
               />
-              <TextInput
-                label="Unidades disponibles"
-                inputMode="numeric"
-                {...form.getInputProps('proyecto.unidadesDisponibles')}
+            </Fieldset>
+
+            <Fieldset legend="Fotos">
+              <FotosEditor
+                fotos={v.fotos}
+                onChange={(fotos) => form.setFieldValue('fotos', fotos)}
               />
-            </SimpleGrid>
+            </Fieldset>
+
+            <Fieldset legend="Textos">
+              <div className={styles.pila}>
+                {bilingue('titulo', 'Título')}
+                {bilingue('descripcion', 'Descripción')}
+                {bilingue('acabados', 'Acabados')}
+              </div>
+            </Fieldset>
+
+            <Fieldset legend="Ubicación">
+              <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                <Select
+                  label="Departamento"
+                  withAsterisk
+                  data={[...DEPARTAMENTOS]}
+                  {...form.getInputProps('departamento')}
+                  onChange={(valor) => {
+                    form.setFieldValue('departamento', valor ?? '');
+                    form.setFieldValue('municipio', '');
+                  }}
+                />
+                <Select
+                  label="Municipio"
+                  withAsterisk
+                  data={municipios}
+                  disabled={!v.departamento}
+                  {...form.getInputProps('municipio')}
+                />
+              </SimpleGrid>
+            </Fieldset>
+
+            <Fieldset legend="Precio y costos">
+              <SimpleGrid cols={{ base: 1, sm: 3 }}>
+                <NumberInput
+                  label={v.operacion === 'ALQUILER' ? 'Precio mensual (COP)' : 'Precio (COP)'}
+                  withAsterisk
+                  {...pesos('precio')}
+                />
+                <NumberInput label="Administración mensual (COP)" {...pesos('administracion')} />
+                <NumberInput label="Predial anual (COP)" {...pesos('predial')} />
+              </SimpleGrid>
+            </Fieldset>
+
+            <Fieldset legend="Características">
+              <SimpleGrid cols={{ base: 2, sm: 4 }}>
+                <Select
+                  label="Estrato"
+                  placeholder="Sin estrato"
+                  data={ESTRATOS}
+                  clearable
+                  allowDeselect
+                  {...form.getInputProps('estrato')}
+                  onChange={(valor) => form.setFieldValue('estrato', valor ?? '')}
+                />
+                <TextInput
+                  label="Antigüedad"
+                  placeholder="p. ej. 5 años"
+                  {...form.getInputProps('antiguedad')}
+                />
+                <NumberInput label="Área construida (m²)" {...area('areaConstruida')} />
+                <NumberInput label="Área del lote (m²)" {...area('areaLote')} />
+                <NumberInput label="Habitaciones" {...conteo('dormitorios')} />
+                <NumberInput label="Baños" {...conteo('banos')} />
+                <NumberInput label="Parqueaderos" {...conteo('parqueaderos')} />
+                <NumberInput label="Cuartos útiles" {...conteo('deposito')} />
+              </SimpleGrid>
+              <Checkbox.Group mt="md" label="Amenidades" {...form.getInputProps('amenidades')}>
+                <Group mt="xs">
+                  {AMENIDADES.map((a) => (
+                    <Checkbox key={a.value} value={a.value} label={a.label} />
+                  ))}
+                </Group>
+              </Checkbox.Group>
+            </Fieldset>
+
+            <Fieldset legend="Puntos de interés">
+              <div className={styles.pila}>
+                {v.puntosInteres.length === 0 && (
+                  <Text size="sm" c="dimmed">
+                    Sin puntos de interés. Agregue colegios, transporte, comercio u otros lugares
+                    cercanos.
+                  </Text>
+                )}
+                {v.puntosInteres.map((p, i) => {
+                  const personalizado = p.categoria === PERSONALIZADO;
+                  return (
+                    <div key={p.id} className={styles.puntoInteres}>
+                      <Select
+                        label="Categoría"
+                        withAsterisk
+                        placeholder="Elija una categoría"
+                        data={CATEGORIAS}
+                        allowDeselect={false}
+                        // El mismo icono que verá el visitante en la ficha (AC2.4.4).
+                        leftSection={
+                          p.categoria ? (
+                            <IconoPuntoInteres categoria={p.categoria} size={18} />
+                          ) : null
+                        }
+                        renderOption={({ option }) => (
+                          <Group gap="xs" wrap="nowrap">
+                            <IconoPuntoInteres categoria={option.value} size={18} />
+                            <span>{option.label}</span>
+                          </Group>
+                        )}
+                        {...form.getInputProps(`puntosInteres.${i}.categoria`)}
+                      />
+                      <TextInput
+                        label={personalizado ? 'Punto de interés (español)' : 'Detalle (español)'}
+                        withAsterisk={personalizado}
+                        description={
+                          personalizado
+                            ? undefined
+                            : 'Opcional. Sin detalle se muestra la categoría.'
+                        }
+                        placeholder={personalizado ? 'Parque principal' : 'Colegio a 5 minutos'}
+                        {...form.getInputProps(`puntosInteres.${i}.etiqueta.es`)}
+                      />
+                      <TextInput
+                        label={personalizado ? 'Punto de interés (inglés)' : 'Detalle (inglés)'}
+                        description="Opcional. Vacío: se traduce del español al guardar."
+                        {...form.getInputProps(`puntosInteres.${i}.etiqueta.en`)}
+                      />
+                      <ActionIcon
+                        variant="subtle"
+                        color="red"
+                        size="lg"
+                        className={styles.quitarPunto}
+                        aria-label={`Quitar punto de interés ${i + 1}`}
+                        onClick={() => form.removeListItem('puntosInteres', i)}
+                      >
+                        <TrashIcon size={18} aria-hidden />
+                      </ActionIcon>
+                    </div>
+                  );
+                })}
+                <Button
+                  variant="light"
+                  leftSection={<PlusIcon size={16} aria-hidden />}
+                  className={styles.agregarPunto}
+                  onClick={() => form.insertListItem('puntosInteres', nuevaFilaPuntoInteres())}
+                >
+                  Agregar punto de interés
+                </Button>
+              </div>
+            </Fieldset>
+
+            {v.operacion === 'PROYECTO_SOBRE_PLANOS' && (
+              <Fieldset legend="Proyecto sobre planos">
+                <div className={styles.pila}>
+                  <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                    <TextInput
+                      label="Etapa (español)"
+                      {...form.getInputProps('proyecto.etapa.es')}
+                    />
+                    <TextInput
+                      label="Etapa (inglés)"
+                      {...form.getInputProps('proyecto.etapa.en')}
+                    />
+                  </SimpleGrid>
+                  <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                    <TextInput
+                      label="Entrega estimada"
+                      placeholder="AAAA-MM"
+                      {...form.getInputProps('proyecto.fechaEntregaEstimada')}
+                    />
+                    <NumberInput
+                      label="Unidades disponibles"
+                      {...conteo('proyecto.unidadesDisponibles')}
+                    />
+                  </SimpleGrid>
+                </div>
+              </Fieldset>
+            )}
           </div>
-        </Fieldset>
-      )}
+        </Tabs.Panel>
+        <Tabs.Panel value="tarjeta">
+          <VistaPreviaInmueble tipo="tarjeta" valores={v} guardado={guardadoBase} />
+        </Tabs.Panel>
+        <Tabs.Panel value="ficha">
+          <VistaPreviaInmueble tipo="ficha" valores={v} guardado={guardadoBase} />
+        </Tabs.Panel>
+      </Tabs>
 
       {error && (
         <Alert color="red" variant="light" role="alert">
@@ -546,6 +601,25 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
           </Group>
         </Modal>
       )}
+      {/* Modal propio del panel, no el `confirm` del navegador. */}
+      <Modal
+        opened={confirmarSalida}
+        onClose={() => setConfirmarSalida(false)}
+        title="¿Salir sin guardar?"
+        centered
+      >
+        <Text size="sm" mb="md">
+          Tiene cambios sin guardar. Si vuelve al listado, se pierden.
+        </Text>
+        <Group justify="flex-end" gap="sm">
+          <Button variant="default" onClick={() => setConfirmarSalida(false)}>
+            Seguir editando
+          </Button>
+          <Button color="red" onClick={() => router.push(`/${locale}/admin/propiedades`)}>
+            Salir sin guardar
+          </Button>
+        </Group>
+      </Modal>
     </form>
   );
 }

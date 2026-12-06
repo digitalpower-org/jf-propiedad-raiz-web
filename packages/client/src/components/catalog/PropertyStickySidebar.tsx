@@ -66,10 +66,9 @@ export function PropertyStickySidebar({ property, locale }: PropertyStickySideba
           <span className={styles.price}>{formattedPrice}</span>
           {isRent && <span className={styles.period}>{locale === 'es' ? '/ mes' : '/ month'}</span>}
         </div>
-        {property.administracion && (
+        {property.administracion !== undefined && (
           <p className={styles.adminFee}>
-            {t('adminFee')}:{' '}
-            {priceFormatter(locale, Number(property.administracion.replace(/\./g, '')))}
+            {t('adminFee')}: {priceFormatter(locale, property.administracion)}
             {isRent ? (locale === 'es' ? '/ mes' : '/ month') : ''}
           </p>
         )}
@@ -93,9 +92,9 @@ export function PropertyStickySidebar({ property, locale }: PropertyStickySideba
         )}
       </div>
 
-      {property.predial && (
+      {property.predial !== undefined && (
         <p className={styles.predial}>
-          {t('propertyTax')}: {priceFormatter(locale, Number(property.predial.replace(/\./g, '')))}
+          {t('propertyTax')}: {priceFormatter(locale, property.predial)}
         </p>
       )}
     </aside>

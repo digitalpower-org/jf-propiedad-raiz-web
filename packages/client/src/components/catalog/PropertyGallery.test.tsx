@@ -104,7 +104,8 @@ describe('PropertyGallery', () => {
     );
     const fullscreenBtn = screen.getByLabelText(/pantalla completa|fullscreen/i);
     fireEvent.click(fullscreenBtn);
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    // En `body`: el marco de la vista previa del editor no la encierra (AC4.1.9).
+    expect(screen.getByRole('dialog').parentElement).toBe(document.body);
 
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     fireEvent.keyDown(window, { key: 'ArrowLeft' });

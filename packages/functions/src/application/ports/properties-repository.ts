@@ -115,8 +115,8 @@ export interface PropertyDto {
   readonly fechaPublicacion?: string;
   readonly destacada: boolean;
   readonly estrato?: number;
-  readonly predial?: string;
-  readonly administracion?: string;
+  readonly predial?: number;
+  readonly administracion?: number;
   readonly acabados?: Translatable;
   readonly antiguedad?: string;
   readonly areaConstruida?: number;
@@ -153,8 +153,8 @@ export interface CrearPropertyInputDto {
   readonly departamento: string;
   readonly municipio: string;
   readonly estrato?: number;
-  readonly predial?: string;
-  readonly administracion?: string;
+  readonly predial?: number;
+  readonly administracion?: number;
   readonly acabados?: TranslatableInputDto;
   readonly antiguedad?: string;
   readonly areaConstruida?: number;
@@ -187,8 +187,8 @@ export interface ActualizarPropertyInputDto {
   readonly departamento?: string;
   readonly municipio?: string;
   readonly estrato?: number;
-  readonly predial?: string;
-  readonly administracion?: string;
+  readonly predial?: number;
+  readonly administracion?: number;
   readonly acabados?: TranslatableInputDto;
   readonly antiguedad?: string;
   readonly areaConstruida?: number;

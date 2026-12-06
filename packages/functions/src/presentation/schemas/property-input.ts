@@ -40,8 +40,9 @@ export const propertyInputBaseSchema = z.object({
   departamento: z.string().min(1),
   municipio: z.string().min(1),
   estrato: z.number().int().min(1).max(6).optional(),
-  predial: z.string().min(1).optional(),
-  administracion: z.string().min(1).optional(),
+  // Pesos enteros, como `precio` (DATABASE.md, AC4.1.12): nunca texto.
+  predial: z.number().int().nonnegative().optional(),
+  administracion: z.number().int().nonnegative().optional(),
   acabados: optionalClearableTranslatableInputSchema,
   antiguedad: z.string().min(1).optional(),
   areaConstruida: z.number().positive().optional(),

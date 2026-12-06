@@ -515,8 +515,8 @@ export function getPropertyBySlug(slug: string): PropertyDetail | undefined {
       'Hermosa propiedad con acabados de lujo, excelente ubicación y todas las comodidades.',
       'Beautiful property with luxury finishes, excellent location, and all amenities.',
     ),
-    predial: '2.500.000',
-    administracion: '450.000',
+    predial: 2500000,
+    administracion: 450000,
     acabados: createTranslatable(
       'Pisos en porcelanato, cocina integral, closets en madera',
       'Porcelain floors, integral kitchen, wooden closets',

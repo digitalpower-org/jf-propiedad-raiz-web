@@ -92,6 +92,14 @@ export { setLocale };
 // next-intl (client)
 vi.mock('next-intl', () => ({
   useTranslations: (namespace?: string) => createTranslator(namespace),
+  // La vista previa del editor (AC4.1.9) anida un proveedor con otro idioma: el traductor de
+  // prueba sigue al idioma del proveedor más reciente.
+  useLocale: () => 'es',
+  useMessages: () => ({}),
+  NextIntlClientProvider: ({ locale, children }: { locale: 'es' | 'en'; children: unknown }) => {
+    setLocale(locale);
+    return children;
+  },
 }));
 
 // next-intl/server (server components)

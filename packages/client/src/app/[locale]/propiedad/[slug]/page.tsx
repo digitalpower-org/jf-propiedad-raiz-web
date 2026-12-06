@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { MapPinIcon } from '@phosphor-icons/react/ssr';
 import { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { getRoute } from '@/i18n/routes';
@@ -9,15 +8,9 @@ import { getOperacionLabel } from '@/components/catalog/property-card-utils';
 import { buildPropertyJsonLd, buildPropertyMetadata, getBaseUrl } from '@/lib/property-seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 
-import React, { cache, ReactElement } from 'react';
-import { PropertyGallery } from '@/components/catalog/PropertyGallery';
-import { PropertyStickySidebar } from '@/components/catalog/PropertyStickySidebar';
-import { PropertySpecs } from '@/components/catalog/PropertySpecs';
-import { PropertyPOIs } from '@/components/catalog/PropertyPOIs';
-import { VideoFacade } from '@/components/catalog/VideoFacade';
-import { PanoramaViewer } from '@/components/catalog/PanoramaViewer';
-
-import styles from './page.module.css';
+import { cache } from 'react';
+import { FichaInmueble } from '@/components/catalog/FichaInmueble';
+import styles from '@/components/catalog/FichaInmueble.module.css';
 
 type PropiedadDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -61,16 +54,8 @@ export default async function PropiedadDetailPage({ params }: PropiedadDetailPag
 
   const baseUrl = getBaseUrl();
   const titulo = property.titulo[locale] ?? property.titulo.es ?? '';
-  const descripcion = property.descripcion[locale] ?? property.descripcion.es ?? '';
 
   const jsonLd = buildPropertyJsonLd({ property, locale, slug, baseUrl });
-
-  const videos = property.videos ? property.videos.filter((v): v is string => v !== undefined) : [];
-  const panoramas = property.panoramas
-    ? property.panoramas.filter((p): p is import('@jf/shared-types').Panorama => p !== undefined)
-    : [];
-  const fotos = property.fotos ?? [];
-  const puntosInteres = property.puntosInteres ?? [];
 
   return (
     <main className={styles.page}>
@@ -90,79 +75,7 @@ export default async function PropiedadDetailPage({ params }: PropiedadDetailPag
           </ol>
         </nav>
 
-        <article className={styles.article}>
-          <header className={styles.header}>
-            <div className={styles.headerTop}>
-              <span className={styles.operationTag}>
-                {getOperacionLabel(property.operacion, locale)}
-              </span>
-              <span className={styles.code}>{property.codigo}</span>
-            </div>
-            <h1 className={styles.title}>{titulo}</h1>
-            <p className={styles.location}>
-              <MapPinIcon className={styles.locationIcon} aria-hidden="true" />
-              {property.municipio}, {property.departamento}
-            </p>
-          </header>
-
-          <div className={styles.grid}>
-            <div className={styles.galleryColumn}>
-              <PropertyGallery
-                fotos={fotos}
-                videos={videos}
-                panoramas={panoramas}
-                titulo={titulo}
-                locale={locale}
-              />
-            </div>
-
-            <aside className={styles.sidebarColumn}>
-              <PropertyStickySidebar property={property} locale={locale} />
-              <PropertySpecs property={property} locale={locale} />
-            </aside>
-          </div>
-
-          {descripcion && (
-            <section className={styles.descriptionSection} aria-labelledby="description-title">
-              <h2 id="description-title" className={styles.sectionTitle}>
-                {tProperty('descriptionTitle')}
-              </h2>
-              <div className={styles.descriptionText}>
-                {property.descripcion[locale] ?? property.descripcion.es}
-              </div>
-            </section>
-          )}
-
-          <PropertyPOIs puntosInteres={puntosInteres} locale={locale} />
-          <VideoFacade videos={videos} locale={locale} />
-          <PanoramaViewer panoramas={panoramas} locale={locale} />
-
-          {property.operacion === 'PROYECTO_SOBRE_PLANOS' && property.proyecto && (
-            <section className={styles.projectSection} aria-labelledby="project-title">
-              <h2 id="project-title" className={styles.sectionTitle}>
-                {tProperty('projectTitle')}
-              </h2>
-              <dl className={styles.projectDetails}>
-                <div>
-                  <dt>{tProperty('projectStage')}</dt>
-                  <dd>{property.proyecto.etapa[locale] ?? property.proyecto.etapa.es}</dd>
-                </div>
-                {property.proyecto.fechaEntregaEstimada && (
-                  <div>
-                    <dt>{tProperty('projectDelivery')}</dt>
-                    <dd>{property.proyecto.fechaEntregaEstimada}</dd>
-                  </div>
-                )}
-                {property.proyecto.unidadesDisponibles && (
-                  <div>
-                    <dt>{tProperty('projectUnits')}</dt>
-                    <dd>{property.proyecto.unidadesDisponibles}</dd>
-                  </div>
-                )}
-              </dl>
-            </section>
-          )}
-
+        <FichaInmueble property={property} locale={locale}>
           <nav className={styles.langSwitcher} aria-label="Cambiar idioma">
             <a
               href={getRoute('property', locale === 'es' ? 'en' : 'es', { slug })}
@@ -172,7 +85,7 @@ export default async function PropiedadDetailPage({ params }: PropiedadDetailPag
               {tProperty('langSwitcher')}
             </a>
           </nav>
-        </article>
+        </FichaInmueble>
       </div>
     </main>
   );

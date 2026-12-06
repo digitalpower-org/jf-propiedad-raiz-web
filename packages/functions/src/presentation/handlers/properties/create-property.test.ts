@@ -492,6 +492,43 @@ describe('makeCreatePropertyHandler', () => {
     });
   });
 
+  describe('predial y administración: pesos enteros (AC4.1.12)', () => {
+    const crear = async (extra: Record<string, unknown>) => {
+      const received: unknown[] = [];
+      const useCase = {
+        execute: async (cmd: { input: CrearPropertyInputDto }) => {
+          received.push(cmd.input);
+          return { property: { codigo: 'JF-0001' } };
+        },
+      } as unknown as CrearPropertyUseCase;
+      const res = makeRes();
+      await (makeCreatePropertyHandler(useCase) as AsyncHandler)(
+        makeReq({ ...validBody, ...extra }),
+        res,
+        next as unknown as Parameters<AsyncHandler>[2],
+      );
+      return { received, res };
+    };
+
+    it('acepta enteros no negativos', async () => {
+      const { received, res } = await crear({ predial: 2500000, administracion: 0 });
+      expect(res.status).toHaveBeenCalledWith(201);
+      expect(received[0]).toMatchObject({ predial: 2500000, administracion: 0 });
+    });
+
+    it.each([
+      ['texto', { administracion: 'hola' }],
+      ['cifra como texto', { predial: '2500000' }],
+      ['decimal', { administracion: 350000.5 }],
+      ['negativo', { predial: -1 }],
+    ])('rechaza %s con 422', async (_caso, extra) => {
+      const { received, res } = await crear(extra);
+      expect(next).toHaveBeenCalledWith(expect.any(Error));
+      expect(res.status).not.toHaveBeenCalled();
+      expect(received).toHaveLength(0);
+    });
+  });
+
   describe('validación de puntosInteres.categoria (enum cerrado)', () => {
     it('acepta categorías válidas', async () => {
       const received: unknown[] = [];

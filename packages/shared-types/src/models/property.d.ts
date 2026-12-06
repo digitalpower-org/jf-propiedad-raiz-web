@@ -42,8 +42,10 @@ export interface Property {
     readonly departamento: string;
     readonly municipio: string;
     readonly estrato?: number;
-    readonly predial?: string;
-    readonly administracion?: string;
+    /** Pesos enteros (COP). */
+    readonly predial?: number;
+    /** Pesos enteros (COP), mensual. */
+    readonly administracion?: number;
     readonly acabados?: Translatable;
     readonly antiguedad?: string;
     readonly areaConstruida?: number;
