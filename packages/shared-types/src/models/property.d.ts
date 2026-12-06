@@ -89,6 +89,10 @@ export interface PropertyCard {
     readonly dormitorios?: number;
     readonly banos?: number;
     readonly areaConstruida?: number;
+    /** Área de lote, parqueaderos y amenidades: filtros de frontend del catálogo (AC2.2.1). */
+    readonly areaLote?: number;
+    readonly parqueaderos?: number;
+    readonly amenidades?: readonly Amenidad[];
     /** Derivados WebP de la foto de portada (posición 1) para el `srcset` (AC7.3.1). */
     readonly portada?: readonly DerivadoImagen[];
     readonly destacada: boolean;

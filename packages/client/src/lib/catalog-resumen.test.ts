@@ -37,6 +37,21 @@ describe('resumirFiltros', () => {
     );
   });
 
+  it('área de lote, parqueaderos y amenidades (AC2.2.1)', () => {
+    const frontend = {
+      areaLoteMin: 300,
+      parqueaderos: 2,
+      amenidades: ['PISCINA', 'GIMNASIO'] as const,
+    };
+    expect(resumirFiltros({}, frontend, 'es')).toBe(
+      'lote mín. 300 m², mín. 2 parqueaderos, con piscina y gimnasio',
+    );
+    expect(resumirFiltros({}, frontend, 'en')).toBe(
+      'min. lot 300 m², min. 2 parking spaces, with pool and gym',
+    );
+    expect(resumirFiltros({}, { amenidades: ['CANCHA'] }, 'es')).toBe('con cancha');
+  });
+
   it('combina en orden: tipo, ubicación, precio y frontend', () => {
     const filtros = {
       tipo: 'APARTAMENTO',

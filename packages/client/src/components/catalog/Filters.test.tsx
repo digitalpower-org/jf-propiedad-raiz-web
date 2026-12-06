@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
 import { Filters, type PropertyFilters } from './Filters';
 
@@ -284,7 +284,9 @@ describe('Filters | los números se escriben con el teclado', () => {
     ['Dormitorios mín.', '3', 'dormitorios=3'],
     ['Baños mín.', '2', 'banos=2'],
     ['Estrato', '4', 'estrato=4'],
-    ['Área mín. (m²)', '80', 'areaMin=80'],
+    ['Área construida mín. (m²)', '80', 'areaMin=80'],
+    ['Área de lote mín. (m²)', '300', 'areaLoteMin=300'],
+    ['Parqueaderos mín.', '2', 'parqueaderos=2'],
   ])('%s acepta «%s» y lo escribe en la URL', (placeholder, valor, esperado) => {
     renderFilters('es');
     escribir(placeholder, valor);
@@ -292,14 +294,20 @@ describe('Filters | los números se escriben con el teclado', () => {
     expect(pushState.mock.calls[0]?.[2]).toContain(esperado);
   });
 
-  it.each(['Dormitorios mín.', 'Baños mín.', 'Estrato', 'Área mín. (m²)', 'Mín', 'Máx'])(
-    '%s no admite letras',
-    (placeholder) => {
-      renderFilters('es');
-      escribir(placeholder, 'abc');
-      expect((screen.getByPlaceholderText(placeholder) as HTMLInputElement).value).toBe('');
-    },
-  );
+  it.each([
+    'Dormitorios mín.',
+    'Baños mín.',
+    'Estrato',
+    'Área construida mín. (m²)',
+    'Área de lote mín. (m²)',
+    'Parqueaderos mín.',
+    'Mín',
+    'Máx',
+  ])('%s no admite letras', (placeholder) => {
+    renderFilters('es');
+    escribir(placeholder, 'abc');
+    expect((screen.getByPlaceholderText(placeholder) as HTMLInputElement).value).toBe('');
+  });
 
   it('el estrato no pasa de 6', () => {
     renderFilters('es');
@@ -313,5 +321,63 @@ describe('Filters | los números se escriben con el teclado', () => {
     expect((screen.getByPlaceholderText('Mín') as HTMLInputElement).value).toBe('1.500.000');
     fireEvent.click(botonAplicar());
     expect(pushState.mock.calls[0]?.[2]).toContain('precioMin=1500000');
+  });
+});
+
+// AC2.2.1: amenidades como chips; la tarjeta debe tenerlas todas.
+const chip = (nombre: string) => screen.getByRole('checkbox', { name: nombre });
+
+describe('Filters | amenidades', () => {
+  it('ofrece las tres amenidades del catálogo en el idioma de la página', () => {
+    renderFilters('en');
+    const grupo = screen.getByRole('group', { name: 'Amenities' });
+    expect(
+      within(grupo)
+        .getAllByRole('checkbox')
+        .map((c) => c.closest('div')?.textContent),
+    ).toEqual(['Pool', 'Sports court', 'Gym']);
+  });
+
+  it('las elegidas van a la URL en el orden del catálogo', () => {
+    renderFilters('es');
+    fireEvent.click(chip('Gimnasio'));
+    fireEvent.click(chip('Piscina'));
+    fireEvent.click(botonAplicar());
+    expect(pushState.mock.calls[0]?.[2]).toContain('amenidades=PISCINA%2CGIMNASIO');
+  });
+
+  it('desmarcar una la quita de la URL', () => {
+    renderFilters('es');
+    fireEvent.click(chip('Cancha'));
+    fireEvent.click(chip('Cancha'));
+    fireEvent.click(botonAplicar());
+    expect(pushState.mock.calls[0]?.[2]).not.toContain('amenidades');
+  });
+
+  it('las de la URL llegan marcadas y las desconocidas se ignoran', () => {
+    navigation.searchParams = new URLSearchParams('amenidades=CANCHA,SAUNA');
+    renderFilters('es');
+    expect(chip('Cancha')).toBeChecked();
+    expect(chip('Piscina')).not.toBeChecked();
+  });
+
+  it('con una amenidad elegida aparece «Limpiar todos», que las desmarca', () => {
+    renderFilters('es');
+    expect(screen.queryByRole('button', { name: 'Limpiar todos' })).toBeNull();
+    fireEvent.click(chip('Piscina'));
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar todos' }));
+    expect(chip('Piscina')).not.toBeChecked();
+    expect(pushState).toHaveBeenCalledWith(null, '', window.location.pathname);
+  });
+});
+
+describe('Filters | área de lote y parqueaderos desde la URL', () => {
+  it('los valores de la URL llenan los campos', () => {
+    navigation.searchParams = new URLSearchParams('areaLoteMin=500&parqueaderos=3');
+    renderFilters('es');
+    expect((screen.getByPlaceholderText('Área de lote mín. (m²)') as HTMLInputElement).value).toBe(
+      '500',
+    );
+    expect((screen.getByPlaceholderText('Parqueaderos mín.') as HTMLInputElement).value).toBe('3');
   });
 });

@@ -658,6 +658,12 @@ export interface components {
             banos?: number;
             areaConstruida?: number;
             estrato?: number;
+            /** @description Filtro de frontend del catálogo (AC2.2.1). */
+            areaLote?: number;
+            /** @description Filtro de frontend del catálogo (AC2.2.1). */
+            parqueaderos?: number;
+            /** @description Filtro de frontend del catálogo (AC2.2.1). Catálogo cerrado de `shared-types`. */
+            amenidades?: string[];
             destacada: boolean;
             /** Format: date-time */
             createdAt: string;

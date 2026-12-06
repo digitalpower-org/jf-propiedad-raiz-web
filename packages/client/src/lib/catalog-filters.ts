@@ -3,7 +3,8 @@ import type { PropertyListParams } from '@/lib/api-catalog';
 /**
  * Filtros del catálogo (US2.2). La URL es la única fuente de verdad (AC2.2.2).
  * Base de datos (D9/D28): tipo (un solo valor), ubicación (departamento + municipio juntos) y
- * rango de precio. Frontend: dormitorios, baños, área y estrato.
+ * rango de precio. Frontend: dormitorios, baños, área construida, área de lote, estrato,
+ * parqueaderos y amenidades (AC2.2.1).
  */
 export interface PropertyFilters {
   tipo?: string | undefined;
@@ -14,7 +15,11 @@ export interface PropertyFilters {
   dormitorios?: string | undefined;
   banos?: string | undefined;
   areaMin?: string | undefined;
+  areaLoteMin?: string | undefined;
   estrato?: string | undefined;
+  parqueaderos?: string | undefined;
+  /** Amenidades separadas por coma en la URL («PISCINA,GIMNASIO»). */
+  amenidades?: string | undefined;
 }
 
 export const TIPOS_INMUEBLE_CATALOGO = [
@@ -27,6 +32,24 @@ export const TIPOS_INMUEBLE_CATALOGO = [
   { value: 'BODEGA', label: { es: 'Bodega', en: 'Warehouse' } },
   { value: 'OFICINA', label: { es: 'Oficina', en: 'Office' } },
 ] as const;
+
+/** Catálogo cerrado de amenidades (`Amenidad` en shared-types). */
+export const AMENIDADES_CATALOGO = [
+  { value: 'PISCINA', label: { es: 'Piscina', en: 'Pool' } },
+  { value: 'CANCHA', label: { es: 'Cancha', en: 'Sports court' } },
+  { value: 'GIMNASIO', label: { es: 'Gimnasio', en: 'Gym' } },
+] as const;
+
+export type AmenidadCatalogo = (typeof AMENIDADES_CATALOGO)[number]['value'];
+
+/**
+ * Lista de amenidades de la URL: solo valores del catálogo, sin repetidos y en el orden del
+ * catálogo, para que dos URLs con las mismas amenidades den el mismo resultado.
+ */
+export function leerAmenidades(valor: string | undefined): AmenidadCatalogo[] {
+  const pedidas = new Set((valor ?? '').split(',').map((a) => a.trim()));
+  return AMENIDADES_CATALOGO.map((a) => a.value).filter((a) => pedidas.has(a));
+}
 
 const TIPOS_VALIDOS: readonly string[] = TIPOS_INMUEBLE_CATALOGO.map((tipo) => tipo.value);
 
@@ -51,7 +74,10 @@ export function leerFiltrosDeUrl(params: URLSearchParams): PropertyFilters {
     dormitorios: texto('dormitorios'),
     banos: texto('banos'),
     areaMin: texto('areaMin'),
+    areaLoteMin: texto('areaLoteMin'),
     estrato: texto('estrato'),
+    parqueaderos: texto('parqueaderos'),
+    amenidades: leerAmenidades(texto('amenidades')).join(',') || undefined,
   };
 }
 
@@ -87,7 +113,8 @@ const PRECIO_MAXIMO_API = 1_000_000_000_000;
 
 /**
  * Parámetros que sí viajan a la API: solo los de base de datos y solo si son válidos.
- * Los de frontend (dormitorios, baños, área, estrato) nunca llegan al backend (D9).
+ * Los de frontend (dormitorios, baños, áreas, estrato, parqueaderos, amenidades) nunca llegan al
+ * backend (D9).
  */
 export function filtrosParaApi(filtros: PropertyFilters): Partial<PropertyListParams> {
   const errores = validarFiltros(filtros);
@@ -111,7 +138,11 @@ export interface FiltrosFrontend {
   readonly dormitorios?: number | undefined;
   readonly banos?: number | undefined;
   readonly areaMin?: number | undefined;
+  readonly areaLoteMin?: number | undefined;
   readonly estrato?: number | undefined;
+  readonly parqueaderos?: number | undefined;
+  /** Amenidades que la tarjeta debe tener todas; `undefined` si no se pidió ninguna. */
+  readonly amenidades?: readonly AmenidadCatalogo[] | undefined;
 }
 
 /** Lo que hace falta de una tarjeta para filtrarla en el navegador. */
@@ -119,7 +150,10 @@ export interface TarjetaFiltrable {
   readonly dormitorios?: number | undefined;
   readonly banos?: number | undefined;
   readonly areaConstruida?: number | undefined;
+  readonly areaLote?: number | undefined;
   readonly estrato?: number | undefined;
+  readonly parqueaderos?: number | undefined;
+  readonly amenidades?: readonly string[] | undefined;
 }
 
 const positivo = (valor: string | undefined): number | undefined => {
@@ -130,15 +164,22 @@ const positivo = (valor: string | undefined): number | undefined => {
 
 /** Interpreta los filtros de frontend de la URL; un valor que no sea un número válido se ignora. */
 export function leerFiltrosFrontend(
-  filtros: Pick<PropertyFilters, 'dormitorios' | 'banos' | 'areaMin' | 'estrato'>,
+  filtros: Pick<
+    PropertyFilters,
+    'dormitorios' | 'banos' | 'areaMin' | 'areaLoteMin' | 'estrato' | 'parqueaderos' | 'amenidades'
+  >,
 ): FiltrosFrontend {
   const estrato = positivo(filtros.estrato);
+  const amenidades = leerAmenidades(filtros.amenidades);
   return {
     dormitorios: positivo(filtros.dormitorios),
     banos: positivo(filtros.banos),
     areaMin: positivo(filtros.areaMin),
+    areaLoteMin: positivo(filtros.areaLoteMin),
     estrato:
       estrato !== undefined && Number.isInteger(estrato) && estrato <= 6 ? estrato : undefined,
+    parqueaderos: positivo(filtros.parqueaderos),
+    amenidades: amenidades.length > 0 ? amenidades : undefined,
   };
 }
 
@@ -146,22 +187,29 @@ export function hayFiltrosFrontend(filtros: FiltrosFrontend): boolean {
   return Object.values(filtros).some((valor) => valor !== undefined);
 }
 
+/** Un filtro «mínimo» inactivo se cumple siempre; activo, exige el dato y que lo alcance. */
+const alcanza = (valor: number | undefined, minimo: number | undefined): boolean =>
+  minimo === undefined || (valor !== undefined && valor >= minimo);
+
 /**
- * Filtra en el navegador las tarjetas ya cargadas (D9, AC2.2.5). Dormitorios, baños y área son
- * «mínimo»; el estrato es exacto. Una tarjeta sin ese dato no cumple un filtro activo.
+ * Filtra en el navegador las tarjetas ya cargadas (D9, AC2.2.5). Dormitorios, baños, áreas y
+ * parqueaderos son «mínimo»; el estrato es exacto; las amenidades pedidas deben estar todas.
+ * Una tarjeta sin ese dato no cumple un filtro activo.
  */
 export function filtrarEnNavegador<T extends TarjetaFiltrable>(
   tarjetas: readonly T[],
   filtros: FiltrosFrontend,
 ): T[] {
-  const { dormitorios, banos, areaMin, estrato } = filtros;
+  const { estrato, amenidades } = filtros;
   return tarjetas.filter(
     (tarjeta) =>
-      (dormitorios === undefined ||
-        (tarjeta.dormitorios !== undefined && tarjeta.dormitorios >= dormitorios)) &&
-      (banos === undefined || (tarjeta.banos !== undefined && tarjeta.banos >= banos)) &&
-      (areaMin === undefined ||
-        (tarjeta.areaConstruida !== undefined && tarjeta.areaConstruida >= areaMin)) &&
-      (estrato === undefined || tarjeta.estrato === estrato),
+      alcanza(tarjeta.dormitorios, filtros.dormitorios) &&
+      alcanza(tarjeta.banos, filtros.banos) &&
+      alcanza(tarjeta.areaConstruida, filtros.areaMin) &&
+      alcanza(tarjeta.areaLote, filtros.areaLoteMin) &&
+      alcanza(tarjeta.parqueaderos, filtros.parqueaderos) &&
+      (estrato === undefined || tarjeta.estrato === estrato) &&
+      (amenidades === undefined ||
+        amenidades.every((amenidad) => tarjeta.amenidades?.includes(amenidad) === true)),
   );
 }
