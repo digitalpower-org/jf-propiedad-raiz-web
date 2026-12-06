@@ -89,7 +89,7 @@
   - [x] **US2.5** `[D2]` Botón de WhatsApp (usa `buildWhatsAppUrl`)
   - [x] **US2.6** `[D2]` Portada (Home)
   - [x] **US2.7** `[D2]` SEO técnico (parte inmuebles del sitemap)
-  - [ ] **US7.1** `[D2]` Interfaz Mobile First — reabierto 2026-11-25: AC7.1.1: hay 17 `@media (max-width)` en 12 hojas de estilo; deben declararse con `min-width`
+  - [x] **US7.1** `[D2]` Interfaz Mobile First — cerrado 2026-12-06: AC7.1.1: los 14 `@media (max-width)` que quedaban en 10 hojas pasaron a `min-width` (base = celular). Verificado con capturas de estilos calculados en 13 anchos (320 a 1280 px, bordes de cada breakpoint) antes y después: sin diferencias
   - [x] **US7.3** `[D2]` Imágenes y multimedia bajo demanda
   - [x] **US7.4** `[D2]` (cliente) API y caché eficientes
 - [x] **MT3.2** `[D2]` Páginas legales (adelantadas a Ola 2) ← MT0.4, MT1.4

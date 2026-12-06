@@ -11,7 +11,7 @@
 .drawer {
   position: relative;
   width: 100%;
-  max-width: 320px;
+  max-width: 100%;
   height: 100vh;
   background: var(--color-blanco-puro);
   display: flex;
@@ -190,9 +190,9 @@
   }
 }
 
-/* Responsive: on very small screens, make drawer full width */
-@media (max-width: 320px) {
+/* En pantallas muy pequeñas el panel ocupa todo el ancho; desde 321 px, como máximo 320 px. */
+@media (min-width: 321px) {
   .drawer {
-    max-width: 100%;
+    max-width: 320px;
   }
 }
