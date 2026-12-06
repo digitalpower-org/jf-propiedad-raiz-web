@@ -42,6 +42,7 @@
 
 - [x] **MT1.1** `[D1]` BFF y seguridad interna ← MT0.3, MT0.4, MT0.5
   - [x] US0.2 `[D1]` BFF de Next.js, `routes.ts` generado, `proxy.ts` (404/405), `X-Internal-Key`
+    - 2026-12-05: `gen:routes:check` vuelve a pasar. Las operaciones internas sin origen en el BFF se declaran con `x-bff-exempt: '<motivo>'` en `openapi.backend.yaml` (`GET /health`, webhook de Resend y, pendiente de su ruta BFF, `GET /api/v1/consignments/email-notifications`). La lógica está en `packages/client/scripts/gen-routes-lib.mjs` y `src/server/gen-routes-lib.test.ts` la prueba y verifica las specs reales, así que el check corre con los tests de CI.
 - [x] **MT1.2** `[D1+D2]` Autenticación end-to-end (incluye seed de `authorized_users`) ← MT1.1, MT0.3
   - Evidencia: `POST /api/auth/logout` → 204 + cookie `__session` borrada; `admin/(protected)/` creado con guard servidor (`force-dynamic` + cookie); `e2e/auth-session.spec.ts` creado; seed verificado (63 tests functions). E2E verificado: `POST /api/auth/session` → 200 + `Set-Cookie __session` para `admin@test.local`; guard de `/es/admin` sin cookie redirige a `/es/admin/login`; guard de `/es/admin` con cookie válida → 200 admin HTML.
   - [x] US1.1 `[D1]` Lista blanca verificada por el backend
@@ -126,10 +127,10 @@
 - [ ] **MT4.1** `[D1+D2]` CMS de inmuebles y media ← MT2.1, MT1.4, MT1.3, MT1.2, MT2.3
   - [ ] US4.1 `[D1+D2]` CRUD de inmuebles
     - [x] `[D1]` BFF/Functions CRUD (`/api/properties`, dominio, validación, transiciones) — evidencia `edff459` + tests integración
-    - [ ] `[D2]` UI panel `/admin/inmuebles` (listado, formulario, guardar)
+    - [x] `[D2]` UI panel `/admin/propiedades`: listado (#132), editor (#133), eliminar, validación por campo (AC4.1.12), puntos de interés (#145), vistas previas de tarjeta y ficha (AC4.1.9, #148). Falta lo de US0.5 en el editor (indicador por campo, interruptor global y «Reintentar traducción»).
   - [ ] US4.2 `[D1+D2]` Uploader de fotos con reordenamiento y portada
     - [x] `[D1]` Presigned URL + confirmación R2 (`/api/media/presigned-url`, `/api/media/confirm`) — evidencia `edff459` + tests integración
-    - [ ] `[D2]` Uploader UI (drag&drop, reordenamiento, portada)
+    - [x] `[D2]` Uploader UI: subida, portada y orden (#134)
   - [ ] US4.3 `[D1+D2]` Videos y panorámicas 360°
     - [x] `[D1]` Endpoints/media BFF/Functions — evidencia `edff459` + tests integración
     - [ ] `[D2]` UI panel añadir videos/panorámicas 360°
@@ -141,7 +142,7 @@
     - [ ] `[D2]` UI panel `/admin/servicios`
   - [ ] US4.5 `[D1+D2]` Gestión de la página «Nosotros»
     - [x] `[D1]` CRUD BFF/Functions Nosotros
-    - [ ] `[D2]` UI panel `/admin/nosotros`
+    - [x] `[D2]` UI panel `/admin/nosotros` (#141) con foto por integrante (AC4.5.2, #146)
   - [ ] US7.1 `[D2]` (panel) Mobile First
   - [ ] US7.5 `[D2]` (listas y borradores)
 
@@ -150,9 +151,9 @@
 ## OLA 5 — Contenido público y contacto
 
 - [x] **MT5.1** `[D1+D2]` Páginas públicas de contenido ← MT2.2, MT2.4, MT2.3, MT0.4
-  - [ ] **US5.1** `[D2]` Índice y páginas de Servicios (UI) — reabierto 2026-11-25: AC5.1.1: `/servicios` muestra un texto fijo «Próximamente» en vez de una tarjeta por servicio ACTIVE
+  - [x] **US5.1** `[D2]` Índice y páginas de Servicios (UI) — cerrado por #127 (índice) y #128 (detalle con SEO y cotización por WhatsApp)
   - [x] **US5.2** `[D2]` Pie de página y Contacto (UI)
-  - [ ] **US5.6** `[D2]` Página «Nosotros» (UI) — reabierto 2026-11-25: AC5.6.5: la página lee `messages.about` (diccionarios) y no el backend; «Última actualización» es la fecha de hoy
+  - [x] **US5.6** `[D2]` Página «Nosotros» (UI) — cerrado por #102 (pinta el documento del backend, sin fecha de «última actualización»), #138 (contenido oficial) y #146 (fotos del equipo)
   - [x] **US7.1** `[D2]` (contacto) Mobile First
   - [x] **US2.7** `[D1]` (cierre) Sitemap completo (Servicios, Nosotros y legales) (BFF/Functions)
 - [ ] **MT5.2** `[D1+D2]` Contacto editable `COULD` ← MT4.2

@@ -27,6 +27,7 @@ export default defineConfig({
         'src/i18n/routes.ts',
         'src/i18n/negotiate.ts',
         'src/server/match-route.ts',
+        'scripts/gen-routes-lib.mjs',
       ],
       exclude: [
         'src/lib/**/*.{test,spec}.ts',
