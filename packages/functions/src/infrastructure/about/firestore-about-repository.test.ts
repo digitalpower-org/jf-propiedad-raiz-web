@@ -84,7 +84,17 @@ const input: AboutDtoInput = {
     },
   ],
   equipo: [
-    { id: 'e1', nombre: 'Juan Pérez', cargo: { es: 'Gerente', en: 'Manager' }, foto: 'foto1.jpg' },
+    {
+      id: 'e1',
+      nombre: 'Juan Pérez',
+      cargo: { es: 'Gerente', en: 'Manager' },
+      foto: {
+        derivados: [
+          { clave: 'foto1-640.webp', ancho: 640, alto: 640 },
+          { clave: 'foto1-full.webp', ancho: 1024, alto: 1024 },
+        ],
+      },
+    },
   ],
 };
 
@@ -151,5 +161,28 @@ describe('createFirestoreAboutRepository.guardar', () => {
     await expect(repo.guardar(input, '2024-01-02T00:00:00.000Z')).rejects.toMatchObject({
       code: errorCode.conflict,
     });
+  });
+});
+
+describe('createFirestoreAboutRepository.obtener | foto de integrante (AC4.5.2)', () => {
+  it('lee la foto con sus derivados e ignora la forma vieja de solo una clave', async () => {
+    const db = makeFakeFirestore();
+    const repo = createFirestoreAboutRepository(db as unknown as Firestore);
+    const derivados = [{ clave: 'f-640.webp', ancho: 640, alto: 640 }];
+    await db.doc('pages/nosotros').set({
+      titulo: { es: 'Nosotros' },
+      extracto: { es: 'Extracto' },
+      secciones: [],
+      equipo: [
+        { id: 'e1', nombre: 'Juan', cargo: { es: 'Gerente' }, foto: { derivados } },
+        { id: 'e2', nombre: 'Ana', cargo: { es: 'Asesora' }, foto: 'clave-vieja.jpg' },
+      ],
+      updatedAt: '2026-12-01T00:00:00.000Z',
+    });
+
+    const about = await repo.obtener();
+
+    expect(about?.equipo[0]?.foto).toEqual({ derivados });
+    expect(about?.equipo[1]?.foto).toBeUndefined();
   });
 });

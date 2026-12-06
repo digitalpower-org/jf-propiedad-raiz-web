@@ -1,9 +1,9 @@
 import 'server-only';
-import type { Translatable } from '@jf/shared-types';
+import type { Foto, Translatable } from '@jf/shared-types';
 import { backendUrl } from '@/server/backend-url';
 import { env } from '@/server/config/server-config';
 
-/** Documento de `/api/v1/about` según el contrato: `foto` es una clave de R2. */
+/** Documento de `/api/v1/about` según el contrato: `foto` trae sus derivados WebP (AC4.5.2). */
 export interface AboutData {
   readonly titulo: Translatable;
   readonly extracto: Translatable;
@@ -17,7 +17,7 @@ export interface AboutData {
     readonly nombre: string;
     readonly cargo: Translatable;
     readonly descripcion?: Translatable;
-    readonly foto?: string;
+    readonly foto?: Foto;
   }[];
 }
 
