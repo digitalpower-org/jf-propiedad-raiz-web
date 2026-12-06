@@ -179,8 +179,8 @@ describe('specs del repositorio', () => {
   });
 
   it('cada exención tiene motivo', () => {
+    // email-notifications dejó de estar exenta: ya tiene ruta BFF (nota de monitoreo de US3.2).
     expect([...catalogo.exempt.keys()].sort()).toEqual([
-      'GET /api/v1/consignments/email-notifications',
       'GET /health',
       'POST /api/v1/webhooks/resend-delivery',
     ]);

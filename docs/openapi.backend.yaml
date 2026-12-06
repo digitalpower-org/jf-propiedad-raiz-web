@@ -1354,7 +1354,6 @@ paths:
     get:
       tags: [consignments]
       operationId: getConsignmentEmailNotifications
-      x-bff-exempt: 'Pendiente: aún no hay ruta del BFF que la consuma (nota de monitoreo de US3.2). Quitar esta marca al crearla.'
       summary: Consulta interna de notificaciones de correo persistidas para una solicitud
       description: |
         Devuelve la lista de notificaciones de Resend persistidas para el `requestId` dado.

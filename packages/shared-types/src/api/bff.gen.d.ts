@@ -365,6 +365,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/consignments/email-notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notificaciones de entrega del correo a Juan Fernando para una solicitud
+         * @description Nota de monitoreo de US3.2. Ruta **pública** (sin sesión): el BFF reenvía a
+         *     `GET /api/v1/consignments/email-notifications` con `X-Internal-Key`. Tras enviar una
+         *     consignación, el formulario consulta con el `requestId` recibido para detectar una
+         *     sospecha de fallo del correo y ofrecer el envío por WhatsApp. La respuesta solo trae tipos
+         *     de evento de Resend y fechas, sin datos del solicitante. Regla del cliente
+         *     (`lib/consignment/email-monitor.ts`): `email.delivered` es éxito; `email.bounced`,
+         *     `email.complained`, `email.failed` y `email.suppressed` son fallo; consulta cada 5 s y,
+         *     si a los 60 s no hay éxito, muestra el aviso de retraso.
+         */
+        get: operations["getConsignmentEmailNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/services": {
         parameters: {
             query?: never;
@@ -881,6 +908,34 @@ export interface components {
              * @enum {string}
              */
             idioma?: "es" | "en";
+        };
+        /**
+         * @description Notificación de evento de correo de Resend persistida (solo las que llevan tag
+         *     `consignmentKind: 'admin'`). El backend no clasifica el tipo de evento ni asigna
+         *     significado de éxito, espera o fallo; el BFF/client decide su propia regla.
+         */
+        ResendNotification: {
+            /** @description Identificador único del evento en Resend (Svix `svix-id`). */
+            eventId: string;
+            /** @description Tipo de evento de Resend (p. ej. `email.delivered`, `email.bounced`, `email.opened`, `email.clicked`). */
+            eventType: string;
+            /**
+             * Format: date-time
+             * @description Momento de creación del evento en Resend (timestamp del proveedor).
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Momento de recepción y persistencia en el backend.
+             */
+            receivedAt: string;
+        };
+        /** @description Respuesta de la consulta de notificaciones por `requestId`. */
+        ResendNotificationsData: {
+            /** @description Identificador de la solicitud de consignación consultada. */
+            requestId: string;
+            /** @description Lista de notificaciones persistidas ordenadas por `receivedAt` ascendente; vacía si no hay vigentes. */
+            notifications: components["schemas"]["ResendNotification"][];
         };
         /** @description Tarjeta de servicio para el índice público (AC5.1.1). Fuente TS: `shared-types/src/models` (`Service`). */
         ServiceCard: {
@@ -1660,10 +1715,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiSuccess"] & {
-                        /** @description PENDIENTE: definición pendiente en TASKS (US3.1/US3.2 no especifican el cuerpo de la respuesta de éxito). */
+                        /** @description Cuerpo que devuelve el backend tal cual. */
                         data: {
                             /** @description Falso cuando el honeypot `sitio` bloquea el envío (AC3.4.1). */
                             enviado?: boolean;
+                            /** @description Identificador de la solicitud; con él el formulario consulta `GET /api/consignments/email-notifications` (nota de monitoreo de US3.2). */
+                            requestId?: string;
                         };
                     };
                 };
@@ -1674,6 +1731,34 @@ export interface operations {
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
             502: components["responses"]["EmailDeliveryFailed"];
+        };
+    };
+    getConsignmentEmailNotifications: {
+        parameters: {
+            query: {
+                /** @description Identificador devuelto por `POST /api/consignments`. */
+                requestId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notificaciones persistidas (puede ser una lista vacía). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["ResendNotificationsData"];
+                    };
+                };
+            };
+            405: components["responses"]["MethodNotAllowed"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
         };
     };
     listServices: {

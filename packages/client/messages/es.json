@@ -345,6 +345,12 @@
       "body": "Sus datos siguen en el formulario. Puede enviarlos por WhatsApp o intentar de nuevo.",
       "button": "Enviar por WhatsApp"
     },
+    "delay": {
+      "title": "Estamos experimentando retrasos con el correo",
+      "body": "Es posible que su solicitud tarde en llegarnos.",
+      "whatsappBody": "Si prefiere, envíenos la misma información por WhatsApp.",
+      "button": "Enviar por WhatsApp"
+    },
     "errors": {
       "required": "Este campo es obligatorio",
       "invalidEmail": "Ingrese un correo electrónico válido",

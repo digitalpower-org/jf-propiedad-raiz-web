@@ -4,11 +4,12 @@
 // No persiste nada (AC3.1.7): el estado vive solo en memoria y no hay CAPTCHA.
 // Toda la lógica de validación y envío está en src/lib/consignment (funciones puras con tests).
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Checkbox, NativeSelect, TextInput, Textarea } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useTranslations } from 'next-intl';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
+import { vigilarCorreo } from '@/lib/consignment/email-monitor';
 import { submitConsignment } from '@/lib/consignment/submit';
 import {
   TIPOS_INMUEBLE,
@@ -65,6 +66,20 @@ export function ConsignmentForm({ locale, whatsappNumber, dataPolicyHref }: Cons
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const inFlight = useRef(false);
+  // Nota de monitoreo de US3.2: requestId del envío y, si el correo a Juan se retrasa o falla, el
+  // enlace de WhatsApp con los mismos datos (solo en memoria, AC3.1.7).
+  const [seguimiento, setSeguimiento] = useState<string | null>(null);
+  const [retraso, setRetraso] = useState(false);
+  const [whatsappRetraso, setWhatsappRetraso] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (seguimiento === null) return;
+    const control = new AbortController();
+    void vigilarCorreo(seguimiento, { signal: control.signal }).then((resultado) => {
+      if (resultado === 'retraso') setRetraso(true);
+    });
+    return () => control.abort();
+  }, [seguimiento]);
 
   const errorText = (key: FieldErrorKey): string => {
     switch (key) {
@@ -146,6 +161,17 @@ export function ConsignmentForm({ locale, whatsappNumber, dataPolicyHref }: Cons
       switch (outcome.status) {
         case 'success':
           setSucceeded(true);
+          if (outcome.requestId !== undefined) {
+            setSeguimiento(outcome.requestId);
+            if (whatsappNumber !== null) {
+              setWhatsappRetraso(
+                buildConsignmentWhatsappUrl({
+                  number: whatsappNumber,
+                  payload: validation.payload,
+                }),
+              );
+            }
+          }
           break;
         case 'email_failed':
           // AC3.1.5: se conservan los datos y se ofrece el respaldo; abrir WhatsApp es acción del usuario.
@@ -176,12 +202,34 @@ export function ConsignmentForm({ locale, whatsappNumber, dataPolicyHref }: Cons
   }
 
   if (succeeded) {
-    // AC3.1.4: confirmación en el idioma de la página, sin botón de WhatsApp.
+    // AC3.1.4: confirmación en el idioma de la página, sin botón de WhatsApp. Solo si el correo a
+    // Juan se retrasa o falla aparece el aviso con la opción de WhatsApp (nota de monitoreo, US3.2).
     return (
-      <div className={styles.success} role="status">
-        <h2 className={styles.successTitle}>{t('success.title')}</h2>
-        <p className={styles.successBody}>{t('success.body')}</p>
-      </div>
+      <>
+        <div className={styles.success} role="status">
+          <h2 className={styles.successTitle}>{t('success.title')}</h2>
+          <p className={styles.successBody}>{t('success.body')}</p>
+        </div>
+        {retraso && (
+          <div className={styles.notice} role="alert">
+            <p className={styles.noticeTitle}>{t('delay.title')}</p>
+            <p className={styles.noticeBody}>{t('delay.body')}</p>
+            {whatsappRetraso !== null && (
+              <>
+                <p className={styles.noticeBody}>{t('delay.whatsappBody')}</p>
+                <a
+                  className={styles.whatsapp}
+                  href={whatsappRetraso}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('delay.button')}
+                </a>
+              </>
+            )}
+          </div>
+        )}
+      </>
     );
   }
 

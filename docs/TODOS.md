@@ -42,7 +42,7 @@
 
 - [x] **MT1.1** `[D1]` BFF y seguridad interna ← MT0.3, MT0.4, MT0.5
   - [x] US0.2 `[D1]` BFF de Next.js, `routes.ts` generado, `proxy.ts` (404/405), `X-Internal-Key`
-    - 2026-12-05: `gen:routes:check` vuelve a pasar. Las operaciones internas sin origen en el BFF se declaran con `x-bff-exempt: '<motivo>'` en `openapi.backend.yaml` (`GET /health`, webhook de Resend y, pendiente de su ruta BFF, `GET /api/v1/consignments/email-notifications`). La lógica está en `packages/client/scripts/gen-routes-lib.mjs` y `src/server/gen-routes-lib.test.ts` la prueba y verifica las specs reales, así que el check corre con los tests de CI.
+    - 2026-12-05: `gen:routes:check` vuelve a pasar. Las operaciones internas sin origen en el BFF se declaran con `x-bff-exempt: '<motivo>'` en `openapi.backend.yaml` (`GET /health` y el webhook de Resend; `GET /api/v1/consignments/email-notifications` dejó de estar exenta el 2026-12-06 al crear su ruta BFF). La lógica está en `packages/client/scripts/gen-routes-lib.mjs` y `src/server/gen-routes-lib.test.ts` la prueba y verifica las specs reales, así que el check corre con los tests de CI.
 - [x] **MT1.2** `[D1+D2]` Autenticación end-to-end (incluye seed de `authorized_users`) ← MT1.1, MT0.3
   - Evidencia: `POST /api/auth/logout` → 204 + cookie `__session` borrada; `admin/(protected)/` creado con guard servidor (`force-dynamic` + cookie); `e2e/auth-session.spec.ts` creado; seed verificado (63 tests functions). E2E verificado: `POST /api/auth/session` → 200 + `Set-Cookie __session` para `admin@test.local`; guard de `/es/admin` sin cookie redirige a `/es/admin/login`; guard de `/es/admin` con cookie válida → 200 admin HTML.
   - [x] US1.1 `[D1]` Lista blanca verificada por el backend
@@ -119,6 +119,7 @@
   - [ ] T8 Persistencia Firestore (repositorio, colección consignment_email_notifications, TTL, idempotencia)
   - **Tests:** unitarios (filtro tag, casos de uso, verificador), integración supertest (webhook firmado admin/client/sin tag, replay, firma inválida, consulta autorizada/sin clave, expiradas, tags en envío), mutación requerida (romper filtro tag o verificación firma → test falla)
   - **Verificación manual:** configuración webhook en dashboard Resend (eventos, secreto, prueba de envío)
+  - [x] Consumo en BFF/cliente (2026-12-06): ruta pública `GET /api/consignments/email-notifications` (se quitó `x-bff-exempt`) y aviso en el formulario. Regla en `lib/consignment/email-monitor.ts`: `email.delivered` = éxito; `email.bounced`, `email.complained`, `email.failed`, `email.suppressed` = fallo; consulta cada 5 s y, ante fallo o 60 s sin entrega, aviso «Estamos experimentando retrasos con el correo» con «Enviar por WhatsApp». Tests unitarios, de componente y E2E con reloj simulado. Falta la verificación con un webhook real de Resend.
 
 ---
 

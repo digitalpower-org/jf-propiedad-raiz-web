@@ -88,6 +88,12 @@ export const ROUTES = [
     auth: 'public',
     internalPath: '/api/v1/consignments',
   },
+  {
+    method: 'GET',
+    path: '/api/consignments/email-notifications',
+    auth: 'public',
+    internalPath: '/api/v1/consignments/email-notifications',
+  },
   { method: 'GET', path: '/api/services', auth: 'public', internalPath: '/api/v1/services' },
   { method: 'POST', path: '/api/services', auth: 'session', internalPath: '/api/v1/services' },
   {

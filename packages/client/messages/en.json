@@ -345,6 +345,12 @@
       "body": "Your details are still in the form. You can send them by WhatsApp or try again.",
       "button": "Send via WhatsApp"
     },
+    "delay": {
+      "title": "We are experiencing email delays",
+      "body": "Your request may take a while to reach us.",
+      "whatsappBody": "If you prefer, send us the same information on WhatsApp.",
+      "button": "Send via WhatsApp"
+    },
     "errors": {
       "required": "This field is required",
       "invalidEmail": "Enter a valid email address",
