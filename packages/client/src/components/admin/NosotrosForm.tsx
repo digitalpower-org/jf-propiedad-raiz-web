@@ -29,6 +29,7 @@ import {
   type FormNosotros,
 } from '@/lib/admin-nosotros';
 import { ApiError } from '@/lib/api-error';
+import { FotoIntegrante } from './FotoIntegrante';
 import styles from './NosotrosForm.module.css';
 
 const MENSAJE_CONFLICTO =
@@ -237,6 +238,11 @@ export function NosotrosForm({ about }: NosotrosFormProps) {
                 {...form.getInputProps(`equipo.${i}.nombre`)}
               />
               <TextInput label="Cargo" withAsterisk {...form.getInputProps(`equipo.${i}.cargo`)} />
+              <FotoIntegrante
+                foto={p.foto}
+                nombre={p.nombre}
+                onCambio={(foto) => form.setFieldValue(`equipo.${i}.foto`, foto)}
+              />
               <Textarea
                 label="Descripción"
                 description="Opcional."

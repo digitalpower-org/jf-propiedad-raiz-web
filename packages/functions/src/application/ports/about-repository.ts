@@ -1,7 +1,7 @@
 // Puerto de persistencia del documento Nosotros (MT2.4).
 // Implementado por Firestore.
 
-import type { Translatable } from '@jf/shared-types';
+import type { Foto, Translatable } from '@jf/shared-types';
 
 export interface SeccionAbout {
   readonly id: string;
@@ -14,7 +14,8 @@ export interface IntegranteEquipo {
   readonly nombre: string;
   readonly cargo: Translatable;
   readonly descripcion?: Translatable;
-  readonly foto?: string;
+  /** Una sola foto por integrante, con sus derivados (AC4.5.2). */
+  readonly foto?: Foto;
 }
 
 export interface AboutDto {
@@ -54,7 +55,7 @@ export interface AboutDtoInput {
       readonly en?: string;
       readonly autoTranslate?: boolean;
     };
-    readonly foto?: string;
+    readonly foto?: Foto;
   }[];
 }
 

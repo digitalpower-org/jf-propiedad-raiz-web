@@ -2,6 +2,7 @@
 // Valida extracto.es ≤ 500, traduce campos traducibles, purga derivados de foto
 // removidos/reemplazados, guarda con control de concurrencia y revalida 'nosotros'.
 
+import type { Foto } from '@jf/shared-types';
 import type { UseCase } from '../../use-case';
 import type { Logger } from '../../ports/logger';
 import type { AboutRepository, AboutDto, AboutDtoInput } from '../../ports/about-repository';
@@ -228,21 +229,15 @@ export class ActualizarAboutUseCase implements UseCase<ActualizarAboutCommand, A
     };
   }
 
+  /**
+   * Borra los derivados de las fotos que ya no usa ningún integrante (AC4.5.2). Se compara por
+   * clave, no por posición: reordenar el equipo no borra fotos que siguen en uso.
+   */
   private async purgarFotos(actual: AboutDto | null, input: AboutDtoInput): Promise<void> {
-    const equipoActual = actual?.equipo ?? [];
-    const clavesAPurgar: string[] = [];
-
-    for (let i = 0; i < equipoActual.length; i++) {
-      const viejoFoto = equipoActual[i].foto;
-      const nuevoIntegrante = input.equipo[i];
-      const nuevoFoto = nuevoIntegrante?.foto;
-      if (viejoFoto !== undefined && viejoFoto !== nuevoFoto) {
-        clavesAPurgar.push(viejoFoto);
-      }
-    }
-
-    for (const clave of clavesAPurgar) {
-      await this.mediaStorage.deleteDerivados([clave], 'foto');
-    }
+    const claves = (equipo: readonly { readonly foto?: Foto }[]) =>
+      equipo.flatMap((integrante) => integrante.foto?.derivados.map((d) => d.clave) ?? []);
+    const enUso = new Set(claves(input.equipo));
+    const aPurgar = claves(actual?.equipo ?? []).filter((clave) => !enUso.has(clave));
+    if (aPurgar.length > 0) await this.mediaStorage.deleteDerivados(aPurgar, 'foto');
   }
 }

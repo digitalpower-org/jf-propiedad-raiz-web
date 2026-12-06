@@ -241,7 +241,7 @@ Contenido de la página `/nosotros` (y `/en/about-us`), editable desde el panel 
 | `titulo` | `Translatable` | Campo obligatorio de la página: si su `en` está vacío, la versión en inglés lleva `noindex` y no entra en el sitemap (AC0.4.5). |
 | `extracto` | `Translatable` | Máximo 500 caracteres; es lo que se muestra en la portada. |
 | `secciones[]` | array | Cada elemento tiene `id`, `titulo` (`Translatable`), `cuerpo` (`Translatable`); el orden es la posición. Son secciones libres, sin lista fija (US5.6). |
-| `equipo[]` | array | Cada elemento tiene `id`, `nombre`, `cargo` (`Translatable`), `descripcion?` (`Translatable`), `foto?`; el orden es la posición. `nombre` no se traduce (US0.5). |
+| `equipo[]` | array | Cada elemento tiene `id`, `nombre`, `cargo` (`Translatable`), `descripcion?` (`Translatable`), `foto?` (una sola foto con sus derivados, como cada elemento de `fotos[]` de los inmuebles; AC4.5.2); el orden es la posición. `nombre` no se traduce (US0.5). |
 | `updatedAt` | marca de tiempo | Último guardado; la concurrencia optimista responde 409 si está desactualizado (AC4.5.5). |
 
 ---

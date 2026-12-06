@@ -31,7 +31,12 @@ const validBody = {
       nombre: 'Juan',
       cargo: { es: 'Cargo 1', autoTranslate: true },
       descripcion: { es: 'Desc 1', autoTranslate: true },
-      foto: 'foto-nueva',
+      foto: {
+        derivados: [
+          { clave: 'foto-nueva-640.webp', ancho: 640, alto: 640 },
+          { clave: 'foto-nueva-full.webp', ancho: 1024, alto: 1024 },
+        ],
+      },
     },
   ],
   updatedAt: '2026-01-01T00:00:00Z',
@@ -135,6 +140,19 @@ describe('PUT /api/v1/about', () => {
       .put(API_PATHS.about)
       .set(authHeaders())
       .send(bodySinUpdatedAt);
+
+    expect(response.status).toBe(422);
+    expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    expect(about.guardar).not.toHaveBeenCalled();
+  });
+
+  it('rechaza la foto de un integrante como clave de texto con 422 (AC4.5.2)', async () => {
+    const { app, about } = setup();
+
+    const response = await request(app)
+      .put(API_PATHS.about)
+      .set(authHeaders())
+      .send({ ...validBody, equipo: [{ ...validBody.equipo[0], foto: 'foto-suelta.webp' }] });
 
     expect(response.status).toBe(422);
     expect(response.body.data.code).toBe('VALIDATION_ERROR');

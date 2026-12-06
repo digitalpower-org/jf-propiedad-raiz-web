@@ -75,6 +75,27 @@ describe('AboutView | integrante sin foto (AC5.6.2)', () => {
   });
 });
 
+describe('AboutView | integrante con foto (AC5.6.1)', () => {
+  it('muestra la foto con el derivado de 640 px y srcset, en vez de las iniciales', () => {
+    const derivados = [
+      { clave: 'mr-320.webp', ancho: 320, alto: 320 },
+      { clave: 'mr-640.webp', ancho: 640, alto: 640 },
+      { clave: 'mr-1280.webp', ancho: 1280, alto: 1280 },
+    ];
+    const conFoto = {
+      ...documento,
+      equipo: documento.equipo.map((p, i) => (i === 0 ? { ...p, foto: { derivados } } : p)),
+    };
+    render(<AboutView about={conFoto} locale="es" />);
+
+    const foto = screen.getByRole('img', { name: 'María Rodríguez' });
+    expect(foto.getAttribute('src')).toMatch(/mr-640\.webp$/);
+    expect(foto.getAttribute('srcset')).toContain('mr-1280.webp 1280w');
+    expect(screen.queryByText('MR')).toBeNull();
+    expect(screen.getByText('SG')).toBeInTheDocument();
+  });
+});
+
 describe('AboutView | idioma (AC0.4.5)', () => {
   it('en inglés usa la traducción y, si falta, el español', () => {
     setLocale('en');

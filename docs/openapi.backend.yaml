@@ -2252,8 +2252,23 @@ components:
               descripcion:
                 $ref: '#/components/schemas/TranslatableInput'
               foto:
-                type: string
-                description: 'Clave de R2 de la foto con sus derivados (US4.5.2); una sola por integrante.'
+                type: object
+                description: 'Una sola foto por integrante, con los derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9, AC4.5.2). Al reemplazarla o quitarla se borran sus derivados al guardar.'
+                required: [derivados]
+                properties:
+                  derivados:
+                    type: array
+                    minItems: 1
+                    items:
+                      type: object
+                      required: [clave, ancho, alto]
+                      properties:
+                        clave:
+                          type: string
+                        ancho:
+                          type: integer
+                        alto:
+                          type: integer
         updatedAt:
           type: string
           format: date-time
@@ -2301,8 +2316,23 @@ components:
               descripcion:
                 $ref: '#/components/schemas/Translatable'
               foto:
-                type: string
-                description: 'Clave de R2 de la foto (US4.5.2); el derivado de 640 px que pide AC5.6.1 se resuelve por la convención de US1.9.'
+                type: object
+                description: 'Una sola foto por integrante, con los derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9, AC4.5.2). Al reemplazarla o quitarla se borran sus derivados al guardar.'
+                required: [derivados]
+                properties:
+                  derivados:
+                    type: array
+                    minItems: 1
+                    items:
+                      type: object
+                      required: [clave, ancho, alto]
+                      properties:
+                        clave:
+                          type: string
+                        ancho:
+                          type: integer
+                        alto:
+                          type: integer
         updatedAt:
           type: string
           format: date-time

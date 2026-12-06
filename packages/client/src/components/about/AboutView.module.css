@@ -317,3 +317,12 @@
   font-size: 1.25rem;
   font-weight: 700;
 }
+
+/* AC5.6.1: foto del integrante, mismo tamaño y forma que el avatar con iniciales. */
+.fotoIntegrante {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+}

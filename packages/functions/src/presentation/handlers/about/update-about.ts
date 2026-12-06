@@ -6,6 +6,7 @@ import type {
 } from '../../../application/use-cases/about/actualizar-about';
 import type { AboutDtoInput } from '../../../application/ports/about-repository';
 import { translatableInputSchema } from '../../schemas/translatable';
+import { fotoSchema } from '../../schemas/foto';
 import { writeSuccess } from '../../protocol';
 import type { AsyncHandler } from '../types';
 import type { Request, Response, NextFunction } from 'express';
@@ -24,7 +25,8 @@ const integranteSchema = z
     nombre: z.string().min(1),
     cargo: translatableInputSchema,
     descripcion: translatableInputSchema.optional(),
-    foto: z.string().optional(),
+    // Una sola foto por integrante, con sus derivados (AC4.5.2).
+    foto: fotoSchema.optional(),
   })
   .strict();
 

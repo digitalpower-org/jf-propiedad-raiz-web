@@ -209,6 +209,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/properties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listado de inmuebles del panel (ACTIVE y HIDDEN, nunca DELETED)
+         * @description US4.1 / AC4.1.1. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía a
+         *     `GET /api/v1/admin/properties`. Por defecto devuelve activos y ocultos, ordenados por
+         *     `createdAt` descendente y paginados por cursor; el panel sigue `nextCursor` hasta el final.
+         */
+        get: operations["listAdminProperties"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/properties/{idOrSlug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador o slug del recurso. El BFF lo reenvía **sin transformar** a la ruta interna equivalente; un valor inexistente → 404 (`PROPERTY_NOT_FOUND` o `SERVICE_NOT_FOUND`). */
+                idOrSlug: components["parameters"]["IdOrSlug"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Detalle de un inmueble para el editor del panel (incluye HIDDEN)
+         * @description US4.1 / AC4.1.3. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía al
+         *     detalle `GET /api/v1/properties/{idOrSlug}` con la identidad del admin (`X-User-*`); con esa
+         *     identidad el backend incluye los inmuebles `HIDDEN`. El panel trata un `DELETED` como 404.
+         */
+        get: operations["getAdminProperty"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/properties/{idOrSlug}/hide": {
         parameters: {
             query?: never;
@@ -901,8 +948,14 @@ export interface components {
                 nombre: string;
                 cargo: components["schemas"]["Translatable"];
                 descripcion?: components["schemas"]["Translatable"];
-                /** @description Clave de R2 de la foto (US4.5.2); el derivado de 640 px que pide AC5.6.1 se resuelve por la convención de US1.9. */
-                foto?: string;
+                /** @description Una sola foto por integrante, con los derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9, AC4.5.2). Al reemplazarla o quitarla se borran sus derivados al guardar. */
+                foto?: {
+                    derivados: {
+                        clave: string;
+                        ancho: number;
+                        alto: number;
+                    }[];
+                };
             }[];
             /** Format: date-time */
             updatedAt: string;
@@ -928,8 +981,14 @@ export interface components {
                 nombre: string;
                 cargo: components["schemas"]["TranslatableInput"];
                 descripcion?: components["schemas"]["TranslatableInput"];
-                /** @description Clave de R2 de la foto con sus derivados (US4.5.2); una sola por integrante. */
-                foto?: string;
+                /** @description Una sola foto por integrante, con los derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9, AC4.5.2). Al reemplazarla o quitarla se borran sus derivados al guardar. */
+                foto?: {
+                    derivados: {
+                        clave: string;
+                        ancho: number;
+                        alto: number;
+                    }[];
+                };
             }[];
             /**
              * Format: date-time
@@ -1147,8 +1206,6 @@ export interface operations {
                 cursor?: string;
                 /** @description Tamaño de página: 12 por defecto, máx. 50 (AC1.10.1, D19). */
                 limit?: number;
-                /** @description Si es `true`, incluye inmuebles `HIDDEN` en la respuesta. Solo tiene efecto cuando existe sesión de administrador válida y el BFF propaga `X-User-*` desde su propia cookie; sin sesión admin válida puede resultar en 401 `UNAUTHORIZED`. Si no se recibe, se considera `false`. */
-                includeHidden?: boolean;
             };
             header?: never;
             path?: never;
@@ -1365,6 +1422,85 @@ export interface operations {
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
+        };
+    };
+    listAdminProperties: {
+        parameters: {
+            query?: {
+                status?: "active" | "hidden" | "all";
+                /** @description Una o varias operaciones separadas por coma. */
+                operacion?: string;
+                destacada?: "true" | "false";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página del listado administrativo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: {
+                            items: {
+                                id: string;
+                                codigo: string;
+                                slug: string;
+                                titulo: {
+                                    es: string;
+                                    en?: string;
+                                };
+                                /** @enum {string} */
+                                operacion: "VENTA" | "ALQUILER" | "PROYECTO_SOBRE_PLANOS";
+                                /** @enum {string} */
+                                status: "ACTIVE" | "HIDDEN";
+                                destacada: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            nextCursor?: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getAdminProperty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador o slug del recurso. El BFF lo reenvía **sin transformar** a la ruta interna equivalente; un valor inexistente → 404 (`PROPERTY_NOT_FOUND` o `SERVICE_NOT_FOUND`). */
+                idOrSlug: components["parameters"]["IdOrSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Inmueble completo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["PropertyDetail"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     hideProperty: {
