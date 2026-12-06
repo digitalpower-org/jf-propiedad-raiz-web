@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Gate 7 (sin backend): /api/properties se simula en el navegador.
-// US2.2 (PR-B): dormitorios, baños, área y estrato se filtran en el navegador sobre lo cargado
-// (D9, AC2.2.5), cargando solas las páginas restantes (AC2.2.6).
+// US2.2 (PR-B): dormitorios, baños, áreas, estrato, parqueaderos y amenidades se filtran en el
+// navegador sobre lo cargado (D9, AC2.2.1, AC2.2.5), cargando solas las páginas restantes (AC2.2.6).
 
 const API = '**/api/properties**';
 
@@ -20,6 +20,9 @@ const card = (n: number) => ({
   banos: (n % 3) + 1,
   areaConstruida: 40 + n * 5,
   estrato: (n % 6) + 1,
+  areaLote: 100 + n * 20,
+  parqueaderos: n % 3,
+  amenidades: n % 5 === 0 ? ['PISCINA', 'GIMNASIO'] : n % 2 === 0 ? ['PISCINA'] : [],
   destacada: n <= 17,
   createdAt: '2026-01-01T00:00:00.000Z',
 });
@@ -132,7 +135,7 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
     await page.getByPlaceholder('Estrato', { exact: true }).fill('3');
-    await page.getByPlaceholder('Área mín. (m²)', { exact: true }).fill('100');
+    await page.getByPlaceholder('Área construida mín. (m²)', { exact: true }).fill('100');
     await aplicar(page).click();
 
     const esperados = TODAS.filter((c) => c.estrato === 3 && c.areaConstruida >= 100).length;
@@ -196,7 +199,7 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
     // Las destacadas (1 a 17) no llegan a 130 m²: solo cumplen las no destacadas (18 a 20).
-    await page.getByPlaceholder('Área mín. (m²)', { exact: true }).fill('130');
+    await page.getByPlaceholder('Área construida mín. (m²)', { exact: true }).fill('130');
     await aplicar(page).click();
 
     await expect(page.getByTestId('skeleton-card').first()).toBeVisible();
@@ -320,5 +323,40 @@ test.describe('US2.2 | barra de progreso', () => {
     await expect(page.getByTestId('property-grid')).toHaveCSS('opacity', '1');
     // Es decorativa: el estado de carga lo expone la rejilla con aria-busy.
     await expect(contenedor).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('AC2.2.1 | área de lote, parqueaderos y amenidades filtran en el navegador', async ({
+    page,
+  }) => {
+    const consultas = await simular(page);
+    await page.goto('/es/venta', { waitUntil: 'networkidle' });
+
+    await page.getByPlaceholder('Área de lote mín. (m²)', { exact: true }).fill('300');
+    await page.getByPlaceholder('Parqueaderos mín.', { exact: true }).fill('1');
+    await page.locator('label', { hasText: 'Gimnasio' }).click();
+    await page.locator('label', { hasText: 'Piscina' }).click();
+    await aplicar(page).click();
+
+    const esperados = TODAS.filter(
+      (c) =>
+        c.areaLote >= 300 &&
+        c.parqueaderos >= 1 &&
+        c.amenidades.includes('PISCINA') &&
+        c.amenidades.includes('GIMNASIO'),
+    ).length;
+    expect(esperados).toBeGreaterThan(0);
+    await expect(cards(page)).toHaveCount(esperados);
+    await expect(page.getByTestId('result-count')).toHaveText(contador(esperados));
+    const url = consultaUrl(page);
+    expect(url.get('areaLoteMin')).toBe('300');
+    expect(url.get('parqueaderos')).toBe('1');
+    expect(url.get('amenidades')).toBe('PISCINA,GIMNASIO');
+    // Los filtros de frontend nunca llegan al backend (D9).
+    expect(consultas.some((q) => q.has('amenidades') || q.has('areaLoteMin'))).toBe(false);
+
+    // La URL es la fuente de verdad: al recargar se ve lo mismo (AC2.2.2).
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(cards(page)).toHaveCount(esperados);
+    await expect(page.getByRole('checkbox', { name: 'Piscina' })).toBeChecked();
   });
 });
