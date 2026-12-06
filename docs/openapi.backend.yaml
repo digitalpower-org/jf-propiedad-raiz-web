@@ -2113,6 +2113,10 @@ components:
         orden:
           type: integer
           description: Define el orden público (AC4.4.3).
+        status:
+          type: string
+          enum: [ACTIVE, HIDDEN]
+          description: 'Solo con `includeHidden=true` (listado del panel, US4.4): distingue activos de ocultos.'
         portada:
           type: object
           description: Derivados WebP de la foto de portada, indexados por lado mayor en px.

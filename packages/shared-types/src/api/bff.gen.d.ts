@@ -430,6 +430,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listado de servicios del panel (ACTIVE y HIDDEN, nunca DELETED)
+         * @description US4.4. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía a
+         *     `GET /api/v1/services` con la identidad del admin (`X-User-*`) y la query tal cual. Con
+         *     `includeHidden=true` el backend incluye los ocultos y cada ítem trae su `status`. Orden por
+         *     `orden`; el panel sigue `nextCursor` hasta el final.
+         */
+        get: operations["listAdminServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/services/{idOrSlug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador o slug del recurso. El BFF lo reenvía **sin transformar** a la ruta interna equivalente; un valor inexistente → 404 (`PROPERTY_NOT_FOUND` o `SERVICE_NOT_FOUND`). */
+                idOrSlug: components["parameters"]["IdOrSlug"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Detalle de un servicio para el editor del panel (incluye HIDDEN)
+         * @description US4.4. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía al detalle
+         *     `GET /api/v1/services/{idOrSlug}` con la identidad del admin y la query; con
+         *     `includeHidden=true` el backend incluye los servicios `HIDDEN`. Un `DELETED` → 404.
+         */
+        get: operations["getAdminService"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/services/{idOrSlug}/activate": {
         parameters: {
             query?: never;
@@ -890,6 +938,11 @@ export interface components {
             resumen?: components["schemas"]["Translatable"];
             /** @description Define el orden público (AC4.4.3). */
             orden: number;
+            /**
+             * @description Solo con `includeHidden=true` (listado del panel, US4.4): distingue activos de ocultos.
+             * @enum {string}
+             */
+            status?: "ACTIVE" | "HIDDEN";
             /** @description Derivados WebP de la foto de portada, indexados por lado mayor en px. */
             portada?: {
                 clavesPorAncho?: {
@@ -1832,6 +1885,67 @@ export interface operations {
             405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
             500: components["responses"]["InternalError"];
+        };
+    };
+    listAdminServices: {
+        parameters: {
+            query?: {
+                includeHidden?: "true" | "false";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página del listado de servicios con su estado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: {
+                            items: components["schemas"]["ServiceCard"][];
+                            nextCursor?: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getAdminService: {
+        parameters: {
+            query?: {
+                includeHidden?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                /** @description Identificador o slug del recurso. El BFF lo reenvía **sin transformar** a la ruta interna equivalente; un valor inexistente → 404 (`PROPERTY_NOT_FOUND` o `SERVICE_NOT_FOUND`). */
+                idOrSlug: components["parameters"]["IdOrSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Servicio completo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["ServiceDetail"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     activateService: {

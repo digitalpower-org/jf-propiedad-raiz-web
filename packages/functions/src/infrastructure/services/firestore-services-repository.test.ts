@@ -715,6 +715,34 @@ describe('createFirestoreServicesRepository', () => {
     expect(resultado.nextCursor).toBeUndefined();
   });
 
+  it('listarPaginado con includeHidden trae activos y ocultos con su estado (US4.4)', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestoreServicesRepository(db);
+    const activo = await repo.crear({
+      titulo: { es: 'Activo' },
+      resumen: { es: 'R' },
+      cuerpo: { es: 'C' },
+      orden: 0,
+    });
+    await repo.activar(activo.service.id);
+    await repo.crear({
+      titulo: { es: 'Oculto' },
+      resumen: { es: 'R' },
+      cuerpo: { es: 'C' },
+      orden: 1,
+    });
+
+    const panel = await repo.listarPaginado({ includeHidden: true });
+    expect(panel.items.map((i) => [i.titulo.es, i.status])).toEqual([
+      ['Activo', 'ACTIVE'],
+      ['Oculto', 'HIDDEN'],
+    ]);
+
+    const publico = await repo.listarPaginado({});
+    expect(publico.items.map((i) => i.titulo.es)).toEqual(['Activo']);
+    expect(publico.items[0]).not.toHaveProperty('status');
+  });
+
   it('listarPaginado usa límite por defecto 12', async () => {
     const db = makeMockFirestore();
     const repo = createFirestoreServicesRepository(db);
