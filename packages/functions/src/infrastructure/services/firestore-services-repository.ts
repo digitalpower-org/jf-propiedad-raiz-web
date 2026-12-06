@@ -371,7 +371,7 @@ export function createFirestoreServicesRepository(db: Firestore): ServiciosRepos
         portada: extraerPortada(data.fotos as readonly Foto[] | undefined),
         // El sitio público solo ve activos; el panel necesita saber cuáles están ocultos.
         ...(includeHidden === true
-          ? { status: (data.status === 'ACTIVE' ? 'ACTIVE' : 'HIDDEN') as EstadoPropiedad }
+          ? { status: data.status === 'ACTIVE' ? ('ACTIVE' as const) : ('HIDDEN' as const) }
           : {}),
       };
     });
