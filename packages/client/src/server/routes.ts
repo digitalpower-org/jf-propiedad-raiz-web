@@ -108,6 +108,13 @@ export const ROUTES = [
     auth: 'session',
     internalPath: '/api/v1/services/{idOrSlug}',
   },
+  { method: 'GET', path: '/api/admin/services', auth: 'session', internalPath: '/api/v1/services' },
+  {
+    method: 'GET',
+    path: '/api/admin/services/{idOrSlug}',
+    auth: 'session',
+    internalPath: '/api/v1/services/{idOrSlug}',
+  },
   {
     method: 'POST',
     path: '/api/services/{idOrSlug}/activate',

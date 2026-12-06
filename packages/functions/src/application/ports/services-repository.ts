@@ -23,6 +23,8 @@ export interface ServiceCardDto {
   readonly resumen: { readonly es: string; readonly en?: string };
   readonly orden: number;
   readonly portada?: readonly { readonly clave: string; readonly ancho: number }[] | undefined;
+  /** Solo en el listado del panel (`includeHidden`): distingue activos de ocultos (US4.4). */
+  readonly status?: EstadoPropiedad;
 }
 
 /** Resultado paginado del listado público (AC1.10.2, AC5.1.1). */

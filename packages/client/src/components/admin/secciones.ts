@@ -30,8 +30,8 @@ export const SECCIONES_ADMIN: readonly SeccionAdmin[] = [
     clave: 'servicios',
     etiqueta: 'Servicios',
     ruta: '/servicios',
-    disponible: false,
-    descripcion: 'Editar y ordenar los servicios de la empresa.',
+    disponible: true,
+    descripcion: 'Crear, editar, ordenar, ocultar y activar los servicios de la empresa.',
   },
   {
     clave: 'nosotros',

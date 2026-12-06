@@ -1041,6 +1041,90 @@ paths:
           $ref: '#/components/responses/MethodNotAllowed'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/admin/services:
+    get:
+      tags: [services]
+      operationId: listAdminServices
+      summary: Listado de servicios del panel (ACTIVE y HIDDEN, nunca DELETED)
+      description: |
+        US4.4. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía a
+        `GET /api/v1/services` con la identidad del admin (`X-User-*`) y la query tal cual. Con
+        `includeHidden=true` el backend incluye los ocultos y cada ítem trae su `status`. Orden por
+        `orden`; el panel sigue `nextCursor` hasta el final.
+      x-bff-internal-path: /api/v1/services
+      parameters:
+        - name: includeHidden
+          in: query
+          required: false
+          schema: { type: string, enum: ['true', 'false'] }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
+      responses:
+        '200':
+          description: Página del listado de servicios con su estado.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: object
+                        required: [items]
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: './openapi.backend.yaml#/components/schemas/ServiceCard'
+                          nextCursor: { type: string, nullable: true }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/services/{idOrSlug}:
+    parameters:
+      - $ref: '#/components/parameters/IdOrSlug'
+    get:
+      tags: [services]
+      operationId: getAdminService
+      summary: Detalle de un servicio para el editor del panel (incluye HIDDEN)
+      description: |
+        US4.4. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía al detalle
+        `GET /api/v1/services/{idOrSlug}` con la identidad del admin y la query; con
+        `includeHidden=true` el backend incluye los servicios `HIDDEN`. Un `DELETED` → 404.
+      x-bff-internal-path: /api/v1/services/{idOrSlug}
+      parameters:
+        - name: includeHidden
+          in: query
+          required: false
+          schema: { type: string, enum: ['true', 'false'] }
+      responses:
+        '200':
+          description: Servicio completo.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: './openapi.backend.yaml#/components/schemas/ServiceDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /api/services/{idOrSlug}/activate:
     parameters:
       - $ref: '#/components/parameters/IdOrSlug'

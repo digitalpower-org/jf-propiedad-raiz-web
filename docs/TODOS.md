@@ -137,9 +137,9 @@
   - [ ] US7.4 `[D2]` (panel) TanStack Query, debounce, timeouts
   - [ ] US7.5 `[D2]` Panel y subidas con datos móviles
 - [ ] **MT4.2** `[D1+D2]` CMS de contenido ← MT1.4, MT1.3, MT1.2, MT4.1
-  - [ ] US4.4 `[D1+D2]` Gestión de Servicios
+  - [x] US4.4 `[D1+D2]` Gestión de Servicios
     - [x] `[D1]` CRUD BFF/Functions Servicios
-    - [ ] `[D2]` UI panel `/admin/servicios`
+    - [x] `[D2]` UI panel `/admin/servicios`: listado con estado y orden público (subir/bajar se guarda al momento), activar, ocultar con confirmación, crear (queda oculto, al final), editar solo en español con el estado de la traducción por campo (AC0.5.11), galería de obras con el flujo de fotos (AC4.4.6) y eliminar con confirmación. BFF: `GET /api/admin/services` y `/api/admin/services/{idOrSlug}` con sesión; el listado con `includeHidden=true` trae `status` (cambio de contrato aditivo en `ServiceCard`).
   - [ ] US4.5 `[D1+D2]` Gestión de la página «Nosotros»
     - [x] `[D1]` CRUD BFF/Functions Nosotros
     - [x] `[D2]` UI panel `/admin/nosotros` (#141) con foto por integrante (AC4.5.2, #146)

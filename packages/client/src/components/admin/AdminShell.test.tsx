@@ -78,12 +78,14 @@ describe('AdminShell', () => {
     );
   });
 
-  it('las secciones que aún no existen no son enlaces y dicen «Próximamente»', () => {
+  it('todas las secciones existen: Servicios ya enlaza y nada dice «Próximamente» (US4.4)', () => {
     renderShell();
     const nav = screen.getByRole('navigation', { name: 'Secciones del panel' });
-    expect(within(nav).queryByRole('link', { name: /Servicios/ })).toBeNull();
-    expect(within(nav).getByText('Servicios')).toBeInTheDocument();
-    expect(within(nav).getAllByText('Próximamente')).toHaveLength(1);
+    expect(within(nav).getByRole('link', { name: /Servicios/ })).toHaveAttribute(
+      'href',
+      '/es/admin/servicios',
+    );
+    expect(within(nav).queryByText('Próximamente')).toBeNull();
   });
 
   it('tiene un botón de menú para móvil que abre y cierra la navegación', () => {
@@ -115,7 +117,7 @@ describe('AdminHome', () => {
     expect(container.textContent).not.toMatch(/UID|Ruta protegida|__session/);
   });
 
-  it('muestra una tarjeta por sección; Inmuebles y Nosotros enlazan, Servicios «Próximamente»', () => {
+  it('muestra una tarjeta por sección y todas enlazan (US4.4)', () => {
     render(
       <MantineProvider>
         <AdminHome locale="es" />
@@ -124,10 +126,11 @@ describe('AdminHome', () => {
     for (const seccion of ['Inmuebles', 'Servicios', 'Nosotros']) {
       expect(screen.getByRole('heading', { level: 2, name: seccion })).toBeInTheDocument();
     }
-    expect(screen.getAllByText('Próximamente')).toHaveLength(1);
+    expect(screen.queryByText('Próximamente')).toBeNull();
     const enlaces = screen.getAllByRole('link');
     expect(enlaces.map((a) => a.getAttribute('href'))).toEqual([
       '/es/admin/propiedades',
+      '/es/admin/servicios',
       '/es/admin/nosotros',
     ]);
   });

@@ -875,6 +875,11 @@ export interface components {
             resumen?: components["schemas"]["Translatable"];
             /** @description Define el orden público (AC4.4.3). */
             orden: number;
+            /**
+             * @description Solo con `includeHidden=true` (listado del panel, US4.4): distingue activos de ocultos.
+             * @enum {string}
+             */
+            status?: "ACTIVE" | "HIDDEN";
             /** @description Derivados WebP de la foto de portada, indexados por lado mayor en px. */
             portada?: {
                 clavesPorAncho?: {
