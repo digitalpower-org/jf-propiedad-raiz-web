@@ -509,6 +509,9 @@ describe('makeCreatePropertyHandler', () => {
           { categoria: 'EDUCACION', etiqueta: { es: 'Colegio' } },
           { categoria: 'SALUD', etiqueta: { es: 'Hospital' } },
           { categoria: 'TRANSPORTE_PUBLICO', etiqueta: { es: 'Metro' } },
+          { categoria: 'AEROPUERTO', etiqueta: { es: 'Aeropuerto JMC' } },
+          { categoria: 'NATURALEZA', etiqueta: { es: 'Embalse' } },
+          { categoria: 'DEPORTE_RECREACION', etiqueta: { es: 'Cancha' } },
         ],
       });
 
@@ -519,7 +522,7 @@ describe('makeCreatePropertyHandler', () => {
       expect(next).not.toHaveBeenCalled();
     });
 
-    it('rechaza categoría desconocida con 422', async () => {
+    it.each(['PARQUE', 'GIMNASIO'])('rechaza la categoría %s con 422', async (categoria) => {
       const useCase = {
         execute: async () => ({ property: { codigo: 'JF-0001' } }),
       } as unknown as CrearPropertyUseCase;
@@ -527,7 +530,8 @@ describe('makeCreatePropertyHandler', () => {
       const res = makeRes();
       const req = makeReq({
         ...validBody,
-        puntosInteres: [{ categoria: 'PARQUE', etiqueta: { es: 'Parque' } }],
+        // GIMNASIO se retiró: ahora es DEPORTE_RECREACION (AC2.4.4).
+        puntosInteres: [{ categoria, etiqueta: { es: 'Parque' } }],
       });
 
       await (handler as AsyncHandler)(req, res, next as unknown as Parameters<AsyncHandler>[2]);

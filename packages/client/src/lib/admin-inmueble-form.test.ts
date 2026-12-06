@@ -4,8 +4,10 @@ import {
   aCuerpo,
   desdeInmueble,
   faltantesParaPublicar,
+  filasPuntosInteres,
   formularioVacio,
   validarFormulario,
+  type FilaPuntoInteres,
   type FormInmueble,
 } from './admin-inmueble-form';
 
@@ -224,5 +226,84 @@ describe('fotos en el cuerpo (US4.2)', () => {
 
   it('desdeInmueble trae las fotos del detalle', () => {
     expect(desdeInmueble(detalle({ fotos: [unaFoto] })).fotos).toEqual([unaFoto]);
+  });
+});
+
+describe('puntos de interés (AC2.4.4, AC4.1.3)', () => {
+  const fila = (over: Partial<FilaPuntoInteres> = {}): FilaPuntoInteres => ({
+    id: 'punto-0',
+    categoria: 'EDUCACION',
+    etiqueta: { es: '', en: '' },
+    original: { es: '', en: '' },
+    ...over,
+  });
+
+  it('una categoría sin detalle envía su propio nombre en los dos idiomas', () => {
+    const cuerpo = aCuerpo(minimo({ puntosInteres: [fila()] }), 'crear');
+    expect(cuerpo.puntosInteres).toEqual([
+      { categoria: 'EDUCACION', etiqueta: { es: 'Educación', en: 'Education' } },
+    ]);
+  });
+
+  it('un ítem personalizado va sin categoría y omite el inglés vacío', () => {
+    const cuerpo = aCuerpo(
+      minimo({
+        puntosInteres: [fila({ categoria: 'PERSONALIZADO', etiqueta: { es: ' Parque ', en: '' } })],
+      }),
+      'crear',
+    );
+    expect(cuerpo.puntosInteres).toEqual([{ etiqueta: { es: 'Parque' } }]);
+  });
+
+  it('si cambia el español y el inglés es el anterior, omite el inglés para retraducir', () => {
+    const original = { es: 'Colegio a 5 min', en: 'School 5 min away' };
+    const cambiado = fila({ etiqueta: { es: 'Colegio a 10 min', en: original.en }, original });
+    const igual = fila({ etiqueta: { ...original }, original });
+    const cuerpo = aCuerpo(minimo({ puntosInteres: [cambiado, igual] }), 'editar');
+    expect(cuerpo.puntosInteres).toEqual([
+      { categoria: 'EDUCACION', etiqueta: { es: 'Colegio a 10 min' } },
+      { categoria: 'EDUCACION', etiqueta: original },
+    ]);
+  });
+
+  it('al crear sin puntos no envía la lista; al editar envía la lista vacía', () => {
+    expect(aCuerpo(minimo(), 'crear')).not.toHaveProperty('puntosInteres');
+    expect(aCuerpo(minimo(), 'editar').puntosInteres).toEqual([]);
+  });
+
+  it('exige el español en un ítem personalizado y si hay inglés', () => {
+    const errores = validarFormulario(
+      minimo({
+        puntosInteres: [
+          fila({ categoria: 'PERSONALIZADO' }),
+          fila({ etiqueta: { es: '', en: 'School' } }),
+          fila(),
+        ],
+      }),
+    );
+    expect(errores['puntosInteres.0.etiqueta.es']).toBe('Escriba el punto de interés en español.');
+    expect(errores['puntosInteres.1.etiqueta.es']).toBe('Escriba también el detalle en español.');
+    expect(errores['puntosInteres.2.etiqueta.es']).toBeUndefined();
+  });
+
+  it('al cargar, una categoría cuya etiqueta es su nombre se muestra sin detalle', () => {
+    const filas = filasPuntosInteres([
+      { categoria: 'SALUD', etiqueta: { es: 'Salud', en: 'Healthcare' } },
+      { categoria: 'DEPORTE_RECREACION', etiqueta: { es: 'Cancha sintética', en: 'Turf field' } },
+      { etiqueta: { es: 'Parque', en: 'Park' } },
+    ]);
+    expect(filas.map((f) => [f.categoria, f.etiqueta.es])).toEqual([
+      ['SALUD', ''],
+      ['DEPORTE_RECREACION', 'Cancha sintética'],
+      ['PERSONALIZADO', 'Parque'],
+    ]);
+    expect(filas[0]!.original).toEqual({ es: 'Salud', en: 'Healthcare' });
+  });
+
+  it('desdeInmueble carga los puntos del detalle', () => {
+    const form = desdeInmueble(
+      detalle({ puntosInteres: [{ etiqueta: { es: 'Parque', en: 'Park' } }] }),
+    );
+    expect(form.puntosInteres).toHaveLength(1);
   });
 });

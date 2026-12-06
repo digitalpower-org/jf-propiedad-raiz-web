@@ -3,12 +3,35 @@
  * validación en español, conversión al cuerpo de POST/PUT /api/v1/properties y lista de lo
  * que falta para publicar. Sin React, para probarla aparte.
  */
-import type { Amenidad, Foto, Operacion, PropertyDetail, TipoInmueble } from '@jf/shared-types';
+import type {
+  Amenidad,
+  Foto,
+  Operacion,
+  PropertyDetail,
+  PuntoInteres,
+  PuntoInteresCategoria,
+  TipoInmueble,
+} from '@jf/shared-types';
 import { DEPARTAMENTOS, municipiosDe } from './consignment/locations';
+import { categoriaPuntoInteres } from './puntos-interes';
 
 export interface TextoBilingue {
   es: string;
   en: string;
+}
+
+/** Valor del selector para un ítem sin categoría (AC2.4.4: «se permiten ítems personalizados»). */
+export const PERSONALIZADO = 'PERSONALIZADO';
+
+export interface FilaPuntoInteres {
+  /** Solo para la clave de React; no se envía. */
+  id: string;
+  /** Vacía en una fila nueva: se elige a propósito, no se hereda una por defecto. */
+  categoria: PuntoInteresCategoria | typeof PERSONALIZADO | '';
+  /** Detalle opcional en una categoría; obligatorio en un ítem personalizado. */
+  etiqueta: TextoBilingue;
+  /** Etiqueta tal como llegó del backend: si el español cambia, su inglés deja de valer. */
+  original: TextoBilingue;
 }
 
 export interface FormInmueble {
@@ -33,6 +56,7 @@ export interface FormInmueble {
   parqueaderos: string;
   deposito: string;
   amenidades: Amenidad[];
+  puntosInteres: FilaPuntoInteres[];
   /** Orden = posición; la primera es la portada (US4.2). */
   fotos: Foto[];
   proyecto: { etapa: TextoBilingue; fechaEntregaEstimada: string; unidadesDisponibles: string };
@@ -64,6 +88,7 @@ export function formularioVacio(): FormInmueble {
     parqueaderos: '',
     deposito: '',
     amenidades: [],
+    puntosInteres: [],
     fotos: [],
     proyecto: { etapa: vacio(), fechaEntregaEstimada: '', unidadesDisponibles: '' },
   };
@@ -74,6 +99,33 @@ const bilingue = (t?: { es?: string; en?: string }): TextoBilingue => ({
   es: t?.es ?? '',
   en: t?.en ?? '',
 });
+
+export function nuevaFilaPuntoInteres(): FilaPuntoInteres {
+  return {
+    id: `punto-${crypto.randomUUID()}`,
+    categoria: '',
+    etiqueta: vacio(),
+    original: vacio(),
+  };
+}
+
+/**
+ * Puntos del backend → filas del editor. Una categoría cuya etiqueta es solo su propio nombre
+ * (así la guarda el editor cuando no hay detalle) se muestra con el detalle vacío.
+ */
+export function filasPuntosInteres(puntos?: readonly PuntoInteres[]): FilaPuntoInteres[] {
+  return (puntos ?? []).map((p, i) => {
+    const original = bilingue(p.etiqueta);
+    const categoria = categoriaPuntoInteres(p.categoria);
+    const soloNombre = categoria !== undefined && original.es === categoria.es;
+    return {
+      id: `punto-${i}`,
+      categoria: categoria?.value ?? PERSONALIZADO,
+      etiqueta: soloNombre ? vacio() : { ...original },
+      original,
+    };
+  });
+}
 
 /** Detalle del backend → estado del formulario (para editar). */
 export function desdeInmueble(p: PropertyDetail): FormInmueble {
@@ -98,6 +150,7 @@ export function desdeInmueble(p: PropertyDetail): FormInmueble {
     parqueaderos: texto(p.parqueaderos),
     deposito: texto(p.deposito),
     amenidades: [...(p.amenidades ?? [])],
+    puntosInteres: filasPuntosInteres(p.puntosInteres),
     fotos: [...(p.fotos ?? [])],
     proyecto: {
       etapa: bilingue(p.proyecto?.etapa),
@@ -169,6 +222,14 @@ export function validarFormulario(f: FormInmueble): ErroresInmueble {
     if (valor === null || valor <= 0) e[campo] = 'Escriba un número mayor que 0.';
   }
 
+  f.puntosInteres.forEach((p, i) => {
+    if (!p.categoria) e[`puntosInteres.${i}.categoria`] = 'Elija la categoría.';
+    const ruta = `puntosInteres.${i}.etiqueta.es`;
+    if (p.etiqueta.es.trim()) return;
+    if (p.categoria === PERSONALIZADO) e[ruta] = 'Escriba el punto de interés en español.';
+    else if (p.etiqueta.en.trim()) e[ruta] = 'Escriba también el detalle en español.';
+  });
+
   if (esProyecto(f)) {
     const fecha = f.proyecto.fechaEntregaEstimada.trim();
     if (fecha && !/^\d{4}-(0[1-9]|1[0-2])$/.test(fecha))
@@ -198,6 +259,23 @@ function traducible(t: TextoBilingue, modo: Modo, opcional: boolean) {
   return en ? { es, en } : { es };
 }
 
+/**
+ * Fila → punto de interés del backend, que exige `etiqueta.es` siempre. Sin detalle, una
+ * categoría lleva su propio nombre en los dos idiomas (no gasta traducción). Si el español
+ * cambió y el inglés es el de antes, se omite el inglés para que el backend lo traduzca.
+ */
+function aPuntoInteres(p: FilaPuntoInteres): Record<string, unknown> {
+  const es = p.etiqueta.es.trim();
+  const categoria = categoriaPuntoInteres(p.categoria);
+  if (categoria && !es) {
+    return { categoria: categoria.value, etiqueta: { es: categoria.es, en: categoria.en } };
+  }
+  const enVigente = es === p.original.es || p.etiqueta.en !== p.original.en;
+  const en = enVigente ? p.etiqueta.en.trim() : '';
+  const etiqueta = en ? { es, en } : { es };
+  return categoria ? { categoria: categoria.value, etiqueta } : { etiqueta };
+}
+
 /** Estado del formulario → cuerpo de POST (crear) o PUT (editar; el llamador añade `updatedAt`). */
 export function aCuerpo(f: FormInmueble, modo: Modo): Record<string, unknown> {
   const cuerpo: Record<string, unknown> = {
@@ -216,6 +294,9 @@ export function aCuerpo(f: FormInmueble, modo: Modo): Record<string, unknown> {
 
   // Al editar siempre se envía la lista (vacía permite quitar todas); al crear, solo si hay fotos.
   if (modo === 'editar' || f.fotos.length > 0) cuerpo.fotos = [...f.fotos];
+  // Igual que las fotos: al editar, la lista vacía quita todos los puntos.
+  if (modo === 'editar' || f.puntosInteres.length > 0)
+    cuerpo.puntosInteres = f.puntosInteres.map(aPuntoInteres);
   poner('descripcion', traducible(f.descripcion, modo, true));
   poner('acabados', traducible(f.acabados, modo, true));
   for (const campo of DINERO) {

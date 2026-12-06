@@ -22,6 +22,34 @@
   gap: var(--spacing-16);
 }
 
+/* Punto de interés: en móvil apilado; en escritorio categoría, español, inglés y quitar en fila. */
+.puntoInteres {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-8);
+  padding-bottom: var(--spacing-16);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.quitarPunto {
+  justify-self: end;
+}
+
+.agregarPunto {
+  align-self: flex-start;
+}
+
+@media (min-width: 48em) {
+  .puntoInteres {
+    grid-template-columns: 200px 1fr 1fr auto;
+    align-items: start;
+  }
+
+  .quitarPunto {
+    margin-top: 26px;
+  }
+}
+
 /* En móvil el botón ocupa todo el ancho. (No es sticky: un ancestro con overflow lo impide.) */
 .acciones {
   display: flex;

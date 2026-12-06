@@ -93,8 +93,9 @@ export interface paths {
         /**
          * Detalle de un inmueble por id o slug
          * @description Devuelve la ficha completa de un inmueble `ACTIVE` por `id` o `slug` para la web
-         *     pública (US2.4). Una ficha `HIDDEN` o `DELETED` solicitada desde la web pública
-         *     responde 404 `PROPERTY_NOT_FOUND` (AC1.7.7). El `data` es el DTO completo
+         *     pública (US2.4). Una ficha `HIDDEN` solicitada sin identidad de administrador
+         *     responde 404 `PROPERTY_NOT_FOUND`; con identidad de administrador se devuelve. Una
+         *     ficha `DELETED` responde siempre 404 `PROPERTY_NOT_FOUND`, con o sin sesión (AC1.7.7). El `data` es el DTO completo
          *     `PropertyDetail`, igual que el devuelto por las mutaciones de administración.
          */
         get: operations["getProperty"];
@@ -103,15 +104,18 @@ export interface paths {
          * @description Actualiza un inmueble desde el editor del panel (US4.1, US1.7). El control de
          *     concurrencia optimista usa `updatedAt`: si está desactualizado responde 409
          *     `CONFLICT` (AC1.7.8). Los campos con `autoTranslate` activo se traducen al guardar
-         *     (US0.5) y se dispara la revalidación (US0.3). Al guardar completo pasa automáticamente
-         *     a `ACTIVE` (AC4.1.6). Devuelve el `PropertyDetail` resultante.
+         *     (US0.5) y se dispara la revalidación (US0.3). Guardar no cambia el `status`: un inmueble
+         *     `HIDDEN` sigue `HIDDEN` y uno `ACTIVE` sigue `ACTIVE`; si es `ACTIVE` y el resultado queda
+         *     incompleto responde 422 `VALIDATION_ERROR` con los campos faltantes (AC1.7.3, AC4.1.6).
+         *     Activar es una acción aparte (`POST .../activate`). Devuelve el `PropertyDetail` resultante.
          */
         put: operations["updateProperty"];
         post?: never;
         /**
          * Eliminar un inmueble (soft delete)
-         * @description Realiza un soft delete de un inmueble: `status = DELETED`, sin borrado físico
-         *     (US1.7, AC4.1.7). El inmueble deja de ser público y se dispara la revalidación
+         * @description Mueve el inmueble a la papelera: `status = DELETED` y `deletedAt` con la fecha actual
+         *     (US1.7, AC4.1.7). Pasados 30 días, la purga programada lo borra físicamente junto con
+         *     sus objetos en R2 (AC1.7.10). El inmueble deja de ser público y se dispara la revalidación
          *     (US0.3). Devuelve el `PropertyDetail` resultante.
          */
         delete: operations["deleteProperty"];
@@ -794,8 +798,11 @@ export interface components {
             amenidades?: string[];
             /** @description Categoría predefinida o ítem personalizado con etiqueta traducible. */
             puntosInteres?: {
-                /** @description Categoría predefinida (educación, gimnasio, zona comercial, avenida principal, transporte público, salud — AC2.4.4); ausente = ítem personalizado. */
-                categoria?: string;
+                /**
+                 * @description Categoría predefinida (AC2.4.4); ausente = ítem personalizado.
+                 * @enum {string}
+                 */
+                categoria?: "EDUCACION" | "SALUD" | "TRANSPORTE_PUBLICO" | "AVENIDA_PRINCIPAL" | "AEROPUERTO" | "ZONA_COMERCIAL" | "GASTRONOMIA" | "NATURALEZA" | "TURISMO" | "DEPORTE_RECREACION";
                 etiqueta: components["schemas"]["TranslatableInput"];
             }[];
             /** @description Orden = posición; posición 1 = portada (US4.2.1). Cada foto conserva las claves de sus derivados (MODELO DE DATOS). */
@@ -1168,8 +1175,6 @@ export interface operations {
                 cursor?: string;
                 /** @description Tamaño de página: 12 por defecto, máx. 50 (AC1.10.1, D19). */
                 limit?: number;
-                /** @description Si es `true`, incluye inmuebles `HIDDEN` en la respuesta. Solo tiene efecto cuando la petición incluye identidad de sesión de administrador válida (`X-User-Id`, `X-User-Role: admin`, `X-User-Email`); sin ella o con identidad parcial/inválida responde 401 `UNAUTHORIZED`. Si no se recibe, se considera `false`. */
-                includeHidden?: boolean;
             };
             header?: never;
             path?: never;
