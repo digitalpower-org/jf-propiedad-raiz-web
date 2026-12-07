@@ -9,6 +9,7 @@ import { reintentarPanorama, subirPanorama } from '@/lib/admin-fotos';
 import { MAX_PANORAMAS } from '@/lib/admin-inmueble-form';
 import { urlMedia } from '@/lib/media-url';
 import styles from './PanoramasEditor.module.css';
+import { useAvisoDatosMoviles } from './AvisoDatosMoviles';
 import { useSubidas } from './useSubidas';
 import { useEnLinea } from './useEnLinea';
 
@@ -60,14 +61,18 @@ export function PanoramasEditor({
   const ocupadas = panoramas.length + pendientes.filter((p) => !p.error).length;
   const lleno = ocupadas >= MAX_PANORAMAS;
 
+  // Más de 2 desde el celular con datos móviles: pregunta antes (US7.5).
+  const { filtrar, aviso } = useAvisoDatosMoviles('panorámicas');
   const agregarArchivos = (archivos: FileList | null) => {
     if (!archivos || !enLinea) return;
     // Solo las que caben: nunca se pasa de tres (AC4.3.4).
-    void subidas.agregar(Array.from(archivos).slice(0, Math.max(0, MAX_PANORAMAS - ocupadas)));
+    const caben = Array.from(archivos).slice(0, Math.max(0, MAX_PANORAMAS - ocupadas));
+    filtrar(caben, (elegidas) => void subidas.agregar(elegidas));
   };
 
   return (
     <div className={styles.contenedor}>
+      {aviso}
       <div className={`${styles.zona} ${lleno ? styles.zonaLlena : ''}`}>
         <Text size="sm" ta="center">
           {lleno

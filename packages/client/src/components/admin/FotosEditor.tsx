@@ -30,6 +30,7 @@ import {
 } from '@/lib/admin-fotos';
 import { urlMedia } from '@/lib/media-url';
 import styles from './FotosEditor.module.css';
+import { useAvisoDatosMoviles } from './AvisoDatosMoviles';
 import { useSubidas } from './useSubidas';
 import { useEnLinea } from './useEnLinea';
 
@@ -77,12 +78,16 @@ export function FotosEditor({
   const { pendientes } = subidas;
   // AC7.5.6: sin conexión no se sube; lo ya cargado se conserva.
   const enLinea = useEnLinea();
+  // Más de 2 desde el celular con datos móviles: pregunta antes (US7.5).
+  const { filtrar, aviso } = useAvisoDatosMoviles('fotos');
   const agregarArchivos = (archivos: FileList | null) => {
-    if (archivos && enLinea) void subidas.agregar(Array.from(archivos));
+    if (!archivos || !enLinea) return;
+    filtrar(Array.from(archivos), (elegidos) => void subidas.agregar(elegidos));
   };
 
   return (
     <div className={styles.contenedor}>
+      {aviso}
       <div
         className={`${styles.zona} ${arrastrando ? styles.zonaActiva : ''}`}
         onDragOver={(e) => {
