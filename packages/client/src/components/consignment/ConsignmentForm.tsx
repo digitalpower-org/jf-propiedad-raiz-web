@@ -5,7 +5,6 @@
 // Toda la lógica de validación y envío está en src/lib/consignment (funciones puras con tests).
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Checkbox, NativeSelect, TextInput, Textarea } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { useTranslations } from 'next-intl';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
@@ -22,6 +21,7 @@ import {
 } from '@/lib/consignment/validate';
 import { buildConsignmentWhatsappUrl } from '@/lib/consignment/whatsapp-message';
 import styles from './ConsignmentForm.module.css';
+import { CampoConsigna } from './CampoConsigna';
 
 type ConsignmentFormProps = {
   readonly locale: Idioma;
@@ -46,13 +46,6 @@ const INITIAL_VALUES: ConsignmentFormValues = {
   mensaje: '',
   consent: false,
   sitio: '',
-};
-
-const fieldClasses = {
-  root: styles.field,
-  label: styles.label,
-  input: styles.input,
-  error: styles.error,
 };
 
 export function ConsignmentForm({ locale, whatsappNumber, dataPolicyHref }: ConsignmentFormProps) {
@@ -234,129 +227,177 @@ export function ConsignmentForm({ locale, whatsappNumber, dataPolicyHref }: Cons
   }
 
   const municipios = municipiosDe(form.values.departamento);
-  const selectPlaceholder = { value: '', label: t('placeholders.select') };
+  const placeholderSelect = t('placeholders.select');
+
+  /** Valor y eventos de un campo de @mantine/form (lógica sin interfaz) para un control nativo. */
+  const enlazar = (nombre: keyof ConsignmentFormValues) => {
+    const { value, onChange, onBlur, onFocus } = form.getInputProps(nombre);
+    return { value: value as string, onChange, onBlur, onFocus };
+  };
+  const errorDe = (nombre: keyof ConsignmentFormValues) => form.errors[nombre];
+  const errorConsentimiento = form.errors.consent;
 
   return (
     <form className={styles.form} noValidate onSubmit={(event) => void handleSubmit(event)}>
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>{t('sections.personal')}</h2>
         <div className={styles.grid}>
-          <TextInput
-            classNames={fieldClasses}
+          <CampoConsigna
+            id="consigna-nombre"
             className={styles.fullRow}
-            label={t('fields.nombre')}
-            autoComplete="name"
-            required
-            {...form.getInputProps('nombre')}
-          />
-          <TextInput
-            classNames={fieldClasses}
-            label={t('fields.telefono')}
-            type="tel"
-            autoComplete="tel"
-            required
-            {...form.getInputProps('telefono')}
-          />
-          <TextInput
-            classNames={fieldClasses}
-            label={t('fields.email')}
-            type="email"
-            autoComplete="email"
-            required
-            {...form.getInputProps('email')}
-          />
+            etiqueta={t('fields.nombre')}
+            requerido
+            error={errorDe('nombre')}
+          >
+            {(a11y) => <input {...a11y} type="text" autoComplete="name" {...enlazar('nombre')} />}
+          </CampoConsigna>
+          <CampoConsigna
+            id="consigna-telefono"
+            etiqueta={t('fields.telefono')}
+            requerido
+            error={errorDe('telefono')}
+          >
+            {(a11y) => <input {...a11y} type="tel" autoComplete="tel" {...enlazar('telefono')} />}
+          </CampoConsigna>
+          <CampoConsigna
+            id="consigna-email"
+            etiqueta={t('fields.email')}
+            requerido
+            error={errorDe('email')}
+          >
+            {(a11y) => <input {...a11y} type="email" autoComplete="email" {...enlazar('email')} />}
+          </CampoConsigna>
         </div>
       </section>
 
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>{t('sections.property')}</h2>
         <div className={styles.grid}>
-          <NativeSelect
-            classNames={fieldClasses}
+          <CampoConsigna
+            id="consigna-tipo"
             className={styles.fullRow}
-            label={t('fields.tipo')}
-            required
-            data={[
-              selectPlaceholder,
-              ...TIPOS_INMUEBLE.map((tipo) => ({ value: tipo, label: tipoLabel(tipo) })),
-            ]}
-            {...form.getInputProps('tipo')}
-          />
-          <NativeSelect
-            classNames={fieldClasses}
-            label={t('fields.departamento')}
-            required
-            data={[
-              selectPlaceholder,
-              ...DEPARTAMENTOS.map((departamento) => ({
-                value: departamento,
-                label: departamento,
-              })),
-            ]}
-            {...form.getInputProps('departamento')}
-            onChange={(event) => {
-              form.setFieldValue('departamento', event.currentTarget.value);
-              form.setFieldValue('municipio', '');
-            }}
-          />
-          <NativeSelect
-            classNames={fieldClasses}
-            label={t('fields.municipio')}
-            required
-            disabled={municipios.length === 0}
-            data={[
-              municipios.length === 0
-                ? { value: '', label: t('placeholders.municipioFirst') }
-                : selectPlaceholder,
-              ...municipios.map((municipio) => ({ value: municipio, label: municipio })),
-            ]}
-            {...form.getInputProps('municipio')}
-          />
-          <TextInput
-            classNames={fieldClasses}
-            label={t('fields.valor')}
-            inputMode="numeric"
-            {...form.getInputProps('valor')}
-          />
-          <TextInput
-            classNames={fieldClasses}
-            label={t('fields.areaConstruida')}
-            inputMode="decimal"
-            {...form.getInputProps('areaConstruida')}
-          />
-          <TextInput
-            classNames={fieldClasses}
-            label={t('fields.areaLote')}
-            inputMode="decimal"
-            {...form.getInputProps('areaLote')}
-          />
-          <Textarea
-            classNames={fieldClasses}
+            etiqueta={t('fields.tipo')}
+            requerido
+            error={errorDe('tipo')}
+          >
+            {(a11y) => (
+              <select {...a11y} {...enlazar('tipo')}>
+                <option value="">{placeholderSelect}</option>
+                {TIPOS_INMUEBLE.map((tipo) => (
+                  <option key={tipo} value={tipo}>
+                    {tipoLabel(tipo)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </CampoConsigna>
+          <CampoConsigna
+            id="consigna-departamento"
+            etiqueta={t('fields.departamento')}
+            requerido
+            error={errorDe('departamento')}
+          >
+            {(a11y) => (
+              <select
+                {...a11y}
+                {...enlazar('departamento')}
+                onChange={(event) => {
+                  form.setFieldValue('departamento', event.currentTarget.value);
+                  form.setFieldValue('municipio', '');
+                }}
+              >
+                <option value="">{placeholderSelect}</option>
+                {DEPARTAMENTOS.map((departamento) => (
+                  <option key={departamento} value={departamento}>
+                    {departamento}
+                  </option>
+                ))}
+              </select>
+            )}
+          </CampoConsigna>
+          <CampoConsigna
+            id="consigna-municipio"
+            etiqueta={t('fields.municipio')}
+            requerido
+            error={errorDe('municipio')}
+          >
+            {(a11y) => (
+              <select {...a11y} disabled={municipios.length === 0} {...enlazar('municipio')}>
+                <option value="">
+                  {municipios.length === 0 ? t('placeholders.municipioFirst') : placeholderSelect}
+                </option>
+                {municipios.map((municipio) => (
+                  <option key={municipio} value={municipio}>
+                    {municipio}
+                  </option>
+                ))}
+              </select>
+            )}
+          </CampoConsigna>
+          <CampoConsigna id="consigna-valor" etiqueta={t('fields.valor')} error={errorDe('valor')}>
+            {(a11y) => <input {...a11y} type="text" inputMode="numeric" {...enlazar('valor')} />}
+          </CampoConsigna>
+          <CampoConsigna
+            id="consigna-area-construida"
+            etiqueta={t('fields.areaConstruida')}
+            error={errorDe('areaConstruida')}
+          >
+            {(a11y) => (
+              <input {...a11y} type="text" inputMode="decimal" {...enlazar('areaConstruida')} />
+            )}
+          </CampoConsigna>
+          <CampoConsigna
+            id="consigna-area-lote"
+            etiqueta={t('fields.areaLote')}
+            error={errorDe('areaLote')}
+          >
+            {(a11y) => <input {...a11y} type="text" inputMode="decimal" {...enlazar('areaLote')} />}
+          </CampoConsigna>
+          <CampoConsigna
+            id="consigna-mensaje"
             className={styles.fullRow}
-            label={t('fields.mensaje')}
-            rows={4}
-            {...form.getInputProps('mensaje')}
-          />
+            etiqueta={t('fields.mensaje')}
+            error={errorDe('mensaje')}
+          >
+            {(a11y) => <textarea {...a11y} rows={4} {...enlazar('mensaje')} />}
+          </CampoConsigna>
         </div>
       </section>
 
-      <Checkbox
-        classNames={{
-          root: styles.consent,
-          label: styles.consentLabel,
-          inner: styles.consentBox,
-          description: styles.consentDescription,
-          error: styles.error,
-        }}
-        label={t('consent.label')}
-        description={
-          <a href={dataPolicyHref} target="_blank" rel="noopener noreferrer">
-            {t('consent.policy')}
-          </a>
-        }
-        required
-        {...form.getInputProps('consent', { type: 'checkbox' })}
-      />
+      <div className={styles.consent}>
+        <input
+          id="consigna-consentimiento"
+          type="checkbox"
+          className={styles.consentBox}
+          required
+          aria-invalid={errorConsentimiento ? true : undefined}
+          aria-describedby={[
+            'consigna-consentimiento-politica',
+            errorConsentimiento ? 'consigna-consentimiento-error' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          {...form.getInputProps('consent', { type: 'checkbox' })}
+        />
+        <div className={styles.consentTexto}>
+          <label htmlFor="consigna-consentimiento" className={styles.consentLabel}>
+            {t('consent.label')}
+            <span className={styles.asterisco} aria-hidden="true">
+              {' *'}
+            </span>
+          </label>
+          <p id="consigna-consentimiento-politica" className={styles.consentDescription}>
+            <a href={dataPolicyHref} target="_blank" rel="noopener noreferrer">
+              {t('consent.policy')}
+            </a>
+          </p>
+          {errorConsentimiento && (
+            <p id="consigna-consentimiento-error" className={styles.error}>
+              {errorConsentimiento}
+            </p>
+          )}
+        </div>
+      </div>
 
       {/* AC3.4.1: honeypot. Invisible para personas, sin etiqueta ni foco; los bots lo rellenan. */}
       <input

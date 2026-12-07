@@ -4,7 +4,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useState, FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { getRoute } from '@/i18n/routes';
-import { Select, Button, Group } from '@mantine/core';
+import campos from '@/components/ui/Campos.module.css';
 
 import styles from './HeroSearchForm.module.css';
 
@@ -156,81 +156,75 @@ export function HeroSearchForm({ locale }: HeroSearchFormProps) {
         <label htmlFor="hero-operacion" className={styles.searchLabel}>
           {tSearch('operation')}
         </label>
-        <Select
+        <select
           id="hero-operacion"
-          data={OPERACION_OPTIONS[locale].map((opt) => ({
-            value: opt.value,
-            label: opt.label,
-          }))}
+          className={`${campos.campo} ${campos.selector} ${styles.searchSelect}`}
           value={operacion}
-          onChange={(value) =>
-            setOperacion(value as 'VENTA' | 'ALQUILER' | 'PROYECTO_SOBRE_PLANOS')
+          onChange={(e) =>
+            setOperacion(e.target.value as 'VENTA' | 'ALQUILER' | 'PROYECTO_SOBRE_PLANOS')
           }
-          placeholder={tSearch('operation')}
-          size="sm"
-          allowDeselect={false}
-          rightSectionWidth={28}
-        />
+        >
+          {OPERACION_OPTIONS[locale].map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </div>
       <div className={styles.searchField}>
         <label htmlFor="hero-tipo" className={styles.searchLabel}>
           {tSearch('propertyType')}
         </label>
-        <Select
+        <select
           id="hero-tipo"
-          data={TIPO_OPTIONS[locale].map((opt) => ({
-            value: opt.value,
-            label: opt.label,
-          }))}
+          className={`${campos.campo} ${campos.selector} ${styles.searchSelect}`}
           value={tipo}
-          onChange={(value) => setTipo(value as string)}
-          placeholder={tSearch('propertyType')}
-          size="sm"
-          allowDeselect={false}
-          rightSectionWidth={28}
-        />
+          onChange={(e) => setTipo(e.target.value)}
+        >
+          {TIPO_OPTIONS[locale].map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </div>
       <div className={styles.searchField}>
         <label htmlFor="hero-ubicacion" className={styles.searchLabel}>
           {tSearch('location')}
         </label>
-        <Select
+        <select
           id="hero-ubicacion"
-          data={UBICACION_OPTIONS[locale].map((opt) => ({
-            value: opt.value,
-            label: opt.label,
-          }))}
+          className={`${campos.campo} ${campos.selector} ${styles.searchSelect}`}
           value={ubicacion}
-          onChange={(value) => setUbicacion(value as string)}
-          placeholder={tSearch('location')}
-          size="sm"
-          allowDeselect={false}
-          rightSectionWidth={28}
-        />
+          onChange={(e) => setUbicacion(e.target.value)}
+        >
+          {UBICACION_OPTIONS[locale].map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </div>
       <div className={styles.searchField}>
         <label htmlFor="hero-precio" className={styles.searchLabel}>
           {tSearch('priceMaxLabel')}
         </label>
-        <Select
+        <select
           id="hero-precio"
-          data={PRECIO_OPTIONS[locale].map((opt) => ({
-            value: opt.value,
-            label: opt.label,
-          }))}
+          className={`${campos.campo} ${campos.selector} ${styles.searchSelect}`}
           value={precioMax}
-          onChange={(value) => setPrecioMax(value as string)}
-          placeholder={tSearch('priceMaxLabel')}
-          size="sm"
-          allowDeselect={false}
-          rightSectionWidth={28}
-        />
+          onChange={(e) => setPrecioMax(e.target.value)}
+        >
+          {PRECIO_OPTIONS[locale].map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </div>
-      <Group justify="right">
-        <Button type="submit" className={styles.searchButton}>
-          {tSearch('btnSearch')}
-        </Button>
-      </Group>
+      <button type="submit" className={styles.searchButton}>
+        {tSearch('btnSearch')}
+      </button>
     </form>
   );
 }

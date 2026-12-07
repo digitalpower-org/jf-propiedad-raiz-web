@@ -36,9 +36,9 @@ async function simular(page: Page): Promise<URLSearchParams[]> {
   return consultas;
 }
 
-const elegir = async (page: Page, placeholder: string, opcion: string) => {
-  await page.getByPlaceholder(placeholder, { exact: true }).click();
-  await page.getByRole('option', { name: opcion, exact: true }).click();
+/** Selector nativo (AC7.2.1): se elige por la etiqueta del campo y el texto de la opción. */
+const elegir = async (page: Page, etiqueta: string, opcion: string) => {
+  await page.getByLabel(etiqueta, { exact: true }).selectOption({ label: opcion });
 };
 const aplicar = (page: Page) => page.getByRole('button', { name: 'Buscar', exact: true });
 const consultaUrl = (page: Page) => new URL(page.url()).searchParams;
@@ -69,8 +69,9 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
     await expect(page.getByText('Solo destacadas')).toHaveCount(0);
-    await page.getByPlaceholder('Tipo de inmueble', { exact: true }).click();
-    await expect(page.getByRole('option')).toHaveCount(8);
+    const tipo = page.getByLabel('Tipo de inmueble', { exact: true });
+    // La primera opción, vacía, hace de placeholder.
+    await expect(tipo.locator('option:not([value=""])')).toHaveCount(8);
   });
 
   test('AC2.2.2 | departamento y municipio viajan juntos en la URL y en la petición', async ({
