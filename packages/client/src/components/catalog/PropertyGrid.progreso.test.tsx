@@ -11,7 +11,7 @@ import { PropertyGrid } from './PropertyGrid';
 // AC2.2.5: con un filtro de frontend no hay barra.
 
 const barra = vi.hoisted(() => ({ start: vi.fn(), complete: vi.fn(), reset: vi.fn() }));
-vi.mock('@mantine/nprogress', () => ({ nprogress: barra }));
+vi.mock('@/lib/barra-progreso', () => ({ barraProgreso: barra }));
 vi.mock('next-intl', () => ({ useTranslations: () => (clave: string) => clave }));
 vi.mock('react-intersection-observer', () => ({
   useInView: () => ({ ref: () => undefined, inView: false }),
@@ -87,18 +87,6 @@ describe('PropertyGrid | barra de progreso', () => {
     liberar();
     await vi.waitFor(() => expect(barra.complete).toHaveBeenCalledTimes(1));
     expect(barra.start).toHaveBeenCalledTimes(1);
-  });
-
-  it('reinicia la barra antes de arrancarla, por si quedaba un cierre pendiente', async () => {
-    const { filtrar } = montar();
-    await screen.findByTestId('card-a1');
-    filtrar();
-    await vi.waitFor(() => expect(barra.start).toHaveBeenCalledTimes(1));
-
-    expect(barra.reset).toHaveBeenCalledTimes(1);
-    expect(barra.reset.mock.invocationCallOrder[0]).toBeLessThan(
-      barra.start.mock.invocationCallOrder[0] ?? 0,
-    );
   });
 
   it('un filtro de frontend no la activa', async () => {

@@ -1,9 +1,10 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
-import { Select, NumberInput, Button, Chip, Group, Text, Grid, Divider } from '@mantine/core';
 import type { Operacion } from '@jf/shared-types';
 import styles from './Filters.module.css';
+import campos from '@/components/ui/Campos.module.css';
+import { CampoNumero } from '@/components/ui/CampoNumero';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
 import {
   AMENIDADES_CATALOGO,
@@ -16,8 +17,6 @@ import {
 } from '@/lib/catalog-filters';
 
 export type { PropertyFilters };
-
-const comoTexto = (valor: string | number | bigint): string => (valor === '' ? '' : String(valor));
 
 interface FiltersProps {
   readonly operacion: Operacion;
@@ -217,257 +216,196 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
     },
   }[locale];
 
-  const separadores =
-    locale === 'es'
-      ? { thousandSeparator: '.', decimalSeparator: ',' }
-      : { thousandSeparator: ',', decimalSeparator: '.' };
-
+  const separador = locale === 'es' ? '.' : ',';
   const municipioOptions = municipiosDe(departamento);
-  const tipoOptions = TIPOS_INMUEBLE_CATALOGO.map((opt) => ({
-    value: opt.value,
-    label: opt.label[locale],
-  }));
+  const errorUbicacion = errores.ubicacion && departamento ? t.errUbicacion : null;
+  const errorPrecio =
+    errores.precio === null
+      ? null
+      : errores.precio === 'rango'
+        ? t.errPrecioRango
+        : t.errPrecioFormato;
+
+  /** Campo numérico con su etiqueta visible; el placeholder repite la etiqueta como antes. */
+  const numero = (
+    id: string,
+    etiqueta: string,
+    valor: string,
+    cambiar: (v: string) => void,
+    maxDigitos: number,
+  ) => (
+    <div className={styles.field}>
+      <label htmlFor={id} className={styles.label}>
+        {etiqueta}
+      </label>
+      <CampoNumero
+        id={id}
+        placeholder={etiqueta}
+        value={valor}
+        onValueChange={cambiar}
+        maxDigitos={maxDigitos}
+      />
+    </div>
+  );
 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
         <h2 className={styles.title}>{t.title}</h2>
         {hasActiveFilters && (
-          <Button
-            variant="subtle"
-            color="gray"
-            size="sm"
-            onClick={handleClear}
-            className={styles.clearAllBtn}
-          >
+          <button type="button" onClick={handleClear} className={campos.botonSutil}>
             {t.clearAll}
-          </Button>
+          </button>
         )}
       </div>
 
-      <Grid className={styles.grid}>
+      <div className={styles.grid}>
         {/* Tipo de inmueble (un solo valor, D28) */}
-        <div className={`${styles.field} ${styles.fieldSpan2}`}>
-          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
+        <div className={styles.field}>
+          <label htmlFor="filtro-tipo" className={styles.label}>
             {t.tipo}
-          </Text>
-          <Select
-            placeholder={t.tipo}
-            value={tipo || null}
-            onChange={(value) => setTipo(value || '')}
-            data={tipoOptions}
-            size="sm"
-            clearable
-          />
+          </label>
+          <select
+            id="filtro-tipo"
+            className={`${campos.campo} ${campos.selector}`}
+            value={tipo}
+            onChange={(e) => setTipo(e.target.value)}
+          >
+            <option value="">{t.tipo}</option>
+            {TIPOS_INMUEBLE_CATALOGO.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label[locale]}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Ubicación - Departamento */}
         <div className={styles.field}>
-          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
+          <label htmlFor="filtro-departamento" className={styles.label}>
             {t.departamento}
-          </Text>
-          <Select
-            placeholder={t.departamento}
-            value={departamento || null}
-            onChange={(value) => {
-              setDepartamento(value || '');
+          </label>
+          <select
+            id="filtro-departamento"
+            className={`${campos.campo} ${campos.selector}`}
+            value={departamento}
+            onChange={(e) => {
+              setDepartamento(e.target.value);
               setMunicipio('');
             }}
-            data={[...DEPARTAMENTOS]}
-            size="sm"
-            clearable
-          />
+          >
+            <option value="">{t.departamento}</option>
+            {DEPARTAMENTOS.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
         </div>
 
         {/* Ubicación - Municipio */}
         <div className={styles.field}>
-          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
+          <label htmlFor="filtro-municipio" className={styles.label}>
             {t.municipio}
-          </Text>
-          <Select
-            placeholder={t.municipio}
-            value={municipio || null}
-            onChange={(value) => setMunicipio(value || '')}
-            data={[...municipioOptions]}
-            size="sm"
-            clearable
+          </label>
+          <select
+            id="filtro-municipio"
+            className={`${campos.campo} ${campos.selector}`}
+            value={municipio}
+            onChange={(e) => setMunicipio(e.target.value)}
             disabled={!departamento}
-            error={errores.ubicacion && departamento ? t.errUbicacion : undefined}
-          />
-        </div>
-
-        {/* Precio */}
-        <div className={styles.field}>
-          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
-            {t.precio}
-          </Text>
-          <Grid gap={2} className={styles.priceGrid}>
-            <NumberInput
-              placeholder={t.min}
-              value={precioMin}
-              onChange={(valor) => setPrecioMin(comoTexto(valor))}
-              size="sm"
-              hideControls
-              allowDecimal={false}
-              allowNegative={false}
-              {...separadores}
-              error={errores.precio !== null}
-            />
-            <NumberInput
-              placeholder={t.max}
-              value={precioMax}
-              onChange={(valor) => setPrecioMax(comoTexto(valor))}
-              size="sm"
-              hideControls
-              allowDecimal={false}
-              allowNegative={false}
-              {...separadores}
-              error={errores.precio !== null}
-            />
-          </Grid>
-          {errores.precio !== null && (
-            <Text size="xs" c="red" role="alert">
-              {errores.precio === 'rango' ? t.errPrecioRango : t.errPrecioFormato}
-            </Text>
+            aria-invalid={errorUbicacion ? true : undefined}
+            aria-describedby={errorUbicacion ? 'filtro-municipio-error' : undefined}
+          >
+            <option value="">{t.municipio}</option>
+            {municipioOptions.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+          {errorUbicacion && (
+            <p id="filtro-municipio-error" className={campos.error} role="alert">
+              {errorUbicacion}
+            </p>
           )}
         </div>
 
-        {/* Dormitorios */}
-        <div className={styles.field}>
-          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
-            {t.dormitorios}
-          </Text>
-          <NumberInput
-            placeholder={t.dormitorios}
-            value={dormitorios}
-            onChange={(valor) => setDormitorios(comoTexto(valor))}
-            size="sm"
-            hideControls
-            allowDecimal={false}
-            allowNegative={false}
-            min={1}
-            max={20}
-          />
-        </div>
+        {/* Precio */}
+        <fieldset className={`${styles.field} ${styles.fieldset}`}>
+          <legend className={styles.label}>{t.precio}</legend>
+          <div className={styles.priceGrid}>
+            <CampoNumero
+              aria-label={`${t.precio}: ${t.min}`}
+              placeholder={t.min}
+              value={precioMin}
+              onValueChange={setPrecioMin}
+              separadorMiles={separador}
+              aria-invalid={errorPrecio ? true : undefined}
+            />
+            <CampoNumero
+              aria-label={`${t.precio}: ${t.max}`}
+              placeholder={t.max}
+              value={precioMax}
+              onValueChange={setPrecioMax}
+              separadorMiles={separador}
+              aria-invalid={errorPrecio ? true : undefined}
+            />
+          </div>
+          {errorPrecio && (
+            <p className={campos.error} role="alert">
+              {errorPrecio}
+            </p>
+          )}
+        </fieldset>
 
-        {/* Baños */}
-        <div className={styles.field}>
-          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
-            {t.banos}
-          </Text>
-          <NumberInput
-            placeholder={t.banos}
-            value={banos}
-            onChange={(valor) => setBanos(comoTexto(valor))}
-            size="sm"
-            hideControls
-            allowDecimal={false}
-            allowNegative={false}
-            min={1}
-            max={20}
-          />
-        </div>
-
-        {/* Área mínima */}
-        <div className={styles.field}>
-          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
-            {t.area}
-          </Text>
-          <NumberInput
-            placeholder={t.area}
-            value={areaMin}
-            onChange={(valor) => setAreaMin(comoTexto(valor))}
-            size="sm"
-            hideControls
-            allowDecimal={false}
-            allowNegative={false}
-          />
-        </div>
-
-        {/* Estrato */}
-        <div className={styles.field}>
-          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
-            {t.estrato}
-          </Text>
-          <NumberInput
-            placeholder={t.estrato}
-            value={estrato}
-            onChange={(valor) => setEstrato(comoTexto(valor))}
-            size="sm"
-            hideControls
-            allowDecimal={false}
-            allowNegative={false}
-            min={1}
-            max={6}
-            clampBehavior="strict"
-          />
-        </div>
-
-        {/* Área de lote mínima */}
-        <div className={styles.field}>
-          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
-            {t.areaLote}
-          </Text>
-          <NumberInput
-            placeholder={t.areaLote}
-            value={areaLoteMin}
-            onChange={(valor) => setAreaLoteMin(comoTexto(valor))}
-            size="sm"
-            hideControls
-            allowDecimal={false}
-            allowNegative={false}
-          />
-        </div>
-
-        {/* Parqueaderos */}
-        <div className={styles.field}>
-          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
-            {t.parqueaderos}
-          </Text>
-          <NumberInput
-            placeholder={t.parqueaderos}
-            value={parqueaderos}
-            onChange={(valor) => setParqueaderos(comoTexto(valor))}
-            size="sm"
-            hideControls
-            allowDecimal={false}
-            allowNegative={false}
-            min={1}
-            max={20}
-          />
-        </div>
+        {numero('filtro-dormitorios', t.dormitorios, dormitorios, setDormitorios, 2)}
+        {numero('filtro-banos', t.banos, banos, setBanos, 2)}
+        {numero('filtro-area', t.area, areaMin, setAreaMin, 6)}
+        {/* Estrato: un solo dígito entre 1 y 6. */}
+        {numero(
+          'filtro-estrato',
+          t.estrato,
+          estrato,
+          (v) => setEstrato(v.replace(/[^1-6]/g, '')),
+          1,
+        )}
+        {numero('filtro-area-lote', t.areaLote, areaLoteMin, setAreaLoteMin, 7)}
+        {numero('filtro-parqueaderos', t.parqueaderos, parqueaderos, setParqueaderos, 2)}
 
         {/* Amenidades: la tarjeta debe tenerlas todas */}
-        <div
-          className={`${styles.field} ${styles.fieldSpan2}`}
-          role="group"
-          aria-label={t.amenidades}
-        >
-          <Text size="sm" fw={500} c="dimmed" className={styles.label} aria-hidden>
-            {t.amenidades}
-          </Text>
-          <Chip.Group multiple value={amenidades} onChange={setAmenidades}>
-            <Group gap="xs">
-              {AMENIDADES_CATALOGO.map((amenidad) => (
-                <Chip key={amenidad.value} value={amenidad.value} size="sm">
-                  {amenidad.label[locale]}
-                </Chip>
-              ))}
-            </Group>
-          </Chip.Group>
-        </div>
-      </Grid>
+        <fieldset className={`${styles.field} ${styles.fieldset}`}>
+          <legend className={styles.label}>{t.amenidades}</legend>
+          <div className={campos.chips}>
+            {AMENIDADES_CATALOGO.map((amenidad) => (
+              <label key={amenidad.value} className={campos.chip}>
+                <input
+                  type="checkbox"
+                  value={amenidad.value}
+                  checked={amenidades.includes(amenidad.value)}
+                  onChange={(e) =>
+                    setAmenidades((actuales) =>
+                      e.target.checked
+                        ? [...actuales, amenidad.value]
+                        : actuales.filter((a) => a !== amenidad.value),
+                    )
+                  }
+                />
+                {amenidad.label[locale]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
 
-      <Divider my="md" />
-
-      <Group justify="flex-end" gap={2} className={styles.actions}>
-        <Button variant="subtle" color="gray" onClick={handleClear} size="sm">
+      <div className={styles.actions}>
+        <button type="button" onClick={handleClear} className={campos.botonSutil}>
           {t.limpiar}
-        </Button>
-        <Button onClick={updateUrl} size="sm" disabled={hayErrores}>
+        </button>
+        <button type="button" onClick={updateUrl} disabled={hayErrores} className={campos.boton}>
           {t.aplicar}
-        </Button>
-      </Group>
+        </button>
+      </div>
     </div>
   );
 }

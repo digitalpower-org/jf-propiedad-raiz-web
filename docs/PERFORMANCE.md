@@ -184,10 +184,26 @@ Accesibilidad 100, SEO 100, buenas prácticas 100, CLS 0 y peso total ≤ 576 KB
 
 | Presupuesto | Objetivo (§2, §3) | Umbral del gate | Motivo |
 | :---- | :---- | :---- | :---- |
-| JS inicial | ≤ 200 KB | listados ≤ 310 KB, inicio ≤ 270 KB, ficha ≤ 245 KB, consignación ≤ 240 KB, legales ≤ 220 KB | React 19 + el runtime de Next 16 ya suman ~175 KB comprimidos; los filtros del listado usan Select, NumberInput y Chip de Mantine (~80 KB). |
+| JS inicial | ≤ 200 KB | listados ≤ 235 KB, inicio ≤ 205 KB, ficha ≤ 230 KB, consignación ≤ 215 KB, legales ≤ 205 KB (ajustado en §10.2) | React 19 + el runtime de Next 16 suman ~152 KB comprimidos y el layout con `NextIntlClientProvider` (mensajes y formatjs) otros ~25 KB: una página sin formularios ya pesa ~199 KB. |
 | LCP | ≤ 2,5 s | inicio ≤ 4,0 s, listados ≤ 3,2 s; resto 2,5 s (sin relajar) | En el modelo simulado de Lighthouse, la imagen de portada (inicio) y el título (listados) esperan a que baje el JS de la primera carga. |
 
-**Cómo llegar al objetivo:** filtros del listado y buscador del inicio con controles nativos (sin Mantine en las páginas públicas, ~80 KB menos) y medir de nuevo. Al lograrlo, los umbrales del gate vuelven a los de §2 y §3.
+**Cómo llegar al objetivo:** hecho el primer paso (§10.2). Lo que queda para bajar de 200 KB en los listados es sacar del cliente el proveedor de next-intl (pasar los textos ya traducidos como props desde el servidor) y cargar el panel de filtros solo cuando se abre en el celular. Al lograrlo, los umbrales del gate vuelven a los de §2 y §3.
+
+### 10.2 Sin Mantine en las páginas públicas (2026-12-07)
+
+Filtros del listado, buscador del inicio, formulario de consignación, tarjetas de carga y barra de progreso pasaron a controles nativos y CSS propio (`components/ui/Campos.module.css`). Mantine (JS, CSS y `MantineProvider`) solo se carga en `/admin`. `@mantine/form` sigue en la consignación: es lógica sin interfaz y no arrastra `@mantine/core`.
+
+| Ruta | JS antes | JS ahora | CSS antes → ahora |
+| :---- | :---- | :---- | :---- |
+| Listados | 303 KB | 229 KB | 23 → 12 KB |
+| Inicio | 263 KB | 201 KB | 23 → 12 KB |
+| Ficha | 240 KB | 225 KB | — → 10,5 KB |
+| Consignación | 234 KB | 209 KB | 23 → 12 KB |
+| Legales | 214 KB | 199 KB | 23 → 11 KB |
+
+Lighthouse móvil en el mismo equipo y con la misma carga, mediana de 3 corridas, `dev` frente a esta rama: `/es/venta` TBT 662 → 297 ms y LCP 2,81 → 2,34 s; inicio LCP 3,84 → 3,34 s; consignación TBT 412 → 322 ms; legales TBT 372 → 276 ms y FCP 1,06 → 0,91 s. El LCP de las páginas de solo texto alterna entre ~2,0 y ~2,8 s de una corrida a otra, con y sin el cambio.
+
+El TBT depende de la CPU de la máquina: en un equipo ocupado varias rutas pasan de 300 ms en ambas versiones. El gate se evalúa en el runner de CI.
 
 ---
 
