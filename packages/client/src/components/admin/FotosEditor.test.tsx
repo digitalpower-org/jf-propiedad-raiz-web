@@ -5,6 +5,14 @@ import { useState } from 'react';
 import type { Foto } from '@jf/shared-types';
 import { FotosEditor } from '@/components/admin/FotosEditor';
 import { ErrorSubida } from '@/lib/admin-fotos';
+import type { Entorno } from '@/lib/datos-moviles';
+
+// Conexión simulada para el aviso de datos móviles; por defecto, el computador (sin aviso).
+const red = vi.hoisted(() => ({ entorno: { pantallaTactil: false } as Entorno }));
+vi.mock('@/lib/datos-moviles', async (original) => ({
+  ...(await original<typeof import('@/lib/datos-moviles')>()),
+  entornoDelNavegador: () => red.entorno,
+}));
 
 beforeAll(() => {
   window.matchMedia ??= ((query: string) => ({
@@ -21,6 +29,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
+  red.entorno = { pantallaTactil: false };
 });
 
 const foto = (id: string): Foto => ({
@@ -207,5 +216,76 @@ describe('FotosEditor | subida (AC4.2.1, AC4.2.4, AC4.2.6)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
     await waitFor(() => expect(orden()).toBe('ok'));
     expect(subir).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('FotosEditor | aviso de datos móviles (US7.5)', () => {
+  const subirOk = () => vi.fn(async (archivo: File) => foto(archivo.name.replace('.jpg', '')));
+
+  it('en el celular con datos, más de 2 fotos pregunta antes de subir', async () => {
+    red.entorno = { conexion: { type: 'cellular' }, pantallaTactil: true };
+    const subir = subirOk();
+    render(<Probar subir={subir} />);
+    elegirArchivos('a.jpg', 'b.jpg', 'c.jpg');
+
+    expect(
+      await screen.findByRole('dialog', { name: '¿Está usando datos móviles?' }),
+    ).toHaveTextContent('Eligió 3 fotos');
+    expect(subir).not.toHaveBeenCalled();
+  });
+
+  it('«Subir solo 2» sube las dos primeras', async () => {
+    red.entorno = { conexion: { type: 'cellular' }, pantallaTactil: true };
+    const subir = subirOk();
+    render(<Probar subir={subir} />);
+    elegirArchivos('a.jpg', 'b.jpg', 'c.jpg');
+    fireEvent.click(await screen.findByRole('button', { name: 'Subir solo 2' }));
+
+    await waitFor(() => expect(orden()).toBe('a,b'));
+    expect(subir).toHaveBeenCalledTimes(2);
+  });
+
+  it('«Estoy en wifi» sube todas y no vuelve a preguntar en el editor', async () => {
+    red.entorno = { pantallaTactil: true };
+    const subir = subirOk();
+    render(<Probar subir={subir} />);
+    elegirArchivos('a.jpg', 'b.jpg', 'c.jpg');
+    fireEvent.click(await screen.findByRole('button', { name: 'Estoy en wifi: subir las 3' }));
+    await waitFor(() => expect(orden()).toBe('a,b,c'));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    elegirArchivos('d.jpg', 'e.jpg', 'f.jpg');
+    await waitFor(() => expect(orden()).toBe('a,b,c,d,e,f'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('cerrar el aviso no sube nada', async () => {
+    red.entorno = { conexion: { type: 'cellular' }, pantallaTactil: true };
+    const subir = subirOk();
+    render(<Probar subir={subir} />);
+    elegirArchivos('a.jpg', 'b.jpg', 'c.jpg');
+    const dialogo = await screen.findByRole('dialog');
+    fireEvent.keyDown(dialogo, { key: 'Escape' });
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(subir).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['con 2 fotos', { conexion: { type: 'cellular' }, pantallaTactil: true }, ['a.jpg', 'b.jpg']],
+    [
+      'con wifi informado',
+      { conexion: { type: 'wifi' }, pantallaTactil: true },
+      ['a.jpg', 'b.jpg', 'c.jpg'],
+    ],
+  ] as const)('%s sube sin preguntar', async (_caso, entorno, archivos) => {
+    red.entorno = entorno;
+    const subir = subirOk();
+    render(<Probar subir={subir} />);
+    elegirArchivos(...archivos);
+
+    await waitFor(() => expect(subir).toHaveBeenCalledTimes(archivos.length));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

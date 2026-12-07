@@ -5,6 +5,14 @@ import { useState } from 'react';
 import type { Panorama } from '@jf/shared-types';
 import { PanoramasEditor } from '@/components/admin/PanoramasEditor';
 import { ErrorSubida } from '@/lib/admin-fotos';
+import type { Entorno } from '@/lib/datos-moviles';
+
+// Conexión simulada para el aviso de datos móviles; por defecto, el computador (sin aviso).
+const red = vi.hoisted(() => ({ entorno: { pantallaTactil: false } as Entorno }));
+vi.mock('@/lib/datos-moviles', async (original) => ({
+  ...(await original<typeof import('@/lib/datos-moviles')>()),
+  entornoDelNavegador: () => red.entorno,
+}));
 
 beforeAll(() => {
   window.matchMedia ??= ((query: string) => ({
@@ -21,6 +29,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
+  red.entorno = { pantallaTactil: false };
 });
 
 const panorama = (id: string): Panorama => ({
@@ -184,5 +193,19 @@ describe('PanoramasEditor | errores (AC4.3.5)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     await waitFor(() => expect(lista()).toBe('ok'));
     expect(subir).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('PanoramasEditor | aviso de datos móviles (US7.5)', () => {
+  it('3 panorámicas desde el celular con datos preguntan; «Subir solo 2» sube las dos primeras', async () => {
+    red.entorno = { conexion: { type: 'cellular' }, pantallaTactil: true };
+    const subir = vi.fn(async (archivo: File) => panorama(archivo.name.replace('.jpg', '')));
+    render(<Probar subir={subir} />);
+    elegir('a.jpg', 'b.jpg', 'c.jpg');
+
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Eligió 3 panorámicas');
+    expect(subir).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Subir solo 2' }));
+    await waitFor(() => expect(lista()).toBe('a,b'));
   });
 });
