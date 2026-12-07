@@ -137,7 +137,7 @@
     - [x] `[D1]` Endpoints/media BFF/Functions — evidencia `edff459` + tests integración
     - [x] `[D2]` UI panel: bloque «Videos de YouTube» (hasta 2 enlaces, formato validado en el cliente) y bloque «Panorámicas 360°» (hasta 3 JPG 2:1, subida con `recurso: 'panorama'`, comprobación 2:1 antes de subir), separados de la grilla de fotos. La vista previa los muestra sin guardar. Límites del backend con mensaje en español. Al quitar una panorámica sus derivados quedan en R2, igual que las fotos (papelera pendiente con Daniel).
   - [ ] US7.4 `[D2]` (panel) TanStack Query, debounce, timeouts
-  - [ ] US7.5 `[D2]` Panel y subidas con datos móviles — AC7.5.1/AC7.5.2 ya cubiertos por AC4.2.9. Idea de Diego para AC7.5.3: al subir más de 2 fotos con datos móviles, aviso con «Estoy en wifi, subir todas» y «Subir de a 2»
+  - [x] US7.5 `[D2]` Panel y subidas con datos móviles — cerrado 2026-12-07: fotos y panorámicas suben de a 2 en paralelo y se agregan en el orden elegido, con progreso y «Reintentar» por archivo; una fallida no detiene a las demás y una subida colgada termina a los 120 s (AC7.5.3, AC7.5.4). Las panorámicas se reducen a 4096 px y las fotos a 2048 (AC7.5.1, AC7.5.2). Borrador local del editor con «Recuperar cambios»/«Descartar», que se borra al guardar (AC7.5.5). Sin conexión: aviso fijo y guardar, subir, activar, ordenar y eliminar deshabilitados, sin perder lo escrito (AC7.5.6). Las listas ya se piden por páginas de 50 (AC7.5.7). Pendiente para después, idea de Diego: al subir más de 2 fotos con datos móviles, aviso con «Estoy en wifi, subir todas» y «Subir de a 2»
 - [ ] **MT4.2** `[D1+D2]` CMS de contenido ← MT1.4, MT1.3, MT1.2, MT4.1
   - [x] US4.4 `[D1+D2]` Gestión de Servicios
     - [x] `[D1]` CRUD BFF/Functions Servicios
@@ -146,7 +146,7 @@
     - [x] `[D1]` CRUD BFF/Functions Nosotros
     - [x] `[D2]` UI panel `/admin/nosotros` (#141) con foto por integrante (AC4.5.2, #146)
   - [x] US7.1 `[D2]` (panel) Mobile First — cerrado 2026-12-07: sin `max-width` en las hojas; listado, editor (y sus vistas previas) de inmuebles, servicios y Nosotros sin desbordamiento horizontal a 360 px
-  - [ ] US7.5 `[D2]` (listas y borradores)
+  - [x] US7.5 `[D2]` (listas y borradores) — cerrado 2026-12-07 con US7.5 del panel (aviso sin conexión en servicios y Nosotros)
 
 ---
 
