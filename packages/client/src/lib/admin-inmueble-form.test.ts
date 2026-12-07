@@ -343,6 +343,40 @@ describe('aCuerpo | inglés viejo al editar (AC0.5.5)', () => {
   });
 });
 
+describe('aCuerpo | reintentar un campo «Pendiente» (AC0.5.6)', () => {
+  const pendiente = detalle({
+    titulo: { es: 'Casa', en: 'Old house', autoTranslate: true, enPendiente: true },
+  });
+
+  it('con traducción automática no reenvía el inglés viejo, para que el backend lo traduzca', () => {
+    const cuerpo = aCuerpo(
+      minimo({ titulo: { es: 'Casa', en: 'Old house' } }),
+      'editar',
+      pendiente,
+    );
+    expect(cuerpo.titulo).toEqual({ es: 'Casa', en: '' });
+    expect(seTraduceAlGuardar({ es: 'Casa', en: 'Old house' }, pendiente.titulo)).toBe(true);
+  });
+
+  it('con traducción automática apagada conserva el inglés: se escribe a mano', () => {
+    const cuerpo = aCuerpo(
+      minimo({ titulo: { es: 'Casa', en: 'Old house', auto: false } }),
+      'editar',
+      pendiente,
+    );
+    expect(cuerpo.titulo).toEqual({ es: 'Casa', en: 'Old house', autoTranslate: false });
+  });
+
+  it('un inglés corregido a mano se envía tal cual', () => {
+    const cuerpo = aCuerpo(
+      minimo({ titulo: { es: 'Casa', en: 'Nice house' } }),
+      'editar',
+      pendiente,
+    );
+    expect(cuerpo.titulo).toEqual({ es: 'Casa', en: 'Nice house' });
+  });
+});
+
 describe('administración y predial: pesos enteros (AC4.1.12)', () => {
   it('rechaza texto y decimales; envía la cifra como número', () => {
     expect(validarFormulario(minimo({ administracion: 'hola', predial: '2.500,5' }))).toEqual({

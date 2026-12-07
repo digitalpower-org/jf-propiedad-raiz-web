@@ -297,30 +297,34 @@ export function validarFormulario(f: FormInmueble): ErroresInmueble {
 type Modo = 'crear' | 'editar';
 
 /** Traducible tal como lo guardó el backend (para comparar con lo editado). */
-type Guardado = { readonly es?: string; readonly en?: string } | undefined;
+type Guardado =
+  { readonly es?: string; readonly en?: string; readonly enPendiente?: boolean } | undefined;
 
 /**
- * Inglés que vale enviar. El backend guarda tal cual un inglés no vacío (AC0.5.4): si el español
- * cambió y el inglés sigue siendo el guardado, ese inglés quedó viejo y se omite para que el
- * backend lo traduzca de nuevo (AC0.5.5).
+ * Inglés que vale enviar. El backend guarda tal cual un inglés no vacío (AC0.5.4), así que un
+ * inglés sin tocar se omite cuando ya no vale:
+ * - si el español cambió, ese inglés quedó viejo y el backend lo traduce de nuevo (AC0.5.5);
+ * - si el campo está «Pendiente» con la traducción automática activa, se reintenta (AC0.5.6).
+ *   Reenviarlo lo marcaría «Actualizada» con el texto viejo.
  */
 export function inglesVigente(t: TextoBilingue, guardado: Guardado): string {
   const en = t.en.trim();
   if (!guardado) return en;
+  if (en !== (guardado.en ?? '').trim()) return en;
   const cambioEspanol = t.es.trim() !== (guardado.es ?? '').trim();
-  const inglesSinTocar = en === (guardado.en ?? '').trim();
-  return cambioEspanol && inglesSinTocar ? '' : en;
+  const reintentar = guardado.enPendiente === true && t.auto !== false;
+  return cambioEspanol || reintentar ? '' : en;
 }
 
 /**
  * ¿El backend traducirá este campo al guardar? Sí si hay español y no se envía inglés, y además
- * el español cambió o no había traducción guardada (misma regla que el backend, con
- * `autoTranslate` activo por defecto, AC0.5.1).
+ * el español cambió, no había traducción guardada o estaba «Pendiente» (misma regla que el
+ * backend, con `autoTranslate` activo por defecto, AC0.5.1 y AC0.5.6).
  */
 export function seTraduceAlGuardar(t: TextoBilingue, guardado: Guardado): boolean {
   const es = t.es.trim();
   if (t.auto === false || !es || inglesVigente(t, guardado)) return false;
-  return es !== (guardado?.es ?? '').trim() || !guardado?.en;
+  return es !== (guardado?.es ?? '').trim() || !guardado?.en || guardado.enPendiente === true;
 }
 
 /**

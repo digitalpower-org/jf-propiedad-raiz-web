@@ -106,13 +106,15 @@ interface TraducibleEntrada {
  * reenvía únicamente si el español no cambió: el backend lo conserva sin volver a traducir. Si el
  * español cambió (o el campo es nuevo) no se envía `en` y el backend traduce al guardar
  * (US0.5, AC4.5.4). Se compara con el valor original del mismo elemento (por id), así que
- * reordenar no provoca traducciones de más.
+ * reordenar no provoca traducciones de más. Un campo «Pendiente» tampoco reenvía su inglés: el
+ * backend lo tomaría como escrito a mano y lo marcaría «Actualizada» (AC0.5.4, AC0.5.6).
  */
 function traducible(es: string, original?: Translatable): TraducibleEntrada {
   const texto = es.trim();
   const autoTranslate = original?.autoTranslate;
   const base = autoTranslate === undefined ? { es: texto } : { es: texto, autoTranslate };
-  if (original && original.es.trim() === texto && original.en) return { ...base, en: original.en };
+  const vigente = original?.en && original.enPendiente !== true && original.es.trim() === texto;
+  if (vigente) return { ...base, en: original.en };
   return base;
 }
 
