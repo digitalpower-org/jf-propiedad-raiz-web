@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
-import { vi } from 'vitest';
+import { beforeEach, vi } from 'vitest';
+import { reiniciarClienteAdmin } from '@/lib/admin-query-client';
 
 // vi.mock se hoistea al inicio del archivo, así que lo compartido debe ir en vi.hoisted
 const { createTranslator, setLocale } = vi.hoisted(() => {
@@ -188,3 +189,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => '/es/propiedad/test-property',
 }));
+
+// El panel comparte un cliente de consultas (AC7.4.6): cada prueba empieza sin caché y sin
+// reintentos, para que los errores se vean al primer intento.
+beforeEach(() => reiniciarClienteAdmin({ queries: { retry: false } }));

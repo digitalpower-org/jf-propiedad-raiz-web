@@ -11,6 +11,7 @@ export const LADO_MAXIMO = 2048;
 export const LADO_MAXIMO_PANORAMA = 4096;
 /** Una subida colgada (señal que se pierde) termina en error con «Reintentar» (AC7.5.4). */
 const TIEMPO_MAXIMO_SUBIDA_MS = 120_000;
+const TIEMPO_CONFIRMACION_MS = 60_000;
 const CALIDAD_JPEG = 0.88;
 const INTENTOS_CONFIRMACION = 3;
 
@@ -274,6 +275,8 @@ const confirmarEnBff =
   async (key: string): Promise<Foto> => {
     const res = await httpClient<Foto>('/api/media/confirm', {
       method: 'POST',
+      // Genera los derivados (hasta 4096 px en panorámicas): puede pasar de 30 s en frío.
+      timeoutMs: TIEMPO_CONFIRMACION_MS,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key, recurso }),
     });

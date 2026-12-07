@@ -6,6 +6,7 @@ import { InmuebleForm } from '@/components/admin/InmuebleForm';
 import { ApiError } from '@/lib/api-error';
 import { setLocale } from '@/test/setup';
 import { simularConexion } from '@/test/conexion';
+import { clienteAdmin } from '@/lib/admin-query-client';
 
 const { crearInmueble, actualizarInmueble, eliminarInmueble, activarInmueble, push } = vi.hoisted(
   () => ({
@@ -705,5 +706,29 @@ describe('InmuebleForm | sin conexión (AC7.5.6)', () => {
     fireEvent.submit(campo('Título (español)').closest('form')!);
     expect(await screen.findByText(/Sin conexión: lo escrito se conserva/)).toBeInTheDocument();
     expect(actualizarInmueble).not.toHaveBeenCalled();
+  });
+});
+
+describe('InmuebleForm | consultas del panel (US7.4)', () => {
+  it('AC7.4.6 | al guardar deja vieja la caché del panel sin volver a pedir el editor abierto', async () => {
+    actualizarInmueble.mockResolvedValue({ ...EXISTENTE, updatedAt: '2026-12-03T10:00:00.000Z' });
+    const invalidar = vi.spyOn(clienteAdmin(), 'invalidateQueries');
+    renderForm({ inmueble: EXISTENTE });
+    escribir('Título (español)', 'Apartamento renovado');
+    guardar();
+    await waitFor(() =>
+      expect(invalidar).toHaveBeenCalledWith({ queryKey: ['admin'], refetchType: 'inactive' }),
+    );
+  });
+
+  it('AC7.4.10 | si guardar tarda demasiado, avisa que puede haberse guardado y conserva lo escrito', async () => {
+    actualizarInmueble.mockRejectedValue(
+      new ApiError({ code: 'TIMEOUT', message: 'x', status: 0 }),
+    );
+    renderForm({ inmueble: EXISTENTE });
+    escribir('Título (español)', 'Apartamento renovado');
+    guardar();
+    expect(await screen.findByText(/no sabemos si se guardó/)).toBeInTheDocument();
+    expect(campo('Título (español)')).toHaveValue('Apartamento renovado');
   });
 });

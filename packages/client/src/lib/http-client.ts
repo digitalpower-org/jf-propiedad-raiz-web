@@ -13,13 +13,44 @@ export type ApiResponse<T = unknown> =
       message: string;
     };
 
+/**
+ * AC7.4.10: una petición al servidor propio que tarda más de 15 s termina con `TIMEOUT` y la
+ * pantalla ofrece «Reintentar». Las escrituras esperan hasta 30 s porque pueden incluir la
+ * traducción (hasta 10 s, AC0.5.5) y el arranque en frío de Functions: cortarlas antes llevaría a
+ * guardar dos veces o a un conflicto (409) sin necesidad.
+ */
+export const TIEMPO_LECTURA_MS = 15_000;
+export const TIEMPO_ESCRITURA_MS = 30_000;
+
+export interface OpcionesHttp extends RequestInit {
+  /** Tiempo máximo de espera; por omisión, según el método. */
+  readonly timeoutMs?: number;
+}
+
+function tiempoMaximo(options?: OpcionesHttp): number {
+  if (options?.timeoutMs !== undefined) return options.timeoutMs;
+  const metodo = (options?.method ?? 'GET').toUpperCase();
+  return metodo === 'GET' || metodo === 'HEAD' ? TIEMPO_LECTURA_MS : TIEMPO_ESCRITURA_MS;
+}
+
 export async function httpClient<T = unknown>(
   url: string,
-  options?: RequestInit,
+  options?: OpcionesHttp,
 ): Promise<ApiResponse<T>> {
+  const control = new AbortController();
+  let agotado = false;
+  const reloj = setTimeout(() => {
+    agotado = true;
+    control.abort();
+  }, tiempoMaximo(options));
+  const externa = options?.signal;
+  if (externa?.aborted) control.abort();
+  else externa?.addEventListener('abort', () => control.abort(), { once: true });
+
   try {
     const res = await fetch(url, {
       ...options,
+      signal: control.signal,
       credentials: 'same-origin',
     });
 
@@ -47,6 +78,11 @@ export async function httpClient<T = unknown>(
     return data as ApiResponse<T>;
   } catch (err) {
     if (err instanceof ApiError) throw err;
+    if (agotado) {
+      throw new ApiError({ code: 'TIMEOUT', message: 'La solicitud tardó demasiado', status: 0 });
+    }
     throw new ApiError({ code: 'INTERNAL', message: 'Error de red o carga', status: 0 });
+  } finally {
+    clearTimeout(reloj);
   }
 }
