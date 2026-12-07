@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
-const LOGO_SRC = '/images/logo-jfpr.png';
+// WebP de 10 KB en lugar del PNG original de 36 KB (se descarga en todas las páginas, AC7.2.1).
+const LOGO_SRC = '/images/logo-jfpr.webp';
 const LOGO_ANCHO = 203;
 const LOGO_ALTO = 120;
 

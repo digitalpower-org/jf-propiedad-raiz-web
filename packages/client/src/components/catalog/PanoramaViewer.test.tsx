@@ -36,20 +36,23 @@ describe('PanoramaViewer', () => {
     expect(cards).toHaveLength(2);
   });
 
-  it('renderiza thumbnail con imagen de mayor resolución (4096)', () => {
+  it('AC7.3.7 | no descarga la panorámica hasta pulsar «Ver en 360°»', () => {
+    const { container } = render(<PanoramaViewer panoramas={mockPanoramas} locale="es" />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.innerHTML).not.toMatch(/panorama1-\d+\.webp/);
+  });
+
+  it('AC7.3.7 | avisa que es una carga más pesada y el botón siempre se ve', () => {
     render(<PanoramaViewer panoramas={mockPanoramas} locale="es" />);
-    const images = screen.getAllByAltText(/Tour virtual 360° \d+/);
-    expect(images).toHaveLength(2);
-    images.forEach((img) => {
-      expect(img.getAttribute('src')).toMatch(
-        /\/derivados\/panorama\/propiedades\/JF-0001\/panorama1-4096\.webp$/,
-      );
-    });
+    expect(screen.getAllByText('Carga más pesada: mejor con wifi')).toHaveLength(2);
+    expect(
+      screen.getAllByRole('button', { name: /Ver en 360° 1\. Carga más pesada/ }),
+    ).toHaveLength(1);
   });
 
   it('renderiza botón "Ver en 360°" en cada card', () => {
     render(<PanoramaViewer panoramas={mockPanoramas} locale="es" />);
-    const buttons = screen.getAllByRole('button', { name: /Tour virtual 360° \d+/ });
+    const buttons = screen.getAllByRole('button', { name: /Ver en 360° \d+/ });
     expect(buttons).toHaveLength(2);
   });
 
@@ -60,7 +63,7 @@ describe('PanoramaViewer', () => {
 
   it('abre modal al hacer click en "Ver en 360°"', () => {
     render(<PanoramaViewer panoramas={mockPanoramas} locale="es" />);
-    const buttons = screen.getAllByRole('button', { name: /Tour virtual 360° \d+/ });
+    const buttons = screen.getAllByRole('button', { name: /Ver en 360° \d+/ });
     fireEvent.click(buttons[0]);
     // El modal se abre via pannellum, que no se renderiza en el test sin el mock completo
     // Verificamos que el click no lance error y el botón existe
@@ -69,7 +72,7 @@ describe('PanoramaViewer', () => {
 
   it('cierra modal al hacer click en cerrar', () => {
     render(<PanoramaViewer panoramas={mockPanoramas} locale="es" />);
-    const buttons = screen.getAllByRole('button', { name: /Tour virtual 360° \d+/ });
+    const buttons = screen.getAllByRole('button', { name: /Ver en 360° \d+/ });
     fireEvent.click(buttons[0]);
     // Sin el mock completo de pannellum, no se abre el modal
     // Verificamos que el click no lance error
@@ -78,7 +81,7 @@ describe('PanoramaViewer', () => {
 
   it('cierra modal al hacer click en overlay', () => {
     render(<PanoramaViewer panoramas={mockPanoramas} locale="es" />);
-    const buttons = screen.getAllByRole('button', { name: /Tour virtual 360° \d+/ });
+    const buttons = screen.getAllByRole('button', { name: /Ver en 360° \d+/ });
     fireEvent.click(buttons[0]);
     // Sin el mock completo de pannellum, no se abre el modal
     // Verificamos que el click no lance error

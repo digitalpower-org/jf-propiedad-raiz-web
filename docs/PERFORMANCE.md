@@ -144,7 +144,7 @@ La configuración (`lighthouserc.json`, proyecto Playwright móvil, script de bu
 | MT5.1 | `/es/servicios`, `/es/servicios/[slug]`, `/es/nosotros`, `/es/contacto` y sus equivalentes `/en/...` |
 | MT6.2 | No añade rutas: verifica el set completo de AC7.2.1; las assertions pasan de `warn` a `error` y el gate se añade a CI |
 
-Hasta MT6.2, `npm run lhci` es manual, las assertions están en `warn` y no bloquean CI.
+**Estado (2026-12-07): gates activos.** El Gate 8 del CI (emuladores + catálogo de ejemplo) corre `npm run perf:ci` (`scripts/perf-ci.sh`) después de las E2E: primero el presupuesto de JS por ruta (`scripts/analyze-bundle.mjs --enforce`) y luego `lhci autorun` con `lighthouserc.json` sobre las 26 rutas públicas de §2 (es y en), 2 corridas por ruta con la mejor de las dos, y todas las assertions en `error`. Los umbrales calibrados están en §10.
 
 ---
 
@@ -154,9 +154,10 @@ Hasta MT6.2, `npm run lhci` es manual, las assertions están en `warn` y no bloq
 2. **Lighthouse móvil** sobre cada ruta de §2:
    `npx lighthouse <url> --form-factor=mobile --throttling-method=simulate --output=html --output-path=./reports/lh-<ruta>.html --chrome-flags="--headless"`
    (el perfil por defecto de Lighthouse es móvil, 4G simulado y CPU 4× más lenta).
-3. **Bundles:** ejecutar el script de análisis de bundles definido en MT0.4 y comparar con §3.
-4. **Red real:** activar el perfil «Slow 4G» y CPU 4× en las DevTools del navegador para una comprobación manual rápida en las rutas clave (listado, ficha, consigne).
-5. **Móvil real:** comprobar el flujo en un Android de gama media (US7.6.6) antes de cerrar una release.
+3. **Bundles:** con el build en marcha en `:3001`, `npm run analyze:bundle` (listados) o `npm run analyze:bundle -- --route=/es/venta:310 --enforce`. El script pide el HTML al servidor (las rutas públicas son dinámicas) y suma el JS y el CSS que referencia, comprimidos con gzip.
+4. **Todo el gate como en CI:** con los emuladores y el seed en marcha, `npm run perf:ci` (bundles + Lighthouse de las 26 rutas; tarda unos 15 minutos).
+5. **Red real:** activar el perfil «Slow 4G» y CPU 4× en las DevTools del navegador para una comprobación manual rápida en las rutas clave (listado, ficha, consigne).
+6. **Móvil real:** comprobar el flujo en un Android de gama media (US7.6.6) antes de cerrar una release.
 
 ---
 
@@ -165,6 +166,28 @@ Hasta MT6.2, `npm run lhci` es manual, las assertions están en `warn` y no bloq
 - **Decisión:** los valores de este documento son **iniciales** y se calibran con la **primera medición real** (perfil de §1) y se ajustan aquí (AC7.2.5, AC7.3.9).
 - Un cambio de presupuesto se hace **solo en este documento**; las historias lo referencian, no lo copian.
 - Si un umbral debe relajarse temporalmente, se registra como pendiente con motivo y fecha, no se elimina la referencia.
+
+### 10.1 Primera medición y umbrales calibrados (2026-12-07)
+
+Medición con el build de producción, el catálogo de ejemplo y Lighthouse móvil (perfil de §1) sobre las 26 rutas, tras quitar el SDK de Firebase de las páginas públicas, cargar solo el CSS de Mantine que usan y aligerar favicon, logo y portada:
+
+| Ruta | Rendimiento | LCP | TBT | JS (gzip) |
+| :---- | :---- | :---- | :---- | :---- |
+| Inicio (`/es`, `/en`) | 89 | 3,5 s | ≤ 154 ms | 263 KB |
+| Listados (`venta`, `alquiler`, `proyectos` y en) | 90–94 | 2,0–2,9 s | ≤ 274 ms | 303 KB |
+| Ficha | 97 | 2,4–2,5 s | ≤ 78 ms | 240 KB |
+| Resto (servicios, Nosotros, consignación, contacto, legales) | 97–98 | 2,2–2,5 s | ≤ 100 ms | 214–234 KB |
+
+Accesibilidad 100, SEO 100, buenas prácticas 100, CLS 0 y peso total ≤ 576 KB en todas.
+
+**Pendiente (registrado el 2026-12-07):** dos presupuestos se relajan temporalmente para que el gate bloquee regresiones desde hoy:
+
+| Presupuesto | Objetivo (§2, §3) | Umbral del gate | Motivo |
+| :---- | :---- | :---- | :---- |
+| JS inicial | ≤ 200 KB | listados ≤ 310 KB, inicio ≤ 270 KB, ficha ≤ 245 KB, consignación ≤ 240 KB, legales ≤ 220 KB | React 19 + el runtime de Next 16 ya suman ~175 KB comprimidos; los filtros del listado usan Select, NumberInput y Chip de Mantine (~80 KB). |
+| LCP | ≤ 2,5 s | inicio ≤ 4,0 s, listados ≤ 3,2 s; resto 2,5 s (sin relajar) | En el modelo simulado de Lighthouse, la imagen de portada (inicio) y el título (listados) esperan a que baje el JS de la primera carga. |
+
+**Cómo llegar al objetivo:** filtros del listado y buscador del inicio con controles nativos (sin Mantine en las páginas públicas, ~80 KB menos) y medir de nuevo. Al lograrlo, los umbrales del gate vuelven a los de §2 y §3.
 
 ---
 

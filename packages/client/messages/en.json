@@ -1,6 +1,7 @@
 {
   "meta": {
-    "title": "JF Propiedad Raíz"
+    "title": "JF Propiedad Raíz",
+    "description": "Properties for sale, rent and projects in Rionegro and Eastern Antioquia, plus engineering and construction services. JF Propiedad Raíz."
   },
   "nav": {
     "home": "Home",
@@ -89,7 +90,9 @@
     "projectStage": "Stage",
     "projectDelivery": "Estimated delivery",
     "projectUnits": "Available units",
-    "langSwitcher": "View in Spanish"
+    "langSwitcher": "View in Spanish",
+    "viewIn360": "View in 360°",
+    "heavyLoad": "Larger download: best on wifi"
   },
   "search": {
     "placeholder": "Search by type, location, price...",

@@ -111,47 +111,37 @@ export function PanoramaViewer({ panoramas, locale }: PanoramaViewerProps) {
         {t('virtualTour')}
       </h2>
       <div className={styles.grid} role="list">
-        {panoramas.map((panorama, index) => {
-          const bestDerivative = panorama.derivados.reduce<DerivadoImagen>(
-            (best, current) => (current.ancho > best.ancho ? current : best),
-            panorama.derivados[0]!,
-          );
-          return (
-            <article key={index} className={styles.card} role="listitem">
-              <div className={styles.thumbnailWrapper}>
-                <img
-                  src={urlMedia(bestDerivative.clave, 'panorama')}
-                  alt={`${t('virtualTour')} ${index + 1}`}
-                  className={styles.thumbnail}
-                  loading="lazy"
-                  width="400"
-                  height="200"
-                />
-                <button
-                  className={styles.viewBtn}
-                  onClick={() => setOpenIndex(index)}
-                  aria-label={`${t('virtualTour')} ${index + 1}`}
+        {/* AC7.3.7: la tarjeta no descarga la panorámica (hasta 4096 px): solo al pulsar se carga.
+            El botón siempre se ve, también en pantallas táctiles sin hover (AC7.1.9). */}
+        {panoramas.map((_panorama, index) => (
+          <div key={index} className={styles.card} role="listitem">
+            <div className={styles.thumbnailWrapper}>
+              <button
+                type="button"
+                className={styles.viewBtn}
+                onClick={() => setOpenIndex(index)}
+                aria-label={`${t('viewIn360')} ${index + 1}. ${t('heavyLoad')}`}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  aria-hidden="true"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7" />
-                    <path d="M16 3h5v5" />
-                    <path d="M8 21V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7" />
-                    <path d="M3 10h18" />
-                  </svg>
-                  <span>
-                    {t('virtualTour')} {index + 1}
-                  </span>
-                </button>
-              </div>
-            </article>
-          );
-        })}
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7" />
+                  <path d="M16 3h5v5" />
+                  <path d="M8 21V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7" />
+                  <path d="M3 10h18" />
+                </svg>
+                <span>
+                  {t('viewIn360')} {index + 1}
+                </span>
+                <span className={styles.aviso}>{t('heavyLoad')}</span>
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Modal */}

@@ -182,3 +182,5 @@ scripts/model-audit/
 
 # Codegraph generated index
 .codegraph/
+# Gate de rendimiento (scripts/perf-ci.sh)
+.perf-ci-server.log

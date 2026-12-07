@@ -51,7 +51,7 @@ export default function Footer({ locale }: { readonly locale: Locale }) {
           </div>
 
           <div className={styles.navSection}>
-            <h3 className={styles.sectionTitle}>{t('footer.navigation')}</h3>
+            <h2 className={styles.sectionTitle}>{t('footer.navigation')}</h2>
             <ul className={styles.linkList}>
               {NAV_LINKS.map((link) => (
                 <li key={link.key}>
@@ -64,13 +64,13 @@ export default function Footer({ locale }: { readonly locale: Locale }) {
           </div>
 
           <div className={styles.contactSection}>
-            <h3 className={styles.sectionTitle}>{t('footer.contact')}</h3>
+            <h2 className={styles.sectionTitle}>{t('footer.contact')}</h2>
             <p className={styles.contactText}>{t('footer.contactLabel')}</p>
             <p className={styles.contactText}>{t('footer.contactEmailPlaceholder')}</p>
           </div>
 
           <div className={styles.whatsappSection}>
-            <h3 className={styles.sectionTitle}>{t('footer.whatsapp')}</h3>
+            <h2 className={styles.sectionTitle}>{t('footer.whatsapp')}</h2>
             {whatsappNumber && (
               <a
                 href={buildWhatsAppUrl({
@@ -90,7 +90,7 @@ export default function Footer({ locale }: { readonly locale: Locale }) {
           </div>
 
           <div className={styles.languageSection}>
-            <h3 className={styles.sectionTitle}>{t('footer.language')}</h3>
+            <h2 className={styles.sectionTitle}>{t('footer.language')}</h2>
             <LanguageSwitcher locale={locale} className={styles.languageLink} />
           </div>
         </div>
