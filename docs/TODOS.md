@@ -55,12 +55,12 @@
     - [x] `[D1]` Endpoints BFF: `/api/auth/session`, `/api/auth/me`, `/api/auth/logout` + JWT `__session` + propagación `X-User-*`
     - [x] `[D2]` UI/guard cliente: rutas `/admin/**`, layout/guard, Firebase Auth (`onAuthStateChanged`/`onIdTokenChanged`), renovación single-flight ante 401 y redirección al login (AC5.4.7) — completado; revertido `00ffbef` (redirect temporal a `/es/`) y verificado E2E `admin-guard` + `auth-session` — AC1.5.7 resuelto en #103: `cerrarSesion` (`lib/logout.ts`) hace `signOut`, borra la cookie y va a `/`
   - [x] US1.6 `[D1]` `GET /api/auth/me` (BFF route handler)
-- [ ] **MT1.3** `[D2]` Fundamentos de front compartidos ← MT0.4 — reabierto 2026-11-25: contiene US5.4 reabierta
-  - [ ] US5.4 `[D2]` Cliente HTTP centralizado y `ApiError` (evidencia: `lib/api-error.ts` + `lib/http-client.ts`; duplicado corregido; `ErrorBoundary` stub creado) — reabierto 2026-11-25: AC5.4.6: `ErrorBoundary` es un stub (`<div>Error</div>`) sin botón «Reintentar»
-- [ ] **MT1.4** `[D1]` Revalidación y traducción ← MT1.1, MT0.3
+- [x] **MT1.3** `[D2]` Fundamentos de front compartidos ← MT0.4 — cerrado 2026-12-07: US5.4 cerrada
+  - [x] US5.4 `[D2]` Cliente HTTP centralizado y `ApiError` (evidencia: `lib/api-error.ts` + `lib/http-client.ts`; duplicado corregido; `ErrorBoundary` stub creado) — cerrado 2026-12-07: AC5.4.8 con `app/[locale]/error.tsx` y `app/global-error.tsx` (pantalla en español/inglés, «Reintentar» con `retry()` de Next 16, enlace al inicio y el digest como código de referencia, sin mensaje técnico). Se borró el `ErrorBoundary` de prueba. AC5.4.6 (bloque con «Reintentar» al fallar la carga) ya estaba en el catálogo y en el panel
+- [x] **MT1.4** `[D1]` Revalidación y traducción ← MT1.1, MT0.3
   **GAP:** Revalidación cableada y probada en integración para las 5 escrituras de inmueble (crear, actualizar, activar, ocultar, borrado lógico). Traducción create/update de inmuebles, servicios y Nosotros cableada y probada con tests unitarios de handler y de integración HTTP (`translateContentFields` + revalidación). UI del editor de inmuebles hecha (2026-12-06): indicador «Actualizada/Pendiente» e interruptor de traducción automática por campo, interruptor global y «Reintentar traducción» (AC4.1.4, AC0.5.6); el backend ahora reintenta un campo «Pendiente» aunque su español no cambie. La MT sigue abierta hasta su E2E.
   - [x] US0.3 `[D1]` Revalidación bajo demanda
-  - [ ] US0.5 `[D1]` Traducción ES→EN selectiva por campo + edición manual
+  - [x] US0.5 `[D1]` Traducción ES→EN selectiva por campo + edición manual — cerrado 2026-12-07 con el E2E `e2e/admin-traduccion.spec.ts` (@backend). El E2E encontró dos fallas, corregidas: los repositorios de inmuebles, servicios y Nosotros no guardaban `enPendiente` (AC0.5.11: con la traducción automática apagada el campo quedaba «Actualizada»), y el editor reenviaba el inglés viejo al reintentar, que el backend tomaba como manual (AC0.5.6)
   **Nota:** AC0.5.5 quedó formalizado con D38 (`docs/TASKS.md`): `enPendiente: true` por campo en `Translatable` es la forma oficial de indicar traducción pendiente, equivalente a la bandera global `traduccionPendiente: true` del texto original. No se añade el campo global a `docs/openapi.backend.yaml` ni a `shared-types`.
 - [x] **MT1.5** `[D1]` Operación base y despliegue temprano ← MT0.5, MT1.1, MT1.4
   - [x] US6.1 `[D1]` (andamiaje) Datos de ejemplo reproducibles ← Paquete: `packages/functions/src/seed/sample-data.ts`
@@ -99,8 +99,8 @@
 
 ## OLA 3 — Consignación y correo
 
-- [ ] **MT3.1** `[D1+D2]` Consignación end-to-end ← MT1.1, MT1.3, MT3.2, MT0.4, MT0.3
-  - [ ] US3.1 `[D1+D2]` Formulario «Consigne su Propiedad»
+- [x] **MT3.1** `[D1+D2]` Consignación end-to-end ← MT1.1, MT1.3, MT3.2, MT0.4, MT0.3
+  - [x] US3.1 `[D1+D2]` Formulario «Consigne su Propiedad» — cerrado 2026-12-07: AC3.1.1–AC3.1.7 con pruebas unitarias y E2E
     - [x] `[D1]` Endpoint BFF/Functions `POST /api/consignments` (integración Resend, validación, límite de envíos)
     - [x] `[D2]` UI formulario `app/[locale]/consignar` (campos, consentimiento, manejo 429/422/500)
   - [x] US3.2 `[D1]` Notificación por correo con Resend (BFF/Functions)
@@ -127,25 +127,25 @@
 ## OLA 4 — CMS y gestión
 
 - [ ] **MT4.1** `[D1+D2]` CMS de inmuebles y media ← MT2.1, MT1.4, MT1.3, MT1.2, MT2.3
-  - [ ] US4.1 `[D1+D2]` CRUD de inmuebles
+  - [ ] US4.1 `[D1+D2]` CRUD de inmuebles — auditado 2026-12-07: falta la vista «Papelera» con restaurar (AC4.1.1) y el aviso de purga a 30 días al eliminar (AC4.1.7); ambos esperan la papelera del backend (AC1.7.10, AC1.7.11)
     - [x] `[D1]` BFF/Functions CRUD (`/api/properties`, dominio, validación, transiciones) — evidencia `edff459` + tests integración
     - [x] `[D2]` UI panel `/admin/propiedades`: listado (#132), editor (#133), eliminar, validación por campo (AC4.1.12), puntos de interés (#145), vistas previas de tarjeta y ficha (AC4.1.9, #148). Traducción por campo (AC4.1.4): indicador, interruptor por campo y global, y «Reintentar traducción».
-  - [ ] US4.2 `[D1+D2]` Uploader de fotos con reordenamiento y portada
+  - [ ] US4.2 `[D1+D2]` Uploader de fotos con reordenamiento y portada — auditado 2026-12-07: falta borrar de R2 los derivados de una foto quitada al guardar (AC4.2.7, backend). La reducción a 2048 px en el navegador (AC4.2.9) ya está
     - [x] `[D1]` Presigned URL + confirmación R2 (`/api/media/presigned-url`, `/api/media/confirm`) — evidencia `edff459` + tests integración
     - [x] `[D2]` Uploader UI: subida, portada y orden (#134)
   - [x] US4.3 `[D1+D2]` Videos y panorámicas 360°
     - [x] `[D1]` Endpoints/media BFF/Functions — evidencia `edff459` + tests integración
     - [x] `[D2]` UI panel: bloque «Videos de YouTube» (hasta 2 enlaces, formato validado en el cliente) y bloque «Panorámicas 360°» (hasta 3 JPG 2:1, subida con `recurso: 'panorama'`, comprobación 2:1 antes de subir), separados de la grilla de fotos. La vista previa los muestra sin guardar. Límites del backend con mensaje en español. Al quitar una panorámica sus derivados quedan en R2, igual que las fotos (papelera pendiente con Daniel).
   - [ ] US7.4 `[D2]` (panel) TanStack Query, debounce, timeouts
-  - [ ] US7.5 `[D2]` Panel y subidas con datos móviles
+  - [ ] US7.5 `[D2]` Panel y subidas con datos móviles — AC7.5.1/AC7.5.2 ya cubiertos por AC4.2.9. Idea de Diego para AC7.5.3: al subir más de 2 fotos con datos móviles, aviso con «Estoy en wifi, subir todas» y «Subir de a 2»
 - [ ] **MT4.2** `[D1+D2]` CMS de contenido ← MT1.4, MT1.3, MT1.2, MT4.1
   - [x] US4.4 `[D1+D2]` Gestión de Servicios
     - [x] `[D1]` CRUD BFF/Functions Servicios
     - [x] `[D2]` UI panel `/admin/servicios`: listado con estado y orden público (subir/bajar se guarda al momento), activar, ocultar con confirmación, crear (queda oculto, al final), editar solo en español con el estado de la traducción por campo (AC0.5.11), galería de obras con el flujo de fotos (AC4.4.6) y eliminar con confirmación. BFF: `GET /api/admin/services` y `/api/admin/services/{idOrSlug}` con sesión; el listado con `includeHidden=true` trae `status` (cambio de contrato aditivo en `ServiceCard`).
-  - [ ] US4.5 `[D1+D2]` Gestión de la página «Nosotros»
+  - [x] US4.5 `[D1+D2]` Gestión de la página «Nosotros» — cerrado 2026-12-07: AC4.5.1–AC4.5.7 con pruebas; sin desbordamiento a 360 px
     - [x] `[D1]` CRUD BFF/Functions Nosotros
     - [x] `[D2]` UI panel `/admin/nosotros` (#141) con foto por integrante (AC4.5.2, #146)
-  - [ ] US7.1 `[D2]` (panel) Mobile First
+  - [x] US7.1 `[D2]` (panel) Mobile First — cerrado 2026-12-07: sin `max-width` en las hojas; listado, editor (y sus vistas previas) de inmuebles, servicios y Nosotros sin desbordamiento horizontal a 360 px
   - [ ] US7.5 `[D2]` (listas y borradores)
 
 ---

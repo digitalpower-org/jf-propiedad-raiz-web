@@ -378,6 +378,29 @@ describe('createFirestoreServicesRepository', () => {
     expect(actualizado.service.cuerpo.enPendiente).toBe(true);
   });
 
+  it('AC0.5.11 | actualizar guarda el enPendiente que decidió la traducción', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestoreServicesRepository(db);
+    const creado = await repo.crear({
+      titulo: { es: 'Original', en: 'Original EN', autoTranslate: true },
+      resumen: { es: 'Resumen', autoTranslate: true },
+      cuerpo: { es: 'Cuerpo', autoTranslate: true },
+    });
+
+    const actualizado = await repo.actualizar(
+      creado.service.id,
+      { titulo: { es: 'Nuevo', en: 'Original EN', autoTranslate: false, enPendiente: true } },
+      creado.service.updatedAt,
+    );
+
+    expect(actualizado.service.titulo).toEqual({
+      es: 'Nuevo',
+      en: 'Original EN',
+      autoTranslate: false,
+      enPendiente: true,
+    });
+  });
+
   it('actualizar actualiza campos traducibles con nuevos valores', async () => {
     const db = makeMockFirestore();
     const repo = createFirestoreServicesRepository(db);

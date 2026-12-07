@@ -228,6 +228,8 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
     const result: Record<string, unknown> = { es: input.es };
     if (input.en !== undefined) result.en = input.en;
     if (input.autoTranslate !== undefined) result.autoTranslate = input.autoTranslate;
+    // AC0.5.11: el estado «Pendiente» que decidió la traducción se guarda tal cual.
+    if (input.enPendiente !== undefined) result.enPendiente = input.enPendiente;
     return result;
   }
 
@@ -284,7 +286,9 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
                 es: pi.etiqueta!.es,
                 en: pi.etiqueta!.en,
                 autoTranslate: pi.etiqueta!.autoTranslate,
-                enPendiente: pi.etiqueta!.autoTranslate === true && !pi.etiqueta!.en,
+                enPendiente:
+                  pi.etiqueta!.enPendiente ??
+                  (pi.etiqueta!.autoTranslate === true && !pi.etiqueta!.en),
               },
             }))
           : undefined,
@@ -319,14 +323,17 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
         es: input.titulo.es,
         en: input.titulo.en,
         autoTranslate: input.titulo.autoTranslate,
-        enPendiente: input.titulo.autoTranslate === true && !input.titulo.en,
+        enPendiente:
+          input.titulo.enPendiente ?? (input.titulo.autoTranslate === true && !input.titulo.en),
       },
       descripcion: input.descripcion
         ? {
             es: input.descripcion.es,
             en: input.descripcion.en,
             autoTranslate: input.descripcion.autoTranslate,
-            enPendiente: input.descripcion.autoTranslate === true && !input.descripcion.en,
+            enPendiente:
+              input.descripcion.enPendiente ??
+              (input.descripcion.autoTranslate === true && !input.descripcion.en),
           }
         : undefined,
       precio: input.precio,
@@ -343,7 +350,9 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
             es: input.acabados.es,
             en: input.acabados.en,
             autoTranslate: input.acabados.autoTranslate,
-            enPendiente: input.acabados.autoTranslate === true && !input.acabados.en,
+            enPendiente:
+              input.acabados.enPendiente ??
+              (input.acabados.autoTranslate === true && !input.acabados.en),
           }
         : undefined,
       antiguedad: input.antiguedad,
@@ -361,7 +370,9 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
               es: pi.etiqueta!.es,
               en: pi.etiqueta!.en,
               autoTranslate: pi.etiqueta!.autoTranslate,
-              enPendiente: pi.etiqueta!.autoTranslate === true && !pi.etiqueta!.en,
+              enPendiente:
+                pi.etiqueta!.enPendiente ??
+                (pi.etiqueta!.autoTranslate === true && !pi.etiqueta!.en),
             },
           }))
         : undefined,
