@@ -144,7 +144,7 @@ La configuración (`lighthouserc.json`, proyecto Playwright móvil, script de bu
 | MT5.1 | `/es/servicios`, `/es/servicios/[slug]`, `/es/nosotros`, `/es/contacto` y sus equivalentes `/en/...` |
 | MT6.2 | No añade rutas: verifica el set completo de AC7.2.1; las assertions pasan de `warn` a `error` y el gate se añade a CI |
 
-**Estado (2026-12-07): gates activos.** El Gate 8 del CI (emuladores + catálogo de ejemplo) corre `npm run perf:ci` (`scripts/perf-ci.sh`) después de las E2E: primero el presupuesto de JS por ruta (`scripts/analyze-bundle.mjs --enforce`) y luego `lhci autorun` con `lighthouserc.json` sobre las 26 rutas públicas de §2 (es y en), 2 corridas por ruta con la mejor de las dos, y todas las assertions en `error`. Los umbrales calibrados están en §10.
+**Estado (2026-12-07): gates activos.** El Gate 8 del CI (emuladores + catálogo de ejemplo) corre `npm run perf:ci` (`scripts/perf-ci.sh`) después de las E2E: primero el presupuesto de JS por ruta (`scripts/analyze-bundle.mjs --enforce`) y luego `lhci autorun` con `lighthouserc.json` sobre las 26 rutas públicas de §2 (es y en), 3 corridas por ruta con la mejor de las tres (§10.3), y todas las assertions en `error`. Los umbrales calibrados están en §10.
 
 ---
 
@@ -184,7 +184,7 @@ Accesibilidad 100, SEO 100, buenas prácticas 100, CLS 0 y peso total ≤ 576 KB
 
 | Presupuesto | Objetivo (§2, §3) | Umbral del gate | Motivo |
 | :---- | :---- | :---- | :---- |
-| JS inicial | ≤ 200 KB | listados ≤ 235 KB, inicio ≤ 205 KB, ficha ≤ 230 KB, consignación ≤ 215 KB, legales ≤ 205 KB (ajustado en §10.2) | React 19 + el runtime de Next 16 suman ~152 KB comprimidos y el layout con `NextIntlClientProvider` (mensajes y formatjs) otros ~25 KB: una página sin formularios ya pesa ~199 KB. |
+| JS inicial | ≤ 200 KB | listados ≤ 235 KB, inicio ≤ 205 KB, ficha ≤ 215 KB, consignación ≤ 215 KB, legales ≤ 205 KB (ajustado en §10.2) | React 19 + el runtime de Next 16 suman ~152 KB comprimidos y el layout con `NextIntlClientProvider` (mensajes y formatjs) otros ~25 KB: una página sin formularios ya pesa ~199 KB. |
 | LCP | ≤ 2,5 s | inicio ≤ 4,0 s, listados ≤ 3,2 s; resto 2,5 s (sin relajar) | En el modelo simulado de Lighthouse, la imagen de portada (inicio) y el título (listados) esperan a que baje el JS de la primera carga. |
 
 **Cómo llegar al objetivo:** hecho el primer paso (§10.2). Lo que queda para bajar de 200 KB en los listados es sacar del cliente el proveedor de next-intl (pasar los textos ya traducidos como props desde el servidor) y cargar el panel de filtros solo cuando se abre en el celular. Al lograrlo, los umbrales del gate vuelven a los de §2 y §3.
@@ -204,6 +204,18 @@ Filtros del listado, buscador del inicio, formulario de consignación, tarjetas 
 Lighthouse móvil en el mismo equipo y con la misma carga, mediana de 3 corridas, `dev` frente a esta rama: `/es/venta` TBT 662 → 297 ms y LCP 2,81 → 2,34 s; inicio LCP 3,84 → 3,34 s; consignación TBT 412 → 322 ms; legales TBT 372 → 276 ms y FCP 1,06 → 0,91 s. El LCP de las páginas de solo texto alterna entre ~2,0 y ~2,8 s de una corrida a otra, con y sin el cambio.
 
 El TBT depende de la CPU de la máquina: en un equipo ocupado varias rutas pasan de 300 ms en ambas versiones. El gate se evalúa en el runner de CI.
+
+### 10.3 LCP de la ficha y corridas del gate (2026-12-07)
+
+En CI la ficha `/es/propiedad/...JF-0001` dio LCP 2,82 y 2,88 s (umbral 2,5) mientras `/en/property/...` pasó con el mismo código. El LCP real es el `<h1>` y se pinta junto con el FCP (~150–230 ms); el valor que se evalúa es el **simulado** (`throttlingMethod: simulate`), que para un texto equivale a descargar y ejecutar casi todo el JS de la página en un móvil lento. Varía ±0,4 s entre corridas idénticas (términos: 1,96 y 2,34 s con el mismo build).
+
+Cambios:
+
+- `PropertySpecs` y `PropertyPOIs` dejaron de ser `'use client'`: solo pintan, y sus íconos de Phosphor (los 6 pesos de cada uno) llegan como SVG en el HTML. Ficha: 224,7 → 211,3 KB de JS; presupuesto 230 → 215 KB.
+- Los textos legales (`privacy`, `terms`, `dataProcessing`, `legal`), la mitad del diccionario, ya no se mandan al navegador: solo los leen páginas de servidor. `mensajesDelCliente` los quita y `messages.cliente.test.ts` falla si un componente de cliente los usa.
+- `numberOfRuns` 2 → 3 (mejor de tres, `optimistic`): el umbral de 2,5 s no cambia; se reduce la probabilidad de que una corrida lenta del runner tumbe el gate.
+
+Pendiente: la ficha pide el inmueble con `cache: 'no-store'` y ejecuta Functions en cada visita, contra AC7.4.5 (ISR con revalidación bajo demanda; el backend ya invalida el tag `propiedades` en cada escritura). Con caché el LCP simulado no baja, pero sí se estabiliza; queda como decisión aparte porque afecta a todas las páginas públicas.
 
 ---
 

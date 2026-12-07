@@ -6,7 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import '../globals.css';
 import { isLocale, locales, type Locale } from '@/i18n/config';
-import { loadMessages } from '@/i18n/messages';
+import { loadMessages, mensajesDelCliente } from '@/i18n/messages';
 import { robotsDeLaCopia } from '@/lib/indexacion';
 import LayoutWrapper from '@/components/catalog/LayoutWrapper';
 import { BarraProgreso } from '@/components/BarraProgreso';
@@ -46,8 +46,9 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   // Habilita el render estático y fija el idioma para las APIs de next-intl.
   setRequestLocale(locale);
 
-  // Solo el diccionario del idioma activo llega al navegador (AC7.2.4).
-  const messages = await loadMessages(locale);
+  // Solo el diccionario del idioma activo llega al navegador (AC7.2.4), sin los textos legales,
+  // que leen solo páginas de servidor (AC7.2.1).
+  const messages = mensajesDelCliente(await loadMessages(locale));
 
   return (
     <html

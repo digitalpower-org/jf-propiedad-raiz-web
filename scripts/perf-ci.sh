@@ -22,7 +22,7 @@ node scripts/analyze-bundle.mjs --enforce \
   --route=/es/venta:235 --route=/es/alquiler:235 --route=/es/proyectos:235 \
   --route=/en/sale:235 --route=/en/rent:235 --route=/en/projects:235 \
   --route=/es:205 --route=/en:205 \
-  --route="$FICHA:230" --route=/es/consigne-su-propiedad:215 --route=/es/terminos:205
+  --route="$FICHA:215" --route=/es/consigne-su-propiedad:215 --route=/es/terminos:205
 
 CHROME_PATH="${CHROME_PATH:-$(node -e "console.log(require('playwright').chromium.executablePath())")}" \
   npx lhci autorun --config=lighthouserc.json
