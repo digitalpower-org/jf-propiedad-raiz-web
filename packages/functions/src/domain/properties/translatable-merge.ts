@@ -38,7 +38,8 @@ export interface MergeTranslatableResult {
  * 2. input.en presente y no vacío → persistir tal cual, enPendiente=false, no traducir,
  *    incluso si es igual al valor previo (AC0.5.4/AC0.5.12).
  * 3. autoTranslate inactivo → conservar en anterior, enPendiente=true (AC0.5.11).
- * 4. es no cambió y en previo relleno → no traducir (control de costo, AC0.5.2).
+ * 4. es no cambió y en previo relleno y no «Pendiente» → no traducir (control de costo, AC0.5.2).
+ *    Si está «Pendiente» (enPendiente), se reintenta (AC0.5.6).
  * 5. autoTranslate activo y (es cambió o en previo vacío) → traducir; éxito → en=translated,
  *    enPendiente=false; fallo → en='', enPendiente=true, nunca en previo (AC0.5.5).
  *
@@ -93,7 +94,8 @@ export async function mergeTranslatable(
   }
 
   // Rama AC0.5.2: es no cambió y en previo relleno → no traducir (control de costo)
-  if (!esChanged && existing.en) {
+  // Un campo «Pendiente» con autoTranslate activo se reintenta aunque el español no cambie (AC0.5.6).
+  if (!esChanged && existing.en && existing.enPendiente !== true) {
     return {
       es: input.es,
       en: existing.en,

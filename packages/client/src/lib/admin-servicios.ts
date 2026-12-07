@@ -3,9 +3,12 @@
  * obras con el flujo de fotos de inmuebles (AC4.4.6) y orden público (AC4.4.3). Sin React, para
  * probarlo aparte.
  */
-import type { Foto, Service, Translatable } from '@jf/shared-types';
+import type { Foto, Service } from '@jf/shared-types';
 import { ApiError } from './api-error';
 import { httpClient } from './http-client';
+import { estadoTraduccion } from './traduccion';
+
+export { estadoTraduccion, type EstadoTraduccion } from './traduccion';
 
 export type EstadoServicioAdmin = 'ACTIVE' | 'HIDDEN';
 
@@ -195,13 +198,6 @@ export function aCuerpoServicio(f: FormServicio, orden?: number): CuerpoServicio
     fotos: [...f.fotos],
     ...(orden === undefined ? {} : { orden }),
   };
-}
-
-/** Estado de la traducción de un campo (AC0.5.11): «Actualizada» o «Pendiente». */
-export type EstadoTraduccion = 'Actualizada' | 'Pendiente';
-
-export function estadoTraduccion(campo: Translatable | undefined): EstadoTraduccion {
-  return campo?.en?.trim() && campo.enPendiente !== true ? 'Actualizada' : 'Pendiente';
 }
 
 /** Cuántos campos del servicio quedaron con el inglés pendiente. */

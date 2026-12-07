@@ -58,7 +58,7 @@
 - [ ] **MT1.3** `[D2]` Fundamentos de front compartidos ← MT0.4 — reabierto 2026-11-25: contiene US5.4 reabierta
   - [ ] US5.4 `[D2]` Cliente HTTP centralizado y `ApiError` (evidencia: `lib/api-error.ts` + `lib/http-client.ts`; duplicado corregido; `ErrorBoundary` stub creado) — reabierto 2026-11-25: AC5.4.6: `ErrorBoundary` es un stub (`<div>Error</div>`) sin botón «Reintentar»
 - [ ] **MT1.4** `[D1]` Revalidación y traducción ← MT1.1, MT0.3
-  **GAP:** Revalidación cableada y probada en integración para las 5 escrituras de inmueble (crear, actualizar, activar, ocultar, borrado lógico). Traducción create/update de inmuebles, servicios y Nosotros cableada y probada con tests unitarios de handler y de integración HTTP (`translateContentFields` + revalidación). Pendiente para US0.5: UI del editor con indicador por campo, interruptor global y botón «Reintentar traducción» (AC0.5.6, AC4.1.4); la MT sigue abierta hasta esa UI y su E2E.
+  **GAP:** Revalidación cableada y probada en integración para las 5 escrituras de inmueble (crear, actualizar, activar, ocultar, borrado lógico). Traducción create/update de inmuebles, servicios y Nosotros cableada y probada con tests unitarios de handler y de integración HTTP (`translateContentFields` + revalidación). UI del editor de inmuebles hecha (2026-12-06): indicador «Actualizada/Pendiente» e interruptor de traducción automática por campo, interruptor global y «Reintentar traducción» (AC4.1.4, AC0.5.6); el backend ahora reintenta un campo «Pendiente» aunque su español no cambie. La MT sigue abierta hasta su E2E.
   - [x] US0.3 `[D1]` Revalidación bajo demanda
   - [ ] US0.5 `[D1]` Traducción ES→EN selectiva por campo + edición manual
   **Nota:** AC0.5.5 quedó formalizado con D38 (`docs/TASKS.md`): `enPendiente: true` por campo en `Translatable` es la forma oficial de indicar traducción pendiente, equivalente a la bandera global `traduccionPendiente: true` del texto original. No se añade el campo global a `docs/openapi.backend.yaml` ni a `shared-types`.
@@ -127,7 +127,7 @@
 - [ ] **MT4.1** `[D1+D2]` CMS de inmuebles y media ← MT2.1, MT1.4, MT1.3, MT1.2, MT2.3
   - [ ] US4.1 `[D1+D2]` CRUD de inmuebles
     - [x] `[D1]` BFF/Functions CRUD (`/api/properties`, dominio, validación, transiciones) — evidencia `edff459` + tests integración
-    - [x] `[D2]` UI panel `/admin/propiedades`: listado (#132), editor (#133), eliminar, validación por campo (AC4.1.12), puntos de interés (#145), vistas previas de tarjeta y ficha (AC4.1.9, #148). Falta lo de US0.5 en el editor (indicador por campo, interruptor global y «Reintentar traducción»).
+    - [x] `[D2]` UI panel `/admin/propiedades`: listado (#132), editor (#133), eliminar, validación por campo (AC4.1.12), puntos de interés (#145), vistas previas de tarjeta y ficha (AC4.1.9, #148). Traducción por campo (AC4.1.4): indicador, interruptor por campo y global, y «Reintentar traducción».
   - [ ] US4.2 `[D1+D2]` Uploader de fotos con reordenamiento y portada
     - [x] `[D1]` Presigned URL + confirmación R2 (`/api/media/presigned-url`, `/api/media/confirm`) — evidencia `edff459` + tests integración
     - [x] `[D2]` Uploader UI: subida, portada y orden (#134)

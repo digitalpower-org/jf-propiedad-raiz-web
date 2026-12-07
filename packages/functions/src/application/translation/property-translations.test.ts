@@ -84,6 +84,29 @@ describe('translatePropertyFields (US0.5)', () => {
     expect(titulo.enPendiente).toBe(false);
   });
 
+  it('reintenta un campo «Pendiente» aunque el español no cambie (AC0.5.6)', async () => {
+    const translate = vi.fn<Translator['translate']>(async (inputs) => ({
+      outputs: inputs.map((i) => ({ fieldPath: i.fieldPath, translated: `${i.text} (EN)` })),
+      hasErrors: false,
+    }));
+    const pendiente: PropertyDto = {
+      ...existingProperty,
+      titulo: { es: 'Casa en venta', en: 'Old house', enPendiente: true },
+    };
+
+    const resultado = await translatePropertyFields(
+      { titulo: { es: 'Casa en venta' } },
+      pendiente,
+      { translationService: makeService(translate), logger: makeLogger() },
+      'req-1',
+    );
+
+    expect(translate).toHaveBeenCalledTimes(1);
+    const titulo = resultado.titulo! as TranslatableFieldResult;
+    expect(titulo.en).toBe('Casa en venta (EN)');
+    expect(titulo.enPendiente).toBe(false);
+  });
+
   it('traduce todos los campos candidatos en un único lote', async () => {
     const translate = vi.fn().mockResolvedValue({
       outputs: [

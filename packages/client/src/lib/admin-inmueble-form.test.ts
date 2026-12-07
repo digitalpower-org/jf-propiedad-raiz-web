@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { PropertyDetail } from '@jf/shared-types';
 import {
   aCuerpo,
+  conTraduccionAutomatica,
   desdeInmueble,
   esEnlaceYouTube,
   faltantesParaPublicar,
   filasPuntosInteres,
   formularioVacio,
+  seTraduceAlGuardar,
+  todasConTraduccionAutomatica,
+  traduccionesPorReintentar,
   validarFormulario,
   type FilaPuntoInteres,
   type FormInmueble,
@@ -434,5 +438,119 @@ describe('videos y panorámicas (US4.3)', () => {
     ]);
     // Sin el inmueble guardado no hay con qué comparar: se envían.
     expect(aCuerpo(minimo({ videos: [VIDEO] }), 'editar').videos).toEqual([VIDEO]);
+  });
+});
+
+describe('traducción automática por campo (AC4.1.4, AC0.5.6, AC0.5.11)', () => {
+  const PROYECTO = (over: Partial<FormInmueble> = {}) =>
+    minimo({
+      operacion: 'PROYECTO_SOBRE_PLANOS',
+      proyecto: {
+        etapa: { es: 'Preventa', en: '' },
+        fechaEntregaEstimada: '',
+        unidadesDisponibles: '',
+      },
+      ...over,
+    });
+
+  it('carga el interruptor apagado si el backend lo tiene apagado', () => {
+    const f = desdeInmueble(
+      detalle({
+        titulo: { es: 'Apto', en: 'Flat', autoTranslate: false },
+        puntosInteres: [{ etiqueta: { es: 'Parque', en: 'Park', autoTranslate: false } }],
+      }),
+    );
+    expect(f.titulo.auto).toBe(false);
+    expect(f.descripcion.auto).toBeUndefined();
+    expect(f.puntosInteres[0]?.etiqueta.auto).toBe(false);
+  });
+
+  it('el estado guardado de cada punto de interés: una categoría sin detalle no lleva', () => {
+    const filas = filasPuntosInteres([
+      { etiqueta: { es: 'Parque', en: 'Park' } },
+      { etiqueta: { es: 'Lago', en: '', enPendiente: true } },
+      { categoria: 'SALUD', etiqueta: { es: 'Salud', en: 'Healthcare' } },
+    ]);
+    expect(filas.map((f) => f.estado)).toEqual(['Actualizada', 'Pendiente', undefined]);
+  });
+
+  it('envía autoTranslate: false solo en los campos apagados', () => {
+    const f = minimo({
+      titulo: { es: 'Casa', en: 'House', auto: false },
+      descripcion: { es: 'Bonita', en: '', auto: true },
+      puntosInteres: [
+        {
+          id: 'a',
+          categoria: 'PERSONALIZADO',
+          etiqueta: { es: 'Parque', en: '', auto: false },
+          original: { es: '', en: '' },
+        },
+      ],
+    });
+    const crear = aCuerpo(f, 'crear');
+    expect(crear.titulo).toEqual({ es: 'Casa', en: 'House', autoTranslate: false });
+    expect(crear.descripcion).toEqual({ es: 'Bonita' });
+    expect(crear.puntosInteres).toEqual([{ etiqueta: { es: 'Parque', autoTranslate: false } }]);
+    const editar = aCuerpo(f, 'editar', detalle());
+    expect(editar.titulo).toEqual({ es: 'Casa', en: 'House', autoTranslate: false });
+    expect(editar.descripcion).toEqual({ es: 'Bonita', en: '' });
+  });
+
+  it('con la traducción apagada no se anuncia traducción al guardar', () => {
+    expect(seTraduceAlGuardar({ es: 'Nuevo', en: '', auto: false }, { es: 'Viejo' })).toBe(false);
+    expect(seTraduceAlGuardar({ es: 'Nuevo', en: '' }, { es: 'Viejo' })).toBe(true);
+  });
+
+  it('el interruptor global pone el mismo valor en todos los campos, también proyecto y puntos', () => {
+    const f = PROYECTO({
+      puntosInteres: [
+        {
+          id: 'a',
+          categoria: 'PERSONALIZADO',
+          etiqueta: { es: 'Parque', en: '' },
+          original: { es: '', en: '' },
+        },
+      ],
+    });
+    expect(todasConTraduccionAutomatica(f)).toBe(true);
+    const apagado = conTraduccionAutomatica(f, false);
+    expect(
+      [
+        apagado.titulo,
+        apagado.descripcion,
+        apagado.acabados,
+        apagado.proyecto.etapa,
+        apagado.puntosInteres[0]!.etiqueta,
+      ].map((t) => t.auto),
+    ).toEqual([false, false, false, false, false]);
+    expect(todasConTraduccionAutomatica(apagado)).toBe(false);
+    expect(
+      todasConTraduccionAutomatica({ ...apagado, titulo: { ...apagado.titulo, auto: true } }),
+    ).toBe(false);
+    expect(todasConTraduccionAutomatica(conTraduccionAutomatica(apagado, true))).toBe(true);
+  });
+
+  it('lista para reintentar solo los campos guardados «Pendiente» con traducción automática', () => {
+    const guardado = detalle({
+      operacion: 'PROYECTO_SOBRE_PLANOS',
+      titulo: { es: 'Apto', en: '', enPendiente: true },
+      descripcion: { es: 'Desc', en: 'Desc EN' },
+      acabados: { es: 'Madera', en: 'Old', enPendiente: true },
+      proyecto: { etapa: { es: 'Preventa', en: '' } },
+      puntosInteres: [{ etiqueta: { es: 'Lago', en: '', enPendiente: true } }],
+    });
+    const f = desdeInmueble(guardado);
+    expect(traduccionesPorReintentar(f, guardado)).toEqual([
+      'Título',
+      'Acabados',
+      'Etapa',
+      'Punto de interés 1',
+    ]);
+    // Apagados: el inglés se corrige a mano, reintentar no lo arreglaría.
+    expect(traduccionesPorReintentar(conTraduccionAutomatica(f, false), guardado)).toEqual([]);
+    expect(traduccionesPorReintentar(f, undefined)).toEqual([]);
+    // Sin español guardado no hay nada que traducir.
+    const vacio = detalle({ descripcion: { es: '', en: '' } });
+    expect(traduccionesPorReintentar(desdeInmueble(vacio), vacio)).toEqual([]);
   });
 });
