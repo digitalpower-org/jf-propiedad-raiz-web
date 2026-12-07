@@ -13,6 +13,7 @@ import '../globals.css';
 import { AuthProvider } from './AuthProvider';
 import { isLocale, locales, type Locale } from '@/i18n/config';
 import { loadMessages } from '@/i18n/messages';
+import { robotsDeLaCopia } from '@/lib/indexacion';
 import LayoutWrapper from '@/components/catalog/LayoutWrapper';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -58,7 +59,7 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
   if (!isLocale(locale)) return {};
 
   const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: t('title') };
+  return { title: t('title'), ...robotsDeLaCopia() };
 }
 
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {

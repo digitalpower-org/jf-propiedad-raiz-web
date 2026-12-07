@@ -54,3 +54,20 @@ describe('robots.txt (AC2.7.4 / AC2.7.5)', () => {
     expect(fallback?.disallow).toContain('/api/');
   });
 });
+
+describe('robots.txt | copia de prueba (NEXT_PUBLIC_NOINDEX)', () => {
+  it('con el interruptor bloquea todo el sitio y no anuncia sitemap', () => {
+    process.env.NEXT_PUBLIC_NOINDEX = '1';
+    try {
+      expect(Robots()).toEqual({ rules: [{ userAgent: '*', disallow: '/' }] });
+    } finally {
+      delete process.env.NEXT_PUBLIC_NOINDEX;
+    }
+  });
+
+  it('sin el interruptor deja indexar lo público', () => {
+    delete process.env.NEXT_PUBLIC_NOINDEX;
+    const rules = [Robots().rules].flat();
+    expect(rules.find((r) => r.userAgent === '*')?.allow).toBe('/');
+  });
+});
