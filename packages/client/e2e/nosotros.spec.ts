@@ -25,9 +25,7 @@ const PAGINAS = [
       'Nuestros valores corporativos',
       'Nuestro compromiso',
     ],
-    integrantes: [
-      { nombre: 'Juan Fuentes', iniciales: 'JF', cargo: 'Fundador y Gerente General' },
-    ],
+    integrantes: [{ nombre: 'Juan Fuentes', iniciales: 'JF', cargo: 'Fundador y Gerente General' }],
   },
   {
     locale: 'en',
