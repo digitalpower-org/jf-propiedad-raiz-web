@@ -41,7 +41,7 @@ export function VideoFacade({ videos, locale }: VideoFacadeProps) {
           const titulo = `${t('videos')} ${index + 1}`;
 
           return (
-            <article key={index} className={styles.card} role="listitem">
+            <div key={index} className={styles.card} role="listitem">
               {videoId && (
                 <div className={styles.thumbnailWrapper}>
                   <img
@@ -65,7 +65,7 @@ export function VideoFacade({ videos, locale }: VideoFacadeProps) {
               )}
 
               <h3 className={styles.videoTitle}>{titulo}</h3>
-            </article>
+            </div>
           );
         })}
       </div>

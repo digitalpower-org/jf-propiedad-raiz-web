@@ -71,7 +71,14 @@ export function PropertyCardComponent({
       <div className={styles.imageContainer}>
         {/* La foto también abre la ficha. Fuera del orden de tabulación: el teclado ya llega con
             «Ver detalle» y así no hay dos paradas al mismo destino. */}
-        <Link href={hrefDetalle} className={styles.imageLink} prefetch={false} tabIndex={-1}>
+        <Link
+          href={hrefDetalle}
+          className={styles.imageLink}
+          prefetch={false}
+          tabIndex={-1}
+          // Sin foto el enlace no tendría texto: lleva el título como nombre (WCAG 2.4.4).
+          aria-label={titulo}
+        >
           {portada ? (
             <img
               src={urlMedia(portada.clave)}

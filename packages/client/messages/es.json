@@ -1,6 +1,7 @@
 {
   "meta": {
-    "title": "JF Propiedad Raíz"
+    "title": "JF Propiedad Raíz",
+    "description": "Inmuebles en venta, alquiler y proyectos en Rionegro y el Oriente Antioqueño, más servicios de ingeniería y construcción. JF Propiedad Raíz."
   },
   "nav": {
     "home": "Inicio",
@@ -89,7 +90,9 @@
     "projectStage": "Etapa",
     "projectDelivery": "Entrega estimada",
     "projectUnits": "Unidades disponibles",
-    "langSwitcher": "Ver en inglés"
+    "langSwitcher": "Ver en inglés",
+    "viewIn360": "Ver en 360°",
+    "heavyLoad": "Carga más pesada: mejor con wifi"
   },
   "search": {
     "placeholder": "Buscar por tipo, ubicación, precio...",

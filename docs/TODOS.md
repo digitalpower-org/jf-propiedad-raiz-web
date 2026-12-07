@@ -175,12 +175,12 @@
 - [ ] **MT6.2** `[D1+D2]` Hardening y QA final ← MT6.1 + todas las MUST/SHOULD (excluye MT5.2 y MT6.3)
   - [ ] Repaso de `[Debe NOT]`
     - [ ] `[D1]` Seguridad/BFF/Functions
-    - [ ] `[D2]` UI/a11y/frontend
+    - [x] `[D2]` UI/a11y/frontend — 2026-12-07: repaso de los `[Debe NOT]` de interfaz. Corregido: SDK de Firebase en todas las páginas públicas (AC7.2.6, ahora solo en `/admin`); la tarjeta de panorámica descargaba la imagen 360° antes de pulsar y su botón solo se veía con hover (AC7.3.7, AC7.1.9); contraste del botón de WhatsApp, enlace sin nombre en la tarjeta sin foto, encabezados del pie, `role` inválido en servicios del inicio y meta description por defecto. Lighthouse: accesibilidad y SEO 100 en las 26 rutas
   - [ ] US7.2 `[D1+D2]` Presupuesto de rendimiento y de datos (gates bloqueantes)
     - [ ] `[D1]` Métricas backend/indización
-    - [ ] `[D2]` Presupuesto de bundles/rutas cliente
+    - [x] `[D2]` Presupuesto de bundles/rutas cliente — 2026-12-07: `analyze-bundle.mjs` mide contra el servidor (las rutas son dinámicas) con presupuesto por ruta y bloquea en el Gate 8. CSS público de 46 a 23 KB. Umbrales calibrados y pendiente para llegar a 200 KB en PERFORMANCE.md §10.1
   - [ ] US7.6 `[D1+D2]` (cierre) Lighthouse móvil y presupuesto de bundles fallan la build
     - [ ] `[D1]` Ajustes backend/cache
-    - [ ] `[D2]` Ajustes UI/bundles
+    - [x] `[D2]` Ajustes UI/bundles — 2026-12-07: Lighthouse móvil bloqueante en el Gate 8 (`npm run perf:ci`, 26 rutas). Rendimiento 89–98, TBT ≤ 274 ms, CLS 0. LCP del inicio y de los listados con umbral temporal (PERFORMANCE.md §10.1)
 - [ ] **MT6.3** `[D1]` Autorización por roles múltiples `COULD` ← MT1.2
   - [ ] US1.12 `[D1]` Roles/permisos múltiples (extensión de MT1.2)

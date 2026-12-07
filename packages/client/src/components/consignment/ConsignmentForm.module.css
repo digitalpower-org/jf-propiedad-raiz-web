@@ -58,6 +58,14 @@
   border-radius: 12px;
   color: var(--color-tinta);
   font-size: var(--text-body-sm);
+  /* Mantine fija la altura de línea al alto del campo (34 px); con el relleno de 15 px el texto de
+     los selectores quedaba cortado. */
+  line-height: 1.25;
+}
+
+/* El selector nativo centra su texto en el alto: sin relleno vertical no se corta. */
+.form select.input {
+  padding-block: 0;
 }
 
 .form .input:focus {

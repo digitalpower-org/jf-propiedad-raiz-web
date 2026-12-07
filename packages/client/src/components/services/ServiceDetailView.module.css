@@ -63,7 +63,8 @@
   gap: var(--spacing-10);
   min-height: 48px;
   padding: var(--spacing-12) var(--spacing-24);
-  background: #25d366;
+  /* El verde de WhatsApp con texto blanco no llega a 4,5:1; se usa el de la marca. */
+  background: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
@@ -73,7 +74,7 @@
 }
 
 .whatsappBtn:hover {
-  background: #1ebe5a;
+  background: var(--color-verde-profundo);
 }
 
 @media (min-width: 48em) {

@@ -5,7 +5,7 @@ const MARGEN_VERTICAL_MIN = 24;
 
 async function medirFooter(page: Page) {
   await page.goto('/es');
-  const footer = page.locator('footer');
+  const footer = page.getByRole('contentinfo');
   await footer.scrollIntoViewIfNeeded();
   const cajaFooter = await footer.boundingBox();
   const cajaLogo = await footer.locator('img').first().boundingBox();

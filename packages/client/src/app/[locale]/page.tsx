@@ -57,13 +57,17 @@ export default async function HomePage({ params }: HomePageProps) {
         {/* HERO */}
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroBackground} aria-hidden="true">
+            {/* LCP del inicio: versión de 480/800 px para el celular y prioridad alta (AC7.2.1, AC7.3.10). */}
             <img
               className={styles.heroImage}
-              src="/images/hero-default.webp"
+              src="/images/hero-default-800.webp"
+              srcSet="/images/hero-default-480.webp 480w, /images/hero-default-800.webp 800w, /images/hero-default.webp 1264w"
+              sizes="100vw"
               alt="Inmueble en el Valle de Aburrá"
-              width="1200"
-              height="600"
+              width="1264"
+              height="843"
               loading="eager"
+              fetchPriority="high"
             />
             <div className={styles.heroOverlay} />
           </div>
@@ -133,11 +137,11 @@ export default async function HomePage({ params }: HomePageProps) {
                 </h2>
                 <p className={styles.sectionSubtitle}>{tHome('servicesPreviewSubtitle')}</p>
               </header>
-              <div className={styles.servicesGrid} role="list">
+              <ul className={styles.servicesGrid}>
                 {services.map((service) => {
                   const resumen = service.resumen?.[locale] ?? service.resumen?.es;
                   return (
-                    <article key={service.slug} className={styles.serviceCard} role="listitem">
+                    <li key={service.slug} className={styles.serviceCard}>
                       <h3 className={styles.serviceTitle}>
                         {service.titulo[locale] ?? service.titulo.es ?? ''}
                       </h3>
@@ -149,10 +153,10 @@ export default async function HomePage({ params }: HomePageProps) {
                         {tHome('learnMore')}
                         <span className={styles.arrow}>→</span>
                       </a>
-                    </article>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
               <footer className={styles.sectionFooter}>
                 <a href={getRoute('contact', locale)} className={styles.aboutLink}>
                   {tHome('viewAllServicesContact')}

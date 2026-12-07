@@ -30,7 +30,8 @@
     "r2:init": "bash scripts/r2-init.sh",
     "seed:admins": "FIRESTORE_EMULATOR_HOST=localhost:8080 node firestore-seed.js",
     "seed:catalog": "npm run build -w @jf/functions && FIRESTORE_EMULATOR_HOST=localhost:8080 node --env-file=packages/functions/.env packages/functions/lib/seed/catalog-seed-cli.js",
-    "report": "node scripts/report.mjs"
+    "report": "node scripts/report.mjs",
+    "perf:ci": "bash scripts/perf-ci.sh"
   },
   "devEngines": {
     "packageManager": {
