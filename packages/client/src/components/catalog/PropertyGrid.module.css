@@ -47,22 +47,16 @@
   }
 }
 
-.skeleton {
-  height: 380px;
-  border-radius: var(--radius-cards);
-  background: var(--color-arena-suave);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  animation: pulse 2s infinite;
+/* La tarjeta de carga usa las clases de la real; no reacciona al puntero como ella. */
+.cardSkeleton {
+  pointer-events: none;
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.4;
-  }
+/* El título de carga son dos líneas dentro de la caja del título real (2 líneas de alto). */
+.cardSkeleton .lineasSkeleton {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
 }
 
 /* Estados de error y vacío (carga inicial) */
@@ -229,4 +223,11 @@
 /* AC2.2.4: tarjetas del filtro anterior mientras llega el nuevo */
 .grid[aria-busy='true'] {
   opacity: 0.5;
+}
+
+/* Hueco de los íconos de la tarjeta real (son SVG: un span vacío necesita caja propia). */
+.cardSkeleton .iconoSkeleton {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
 }

@@ -1685,6 +1685,17 @@ components:
           type: number
         estrato:
           type: integer
+        areaLote:
+          type: number
+          description: 'Filtro de frontend del catálogo (AC2.2.1).'
+        parqueaderos:
+          type: integer
+          description: 'Filtro de frontend del catálogo (AC2.2.1).'
+        amenidades:
+          type: array
+          description: 'Filtro de frontend del catálogo (AC2.2.1). Catálogo cerrado de `shared-types`.'
+          items:
+            type: string
         destacada:
           type: boolean
         createdAt:

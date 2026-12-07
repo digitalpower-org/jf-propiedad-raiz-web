@@ -172,6 +172,23 @@ function aPesos(valor: unknown): number | undefined {
   return Number(limpio.replace(/\./g, ''));
 }
 
+/**
+ * Área de lote, parqueaderos y amenidades de la tarjeta: el catálogo los filtra en el navegador
+ * (AC2.2.1). Solo se incluyen si el documento los tiene con el tipo correcto.
+ */
+function camposFiltrables(
+  data: Record<string, unknown>,
+): Pick<PropertyCardDto, 'areaLote' | 'parqueaderos' | 'amenidades'> {
+  const { areaLote, parqueaderos, amenidades } = data;
+  return {
+    ...(typeof areaLote === 'number' ? { areaLote } : {}),
+    ...(typeof parqueaderos === 'number' ? { parqueaderos } : {}),
+    ...(Array.isArray(amenidades)
+      ? { amenidades: amenidades.filter((a): a is string => typeof a === 'string') }
+      : {}),
+  };
+}
+
 /** Extrae los campos de portada (posición 1) para la tarjeta. */
 function extraerPortada(fotos?: unknown[]): PropertyCardDto['portada'] {
   if (!fotos || fotos.length === 0) return undefined;
@@ -465,6 +482,7 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
         banos: data.banos as number | undefined,
         areaConstruida: data.areaConstruida as number | undefined,
         estrato: data.estrato as number | undefined,
+        ...camposFiltrables(data),
         portada: extraerPortada(data.fotos as unknown[]),
         destacada: !!data.destacada,
         createdAt: data.createdAt ? toISO(data.createdAt) : '',
@@ -572,6 +590,7 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
         banos: data.banos as number | undefined,
         areaConstruida: data.areaConstruida as number | undefined,
         estrato: data.estrato as number | undefined,
+        ...camposFiltrables(data),
         portada: extraerPortada(data.fotos as unknown[]),
         destacada: true,
         createdAt: data.createdAt ? toISO(data.createdAt) : '',

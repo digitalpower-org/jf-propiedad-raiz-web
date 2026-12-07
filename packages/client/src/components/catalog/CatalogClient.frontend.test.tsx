@@ -37,6 +37,16 @@ describe('CatalogClient | filtros de frontend', () => {
     expect(props.filters).toEqual({});
   });
 
+  it('área de lote, parqueaderos y amenidades también son de frontend (AC2.2.1)', () => {
+    const props = propsDelGrid('areaLoteMin=300&parqueaderos=2&amenidades=GIMNASIO,PISCINA');
+    expect(props.frontendFilters).toEqual({
+      areaLoteMin: 300,
+      parqueaderos: 2,
+      amenidades: ['PISCINA', 'GIMNASIO'],
+    });
+    expect(props.filters).toEqual({});
+  });
+
   it('los filtros de base de datos no llegan a frontendFilters', () => {
     const props = propsDelGrid('tipo=CASA&dormitorios=3');
     expect(props.filters).toEqual({ tipo: 'CASA' });

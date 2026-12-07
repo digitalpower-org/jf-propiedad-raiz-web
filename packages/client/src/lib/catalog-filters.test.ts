@@ -36,6 +36,17 @@ describe('leerFiltrosDeUrl', () => {
     expect(leerFiltrosDeUrl(url('tipo=CASTILLO')).tipo).toBeUndefined();
   });
 
+  it('lee área de lote, parqueaderos y amenidades (AC2.2.1)', () => {
+    expect(
+      leerFiltrosDeUrl(url('areaLoteMin=300&parqueaderos=2&amenidades=GIMNASIO,PISCINA')),
+    ).toMatchObject({ areaLoteMin: '300', parqueaderos: '2', amenidades: 'PISCINA,GIMNASIO' });
+  });
+
+  it('amenidades: descarta las desconocidas y repetidas; sin válidas queda sin definir', () => {
+    expect(leerFiltrosDeUrl(url('amenidades=CANCHA,SAUNA,CANCHA')).amenidades).toBe('CANCHA');
+    expect(leerFiltrosDeUrl(url('amenidades=SAUNA')).amenidades).toBeUndefined();
+  });
+
   it('un precio que no es número se conserva como NaN para poder avisarlo', () => {
     expect(leerFiltrosDeUrl(url('precioMin=abc')).precioMin).toBeNaN();
   });
@@ -89,6 +100,9 @@ describe('filtrosParaApi', () => {
     expect(filtrosParaApi({ dormitorios: '2', banos: '1', areaMin: '80', estrato: '3' })).toEqual(
       {},
     );
+    expect(
+      filtrosParaApi({ areaLoteMin: '300', parqueaderos: '2', amenidades: 'PISCINA' }),
+    ).toEqual({});
   });
 
   it('departamento sin municipio (o al revés) no se envía', () => {

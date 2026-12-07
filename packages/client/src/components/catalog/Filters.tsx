@@ -1,12 +1,14 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
-import { Select, NumberInput, Button, Group, Text, Grid, Divider } from '@mantine/core';
+import { Select, NumberInput, Button, Chip, Group, Text, Grid, Divider } from '@mantine/core';
 import type { Operacion } from '@jf/shared-types';
 import styles from './Filters.module.css';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
 import {
+  AMENIDADES_CATALOGO,
   TIPOS_INMUEBLE_CATALOGO,
+  leerAmenidades,
   leerFiltrosDeUrl,
   tieneErrores,
   validarFiltros,
@@ -42,7 +44,10 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
       dormitorios: filtros.dormitorios ?? '',
       banos: filtros.banos ?? '',
       areaMin: filtros.areaMin ?? '',
+      areaLoteMin: filtros.areaLoteMin ?? '',
       estrato: filtros.estrato ?? '',
+      parqueaderos: filtros.parqueaderos ?? '',
+      amenidades: filtros.amenidades ?? '',
     };
   };
 
@@ -62,6 +67,9 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
   const mergedBanos = initialFilters?.banos ?? initialState.banos;
   const mergedAreaMin = initialFilters?.areaMin ?? initialState.areaMin;
   const mergedEstrato = initialFilters?.estrato ?? initialState.estrato;
+  const mergedAreaLoteMin = initialFilters?.areaLoteMin ?? initialState.areaLoteMin;
+  const mergedParqueaderos = initialFilters?.parqueaderos ?? initialState.parqueaderos;
+  const mergedAmenidades = initialFilters?.amenidades ?? initialState.amenidades;
 
   const [tipo, setTipo] = useState<string>(mergedTipo);
   const [departamento, setDepartamento] = useState<string>(mergedDepartamento);
@@ -72,6 +80,9 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
   const [banos, setBanos] = useState<string>(mergedBanos);
   const [areaMin, setAreaMin] = useState<string>(mergedAreaMin);
   const [estrato, setEstrato] = useState<string>(mergedEstrato);
+  const [areaLoteMin, setAreaLoteMin] = useState<string>(mergedAreaLoteMin);
+  const [parqueaderos, setParqueaderos] = useState<string>(mergedParqueaderos);
+  const [amenidades, setAmenidades] = useState<string[]>(leerAmenidades(mergedAmenidades));
 
   // Sync with URL changes (only after initial render)
   const isFirstRender = useRef(true);
@@ -91,6 +102,9 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
     setBanos(newState.banos);
     setAreaMin(newState.areaMin);
     setEstrato(newState.estrato);
+    setAreaLoteMin(newState.areaLoteMin);
+    setParqueaderos(newState.parqueaderos);
+    setAmenidades(leerAmenidades(newState.amenidades));
   }, [searchParams]);
 
   // AC2.2.3: las combinaciones que el backend rechazaría se impiden antes de pedir.
@@ -115,6 +129,11 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
     if (banos) params.set('banos', banos);
     if (areaMin) params.set('areaMin', areaMin);
     if (estrato) params.set('estrato', estrato);
+    if (areaLoteMin) params.set('areaLoteMin', areaLoteMin);
+    if (parqueaderos) params.set('parqueaderos', parqueaderos);
+    // Orden del catálogo: las mismas amenidades dan siempre la misma URL.
+    const amenidadesUrl = leerAmenidades(amenidades.join(',')).join(',');
+    if (amenidadesUrl) params.set('amenidades', amenidadesUrl);
 
     const currentPath = window.location.pathname;
     const newUrl = params.toString() ? `${currentPath}?${params.toString()}` : currentPath;
@@ -131,6 +150,9 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
     setBanos('');
     setAreaMin('');
     setEstrato('');
+    setAreaLoteMin('');
+    setParqueaderos('');
+    setAmenidades([]);
     window.history.pushState(null, '', window.location.pathname);
   };
 
@@ -143,7 +165,10 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
     dormitorios ||
     banos ||
     areaMin ||
-    estrato;
+    estrato ||
+    areaLoteMin ||
+    parqueaderos ||
+    amenidades.length > 0;
 
   const t = {
     es: {
@@ -156,8 +181,11 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
       max: 'Máx',
       dormitorios: 'Dormitorios mín.',
       banos: 'Baños mín.',
-      area: 'Área mín. (m²)',
+      area: 'Área construida mín. (m²)',
+      areaLote: 'Área de lote mín. (m²)',
       estrato: 'Estrato',
+      parqueaderos: 'Parqueaderos mín.',
+      amenidades: 'Amenidades',
       aplicar: 'Buscar',
       limpiar: 'Limpiar',
       clearAll: 'Limpiar todos',
@@ -175,8 +203,11 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
       max: 'Max',
       dormitorios: 'Min Bedrooms',
       banos: 'Min Bathrooms',
-      area: 'Min Area (m²)',
+      area: 'Min Built Area (m²)',
+      areaLote: 'Min Lot Area (m²)',
       estrato: 'Stratum',
+      parqueaderos: 'Min Parking Spaces',
+      amenidades: 'Amenities',
       aplicar: 'Search',
       limpiar: 'Clear',
       clearAll: 'Clear All',
@@ -370,6 +401,60 @@ export function Filters({ operacion: _operacion, locale, initialFilters }: Filte
             max={6}
             clampBehavior="strict"
           />
+        </div>
+
+        {/* Área de lote mínima */}
+        <div className={styles.field}>
+          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
+            {t.areaLote}
+          </Text>
+          <NumberInput
+            placeholder={t.areaLote}
+            value={areaLoteMin}
+            onChange={(valor) => setAreaLoteMin(comoTexto(valor))}
+            size="sm"
+            hideControls
+            allowDecimal={false}
+            allowNegative={false}
+          />
+        </div>
+
+        {/* Parqueaderos */}
+        <div className={styles.field}>
+          <Text size="sm" fw={500} c="dimmed" className={styles.label}>
+            {t.parqueaderos}
+          </Text>
+          <NumberInput
+            placeholder={t.parqueaderos}
+            value={parqueaderos}
+            onChange={(valor) => setParqueaderos(comoTexto(valor))}
+            size="sm"
+            hideControls
+            allowDecimal={false}
+            allowNegative={false}
+            min={1}
+            max={20}
+          />
+        </div>
+
+        {/* Amenidades: la tarjeta debe tenerlas todas */}
+        <div
+          className={`${styles.field} ${styles.fieldSpan2}`}
+          role="group"
+          aria-label={t.amenidades}
+        >
+          <Text size="sm" fw={500} c="dimmed" className={styles.label} aria-hidden>
+            {t.amenidades}
+          </Text>
+          <Chip.Group multiple value={amenidades} onChange={setAmenidades}>
+            <Group gap="xs">
+              {AMENIDADES_CATALOGO.map((amenidad) => (
+                <Chip key={amenidad.value} value={amenidad.value} size="sm">
+                  {amenidad.label[locale]}
+                </Chip>
+              ))}
+            </Group>
+          </Chip.Group>
         </div>
       </Grid>
 

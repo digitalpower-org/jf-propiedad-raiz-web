@@ -141,7 +141,7 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
     await page.getByPlaceholder('Baños mín.', { exact: true }).fill('2');
-    await page.getByPlaceholder('Área mín. (m²)', { exact: true }).fill('80');
+    await page.getByPlaceholder('Área construida mín. (m²)', { exact: true }).fill('80');
     await page.getByPlaceholder('Estrato', { exact: true }).fill('3');
     await aplicar(page).click();
 

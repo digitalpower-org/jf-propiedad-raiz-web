@@ -83,7 +83,7 @@
   - [x] US6.1 `[D1]` (catálogo) Inmuebles, servicios y Nosotros; idempotente, traductor falso
 - [ ] **MT2.3** `[D2]` Catálogo público (UI) ← MT2.2, MT2.4, MT1.3, MT0.4  ← MT2.2 bloquea MT2.3 — sin backend de consulta pública, el catálogo usa mocks  ← MT2.4 (seed de catálogo) es prerequisito para datos reales — reabierto 2026-11-25: contiene US2.2 y US7.1 reabiertas
   - [x] **US2.1** `[D2]` Pestañas independientes
-  - [ ] **US2.2** `[D2]` Buscador, skeletons y estados de carga — reabierto 2026-11-25: faltan los filtros de área de lote, parqueaderos y amenidades (AC2.2.1, TASKS:393) y el skeleton no usa `Skeleton` de Mantine con proporciones 4:3 (AC2.2.8)
+  - [x] **US2.2** `[D2]` Buscador, skeletons y estados de carga — cerrado 2026-12-06: filtros de frontend de área de lote, parqueaderos y amenidades (AC2.2.1; `PropertyCard` ahora trae `areaLote`, `parqueaderos` y `amenidades`, cambio aditivo del contrato pendiente de aprobación de backend) y tarjeta de carga con `Skeleton` de Mantine sobre las clases de la tarjeta real, imagen 4:3 y mismo alto (AC2.2.8)
   - [x] **US2.3** `[D2]` Scroll infinito
   - [x] **US2.4** `[D2]` Ficha técnica con SEO y puntos de interés
   - [x] **US2.5** `[D2]` Botón de WhatsApp (usa `buildWhatsAppUrl`)

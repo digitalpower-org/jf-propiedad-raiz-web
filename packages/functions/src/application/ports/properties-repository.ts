@@ -44,6 +44,10 @@ export interface PropertyCardDto {
   readonly banos?: number;
   readonly areaConstruida?: number;
   readonly estrato?: number;
+  /** Área de lote, parqueaderos y amenidades: filtros de frontend del catálogo (AC2.2.1). */
+  readonly areaLote?: number;
+  readonly parqueaderos?: number;
+  readonly amenidades?: readonly string[];
   readonly portada?: readonly { readonly clave: string; readonly ancho: number }[] | undefined;
   readonly destacada: boolean;
   readonly createdAt: string;

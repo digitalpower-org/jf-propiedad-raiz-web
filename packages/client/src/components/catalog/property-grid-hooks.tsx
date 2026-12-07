@@ -6,6 +6,7 @@ import type { PropertyListParams } from '@/lib/api-catalog';
 import type { IHttpClient } from '@/lib/http-client.types';
 import { fetchPropertiesPage } from '@/lib/api-catalog';
 import { PAGE_SIZE, getNextPropertiesPageParam, propertiesQueryKey } from '@/lib/properties-query';
+import { PropertyCardSkeleton } from './PropertyCardSkeleton';
 import styles from './PropertyGrid.module.css';
 
 export { PAGE_SIZE };
@@ -94,13 +95,13 @@ export function useInfiniteScroll(
 }
 
 /**
- * Función pura de render: esqueletos de carga (AC2.3.3: tarjetas Skeleton, sin spinner).
+ * Función pura de render: esqueletos de carga (AC2.2.8, AC2.3.3: tarjetas Skeleton, sin spinner).
  */
 export function renderSkeletons(count = PAGE_SIZE): ReactElement {
   return (
-    <div className={styles.skeletonGrid}>
+    <div className={styles.skeletonGrid} aria-busy="true" data-testid="skeleton-grid">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className={styles.skeleton} data-testid="skeleton-card" />
+        <PropertyCardSkeleton key={i} />
       ))}
     </div>
   );

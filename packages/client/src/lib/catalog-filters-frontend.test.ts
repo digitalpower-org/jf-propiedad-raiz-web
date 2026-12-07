@@ -88,3 +88,95 @@ describe('filtrarEnNavegador', () => {
     expect(CATALOGO).toEqual(copia);
   });
 });
+
+// AC2.2.1: área de lote, parqueaderos y amenidades también filtran en el navegador.
+const CON_LOTE = [
+  t('lote-chico', { areaLote: 90, parqueaderos: 1, amenidades: ['PISCINA'] }),
+  t('lote-grande', { areaLote: 400, parqueaderos: 3, amenidades: ['PISCINA', 'GIMNASIO'] }),
+  t('cancha', { areaLote: 250, parqueaderos: 2, amenidades: ['CANCHA'] }),
+  t('sin-datos'),
+];
+
+describe('leerFiltrosFrontend | área de lote, parqueaderos y amenidades', () => {
+  it('interpreta área de lote y parqueaderos como números y las amenidades como lista', () => {
+    expect(
+      leerFiltrosFrontend({
+        areaLoteMin: '200',
+        parqueaderos: '2',
+        amenidades: 'GIMNASIO,PISCINA',
+      }),
+    ).toEqual({
+      dormitorios: undefined,
+      banos: undefined,
+      areaMin: undefined,
+      areaLoteMin: 200,
+      estrato: undefined,
+      parqueaderos: 2,
+      amenidades: ['PISCINA', 'GIMNASIO'],
+    });
+  });
+
+  it.each(['abc', '0', '-1'])('un área de lote o parqueaderos inválido («%s») se ignora', (v) => {
+    expect(hayFiltrosFrontend(leerFiltrosFrontend({ areaLoteMin: v, parqueaderos: v }))).toBe(
+      false,
+    );
+  });
+
+  it('amenidades desconocidas o vacías se ignoran', () => {
+    expect(leerFiltrosFrontend({ amenidades: 'SAUNA,,' }).amenidades).toBeUndefined();
+    expect(leerFiltrosFrontend({ amenidades: 'SAUNA,CANCHA' }).amenidades).toEqual(['CANCHA']);
+  });
+
+  it('una sola amenidad activa ya cuenta como filtro', () => {
+    expect(hayFiltrosFrontend(leerFiltrosFrontend({ amenidades: 'CANCHA' }))).toBe(true);
+  });
+});
+
+describe('filtrarEnNavegador | área de lote, parqueaderos y amenidades', () => {
+  it('el área de lote es un mínimo e incluye el valor exacto', () => {
+    expect(ids(filtrarEnNavegador(CON_LOTE, { areaLoteMin: 250 }))).toEqual([
+      'lote-grande',
+      'cancha',
+    ]);
+  });
+
+  it('parqueaderos es un mínimo', () => {
+    expect(ids(filtrarEnNavegador(CON_LOTE, { parqueaderos: 2 }))).toEqual([
+      'lote-grande',
+      'cancha',
+    ]);
+  });
+
+  it('las amenidades pedidas deben estar todas', () => {
+    expect(ids(filtrarEnNavegador(CON_LOTE, { amenidades: ['PISCINA'] }))).toEqual([
+      'lote-chico',
+      'lote-grande',
+    ]);
+    expect(ids(filtrarEnNavegador(CON_LOTE, { amenidades: ['PISCINA', 'GIMNASIO'] }))).toEqual([
+      'lote-grande',
+    ]);
+    expect(filtrarEnNavegador(CON_LOTE, { amenidades: ['PISCINA', 'CANCHA'] })).toEqual([]);
+  });
+
+  it('una tarjeta sin el dato no cumple el filtro activo', () => {
+    for (const filtro of [
+      { areaLoteMin: 1 },
+      { parqueaderos: 1 },
+      { amenidades: ['CANCHA'] as const },
+    ]) {
+      expect(ids(filtrarEnNavegador(CON_LOTE, filtro))).not.toContain('sin-datos');
+    }
+  });
+
+  it('se combinan con los demás filtros con «y»', () => {
+    expect(
+      ids(
+        filtrarEnNavegador(CON_LOTE, {
+          areaLoteMin: 100,
+          parqueaderos: 3,
+          amenidades: ['PISCINA'],
+        }),
+      ),
+    ).toEqual(['lote-grande']);
+  });
+});

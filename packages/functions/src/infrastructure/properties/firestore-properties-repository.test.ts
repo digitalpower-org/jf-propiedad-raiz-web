@@ -646,6 +646,9 @@ describe('listPublico y getFeatured: mapeo de campos de tarjeta', () => {
             banos: 2,
             areaConstruida: 120,
             estrato: 4,
+            areaLote: 300,
+            parqueaderos: 2,
+            amenidades: ['PISCINA', 'GIMNASIO'],
             fotos: [{ clave: 'f1.jpg', ancho: 800 }],
             destacada: true,
             createdAt: '2024-05-01T00:00:00Z',
@@ -666,7 +669,45 @@ describe('listPublico y getFeatured: mapeo de campos de tarjeta', () => {
       banos: 2,
       areaConstruida: 120,
       estrato: 4,
+      areaLote: 300,
+      parqueaderos: 2,
+      amenidades: ['PISCINA', 'GIMNASIO'],
     });
+  });
+
+  it('listPublico omite área de lote, parqueaderos y amenidades con tipo inválido (AC2.2.1)', async () => {
+    const db = makeMockFirestore();
+    db._collectionQuery.get.mockResolvedValue({
+      docs: [
+        makeMockDocSnapshot(
+          {
+            codigo: 'JF-0103',
+            slug: 'casa-datos-raros',
+            operacion: 'VENTA',
+            tipo: 'CASA',
+            titulo: { es: 'Casa datos raros' },
+            precio: 100000000,
+            departamento: 'Antioquia',
+            municipio: 'Rionegro',
+            areaLote: '300',
+            parqueaderos: null,
+            amenidades: ['PISCINA', 7],
+            destacada: false,
+            createdAt: '2024-05-01T00:00:00Z',
+          },
+          true,
+          'prop-3',
+        ),
+      ],
+      empty: false,
+    });
+    const repo = createFirestorePropertiesRepository(db);
+
+    const [item] = (await repo.listPublico({ operacion: 'VENTA', destacada: false })).items;
+
+    expect(item).not.toHaveProperty('areaLote');
+    expect(item).not.toHaveProperty('parqueaderos');
+    expect(item?.amenidades).toEqual(['PISCINA']);
   });
 
   it('listPublico deja undefined los campos de filtro cuando no existen', async () => {
@@ -700,6 +741,9 @@ describe('listPublico y getFeatured: mapeo de campos de tarjeta', () => {
     expect(resultado.items[0]?.banos).toBeUndefined();
     expect(resultado.items[0]?.areaConstruida).toBeUndefined();
     expect(resultado.items[0]?.estrato).toBeUndefined();
+    expect(resultado.items[0]).not.toHaveProperty('areaLote');
+    expect(resultado.items[0]).not.toHaveProperty('parqueaderos');
+    expect(resultado.items[0]).not.toHaveProperty('amenidades');
   });
 
   it('getFeatured mapea dormitorios, banos, areaConstruida y estrato cuando existen', async () => {
@@ -720,6 +764,9 @@ describe('listPublico y getFeatured: mapeo de campos de tarjeta', () => {
             banos: 2,
             areaConstruida: 80,
             estrato: 5,
+            areaLote: 95,
+            parqueaderos: 1,
+            amenidades: ['CANCHA'],
             destacada: true,
             createdAt: '2024-06-01T00:00:00Z',
           },
@@ -739,6 +786,9 @@ describe('listPublico y getFeatured: mapeo de campos de tarjeta', () => {
       banos: 2,
       areaConstruida: 80,
       estrato: 5,
+      areaLote: 95,
+      parqueaderos: 1,
+      amenidades: ['CANCHA'],
     });
   });
 

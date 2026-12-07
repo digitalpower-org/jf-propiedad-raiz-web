@@ -1,5 +1,9 @@
 import type { PropertyListParams } from './api-catalog';
-import { TIPOS_INMUEBLE_CATALOGO, type FiltrosFrontend } from './catalog-filters';
+import {
+  AMENIDADES_CATALOGO,
+  TIPOS_INMUEBLE_CATALOGO,
+  type FiltrosFrontend,
+} from './catalog-filters';
 
 // US2.2 / AC2.2.10: texto legible de los filtros activos, para el mensaje de WhatsApp del estado
 // vacío. Funciones puras: sin i18n de React, el idioma llega como argumento.
@@ -27,7 +31,18 @@ function resumenPrecio(min: number | undefined, max: number | undefined, idioma:
   return undefined;
 }
 
-/** Orden fijo: tipo, ubicación, precio, dormitorios, baños, área y estrato. Sin filtros: ''. */
+function resumenAmenidades(amenidades: FiltrosFrontend['amenidades'], idioma: Idioma) {
+  if (amenidades === undefined) return undefined;
+  const nombres = AMENIDADES_CATALOGO.filter((a) => amenidades.includes(a.value)).map((a) =>
+    a.label[idioma].toLowerCase(),
+  );
+  return idioma === 'es' ? `con ${nombres.join(' y ')}` : `with ${nombres.join(' and ')}`;
+}
+
+/**
+ * Orden fijo: tipo, ubicación, precio, dormitorios, baños, área construida, área de lote,
+ * estrato, parqueaderos y amenidades. Sin filtros: ''.
+ */
 export function resumirFiltros(
   filtros: Partial<PropertyListParams>,
   frontend: FiltrosFrontend,
@@ -57,11 +72,22 @@ export function resumirFiltros(
       : es
         ? `área mín. ${frontend.areaMin} m²`
         : `min. area ${frontend.areaMin} m²`,
+    frontend.areaLoteMin === undefined
+      ? undefined
+      : es
+        ? `lote mín. ${frontend.areaLoteMin} m²`
+        : `min. lot ${frontend.areaLoteMin} m²`,
     frontend.estrato === undefined
       ? undefined
       : es
         ? `estrato ${frontend.estrato}`
         : `stratum ${frontend.estrato}`,
+    frontend.parqueaderos === undefined
+      ? undefined
+      : es
+        ? `mín. ${frontend.parqueaderos} parqueaderos`
+        : `min. ${frontend.parqueaderos} parking spaces`,
+    resumenAmenidades(frontend.amenidades, idioma),
   ];
   return partes.filter((parte): parte is string => Boolean(parte)).join(', ');
 }
