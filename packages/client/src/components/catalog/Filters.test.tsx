@@ -1,6 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
 import { Filters, type PropertyFilters } from './Filters';
 
 // Fija el comportamiento actual de la ubicación (departamento y municipio) del filtro del
@@ -79,17 +78,22 @@ const PLACEHOLDERS = {
 
 function renderFilters(locale: 'es' | 'en', initialFilters?: PropertyFilters) {
   return render(
-    <MantineProvider>
-      <Filters operacion="VENTA" locale={locale} {...(initialFilters ? { initialFilters } : {})} />
-    </MantineProvider>,
+    <Filters operacion="VENTA" locale={locale} {...(initialFilters ? { initialFilters } : {})} />,
   );
 }
 
-const departamentoInput = (locale: 'es' | 'en') =>
-  screen.getByPlaceholderText(PLACEHOLDERS[locale].departamento) as HTMLInputElement;
-const municipioInput = (locale: 'es' | 'en') =>
-  screen.getByPlaceholderText(PLACEHOLDERS[locale].municipio) as HTMLInputElement;
-const optionTexts = () => screen.queryAllByRole('option').map((option) => option.textContent);
+const selector = (etiqueta: string): HTMLSelectElement => {
+  const control = screen.getByLabelText(etiqueta);
+  if (!(control instanceof HTMLSelectElement)) throw new Error(`${etiqueta} no es un <select>`);
+  return control;
+};
+const departamentoInput = (locale: 'es' | 'en') => selector(PLACEHOLDERS[locale].departamento);
+const municipioInput = (locale: 'es' | 'en') => selector(PLACEHOLDERS[locale].municipio);
+/** Opciones reales del selector, sin la primera vacía que hace de placeholder. */
+const opciones = (control: HTMLSelectElement) =>
+  [...control.options].filter((o) => o.value !== '').map((o) => o.textContent);
+/** Texto de la opción elegida (el valor del tipo es el código, p. ej. CASA). */
+const elegida = (control: HTMLSelectElement) => control.selectedOptions[0]?.textContent ?? '';
 
 describe('Filters | ubicación', () => {
   it('sin departamento elegido, el municipio está deshabilitado', () => {
@@ -99,8 +103,7 @@ describe('Filters | ubicación', () => {
 
   it.each(['es', 'en'] as const)('ofrece los 6 departamentos, en orden (%s)', (locale) => {
     renderFilters(locale);
-    fireEvent.click(departamentoInput(locale));
-    expect(optionTexts()).toEqual(DEPARTAMENTOS);
+    expect(opciones(departamentoInput(locale))).toEqual(DEPARTAMENTOS);
   });
 
   it.each(Object.entries(MUNICIPIOS))(
@@ -108,23 +111,20 @@ describe('Filters | ubicación', () => {
     (departamento, esperados) => {
       renderFilters('es', { departamento });
       expect(municipioInput('es')).toBeEnabled();
-      fireEvent.click(municipioInput('es'));
-      expect(optionTexts()).toEqual(esperados);
+      expect(opciones(municipioInput('es'))).toEqual(esperados);
     },
   );
 
   it('en inglés los municipios llevan los mismos nombres', () => {
     renderFilters('en', { departamento: 'Antioquia' });
-    fireEvent.click(municipioInput('en'));
-    expect(optionTexts()).toEqual(MUNICIPIOS.Antioquia);
+    expect(opciones(municipioInput('en'))).toEqual(MUNICIPIOS.Antioquia);
   });
 
   it('al elegir otro departamento se limpia el municipio', () => {
     renderFilters('es', { departamento: 'Antioquia', municipio: 'Medellín' });
     expect(municipioInput('es').value).toBe('Medellín');
 
-    fireEvent.click(departamentoInput('es'));
-    fireEvent.click(screen.getByRole('option', { name: 'Bolívar' }));
+    elegir(departamentoInput('es'), 'Bolívar');
 
     expect(departamentoInput('es').value).toBe('Bolívar');
     expect(municipioInput('es').value).toBe('');
@@ -132,16 +132,14 @@ describe('Filters | ubicación', () => {
 
   it('un departamento desconocido no ofrece municipios', () => {
     renderFilters('es', { departamento: 'Narnia' });
-    fireEvent.click(municipioInput('es'));
-    expect(optionTexts()).toEqual([]);
+    expect(opciones(municipioInput('es'))).toEqual([]);
   });
 
   it.each(['toString', 'constructor', '__proto__'])(
     'el departamento «%s» (p. ej. desde la URL) no rompe el filtro ni ofrece municipios',
     (departamento) => {
       expect(() => renderFilters('es', { departamento })).not.toThrow();
-      fireEvent.click(municipioInput('es'));
-      expect(optionTexts()).toEqual([]);
+      expect(opciones(municipioInput('es'))).toEqual([]);
     },
   );
 });
@@ -159,11 +157,12 @@ const TIPOS = [
   'Oficina',
 ];
 
-const tipoInput = () => screen.getByPlaceholderText('Tipo de inmueble') as HTMLInputElement;
+const tipoInput = () => selector('Tipo de inmueble');
 const botonAplicar = () => screen.getByRole('button', { name: 'Buscar' });
-const elegir = (input: HTMLElement, opcion: string) => {
-  fireEvent.click(input);
-  fireEvent.click(screen.getByRole('option', { name: opcion }));
+const elegir = (control: HTMLSelectElement, opcion: string) => {
+  const valor = [...control.options].find((o) => o.textContent === opcion)?.value;
+  if (valor === undefined) throw new Error(`No existe la opción ${opcion}`);
+  fireEvent.change(control, { target: { value: valor } });
 };
 const escribir = (placeholder: string, valor: string) =>
   fireEvent.change(screen.getByPlaceholderText(placeholder), { target: { value: valor } });
@@ -171,22 +170,21 @@ const escribir = (placeholder: string, valor: string) =>
 describe('Filters | tipo de inmueble (un solo valor)', () => {
   it('ofrece los 8 tipos, en orden', () => {
     renderFilters('es');
-    fireEvent.click(tipoInput());
-    expect(optionTexts()).toEqual(TIPOS);
+    expect(opciones(tipoInput())).toEqual(TIPOS);
   });
 
   it('elegir otro tipo reemplaza al anterior, no se acumulan', () => {
     renderFilters('es');
     elegir(tipoInput(), 'Casa');
-    expect(tipoInput().value).toBe('Casa');
+    expect(elegida(tipoInput())).toBe('Casa');
     elegir(tipoInput(), 'Finca');
-    expect(tipoInput().value).toBe('Finca');
+    expect(elegida(tipoInput())).toBe('Finca');
   });
 
   it('una URL con lista de tipos muestra solo el primero', () => {
     navigation.searchParams = new URLSearchParams('tipo=FINCA,CASA');
     renderFilters('es');
-    expect(tipoInput().value).toBe('Finca');
+    expect(elegida(tipoInput())).toBe('Finca');
   });
 
   it('«Buscar» escribe la URL una sola vez, con el tipo elegido', () => {
@@ -334,7 +332,7 @@ describe('Filters | amenidades', () => {
     expect(
       within(grupo)
         .getAllByRole('checkbox')
-        .map((c) => c.closest('div')?.textContent),
+        .map((c) => c.closest('label')?.textContent),
     ).toEqual(['Pool', 'Sports court', 'Gym']);
   });
 

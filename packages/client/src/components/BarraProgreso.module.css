@@ -1,0 +1,41 @@
+/* Barra dorada superior (AC2.2.4). Decorativa: el estado de carga lo expone la rejilla con aria-busy. */
+.contenedor {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 1000;
+  height: 3px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease 0.2s;
+}
+
+.activa {
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.barra {
+  height: 100%;
+  width: 100%;
+  background-color: #d3a247;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+/* Avanza rápido al principio y se frena cerca del final, como una carga real. */
+.activa .barra {
+  transform: scaleX(0.85);
+  transition: transform 8s cubic-bezier(0.1, 0.8, 0.2, 1);
+}
+
+.completa .barra {
+  transform: scaleX(1);
+  transition: transform 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activa .barra,
+  .completa .barra {
+    transition: none;
+  }
+}

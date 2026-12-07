@@ -1,10 +1,10 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
 import { renderSkeletons } from './property-grid-hooks';
+import huesoStyles from './Hueso.module.css';
 import cardStyles from './PropertyCard.module.css';
 
-// AC2.2.8: la carga inicial es una grilla de `Skeleton` de Mantine con las proporciones de la
+// AC2.2.8: la carga inicial es una grilla de `Hueso` (bloques de carga propios, sin Mantine) con las proporciones de la
 // tarjeta real (imagen 4:3 y líneas de texto), sin spinners.
 beforeAll(() => {
   window.matchMedia ??= ((query: string) => ({
@@ -27,8 +27,7 @@ afterEach(() => {
   whatsapp.numero = null;
 });
 
-const renderGrilla = (cantidad?: number) =>
-  render(<MantineProvider>{renderSkeletons(cantidad)}</MantineProvider>);
+const renderGrilla = (cantidad?: number) => render(<>{renderSkeletons(cantidad)}</>);
 
 describe('renderSkeletons (AC2.2.8)', () => {
   it('pinta una tarjeta de carga por cada elemento pedido', () => {
@@ -51,11 +50,11 @@ describe('renderSkeletons (AC2.2.8)', () => {
     expect(tarjeta.querySelector(`.${cardStyles.actions}`)).not.toBeNull();
   });
 
-  it('sin número de WhatsApp: Skeleton de Mantine en la imagen y en cada línea de texto', () => {
+  it('sin número de WhatsApp: bloque de carga en la imagen y en cada línea de texto', () => {
     renderGrilla(1);
     const tarjeta = screen.getByTestId('skeleton-card');
     // Imagen + código y operación + 2 de título + ubicación + 4 especificaciones + precio + botón.
-    expect(tarjeta.querySelectorAll('.mantine-Skeleton-root')).toHaveLength(12);
+    expect(tarjeta.querySelectorAll(`.${huesoStyles.hueso}`)).toHaveLength(12);
   });
 
   it('con número de WhatsApp reserva también el segundo botón, como la tarjeta real', () => {
@@ -64,7 +63,7 @@ describe('renderSkeletons (AC2.2.8)', () => {
     const acciones = screen
       .getByTestId('skeleton-card')
       .querySelector(`.${cardStyles.actions}`) as HTMLElement;
-    expect(acciones.querySelectorAll('.mantine-Skeleton-root')).toHaveLength(2);
+    expect(acciones.querySelectorAll(`.${huesoStyles.hueso}`)).toHaveLength(2);
     expect(acciones.querySelector(`.${cardStyles.whatsappLink}`)).not.toBeNull();
   });
 

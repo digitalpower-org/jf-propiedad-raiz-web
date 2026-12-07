@@ -41,9 +41,9 @@ const contador = (n: number) => `${n} ${n === 1 ? 'resultado' : 'resultados'}`;
 const aplicar = (page: Page) => page.getByRole('button', { name: 'Buscar', exact: true });
 const consultaUrl = (page: Page) => new URL(page.url()).searchParams;
 
-const elegir = async (page: Page, placeholder: string, opcion: string) => {
-  await page.getByPlaceholder(placeholder, { exact: true }).click();
-  await page.getByRole('option', { name: opcion, exact: true }).click();
+/** Selector nativo (AC7.2.1): se elige por la etiqueta del campo y el texto de la opción. */
+const elegir = async (page: Page, etiqueta: string, opcion: string) => {
+  await page.getByLabel(etiqueta, { exact: true }).selectOption({ label: opcion });
 };
 
 /** Una respuesta retenida: la petición espera a `espera` hasta que se llama a `liberar`. */

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-// El panel usa muchos más componentes de Mantine que las páginas públicas.
+// Mantine (JS y CSS) solo se carga en el panel; las páginas públicas usan controles nativos.
 import '@mantine/core/styles.css';
 import { AuthProvider } from '../AuthProvider';
+import { AdminMantine } from './AdminMantine';
 
 // El panel no se indexa (AC2.7.4/AC2.7.7).
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -10,5 +11,9 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 // grupo protegido. El SDK de Firebase (AuthProvider) solo se carga aquí, nunca en las páginas
 // públicas (AC7.2.6).
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <AuthProvider>{children}</AuthProvider>;
+  return (
+    <AdminMantine>
+      <AuthProvider>{children}</AuthProvider>
+    </AdminMantine>
+  );
 }
