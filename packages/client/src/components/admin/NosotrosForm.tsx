@@ -29,6 +29,8 @@ import {
   type FormNosotros,
 } from '@/lib/admin-nosotros';
 import { ApiError } from '@/lib/api-error';
+import { MENSAJE_GUARDADO_SIN_RESPUESTA, esTiempoAgotado } from '@/lib/mensajes-panel';
+import { invalidarPanel } from '@/lib/admin-query-client';
 import { FotoIntegrante } from './FotoIntegrante';
 import { useEnLinea } from './useEnLinea';
 import styles from './NosotrosForm.module.css';
@@ -38,6 +40,7 @@ const MENSAJE_CONFLICTO =
   'copie lo que necesite, recargue la página y vuelva a aplicarlo.';
 
 function mensajeDeError(error: unknown): string {
+  if (esTiempoAgotado(error)) return MENSAJE_GUARDADO_SIN_RESPUESTA;
   if (error instanceof ApiError && error.status === 409) return MENSAJE_CONFLICTO;
   if (error instanceof ApiError && error.status === 422)
     return 'El servidor rechazó algunos datos. Revise los campos e intente de nuevo.';
@@ -131,6 +134,7 @@ export function NosotrosForm({ about }: NosotrosFormProps) {
       setError(mensajeDeError(e));
     } finally {
       setGuardando(false);
+      void invalidarPanel({ soloInactivas: true }); // AC7.4.6
     }
   });
 

@@ -72,3 +72,29 @@ describe('EditarInmueble', () => {
     expect(await screen.findByTestId('formulario')).toBeInTheDocument();
   });
 });
+
+describe('EditarInmueble | tiempo agotado (AC7.4.10)', () => {
+  it('explica que el servidor tardó y permite reintentar', async () => {
+    obtenerInmuebleAdmin.mockRejectedValueOnce(
+      new ApiError({ code: 'TIMEOUT', message: 'x', status: 0 }),
+    );
+    renderEditar();
+    expect(await screen.findByText(/tardó más de 15 segundos/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+  });
+});
+
+describe('EditarInmueble | siempre la versión actual (AC4.1.8 con la caché de AC7.4.6)', () => {
+  it('al volver a abrir el editor pide el inmueble de nuevo y no usa una copia vieja', async () => {
+    obtenerInmuebleAdmin.mockResolvedValueOnce({ id: 'p1', codigo: 'JF-v1' });
+    renderEditar();
+    expect(await screen.findByTestId('formulario')).toHaveTextContent('JF-v1');
+    cleanup();
+
+    obtenerInmuebleAdmin.mockResolvedValueOnce({ id: 'p1', codigo: 'JF-v2' });
+    renderEditar();
+    expect(screen.queryByTestId('formulario')).toBeNull();
+    expect(await screen.findByTestId('formulario')).toHaveTextContent('JF-v2');
+    expect(obtenerInmuebleAdmin).toHaveBeenCalledTimes(2);
+  });
+});

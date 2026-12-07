@@ -2,13 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import {
-  QueryClient,
-  QueryClientProvider,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ActionIcon,
   Alert,
@@ -31,6 +25,8 @@ import {
   reordenarServicios,
   type ServicioAdmin,
 } from '@/lib/admin-servicios';
+import { mensajeCarga } from '@/lib/mensajes-panel';
+import { clienteAdmin, invalidarPanel } from '@/lib/admin-query-client';
 import styles from './AdminPropiedades.module.css';
 import { useEnLinea } from './useEnLinea';
 
@@ -49,7 +45,7 @@ function ListaServicios({ locale }: { readonly locale: string }) {
     onMutate: () => setErrorAccion(null),
     onSuccess: () => {
       setPorOcultar(null);
-      return queryClient.invalidateQueries({ queryKey: CLAVE });
+      return invalidarPanel();
     },
     onError: (_error, servicio) => {
       setPorOcultar(null);
@@ -72,7 +68,7 @@ function ListaServicios({ locale }: { readonly locale: string }) {
       if (contexto?.anterior) queryClient.setQueryData(CLAVE, contexto.anterior);
       setErrorAccion('No se pudo guardar el nuevo orden. Intente de nuevo.');
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: CLAVE }),
+    onSettled: () => invalidarPanel(),
   });
 
   const mover = (i: number, paso: -1 | 1) => orden.mutate(moverServicio(items, i, paso));
@@ -102,7 +98,7 @@ function ListaServicios({ locale }: { readonly locale: string }) {
       {lista.isError && (
         <Alert color="red" variant="light" role="alert" title="Error">
           <Text size="sm" mb="sm">
-            No se pudieron cargar los servicios.
+            {mensajeCarga(lista.error, 'No se pudieron cargar los servicios.')}
           </Text>
           <Button size="xs" variant="default" onClick={() => void lista.refetch()}>
             Reintentar
@@ -235,14 +231,8 @@ function ListaServicios({ locale }: { readonly locale: string }) {
 /** Listado de servicios del panel (US4.4): orden público, estado, editar, ocultar y activar. */
 export function AdminServicios({ locale }: { readonly locale: string }) {
   // Sin reintentos automáticos: el error se muestra enseguida con «Reintentar».
-  const [cliente] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-      }),
-  );
   return (
-    <QueryClientProvider client={cliente}>
+    <QueryClientProvider client={clienteAdmin()}>
       <ListaServicios locale={locale} />
     </QueryClientProvider>
   );

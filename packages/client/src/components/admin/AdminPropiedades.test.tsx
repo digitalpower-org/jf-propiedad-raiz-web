@@ -1,9 +1,11 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
+import { focusManager } from '@tanstack/react-query';
 import { AdminPropiedades } from '@/components/admin/AdminPropiedades';
 import type { InmuebleAdmin } from '@/lib/admin-propiedades';
 import { ApiError } from '@/lib/api-error';
+import { reiniciarClienteAdmin } from '@/lib/admin-query-client';
 
 const { listarInmueblesAdmin, ocultarInmueble, activarInmueble } = vi.hoisted(() => ({
   listarInmueblesAdmin: vi.fn(),
@@ -215,5 +217,45 @@ describe('AdminPropiedades | abrir el editor (AC4.1.1)', () => {
     renderLista();
     await screen.findByText('Aún no hay inmuebles.');
     expect(screen.getByRole('link', { name: /Nuevo inmueble/ })).toBeInTheDocument();
+  });
+});
+
+describe('AdminPropiedades | consultas del panel (US7.4, AC7.4.6)', () => {
+  it('volver al listado con los datos frescos no repite la petición', async () => {
+    listarInmueblesAdmin.mockResolvedValue([ACTIVO]);
+    renderLista();
+    expect(await screen.findByText('JF-0001')).toBeInTheDocument();
+    cleanup();
+
+    renderLista();
+    expect(screen.getByText('JF-0001')).toBeInTheDocument();
+    expect(listarInmueblesAdmin).toHaveBeenCalledTimes(1);
+  });
+
+  it('volver a la pestaña del navegador no recarga la lista', async () => {
+    // Datos ya viejos: así solo el ajuste refetchOnWindowFocus evita la recarga.
+    reiniciarClienteAdmin({ queries: { retry: false, staleTime: 0 } });
+    listarInmueblesAdmin.mockResolvedValue([ACTIVO]);
+    renderLista();
+    expect(await screen.findByText('JF-0001')).toBeInTheDocument();
+    await act(async () => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    expect(listarInmueblesAdmin).toHaveBeenCalledTimes(1);
+    focusManager.setFocused(undefined);
+  });
+
+  it('AC7.4.10 | si el servidor tarda más de 15 s lo explica y ofrece reintentar', async () => {
+    listarInmueblesAdmin.mockRejectedValueOnce(
+      new ApiError({ code: 'TIMEOUT', message: 'x', status: 0 }),
+    );
+    listarInmueblesAdmin.mockResolvedValueOnce([ACTIVO]);
+    renderLista();
+    expect(await screen.findByText(/tardó más de 15 segundos/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Nuevo inmueble' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByText('JF-0001')).toBeInTheDocument();
   });
 });

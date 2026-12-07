@@ -33,6 +33,8 @@ import {
   type FormServicio,
 } from '@/lib/admin-servicios';
 import { ApiError } from '@/lib/api-error';
+import { MENSAJE_GUARDADO_SIN_RESPUESTA, esTiempoAgotado } from '@/lib/mensajes-panel';
+import { invalidarPanel } from '@/lib/admin-query-client';
 import { FotosEditor } from '@/components/admin/FotosEditor';
 import { useEnLinea } from '@/components/admin/useEnLinea';
 import styles from './InmuebleForm.module.css';
@@ -42,6 +44,7 @@ const MENSAJE_CONFLICTO =
   'copie lo que necesite, recargue la página y vuelva a aplicarlo.';
 
 function mensajeDeError(error: unknown): string {
+  if (esTiempoAgotado(error)) return MENSAJE_GUARDADO_SIN_RESPUESTA;
   if (error instanceof ApiError && error.status === 409) return MENSAJE_CONFLICTO;
   if (error instanceof ApiError && error.status === 422)
     return 'El servidor rechazó algunos datos. Revise los campos e intente de nuevo.';
@@ -113,6 +116,8 @@ export function ServicioForm({ locale, servicio }: ServicioFormProps) {
       setError(mensajeDeError(e));
     } finally {
       setGuardando(false);
+      // AC7.4.6: lo guardado deja viejas las listas del panel; el editor ya tiene lo nuevo.
+      void invalidarPanel({ soloInactivas: true });
     }
   });
 
@@ -122,6 +127,7 @@ export function ServicioForm({ locale, servicio }: ServicioFormProps) {
     setErrorEliminar(null);
     try {
       await eliminarServicio(guardadoBase.id);
+      void invalidarPanel({ soloInactivas: true });
       router.push(listado);
     } catch {
       setErrorEliminar('No se pudo eliminar el servicio. Intente de nuevo.');
