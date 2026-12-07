@@ -5,19 +5,12 @@ import Image from 'next/image';
 import { Button, Group, Progress, SimpleGrid, Text } from '@mantine/core';
 import { PanoramaIcon, TrashIcon } from '@phosphor-icons/react/ssr';
 import type { Panorama } from '@jf/shared-types';
-import { ErrorSubida, reintentarPanorama, subirPanorama } from '@/lib/admin-fotos';
+import { reintentarPanorama, subirPanorama } from '@/lib/admin-fotos';
 import { MAX_PANORAMAS } from '@/lib/admin-inmueble-form';
 import { urlMedia } from '@/lib/media-url';
 import styles from './PanoramasEditor.module.css';
-
-interface Pendiente {
-  readonly id: number;
-  readonly archivo: File;
-  readonly progreso: number;
-  readonly error?: string | undefined;
-  /** Si la subida terminó pero falló la confirmación, se reintenta solo la confirmación. */
-  readonly key?: string | undefined;
-}
+import { useSubidas } from './useSubidas';
+import { useEnLinea } from './useEnLinea';
 
 interface PanoramasEditorProps {
   readonly panoramas: readonly Panorama[];
@@ -41,62 +34,36 @@ export function PanoramasEditor({
   subir = subirPanorama,
   reintentar = reintentarPanorama,
 }: PanoramasEditorProps) {
-  const [pendientes, setPendientes] = useState<Pendiente[]>([]);
   const [porEliminar, setPorEliminar] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const siguienteId = useRef(0);
   // Lista más reciente: dos subidas que terminan casi juntas no deben pisarse.
   const ultimas = useRef<readonly Panorama[]>(panoramas);
   useEffect(() => {
     ultimas.current = panoramas;
   }, [panoramas]);
 
-  // Las que están subiendo también ocupan cupo.
-  const ocupadas = panoramas.length + pendientes.filter((p) => !p.error).length;
-  const lleno = ocupadas >= MAX_PANORAMAS;
-
   const cambiar = (nuevas: Panorama[]) => {
     ultimas.current = nuevas;
     onChange(nuevas);
   };
-  const actualizar = (id: number, cambios: Partial<Pendiente>) =>
-    setPendientes((lista) => lista.map((p) => (p.id === id ? { ...p, ...cambios } : p)));
-  const quitarPendiente = (id: number) =>
-    setPendientes((lista) => lista.filter((p) => p.id !== id));
+  const subidas = useSubidas<Panorama>({
+    subir,
+    reintentar,
+    alTerminar: (nuevas) => cambiar([...ultimas.current, ...nuevas].slice(0, MAX_PANORAMAS)),
+    mensajeError: 'No se pudo subir la panorámica. Intente de nuevo.',
+  });
+  const { pendientes } = subidas;
+  // AC7.5.6: sin conexión no se sube; lo ya cargado se conserva.
+  const enLinea = useEnLinea();
 
-  const procesar = async (pendiente: Pendiente, intento: () => Promise<Panorama>) => {
-    try {
-      const panorama = await intento();
-      cambiar([...ultimas.current, panorama].slice(0, MAX_PANORAMAS));
-      quitarPendiente(pendiente.id);
-    } catch (error) {
-      const mensaje =
-        error instanceof ErrorSubida
-          ? error.message
-          : 'No se pudo subir la panorámica. Intente de nuevo.';
-      const key = error instanceof ErrorSubida ? error.key : undefined;
-      actualizar(pendiente.id, { error: mensaje, ...(key ? { key } : {}) });
-    }
-  };
+  // Las que están subiendo también ocupan cupo.
+  const ocupadas = panoramas.length + pendientes.filter((p) => !p.error).length;
+  const lleno = ocupadas >= MAX_PANORAMAS;
 
-  const agregarArchivos = async (archivos: FileList | null) => {
-    if (!archivos) return;
+  const agregarArchivos = (archivos: FileList | null) => {
+    if (!archivos || !enLinea) return;
     // Solo las que caben: nunca se pasa de tres (AC4.3.4).
-    const nuevos = Array.from(archivos)
-      .slice(0, Math.max(0, MAX_PANORAMAS - ocupadas))
-      .map((archivo) => ({ id: siguienteId.current++, archivo, progreso: 0 }));
-    if (nuevos.length === 0) return;
-    setPendientes((lista) => [...lista, ...nuevos]);
-    for (const p of nuevos) {
-      await procesar(p, () => subir(p.archivo, (progreso) => actualizar(p.id, { progreso })));
-    }
-  };
-
-  const reintentarPendiente = (p: Pendiente) => {
-    actualizar(p.id, { error: undefined, progreso: 0 });
-    void procesar(p, () =>
-      p.key ? reintentar(p.key) : subir(p.archivo, (progreso) => actualizar(p.id, { progreso })),
-    );
+    void subidas.agregar(Array.from(archivos).slice(0, Math.max(0, MAX_PANORAMAS - ocupadas)));
   };
 
   return (
@@ -111,7 +78,7 @@ export function PanoramasEditor({
           variant="default"
           size="sm"
           leftSection={<PanoramaIcon size={18} aria-hidden />}
-          disabled={lleno}
+          disabled={lleno || !enLinea}
           onClick={() => inputRef.current?.click()}
         >
           Subir panorámica
@@ -122,10 +89,10 @@ export function PanoramasEditor({
           accept="image/jpeg"
           multiple
           hidden
-          disabled={lleno}
+          disabled={lleno || !enLinea}
           aria-label="Elegir panorámicas"
           onChange={(e) => {
-            void agregarArchivos(e.target.files);
+            agregarArchivos(e.target.files);
             e.target.value = '';
           }}
         />
@@ -139,14 +106,19 @@ export function PanoramasEditor({
                 {p.archivo.name}: {p.error}
               </Text>
               <Group gap="xs" wrap="nowrap">
-                <Button size="xs" variant="default" onClick={() => reintentarPendiente(p)}>
+                <Button
+                  size="xs"
+                  variant="default"
+                  disabled={!enLinea}
+                  onClick={() => void subidas.reintentar(p)}
+                >
                   Reintentar
                 </Button>
                 <Button
                   size="xs"
                   variant="subtle"
                   color="gray"
-                  onClick={() => quitarPendiente(p.id)}
+                  onClick={() => subidas.descartar(p.id)}
                 >
                   Descartar
                 </Button>

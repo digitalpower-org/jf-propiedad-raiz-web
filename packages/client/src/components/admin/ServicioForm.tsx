@@ -34,6 +34,7 @@ import {
 } from '@/lib/admin-servicios';
 import { ApiError } from '@/lib/api-error';
 import { FotosEditor } from '@/components/admin/FotosEditor';
+import { useEnLinea } from '@/components/admin/useEnLinea';
 import styles from './InmuebleForm.module.css';
 
 const MENSAJE_CONFLICTO =
@@ -62,6 +63,7 @@ interface ServicioFormProps {
  */
 export function ServicioForm({ locale, servicio }: ServicioFormProps) {
   const router = useRouter();
+  const enLinea = useEnLinea(); // AC7.5.6
   const editando = servicio !== undefined;
   const listado = `/${locale}/admin/servicios`;
   // Versión que el backend conoce; se envía en cada PUT para detectar conflictos.
@@ -84,6 +86,10 @@ export function ServicioForm({ locale, servicio }: ServicioFormProps) {
   const guardar = form.onSubmit(async (valores) => {
     setError(null);
     setPendientes(null);
+    if (!enLinea) {
+      setError('Sin conexión: lo escrito se conserva. Guarde cuando vuelva la conexión.');
+      return;
+    }
     setGuardando(true);
     try {
       if (!guardadoBase) {
@@ -221,13 +227,14 @@ export function ServicioForm({ locale, servicio }: ServicioFormProps) {
       )}
 
       <div className={styles.acciones}>
-        <Button type="submit" loading={guardando} size="md">
+        <Button type="submit" loading={guardando} disabled={!enLinea} size="md">
           {editando ? 'Guardar' : 'Crear servicio'}
         </Button>
         {editando && (
           <Button
             variant="subtle"
             color="red"
+            disabled={!enLinea}
             onClick={() => {
               setErrorEliminar(null);
               setConfirmarEliminar(true);
@@ -277,7 +284,12 @@ export function ServicioForm({ locale, servicio }: ServicioFormProps) {
             <Button variant="default" onClick={() => setConfirmarEliminar(false)}>
               Cancelar
             </Button>
-            <Button color="red" loading={eliminando} onClick={() => void eliminar()}>
+            <Button
+              color="red"
+              loading={eliminando}
+              disabled={!enLinea}
+              onClick={() => void eliminar()}
+            >
               Sí, eliminar
             </Button>
           </Group>

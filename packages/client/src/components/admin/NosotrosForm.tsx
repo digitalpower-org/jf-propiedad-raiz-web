@@ -30,6 +30,7 @@ import {
 } from '@/lib/admin-nosotros';
 import { ApiError } from '@/lib/api-error';
 import { FotoIntegrante } from './FotoIntegrante';
+import { useEnLinea } from './useEnLinea';
 import styles from './NosotrosForm.module.css';
 
 const MENSAJE_CONFLICTO =
@@ -97,6 +98,7 @@ interface NosotrosFormProps {
  * guardar (AC4.5.4). Secciones y equipo se agregan, editan, quitan y reordenan (AC4.5.1).
  */
 export function NosotrosForm({ about }: NosotrosFormProps) {
+  const enLinea = useEnLinea(); // AC7.5.6
   // Documento que el backend conoce: base del PUT (inglés previo) y de la concurrencia (AC4.5.5).
   const [original, setOriginal] = useState(about);
   const [guardando, setGuardando] = useState(false);
@@ -111,9 +113,13 @@ export function NosotrosForm({ about }: NosotrosFormProps) {
   const v = form.getValues();
 
   const guardar = form.onSubmit(async (valores) => {
-    setGuardando(true);
     setError(null);
     setPendientes(null);
+    if (!enLinea) {
+      setError('Sin conexión: lo escrito se conserva. Guarde cuando vuelva la conexión.');
+      return;
+    }
+    setGuardando(true);
     try {
       const guardado = await guardarNosotros(
         aCuerpoNosotros(valores, original),
@@ -285,7 +291,7 @@ export function NosotrosForm({ about }: NosotrosFormProps) {
       )}
 
       <div className={styles.acciones}>
-        <Button type="submit" loading={guardando} size="md">
+        <Button type="submit" loading={guardando} disabled={!enLinea} size="md">
           Guardar
         </Button>
       </div>

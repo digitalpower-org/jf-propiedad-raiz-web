@@ -7,6 +7,7 @@ import type { Foto } from '@jf/shared-types';
 import { ErrorSubida, reintentarConfirmacion, subirFoto } from '@/lib/admin-fotos';
 import { derivadoHasta, urlMedia } from '@/lib/media-url';
 import styles from './FotoIntegrante.module.css';
+import { useEnLinea } from './useEnLinea';
 
 const ACEPTADOS = 'image/jpeg,image/png,image/webp';
 
@@ -31,6 +32,7 @@ export function FotoIntegrante({
   subir = subirFoto,
   reintentar = reintentarConfirmacion,
 }: FotoIntegranteProps) {
+  const enLinea = useEnLinea(); // AC7.5.6: sin conexión no se sube
   const inputRef = useRef<HTMLInputElement>(null);
   const [progreso, setProgreso] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +90,7 @@ export function FotoIntegrante({
             size="xs"
             leftSection={<ImageSquareIcon size={16} aria-hidden />}
             onClick={() => inputRef.current?.click()}
-            disabled={subiendo}
+            disabled={subiendo || !enLinea}
           >
             {foto ? 'Reemplazar foto' : 'Subir foto'}
           </Button>
@@ -129,6 +131,7 @@ export function FotoIntegrante({
               <Button
                 variant="subtle"
                 size="compact-xs"
+                disabled={!enLinea}
                 onClick={() => void conManejo(() => reintentar(clavePendiente))}
               >
                 Reintentar

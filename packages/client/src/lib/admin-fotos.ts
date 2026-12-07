@@ -7,6 +7,10 @@ import type { Foto } from '@jf/shared-types';
 import { httpClient } from './http-client';
 
 export const LADO_MAXIMO = 2048;
+/** Las panorámicas conservan hasta 4096 px de ancho: es el tamaño de su derivado (AC7.5.2, AC1.9.13). */
+export const LADO_MAXIMO_PANORAMA = 4096;
+/** Una subida colgada (señal que se pierde) termina en error con «Reintentar» (AC7.5.4). */
+const TIEMPO_MAXIMO_SUBIDA_MS = 120_000;
 const CALIDAD_JPEG = 0.88;
 const INTENTOS_CONFIRMACION = 3;
 
@@ -201,12 +205,13 @@ export function reintentarPanorama(
 // ---- Implementaciones reales (navegador) ----
 
 /**
- * Reduce el lado mayor a 2048 px y recomprime a JPEG. `createImageBitmap` con
+ * Reduce el lado mayor (2048 px las fotos, 4096 las panorámicas) y recomprime a JPEG. `createImageBitmap` con
  * `imageOrientation: 'from-image'` aplica la orientación EXIF, y redibujar en un canvas descarta
  * los metadatos (GPS incluido), AC4.2.9 / AC1.9.11.
  */
 async function reducirEnNavegador(
   archivo: File,
+  maximo: number,
   comprobar?: (ancho: number, alto: number) => void,
 ): Promise<File> {
   const imagen = await createImageBitmap(archivo, { imageOrientation: 'from-image' });
@@ -216,7 +221,7 @@ async function reducirEnNavegador(
     imagen.close();
     throw error;
   }
-  const { ancho, alto } = dimensionesReducidas(imagen.width, imagen.height);
+  const { ancho, alto } = dimensionesReducidas(imagen.width, imagen.height, maximo);
   const canvas = document.createElement('canvas');
   canvas.width = ancho;
   canvas.height = alto;
@@ -258,6 +263,8 @@ function subirAR2(url: string, cuerpo: Blob, onProgreso: (porcentaje: number) =>
         ? resolve()
         : reject(new Error(`La subida respondió ${xhr.status}.`));
     xhr.onerror = () => reject(new Error('Error de red al subir la foto.'));
+    xhr.timeout = TIEMPO_MAXIMO_SUBIDA_MS;
+    xhr.ontimeout = () => reject(new Error('La subida tardó demasiado.'));
     xhr.send(cuerpo);
   });
 }
@@ -275,7 +282,7 @@ const confirmarEnBff =
   };
 
 const dependenciasReales: DependenciasSubida = {
-  reducir: (archivo) => reducirEnNavegador(archivo),
+  reducir: (archivo) => reducirEnNavegador(archivo, LADO_MAXIMO),
   firmar: firmarEnBff,
   subir: subirAR2,
   confirmar: confirmarEnBff('foto'),
@@ -283,7 +290,7 @@ const dependenciasReales: DependenciasSubida = {
 
 const dependenciasPanorama: DependenciasSubida = {
   reducir: (archivo) =>
-    reducirEnNavegador(archivo, (ancho, alto) => {
+    reducirEnNavegador(archivo, LADO_MAXIMO_PANORAMA, (ancho, alto) => {
       if (!esProporcionPanoramica(ancho, alto)) throw new ErrorMedia('PANORAMA_PROPORCION');
     }),
   firmar: firmarEnBff,
