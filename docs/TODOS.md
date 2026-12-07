@@ -170,7 +170,7 @@
 - [ ] **MT6.1** `[D1+D2]` Cierre de despliegue y documentación ← MT1.5, MT2.2, MT2.3, MT3.1, MT4.1, MT4.2, MT5.1, MT0.3
   - [ ] US6.3 `[D1+D2]` (resto) README, `ADMIN-GUIDE.md`, `apphosting.yaml`, despliegue final
     - [ ] `[D1]` Despliegue App Hosting/Functions, configuración de secretos, verificación BFF
-    - [ ] `[D2]` Actualización de documentación/UI referencias necesarias
+    - [x] `[D2]` Actualización de documentación/UI referencias necesarias — 2026-12-07: `ADMIN-GUIDE.md` en español (AC6.3.4: fotos, portada, inmuebles, servicios, Nosotros, traducción automática y «traducción pendiente»), redactado con los textos reales del panel; README con el camino de clon limpio a sitio con datos (AC6.3.2) y enlaces a la documentación
   - [ ] AC6.2.2 `[D1]` Índices = combinaciones documentadas
 - [ ] **MT6.2** `[D1+D2]` Hardening y QA final ← MT6.1 + todas las MUST/SHOULD (excluye MT5.2 y MT6.3)
   - [ ] Repaso de `[Debe NOT]`
