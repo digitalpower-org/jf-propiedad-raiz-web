@@ -51,9 +51,9 @@
   - [x] US1.4 `[D1]` `POST /api/auth/logout` (BFF route handler)
   - [x] US1.5 `[D1+D2]` Front: ciclo de sesión, renovación, protección de `/admin`
     - Evidencia: `lib/firebase-client.ts`; `lib/auth-session.ts` (single-flight `renewSession`); `admin/login/page.tsx` (Google sign-in); `admin/(protected)/layout.tsx` (guard servidor); `auth-renew.ts` borrado; `package.json` +firebase; tipo esperado (tsc) por falta de install.
-    - [ ] `[D2]` UI/guard cliente: rutas `/admin/**`, layout/guard, Firebase Auth (`signInWithPopup`/`getIdToken`), renovación single-flight ante 401 y redirección al login (AC5.4.7) — reabierto 2026-11-25: AC1.5.7: `LogoutButton` no llama a `signOut` y redirige a `/es/admin/login` en lugar de `/`
+    - [x] `[D2]` UI/guard cliente: rutas `/admin/**`, layout/guard, Firebase Auth (`signInWithPopup`/`getIdToken`), renovación single-flight ante 401 y redirección al login (AC5.4.7) — AC1.5.7 resuelto en #103: `cerrarSesion` (`lib/logout.ts`) hace `signOut`, borra la cookie y va a `/`
     - [x] `[D1]` Endpoints BFF: `/api/auth/session`, `/api/auth/me`, `/api/auth/logout` + JWT `__session` + propagación `X-User-*`
-    - [ ] `[D2]` UI/guard cliente: rutas `/admin/**`, layout/guard, Firebase Auth (`onAuthStateChanged`/`onIdTokenChanged`), renovación single-flight ante 401 y redirección al login (AC5.4.7) — completado; revertido `00ffbef` (redirect temporal a `/es/`) y verificado E2E `admin-guard` + `auth-session` — reabierto 2026-11-25: AC1.5.7: `LogoutButton` no llama a `signOut` y redirige a `/es/admin/login` en lugar de `/`
+    - [x] `[D2]` UI/guard cliente: rutas `/admin/**`, layout/guard, Firebase Auth (`onAuthStateChanged`/`onIdTokenChanged`), renovación single-flight ante 401 y redirección al login (AC5.4.7) — completado; revertido `00ffbef` (redirect temporal a `/es/`) y verificado E2E `admin-guard` + `auth-session` — AC1.5.7 resuelto en #103: `cerrarSesion` (`lib/logout.ts`) hace `signOut`, borra la cookie y va a `/`
   - [x] US1.6 `[D1]` `GET /api/auth/me` (BFF route handler)
 - [ ] **MT1.3** `[D2]` Fundamentos de front compartidos ← MT0.4 — reabierto 2026-11-25: contiene US5.4 reabierta
   - [ ] US5.4 `[D2]` Cliente HTTP centralizado y `ApiError` (evidencia: `lib/api-error.ts` + `lib/http-client.ts`; duplicado corregido; `ErrorBoundary` stub creado) — reabierto 2026-11-25: AC5.4.6: `ErrorBoundary` es un stub (`<div>Error</div>`) sin botón «Reintentar»
@@ -81,7 +81,7 @@
   - [x] US7.4 `[D1]` (backend) `PropertyCard` tipos en `shared-types` ya existen (AC7.4.1); compresión/caché son de infraestructura
 - [x] **MT2.4** `[D1]` Seed de catálogo ← MT2.1, MT2.2
   - [x] US6.1 `[D1]` (catálogo) Inmuebles, servicios y Nosotros; idempotente, traductor falso
-- [ ] **MT2.3** `[D2]` Catálogo público (UI) ← MT2.2, MT2.4, MT1.3, MT0.4  ← MT2.2 bloquea MT2.3 — sin backend de consulta pública, el catálogo usa mocks  ← MT2.4 (seed de catálogo) es prerequisito para datos reales — reabierto 2026-11-25: contiene US2.2 y US7.1 reabiertas
+- [x] **MT2.3** `[D2]` Catálogo público (UI) ← MT2.2, MT2.4, MT1.3, MT0.4  ← MT2.2 bloquea MT2.3 — sin backend de consulta pública, el catálogo usa mocks  ← MT2.4 (seed de catálogo) es prerequisito para datos reales — cerrado 2026-12-06: US2.2 y US7.1 cerradas
   - [x] **US2.1** `[D2]` Pestañas independientes
   - [x] **US2.2** `[D2]` Buscador, skeletons y estados de carga — cerrado 2026-12-06: filtros de frontend de área de lote, parqueaderos y amenidades (AC2.2.1; `PropertyCard` ahora trae `areaLote`, `parqueaderos` y `amenidades`, cambio aditivo del contrato pendiente de aprobación de backend) y tarjeta de carga con `Skeleton` de Mantine sobre las clases de la tarjeta real, imagen 4:3 y mismo alto (AC2.2.8)
   - [x] **US2.3** `[D2]` Scroll infinito
@@ -108,15 +108,16 @@
     - **Evidencia AC3.2.6:** Daniel Pacheco, 2026-11-23T18:44:10Z; Resend muestra DNS y dominio verificados el 12 nov 2026 (`docs/reports/resend-evidencia.png`). `GET /domains/{domain_id}` devuelve `jfpropiedadraiz.com` con `status=verified`, DKIM `resend._domainkey` TXT `verified`, SPF `rsend` y `send` CNAME `verified`; correo recibido por admin con `SPF_PASS`, `DKIM_VALID_AU`, `DKIM_VALID` y `d=jfpropiedadraiz.com`. US3.2 cerrada.
   - [x] US3.3 `[D2]` Consentimiento de tratamiento de datos (UI)
   - [x] US3.4 `[D1]` Protección contra bots y límite de envíos (BFF/Functions)
-- [ ] **MT3.2** `[D1]` Monitoreo de entrega de correo (webhook Resend) ← MT3.1, MT1.1, MT0.3
-  - [ ] T1 Contrato y documentación (openapi.backend.yaml, TASKS, DATABASE, BACKEND-ARCHITECTURE, QA, TODOS) — **este turno**
-  - [ ] T2 Configuración y env (RESEND_WEBHOOK_SECRET, CONSIGNMENT_NOTIFICATION_TTL_SECONDS)
-  - [ ] T3 Dominio y puerto de notificación (tipos, puerto repositorio)
-  - [ ] T4 Correlación en el envío (tags admin/client en EmailSender.send, requestId en response)
-  - [ ] T5 Verificación de firma y webhook (puerto DeliveryWebhookVerifier, adaptador Resend, caso de uso registrar, handler, raw body en appBuilder)
-  - [ ] T6 Consulta de notificaciones (caso de uso obtener, handler, X-Internal-Key)
-  - [ ] T7 Wiring y rutas (API_PATHS, routes.ts con guards, handlers, buildUseCases, composition, appBuilder)
-  - [ ] T8 Persistencia Firestore (repositorio, colección consignment_email_notifications, TTL, idempotencia)
+- [ ] **Monitoreo de entrega de correo** `[D1]` (webhook Resend; US3.2, AC3.2.8–AC3.2.12) ← MT3.1, MT1.1, MT0.3
+  **Nota:** no lleva código MT propio; `MT3.2` son las páginas legales (`docs/DEVELOPMENT-PLAN.md`). Backend completo en #100; queda abierto solo por la verificación manual en Resend.
+  - [x] T1 Contrato y documentación (openapi.backend.yaml, TASKS, DATABASE, BACKEND-ARCHITECTURE, QA, TODOS)
+  - [x] T2 Configuración y env (RESEND_WEBHOOK_SECRET, CONSIGNMENT_NOTIFICATION_TTL_SECONDS)
+  - [x] T3 Dominio y puerto de notificación (tipos, puerto repositorio)
+  - [x] T4 Correlación en el envío (tags admin/client en EmailSender.send, requestId en response)
+  - [x] T5 Verificación de firma y webhook (puerto DeliveryWebhookVerifier, adaptador Resend, caso de uso registrar, handler, raw body en appBuilder)
+  - [x] T6 Consulta de notificaciones (caso de uso obtener, handler, X-Internal-Key)
+  - [x] T7 Wiring y rutas (API_PATHS, routes.ts con guards, handlers, buildUseCases, composition, appBuilder)
+  - [x] T8 Persistencia Firestore (repositorio, colección consignment_email_notifications, TTL, idempotencia)
   - **Tests:** unitarios (filtro tag, casos de uso, verificador), integración supertest (webhook firmado admin/client/sin tag, replay, firma inválida, consulta autorizada/sin clave, expiradas, tags en envío), mutación requerida (romper filtro tag o verificación firma → test falla)
   - **Verificación manual:** configuración webhook en dashboard Resend (eventos, secreto, prueba de envío)
   - [x] Consumo en BFF/cliente (2026-12-06): ruta pública `GET /api/consignments/email-notifications` (se quitó `x-bff-exempt`) y aviso en el formulario. Regla en `lib/consignment/email-monitor.ts`: `email.delivered` = éxito; `email.bounced`, `email.complained`, `email.failed`, `email.suppressed` = fallo; consulta cada 5 s y, ante fallo o 60 s sin entrega, aviso «Estamos experimentando retrasos con el correo» con «Enviar por WhatsApp». Tests unitarios, de componente y E2E con reloj simulado. Falta la verificación con un webhook real de Resend.
