@@ -7,7 +7,7 @@
 import 'server-only';
 import type { PropertyCard } from '@jf/shared-types';
 import { backendUrl } from '@/server/backend-url';
-import { env } from '@/server/config/server-config';
+import { cabecerasLecturaPublica } from '@/server/cabeceras-lectura';
 
 interface FeaturedBody {
   success?: boolean;
@@ -16,7 +16,7 @@ interface FeaturedBody {
 
 export async function fetchFeaturedPropertiesServer(): Promise<PropertyCard[]> {
   const res = await fetch(backendUrl('/api/v1/properties/featured'), {
-    headers: { 'X-Internal-Key': env.BFF_INTERNAL_KEY, Accept: 'application/json' },
+    headers: await cabecerasLecturaPublica(),
     cache: 'no-store',
   });
   if (!res.ok) {

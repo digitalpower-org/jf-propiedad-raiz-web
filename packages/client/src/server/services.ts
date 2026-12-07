@@ -7,7 +7,7 @@
 import 'server-only';
 import type { Foto, Translatable } from '@jf/shared-types';
 import { backendUrl } from '@/server/backend-url';
-import { env } from '@/server/config/server-config';
+import { cabecerasLecturaPublica } from '@/server/cabeceras-lectura';
 
 export interface ServiceDetail {
   readonly slug: string;
@@ -52,7 +52,7 @@ function isShowable(item: RawService): item is ShowableService {
 
 export async function fetchActiveServicesServer(): Promise<ServiceDetail[]> {
   const res = await fetch(backendUrl('/api/v1/services'), {
-    headers: { 'X-Internal-Key': env.BFF_INTERNAL_KEY, Accept: 'application/json' },
+    headers: await cabecerasLecturaPublica(),
     cache: 'no-store',
   });
   if (!res.ok) {
@@ -74,7 +74,7 @@ export async function fetchActiveServicesServer(): Promise<ServiceDetail[]> {
 /** Detalle completo de un servicio ACTIVE (AC5.1.2); `null` si no existe o no es público (AC5.1.3). */
 export async function fetchServiceBySlugServer(slug: string): Promise<ServiceDetail | null> {
   const res = await fetch(backendUrl(`/api/v1/services/${encodeURIComponent(slug)}`), {
-    headers: { 'X-Internal-Key': env.BFF_INTERNAL_KEY, Accept: 'application/json' },
+    headers: await cabecerasLecturaPublica(),
     cache: 'no-store',
   });
   if (res.status === 404) return null;

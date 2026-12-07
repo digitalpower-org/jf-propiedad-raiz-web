@@ -1,5 +1,9 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+// Las lecturas públicas reenvían la IP del visitante (cabeceras-lectura.ts); fuera de una petición
+// de Next no hay headers(), así que se simula sin IP.
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+
 vi.mock('server-only', () => ({}));
 
 const documento = { titulo: { es: 'T' }, extracto: { es: 'E' }, secciones: [], equipo: [] };

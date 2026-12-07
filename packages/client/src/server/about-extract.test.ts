@@ -8,6 +8,10 @@ vi.mock('@/server/config/server-config', () => ({ env: { BFF_INTERNAL_KEY: 'key-
 
 import { fetchAboutExtractServer } from './about-extract';
 
+// Las lecturas públicas reenvían la IP del visitante (cabeceras-lectura.ts); fuera de una petición
+// de Next no hay headers(), así que se simula sin IP.
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+
 const fetchMock = vi.fn();
 
 beforeEach(() => {

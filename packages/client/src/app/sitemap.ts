@@ -3,7 +3,7 @@ import { getRoute, type RouteKey } from '@/i18n/routes';
 import { fetchAboutServer } from '@/server/about';
 import { backendUrl } from '@/server/backend-url';
 import { fetchAllPublicProperties } from '@/server/public-properties';
-import { env } from '@/server/config/server-config';
+import { cabecerasLecturaPublica } from '@/server/cabeceras-lectura';
 
 // Consulta el backend en cada petición: durante el build el fetch con no-store aborta la
 // generación estática y el sitemap quedaba sin servicios ni propiedades.
@@ -81,7 +81,7 @@ export default async function Sitemap(): Promise<MetadataRoute.Sitemap> {
   // 2. Servicios activos
   try {
     const servicesRes = await fetch(backendUrl('/api/v1/services'), {
-      headers: { 'X-Internal-Key': env.BFF_INTERNAL_KEY, Accept: 'application/json' },
+      headers: await cabecerasLecturaPublica(),
       cache: 'no-store',
     });
     if (servicesRes.ok) {
@@ -157,7 +157,7 @@ const conTexto = (valor: unknown): boolean => typeof valor === 'string' && valor
 async function servicioEnIngles(slug: string): Promise<boolean> {
   try {
     const res = await fetch(backendUrl(`/api/v1/services/${encodeURIComponent(slug)}`), {
-      headers: { 'X-Internal-Key': env.BFF_INTERNAL_KEY, Accept: 'application/json' },
+      headers: await cabecerasLecturaPublica(),
       cache: 'no-store',
     });
     if (!res.ok) throw new Error(`El backend respondió ${res.status}`);
