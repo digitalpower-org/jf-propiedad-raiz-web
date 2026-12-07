@@ -19,10 +19,10 @@ done
 
 FICHA=/es/propiedad/apartamento-en-venta-en-quinta-JF-0001
 node scripts/analyze-bundle.mjs --enforce \
-  --route=/es/venta:310 --route=/es/alquiler:310 --route=/es/proyectos:310 \
-  --route=/en/sale:310 --route=/en/rent:310 --route=/en/projects:310 \
-  --route=/es:270 --route=/en:270 \
-  --route="$FICHA:245" --route=/es/consigne-su-propiedad:240 --route=/es/terminos:220
+  --route=/es/venta:235 --route=/es/alquiler:235 --route=/es/proyectos:235 \
+  --route=/en/sale:235 --route=/en/rent:235 --route=/en/projects:235 \
+  --route=/es:205 --route=/en:205 \
+  --route="$FICHA:230" --route=/es/consigne-su-propiedad:215 --route=/es/terminos:205
 
 CHROME_PATH="${CHROME_PATH:-$(node -e "console.log(require('playwright').chromium.executablePath())")}" \
   npx lhci autorun --config=lighthouserc.json

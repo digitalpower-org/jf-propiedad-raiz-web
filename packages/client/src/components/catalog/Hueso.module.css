@@ -1,0 +1,49 @@
+/* Bloque de carga (AC2.2.8): reemplaza al Skeleton de Mantine en las páginas públicas. Como aquel,
+   pinta una capa encima: el contenido queda invisible pero ocupa su lugar, así el bloque toma el
+   alto de la tipografía real aunque comparta clase con la tarjeta. */
+.hueso {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  color: transparent;
+}
+
+.hueso > * {
+  visibility: hidden;
+}
+
+.hueso::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent) no-repeat,
+    var(--color-arena-suave);
+  background-size:
+    50% 100%,
+    auto;
+  background-position:
+    -100% 0,
+    0 0;
+  animation: brillo 1.4s ease-in-out infinite;
+}
+
+.cuadrado::after {
+  border-radius: 0;
+}
+
+@keyframes brillo {
+  to {
+    background-position:
+      200% 0,
+      0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hueso::after {
+    animation: none;
+  }
+}
