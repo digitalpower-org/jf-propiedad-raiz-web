@@ -428,5 +428,14 @@
     "unavailableHint": "Inténtalo de nuevo en unos minutos.",
     "quoteWhatsapp": "Cotizar por WhatsApp",
     "quoteMessage": "Hola, quiero cotizar el servicio {titulo}."
+  },
+  "errors": {
+    "page": {
+      "title": "Algo salió mal",
+      "body": "No pudimos mostrar esta página. Inténtalo de nuevo y, si el problema sigue, vuelve al inicio.",
+      "retry": "Reintentar",
+      "home": "Ir al inicio",
+      "reference": "Código de referencia: {code}"
+    }
   }
 }

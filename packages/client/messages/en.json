@@ -428,5 +428,14 @@
     "unavailableHint": "Please try again in a few minutes.",
     "quoteWhatsapp": "Get a quote on WhatsApp",
     "quoteMessage": "Hello, I'd like a quote for the {titulo} service."
+  },
+  "errors": {
+    "page": {
+      "title": "Something went wrong",
+      "body": "We couldn't display this page. Please try again and, if the problem persists, go back to the homepage.",
+      "retry": "Try again",
+      "home": "Go to homepage",
+      "reference": "Reference code: {code}"
+    }
   }
 }
