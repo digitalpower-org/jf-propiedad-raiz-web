@@ -101,7 +101,7 @@ export function apiRouter(useCases: UseCases, deps: ApiDeps): Router {
     'rate-health',
   );
   const rateConsignment = withName(
-    makeRateLimitGuard(useCases.rateLimiter, deps.logger, {
+    makeFailOpenRateLimitGuard(useCases.rateLimiter, deps.logger, {
       name: 'rate-consignment',
       keyFrom: clientIpKey,
       limit: 5,
@@ -165,7 +165,7 @@ export function apiRouter(useCases: UseCases, deps: ApiDeps): Router {
 
   const requireSvixHeadersGuard = withName(svixHeadersGuard, 'svix-headers');
   const rateWebhook = withName(
-    makeRateLimitGuard(useCases.rateLimiter, deps.logger, {
+    makeFailOpenRateLimitGuard(useCases.rateLimiter, deps.logger, {
       name: 'rate-webhook',
       keyFrom: socketIpKey,
       limit: 600,
