@@ -1,6 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
 import { getRoute } from '@/i18n/routes';
 import { HeroSearchForm } from './HeroSearchForm';
 
@@ -48,19 +47,23 @@ beforeEach(() => {
   navigation.router.push.mockClear();
 });
 
-const renderHero = (locale: 'es' | 'en') =>
-  render(
-    <MantineProvider>
-      <HeroSearchForm locale={locale} />
-    </MantineProvider>,
-  );
+const renderHero = (locale: 'es' | 'en') => render(<HeroSearchForm locale={locale} />);
 
 // Los textos de la interfaz salen simulados (devuelven la clave), así que los campos se
 // localizan por su id.
-const campo = (id: string) => document.getElementById(id) as HTMLInputElement;
-const abrir = (id: string) => fireEvent.click(campo(id));
-const opciones = () => screen.queryAllByRole('option').map((option) => option.textContent);
-const elegir = (nombre: RegExp) => fireEvent.click(screen.getByRole('option', { name: nombre }));
+const campo = (id: string): HTMLSelectElement => {
+  const control = document.getElementById(id);
+  if (!(control instanceof HTMLSelectElement)) throw new Error(`${id} no es un <select>`);
+  return control;
+};
+/** Texto de la opción elegida. */
+const elegida = (id: string) => campo(id).selectedOptions[0]?.textContent ?? '';
+const opciones = (id: string) => [...campo(id).options].map((option) => option.textContent);
+const elegir = (id: string, texto: string) => {
+  const valor = [...campo(id).options].find((o) => o.textContent === texto)?.value;
+  if (valor === undefined) throw new Error(`No existe la opción ${texto}`);
+  fireEvent.change(campo(id), { target: { value: valor } });
+};
 const buscar = () => fireEvent.submit(screen.getByRole('search'));
 const destinoVenta = `${getRoute('sale', 'es')}?destacada=false`;
 const destinoAlquiler = `${getRoute('rent', 'es')}?destacada=false`;
@@ -72,8 +75,8 @@ describe('HeroSearchForm | etiquetas de «sin filtro»', () => {
   ] as const)('en %s: tipo «%s» y ubicación «%s»', (locale, tipo, ubicacion) => {
     renderHero(locale);
 
-    expect(campo('hero-tipo').value).toBe(tipo);
-    expect(campo('hero-ubicacion').value).toBe(ubicacion);
+    expect(elegida('hero-tipo')).toBe(tipo);
+    expect(elegida('hero-ubicacion')).toBe(ubicacion);
   });
 
   it.each([
@@ -82,14 +85,12 @@ describe('HeroSearchForm | etiquetas de «sin filtro»', () => {
   ] as const)('control: en %s el precio conserva «%s»', (locale, etiqueta) => {
     renderHero(locale);
 
-    expect(campo('hero-precio').value).toBe(etiqueta);
+    expect(elegida('hero-precio')).toBe(etiqueta);
   });
 
   it('control: las opciones de tipo, salvo la primera, no cambian', () => {
     renderHero('es');
-    abrir('hero-tipo');
-
-    expect(opciones().slice(1)).toEqual([
+    expect(opciones('hero-tipo').slice(1)).toEqual([
       'Casa',
       'Apartamento',
       'Lote Campestre',
@@ -111,10 +112,9 @@ describe('HeroSearchForm | sin botón de limpiar y con la operación siempre ele
 
   it('elegir de nuevo la operación activa no la deselecciona y Buscar sigue yendo a Venta', () => {
     renderHero('es');
-    abrir('hero-operacion');
-    elegir(/^Venta$/);
+    elegir('hero-operacion', 'Venta');
 
-    expect(campo('hero-operacion').value).toBe('Venta');
+    expect(elegida('hero-operacion')).toBe('Venta');
     buscar();
     expect(navigation.router.push).toHaveBeenCalledWith(destinoVenta, { scroll: false });
   });
@@ -128,8 +128,7 @@ describe('HeroSearchForm | sin botón de limpiar y con la operación siempre ele
 
   it('control: elegir Alquiler y buscar va a Alquiler', () => {
     renderHero('es');
-    abrir('hero-operacion');
-    elegir(/^Alquiler$/);
+    elegir('hero-operacion', 'Alquiler');
     buscar();
 
     expect(navigation.router.push).toHaveBeenCalledWith(destinoAlquiler, { scroll: false });

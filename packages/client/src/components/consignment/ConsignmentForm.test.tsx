@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { ComponentProps } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import es from '../../../messages/es.json';
 import en from '../../../messages/en.json';
@@ -27,14 +26,7 @@ type Props = ComponentProps<typeof ConsignmentForm>;
 
 function renderForm(props: Partial<Props> = {}) {
   return render(
-    <MantineProvider>
-      <ConsignmentForm
-        locale="es"
-        whatsappNumber={NUMBER}
-        dataPolicyHref={POLICY_HREF}
-        {...props}
-      />
-    </MantineProvider>,
+    <ConsignmentForm locale="es" whatsappNumber={NUMBER} dataPolicyHref={POLICY_HREF} {...props} />,
   );
 }
 

@@ -42,8 +42,15 @@
   grid-column: 1 / -1;
 }
 
-/* Etiquetas siempre visibles; el selector .form sube la especificidad sobre los estilos de Mantine. */
+/* Controles nativos (AC7.2.1, sin Mantine). Etiquetas siempre visibles. */
+.form .field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .form .label {
+  display: block;
   color: var(--color-tinta);
   font-size: var(--text-caption);
   font-weight: var(--font-weight-medium);
@@ -58,14 +65,27 @@
   border-radius: 12px;
   color: var(--color-tinta);
   font-size: var(--text-body-sm);
-  /* Mantine fija la altura de línea al alto del campo (34 px); con el relleno de 15 px el texto de
-     los selectores quedaba cortado. */
   line-height: 1.25;
+  width: 100%;
 }
 
-/* El selector nativo centra su texto en el alto: sin relleno vertical no se corta. */
+.form textarea.input {
+  resize: vertical;
+}
+
+.asterisco {
+  color: var(--color-error);
+}
+
+/* El selector nativo centra su texto en el alto: sin relleno vertical no se corta. Flecha propia,
+   igual en todos los navegadores. */
 .form select.input {
+  appearance: none;
   padding-block: 0;
+  padding-inline-end: var(--spacing-36);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%234d4d4d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--spacing-14) center;
 }
 
 .form .input:focus {
@@ -74,7 +94,7 @@
   box-shadow: 0 0 0 2px rgba(6, 116, 62, 0.25);
 }
 
-.form .input[data-error] {
+.form .input[aria-invalid='true'] {
   border-color: var(--color-error);
 }
 
@@ -92,7 +112,15 @@
 }
 
 .consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-12);
   padding: 0 var(--spacing-8);
+}
+
+.consentTexto {
+  display: flex;
+  flex-direction: column;
 }
 
 .form .consentLabel {
@@ -101,11 +129,22 @@
   /* DoD (US7.1): área tocable ≥ 44 px. El relleno es del propio label, que es lo que se pulsa. */
   padding-block: var(--spacing-12);
   min-height: 44px;
+  cursor: pointer;
 }
 
-/* Baja el cuadrito para que siga alineado con la primera línea del texto (relleno de arriba). */
+/* Casilla nativa de 20 px; baja para quedar alineada con la primera línea del texto. */
 .form .consentBox {
-  margin-block-start: var(--spacing-12);
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-block-start: calc(var(--spacing-12) + 2px);
+  accent-color: var(--color-verde-bosque);
+  cursor: pointer;
+}
+
+.form .consentDescription {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
 }
 
 .form .consentDescription a {

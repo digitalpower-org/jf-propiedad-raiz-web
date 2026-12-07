@@ -180,8 +180,21 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+/* El sitio es solo claro: los controles nativos (select, checkbox) no se pintan oscuros aunque el
+   sistema esté en modo oscuro. Antes lo fijaba el CSS base de Mantine. */
+html {
+  color-scheme: light;
+}
+
+body {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  text-transform: none;
 }
