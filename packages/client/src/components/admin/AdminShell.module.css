@@ -46,3 +46,19 @@
 .main {
   min-width: 0;
 }
+
+/*
+ * AC7.5.6: fijo abajo para verse en todo momento (el body tiene overflow, así que sticky no
+ * funciona). El contenido gana espacio abajo para que el aviso no tape los botones de guardar.
+ */
+.sinConexion {
+  position: fixed;
+  left: calc(var(--app-shell-navbar-offset, 0rem) + var(--spacing-12));
+  right: var(--spacing-12);
+  bottom: var(--spacing-12);
+  z-index: 150;
+}
+
+.mainSinConexion {
+  padding-bottom: calc(var(--app-shell-footer-offset, 0rem) + 180px);
+}

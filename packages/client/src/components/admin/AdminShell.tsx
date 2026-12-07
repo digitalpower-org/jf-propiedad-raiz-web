@@ -3,11 +3,12 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AppShell, Badge, Burger, Group, NavLink, Text } from '@mantine/core';
+import { Alert, AppShell, Badge, Burger, Group, NavLink, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   BuildingsIcon,
   HouseLineIcon,
+  WifiSlashIcon,
   UsersThreeIcon,
   WrenchIcon,
 } from '@phosphor-icons/react/ssr';
@@ -15,6 +16,7 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { LogoutButton } from '@/app/[locale]/admin/(protected)/LogoutButton';
 import { SECCIONES_ADMIN, rutaAdmin, type SeccionAdmin } from './secciones';
 import styles from './AdminShell.module.css';
+import { useEnLinea } from './useEnLinea';
 
 const ICONOS: Record<SeccionAdmin['clave'], ReactNode> = {
   inicio: <HouseLineIcon size={20} aria-hidden />,
@@ -31,6 +33,7 @@ interface AdminShellProps {
 
 /** Marco del panel: cabecera con marca, usuario y salida; navegación lateral (móvil: Burger). */
 export function AdminShell({ locale, email, children }: AdminShellProps) {
+  const enLinea = useEnLinea();
   const [abierto, { toggle, close }] = useDisclosure(false);
   const pathname = usePathname();
 
@@ -109,7 +112,22 @@ export function AdminShell({ locale, email, children }: AdminShellProps) {
         </nav>
       </AppShell.Navbar>
 
-      <AppShell.Main className={styles.main}>{children}</AppShell.Main>
+      <AppShell.Main className={`${styles.main} ${enLinea ? '' : styles.mainSinConexion}`}>
+        {/* AC7.5.6: aviso persistente mientras no haya conexión. */}
+        {!enLinea && (
+          <Alert
+            role="status"
+            color="orange"
+            variant="filled"
+            className={styles.sinConexion}
+            icon={<WifiSlashIcon size={20} aria-hidden />}
+            title="Sin conexión"
+          >
+            Lo escrito se conserva. Guardar y subir fotos vuelven con la conexión.
+          </Alert>
+        )}
+        {children}
+      </AppShell.Main>
     </AppShell>
   );
 }

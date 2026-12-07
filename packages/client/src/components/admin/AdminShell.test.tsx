@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { MantineProvider } from '@mantine/core';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { AdminHome } from '@/components/admin/AdminHome';
+import { simularConexion } from '@/test/conexion';
 
 const { pathname } = vi.hoisted(() => ({ pathname: { value: '/es/admin' } }));
 
@@ -133,5 +134,21 @@ describe('AdminHome', () => {
       '/es/admin/servicios',
       '/es/admin/nosotros',
     ]);
+  });
+});
+
+describe('AdminShell | sin conexión (AC7.5.6)', () => {
+  afterEach(() => simularConexion(true));
+
+  it('muestra un aviso persistente mientras no hay conexión y lo quita al volver', () => {
+    renderShell();
+    expect(screen.queryByText('Sin conexión')).toBeNull();
+
+    simularConexion(false);
+    expect(screen.getByRole('status')).toHaveTextContent('Sin conexión');
+    expect(screen.getByText('contenido')).toBeInTheDocument();
+
+    simularConexion(true);
+    expect(screen.queryByText('Sin conexión')).toBeNull();
   });
 });

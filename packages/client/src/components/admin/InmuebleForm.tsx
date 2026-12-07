@@ -54,6 +54,8 @@ import { FotosEditor } from '@/components/admin/FotosEditor';
 import { PanoramasEditor } from '@/components/admin/PanoramasEditor';
 import { IconoPuntoInteres } from '@/components/catalog/IconoPuntoInteres';
 import { VistaPreviaInmueble } from '@/components/admin/VistaPreviaInmueble';
+import { AvisoBorrador, useBorradorInmueble } from '@/components/admin/BorradorInmueble';
+import { useEnLinea } from '@/components/admin/useEnLinea';
 import { CATEGORIAS_PUNTO_INTERES } from '@/lib/puntos-interes';
 import { estadoTraduccion, type EstadoTraduccion } from '@/lib/traduccion';
 import { TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
@@ -111,6 +113,8 @@ type CampoNumerico =
 
 export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
   const router = useRouter();
+  // AC7.5.6: sin conexión no se guarda, no se activa ni se elimina; lo escrito se conserva.
+  const enLinea = useEnLinea();
   const editando = inmueble !== undefined;
   // Versión que el backend conoce; se envía en cada PUT para detectar conflictos (AC4.1.8).
   const [updatedAt, setUpdatedAt] = useState(inmueble?.updatedAt ?? '');
@@ -146,6 +150,8 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
     validate: (valores) => validarFormulario(valores) as Record<string, string>,
   });
   const v = form.getValues();
+  // AC7.5.5: borrador local de lo no guardado; se compara con la versión que se abrió.
+  const borrador = useBorradorInmueble(form, inmueble?.id, inmueble?.updatedAt ?? '');
 
   /**
    * Campos numéricos como en los filtros del catálogo: teclado numérico en el celular y sin
@@ -189,6 +195,10 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         setError(null);
         setGuardado(false);
         setRecienPublicado(false);
+        if (!enLinea) {
+          setError('Sin conexión: lo escrito se conserva. Guarde cuando vuelva la conexión.');
+          return;
+        }
         if (activo && faltan.length > 0) {
           setError(
             `No se puede guardar: un inmueble publicado debe estar completo. Falta: ${faltan.join(', ')}.`,
@@ -199,6 +209,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         try {
           if (!editando) {
             const creado = await crearInmueble(aCuerpo(valores, 'crear'));
+            borrador.limpiar();
             router.push(`/${locale}/admin/propiedades/${creado.id}`);
             return;
           }
@@ -214,6 +225,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
           const guardados = desdeInmueble(actualizado);
           form.setValues(guardados);
           form.resetDirty(guardados);
+          borrador.limpiar();
           if (activar && faltan.length === 0) {
             await activarInmueble(inmueble.id);
             setEstado('ACTIVE');
@@ -333,6 +345,15 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
           )}
         </div>
       </Group>
+
+      {borrador.pendiente && (
+        <AvisoBorrador
+          borrador={borrador.pendiente}
+          versionActual={inmueble?.updatedAt ?? ''}
+          onRecuperar={borrador.recuperar}
+          onDescartar={borrador.descartar}
+        />
+      )}
 
       {editando && faltan.length > 0 && (
         <Alert
@@ -671,7 +692,13 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             Quedó pendiente en: {porReintentar.join(', ')}. Mientras tanto, la página en inglés
             muestra el español o la traducción anterior.
           </Text>
-          <Button size="xs" variant="default" loading={guardando} onClick={() => guardar()}>
+          <Button
+            size="xs"
+            variant="default"
+            loading={guardando}
+            disabled={!enLinea}
+            onClick={() => guardar()}
+          >
             Reintentar traducción
           </Button>
         </Alert>
@@ -684,16 +711,22 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
               loading={guardando}
               size="md"
               onClick={() => guardarYActivar()}
-              disabled={faltan.length > 0}
+              disabled={faltan.length > 0 || !enLinea}
             >
               Guardar y activar
             </Button>
-            <Button type="submit" variant="default" loading={guardando} size="md">
+            <Button
+              type="submit"
+              variant="default"
+              loading={guardando}
+              disabled={!enLinea}
+              size="md"
+            >
               Guardar sin activar
             </Button>
           </Group>
         ) : (
-          <Button type="submit" loading={guardando} size="md">
+          <Button type="submit" loading={guardando} disabled={!enLinea} size="md">
             Guardar
           </Button>
         )}
@@ -702,6 +735,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             variant="subtle"
             color="red"
             size="md"
+            disabled={!enLinea}
             onClick={() => {
               setErrorEliminar(null);
               setConfirmarEliminar(true);
@@ -731,7 +765,12 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             <Button variant="default" onClick={() => setConfirmarEliminar(false)}>
               Cancelar
             </Button>
-            <Button color="red" loading={eliminando} onClick={() => void eliminar()}>
+            <Button
+              color="red"
+              loading={eliminando}
+              disabled={!enLinea}
+              onClick={() => void eliminar()}
+            >
               Sí, eliminar
             </Button>
           </Group>

@@ -32,6 +32,7 @@ import {
   type ServicioAdmin,
 } from '@/lib/admin-servicios';
 import styles from './AdminPropiedades.module.css';
+import { useEnLinea } from './useEnLinea';
 
 const CLAVE = ['admin', 'servicios'] as const;
 
@@ -76,7 +77,9 @@ function ListaServicios({ locale }: { readonly locale: string }) {
 
   const mover = (i: number, paso: -1 | 1) => orden.mutate(moverServicio(items, i, paso));
   const enCurso = cambio.isPending ? cambio.variables?.id : undefined;
-  const ocupado = cambio.isPending || orden.isPending;
+  // AC7.5.6: sin conexión, ordenar, ocultar y activar quedan deshabilitados.
+  const enLinea = useEnLinea();
+  const ocupado = cambio.isPending || orden.isPending || !enLinea;
 
   return (
     <div className={styles.contenido}>
@@ -218,6 +221,7 @@ function ListaServicios({ locale }: { readonly locale: string }) {
           </Button>
           <Button
             loading={cambio.isPending}
+            disabled={!enLinea}
             onClick={() => porOcultar && cambio.mutate(porOcultar)}
           >
             Sí, ocultar

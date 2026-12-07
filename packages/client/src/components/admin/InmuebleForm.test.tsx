@@ -5,6 +5,7 @@ import type { PropertyDetail } from '@jf/shared-types';
 import { InmuebleForm } from '@/components/admin/InmuebleForm';
 import { ApiError } from '@/lib/api-error';
 import { setLocale } from '@/test/setup';
+import { simularConexion } from '@/test/conexion';
 
 const { crearInmueble, actualizarInmueble, eliminarInmueble, activarInmueble, push } = vi.hoisted(
   () => ({
@@ -57,7 +58,10 @@ beforeEach(() => {
   activarInmueble.mockReset();
   push.mockReset();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 const EXISTENTE = {
   id: 'p1',
@@ -611,5 +615,95 @@ describe('InmuebleForm | eliminar (AC4.1.7)', () => {
       await screen.findByText('No se pudo eliminar el inmueble. Intente de nuevo.'),
     ).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe('InmuebleForm | borrador local (AC7.5.5)', () => {
+  const CLAVE = 'jf:borrador-inmueble:p1';
+  const guardadoLocal = () => JSON.parse(localStorage.getItem(CLAVE) ?? 'null');
+
+  it('guarda lo no guardado en el navegador y lo quita al guardar con éxito', async () => {
+    actualizarInmueble.mockResolvedValue({
+      ...EXISTENTE,
+      titulo: { es: 'Apartamento renovado', en: 'Renovated apartment' },
+      updatedAt: '2026-12-03T10:00:00.000Z',
+    });
+    renderForm({ inmueble: EXISTENTE });
+    escribir('Título (español)', 'Apartamento renovado');
+    await waitFor(() => expect(guardadoLocal()?.valores.titulo.es).toBe('Apartamento renovado'));
+    expect(guardadoLocal().baseUpdatedAt).toBe(EXISTENTE.updatedAt);
+
+    guardar();
+    await waitFor(() => expect(actualizarInmueble).toHaveBeenCalled());
+    await waitFor(() => expect(localStorage.getItem(CLAVE)).toBeNull());
+  });
+
+  it('al volver ofrece recuperar los cambios sin guardar', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    escribir('Título (español)', 'Título a medias');
+    await waitFor(() => expect(guardadoLocal()).not.toBeNull());
+    cleanup();
+
+    renderForm({ inmueble: EXISTENTE });
+    expect(await screen.findByText('Hay cambios sin guardar')).toBeInTheDocument();
+    expect(campo('Título (español)')).toHaveValue('Apartamento en Laureles');
+    fireEvent.click(screen.getByRole('button', { name: 'Recuperar cambios' }));
+    expect(campo('Título (español)')).toHaveValue('Título a medias');
+    expect(screen.queryByText('Hay cambios sin guardar')).toBeNull();
+  });
+
+  it('«Descartar» borra el borrador y deja lo guardado', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    escribir('Título (español)', 'Título a medias');
+    await waitFor(() => expect(guardadoLocal()).not.toBeNull());
+    cleanup();
+
+    renderForm({ inmueble: EXISTENTE });
+    fireEvent.click(await screen.findByRole('button', { name: 'Descartar' }));
+    expect(campo('Título (español)')).toHaveValue('Apartamento en Laureles');
+    expect(localStorage.getItem(CLAVE)).toBeNull();
+  });
+
+  it('avisa si el inmueble se guardó después desde otro lugar', async () => {
+    localStorage.setItem(
+      CLAVE,
+      JSON.stringify({
+        valores: {
+          ...(await import('@/lib/admin-inmueble-form')).desdeInmueble(EXISTENTE),
+          precio: '1',
+        },
+        guardadoEn: '2026-12-02T12:00:00.000Z',
+        baseUpdatedAt: '2026-12-01T00:00:00.000Z',
+      }),
+    );
+    renderForm({ inmueble: EXISTENTE });
+    expect(await screen.findByText(/se guardó después desde otro lugar/)).toBeInTheDocument();
+  });
+});
+
+describe('InmuebleForm | sin conexión (AC7.5.6)', () => {
+  afterEach(() => simularConexion(true));
+
+  it('deshabilita guardar y eliminar, conserva lo escrito y vuelve al recuperar la conexión', () => {
+    renderForm({ inmueble: EXISTENTE });
+    escribir('Título (español)', 'Escrito sin señal');
+    simularConexion(false);
+
+    expect(screen.getByRole('button', { name: 'Guardar sin activar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Eliminar inmueble' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Elegir fotos' })).toBeDisabled();
+    expect(campo('Título (español)')).toHaveValue('Escrito sin señal');
+    expect(actualizarInmueble).not.toHaveBeenCalled();
+
+    simularConexion(true);
+    expect(screen.getByRole('button', { name: 'Guardar sin activar' })).toBeEnabled();
+  });
+
+  it('Enter en un campo sin conexión no envía: avisa y conserva lo escrito', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    simularConexion(false);
+    fireEvent.submit(campo('Título (español)').closest('form')!);
+    expect(await screen.findByText(/Sin conexión: lo escrito se conserva/)).toBeInTheDocument();
+    expect(actualizarInmueble).not.toHaveBeenCalled();
   });
 });

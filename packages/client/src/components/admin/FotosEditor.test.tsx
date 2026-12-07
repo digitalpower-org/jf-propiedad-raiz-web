@@ -113,6 +113,36 @@ describe('FotosEditor | subida (AC4.2.1, AC4.2.4, AC4.2.6)', () => {
     expect(subir).toHaveBeenCalledTimes(2);
   });
 
+  it('AC7.5.3 | sube 2 a la vez y las agrega en el orden en que se eligieron', async () => {
+    const terminar = new Map<string, () => void>();
+    let activas = 0;
+    let maximo = 0;
+    const subir = vi.fn(
+      (archivo: File) =>
+        new Promise<Foto>((resolve) => {
+          activas++;
+          maximo = Math.max(maximo, activas);
+          terminar.set(archivo.name, () => {
+            activas--;
+            resolve(foto(archivo.name.replace('.jpg', '')));
+          });
+        }),
+    );
+    render(<Probar subir={subir} />);
+    elegirArchivos('n1.jpg', 'n2.jpg', 'n3.jpg');
+    await waitFor(() => expect(subir).toHaveBeenCalledTimes(2));
+
+    // Termina primero la segunda: espera a la primera para no desordenar.
+    await act(async () => terminar.get('n2.jpg')!());
+    expect(orden()).toBe('');
+    await waitFor(() => expect(subir).toHaveBeenCalledTimes(3));
+    await act(async () => terminar.get('n1.jpg')!());
+    expect(orden()).toBe('n1,n2');
+    await act(async () => terminar.get('n3.jpg')!());
+    expect(orden()).toBe('n1,n2,n3');
+    expect(maximo).toBe(2);
+  });
+
   it('muestra el progreso mientras sube', async () => {
     let terminar: (f: Foto) => void = () => {};
     const subir = vi.fn(

@@ -19,6 +19,7 @@ import {
 } from '@/lib/admin-propiedades';
 import { ApiError } from '@/lib/api-error';
 import styles from './AdminPropiedades.module.css';
+import { useEnLinea } from './useEnLinea';
 
 const OPERACION: Record<OperacionInmueble, string> = {
   VENTA: 'Venta',
@@ -65,6 +66,7 @@ function mensajeAccionFallida(error: unknown, inmueble: InmuebleAdmin): string {
 function ListaInmuebles({ locale }: { readonly locale: string }) {
   const queryClient = useQueryClient();
   const lista = useQuery({ queryKey: CLAVE, queryFn: listarInmueblesAdmin });
+  const enLinea = useEnLinea(); // AC7.5.6
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const cambio = useMutation({
@@ -160,7 +162,7 @@ function ListaInmuebles({ locale }: { readonly locale: string }) {
                         size="xs"
                         variant="default"
                         loading={enCurso === inmueble.id}
-                        disabled={cambio.isPending && enCurso !== inmueble.id}
+                        disabled={(cambio.isPending && enCurso !== inmueble.id) || !enLinea}
                         onClick={() => cambio.mutate(inmueble)}
                       >
                         {activo ? 'Ocultar' : 'Activar'}
