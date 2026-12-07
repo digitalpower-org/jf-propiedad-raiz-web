@@ -141,7 +141,7 @@ npm run lint -w @jf/functions
 | `infrastructure/consignments/firestore-consignment-email-notification-repository.test.ts` | `appendIfAbsent` idempotente; `listByRequestId` filtra expirados y ordena en memoria; sin PII en documento | integración (emulador Firestore) |
 | `presentation/handlers/consignments/resend-delivery-webhook.test.ts` | Guard de firma: 401 inválida, 200 válida; rate limit fail-open; raw body capturado | integración (supertest) |
 | `presentation/handlers/consignments/get-email-notifications.test.ts` | `X-Internal-Key` 401; query `requestId` 422; 200 con lista (vacía o con datos); sin PII | integración (supertest) |
-| `presentation/routes.test.ts` | 25 rutas declaradas; orden exacto de guards: webhook sin `guardInternal` + `rateResendWebhook` + `deliveryWebhookGuard`; consulta con `guardInternal` | integración (supertest) |
+| `presentation/routes.test.ts` | 25 rutas declaradas; orden exacto de guards: webhook sin `guardInternal` + `svix-headers` + `rate-webhook`; consulta con `guardInternal` | integración (supertest) |
  
 **Mutación requerida (verificación de efectividad de tests):**
 - Romper el filtro de tag `admin` en `registrar-notificacion-resend.ts` → al menos un test debe fallar.
