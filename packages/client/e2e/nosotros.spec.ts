@@ -25,9 +25,7 @@ const PAGINAS = [
       'Nuestros valores corporativos',
       'Nuestro compromiso',
     ],
-    integrantes: [
-      { nombre: 'Juan Fernando', iniciales: 'JF', cargo: 'Fundador y Gerente General' },
-    ],
+    integrantes: [{ nombre: 'Juan Fuentes', iniciales: 'JF', cargo: 'Fundador y Gerente General' }],
   },
   {
     locale: 'en',
@@ -37,7 +35,7 @@ const PAGINAS = [
       'JF PROPIEDAD RAÍZ SAS: comprehensive real estate and engineering solutions in Rionegro, Antioquia. Sales, rentals, and technical advisory.',
     secciones: ['Who We Are', 'Mission', 'Vision', 'Our Corporate Values', 'Our Commitment'],
     integrantes: [
-      { nombre: 'Juan Fernando', iniciales: 'JF', cargo: 'Founder and General Manager' },
+      { nombre: 'Juan Fuentes', iniciales: 'JF', cargo: 'Founder and General Manager' },
     ],
   },
 ] as const;
