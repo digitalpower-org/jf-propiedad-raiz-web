@@ -58,6 +58,7 @@ Una US está **Done** cuando **todo** lo siguiente se cumple.
 
 ### 2.4 Contrato
 - [ ] Si la US toca la API: `./openapi.backend.yaml` y/o `./openapi.bff.yaml` actualizados y coherentes con el código.
+- [ ] Si la US toca la API: evidencia de cobertura de operación del contrato (entrada en `API_PATHS`, ruta cableada con handler/caso de uso y evidencia HTTP) según `./QA.md` §2.4.
 - [ ] `shared-types` actualizados; el código compila contra ellos.
 
 ### 2.5 i18n y contenido
@@ -102,6 +103,7 @@ Una MT está **Done** cuando:
 - [ ] Existe al menos un **test E2E del flujo completo** de la MT, y pasa.
 - [ ] La **suite completa** del repositorio pasa (sin regresiones).
 - [ ] El **contrato** con las MT vecinas sigue intacto.
+- [ ] Cobertura completa de operaciones del contrato `in-scope` para la MT: cada operación tiene entrada en `API_PATHS`, ruta registrada con handler/caso de uso cableado y evidencia HTTP; las operaciones `out-of-scope` están listadas explícitamente con su MT propietaria o decisión. Una operación `in-scope` sin ruta o sin evidencia HTTP es fallo del plan de esta MT.
 
 ---
 
@@ -150,9 +152,10 @@ Una MT está **Done** cuando:
 ## 6. RESUMEN DE GATES
 
 | Gate | Herramienta | Umbral |
-| :---- | :---- | :---- |
+| :-- | :-- | :-- |
 | Build | `tsc` / Next build / Functions build | 0 errores |
 | Lint / format | ESLint + Prettier | 0 errores |
+| Formato | Prettier (`npm run format:check`) | todos los archivos con estilo Prettier |
 | Tipos | TS `strict` | sin `any` / ignores |
 | Tests unit / integración | Vitest (según `./QA.md`) | cobertura **`packages/functions` ≥ 80 %**; `shared-types`: `tsc --noEmit` 0 errores |
 | E2E | Playwright (según `./QA.md`) | flujos críticos por MT y por ola |
@@ -163,3 +166,5 @@ Una MT está **Done** cuando:
 | Rendimiento móvil | Lighthouse (perfil de `./PERFORMANCE.md`) | ≥ 85 · LCP ≤ 2,5 s · CLS ≤ 0,1 · TBT ≤ 300 ms (AC7.2.1) |
 | Presupuesto de bundles | análisis de bundles (script de MT0.4) | JS inicial ≤ 200 KB · página ≤ 1 MB · ficha ≤ 1,5 MB (AC7.2.2/AC7.2.3) |
 | Mobile First | Playwright proyecto táctil por defecto (375 × 667) | toda la suite e2e corre en móvil (AC7.6.1) |
+
+> **Nota:** `npm run format:check` (Prettier) se ejecuta junto con `typecheck`, `lint` y `test` como parte de las verificaciones de calidad antes de considerar una US, MT o PR como completa. Un cambio que altere el formato sin pasar `format:check` no se considera listo para merge.

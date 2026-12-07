@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { buildCatalog } from './gen-routes-lib.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const BFF_SPEC = path.join(REPO_ROOT, 'docs/openapi.bff.yaml');
@@ -16,11 +17,6 @@ const CHECK = process.argv.includes('--check');
 const require = createRequire(path.join(REPO_ROOT, 'package.json'));
 const yaml = require('js-yaml');
 const prettier = require('prettier');
-
-const METHODS = ['get', 'put', 'post', 'delete', 'patch', 'head', 'options', 'trace'];
-const AUTH_SCHEMES = { session: 'session', 'X-Internal-Key': 'internal' };
-
-const errors = [];
 
 function fail(messages, exitCode = 1) {
   console.error('gen:routes — no se puede generar el catalogo:');
@@ -37,80 +33,13 @@ function loadSpec(file) {
   }
 }
 
-function resolveAuth(op, where) {
-  const hasOwn = Object.prototype.hasOwnProperty.call(op, 'security');
-  const security = hasOwn ? op.security : globalSecurity;
-  if (security !== undefined && !Array.isArray(security)) {
-    errors.push(`${where}: 'security' no es una lista`);
-    return 'public';
-  }
-  const schemes = [...new Set((security ?? []).flatMap((alt) => Object.keys(alt ?? {})))];
-  if (schemes.length === 0) return 'public';
-  const auth = AUTH_SCHEMES[schemes[0]];
-  if (!auth || schemes.length > 1) {
-    errors.push(`${where}: esquema de seguridad no soportado (${schemes.join(', ')})`);
-    return 'public';
-  }
-  return auth;
-}
-
-function resolveInternalPath(op, publicPath) {
-  if (Object.prototype.hasOwnProperty.call(op, 'x-bff-internal-path')) {
-    return op['x-bff-internal-path'];
-  }
-  return publicPath.replace(/^\/api\//, '/api/v1/');
-}
-
 const bff = loadSpec(BFF_SPEC);
 const backend = loadSpec(BACKEND_SPEC);
-const globalSecurity = Array.isArray(bff.security) ? bff.security : [];
-
-const backendOps = new Set();
-for (const [backendPath, item] of Object.entries(backend.paths ?? {})) {
-  for (const method of METHODS) {
-    if (item?.[method]) backendOps.add(`${method.toUpperCase()} ${backendPath}`);
-  }
-}
-
-const rows = [];
-for (const [publicPath, item] of Object.entries(bff.paths ?? {})) {
-  if (!item || typeof item !== 'object') continue;
-  if (!publicPath.startsWith('/api/')) {
-    errors.push(`${publicPath}: la superficie publica debe empezar por /api/`);
-  }
-  for (const method of METHODS) {
-    const op = item[method];
-    if (!op) continue;
-
-    const where = `${method.toUpperCase()} ${publicPath}`;
-    const auth = resolveAuth(op, where);
-    const internalPath = resolveInternalPath(op, publicPath);
-
-    if (internalPath !== null && typeof internalPath !== 'string') {
-      errors.push(`${where}: x-bff-internal-path debe ser texto o null`);
-      continue;
-    }
-    if (typeof internalPath === 'string') {
-      if (!/^\/(api\/v1|internal)\//.test(internalPath)) {
-        errors.push(`${where}: destino fuera de /api/v1/ o /internal/ -> ${internalPath}`);
-      }
-      if (!backendOps.has(`${method.toUpperCase()} ${internalPath}`)) {
-        errors.push(`${where}: destino inexistente en el contrato interno -> ${internalPath}`);
-      }
-    }
-    rows.push({ method: method.toUpperCase(), path: publicPath, auth, internalPath });
-  }
-}
-
+const catalog = buildCatalog(bff, backend);
+const { rows } = catalog;
 const forwarded = rows.filter((row) => row.internalPath !== null);
-const reached = new Set(forwarded.map((row) => `${row.method} ${row.internalPath}`));
-for (const backendOp of backendOps) {
-  if (!reached.has(backendOp)) {
-    errors.push(`operacion interna sin origen publico -> ${backendOp}`);
-  }
-}
 
-if (errors.length > 0) fail(errors);
+if (catalog.errors.length > 0) fail(catalog.errors);
 
 const literal = (value) => (value === null ? 'null' : `'${value}'`);
 const entries = rows
@@ -148,7 +77,9 @@ const byAuth = rows.reduce((acc, row) => {
 }, {});
 const summary = `${rows.length} rutas (${Object.entries(byAuth)
   .map(([auth, total]) => `${total} ${auth}`)
-  .join(', ')}); ${forwarded.length} reenviadas, ${rows.length - forwarded.length} locales`;
+  .join(
+    ', ',
+  )}); ${forwarded.length} reenviadas, ${rows.length - forwarded.length} locales; ${catalog.exempt.size} internas exentas`;
 
 if (CHECK) {
   if (current !== output) {

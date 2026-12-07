@@ -8,25 +8,24 @@
 // 4. Si autorizado, BFF firma su propio JWT y establece cookie __session (HttpOnly)
 // 5. Responde 200 con { success: true, data: { uid, email, role } }
 
-import { type NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
+import type { ApiFailure, ApiSuccess } from '@jf/shared-types';
 
-import { errorEnvelope } from '@/server/bff-helper';
-import { signSession, SESSION_TTL } from '@/server/session/jwt';
+import { backendUrl } from '@/server/backend-url';
+import { bffRoute, errorEnvelope } from '@/server/bff-helper';
+import { signSession } from '@/server/session/jwt';
+import { env } from '@/server/config/server-config';
 
-interface VerifyResponse {
-  success: boolean;
-  data?: {
-    uid: string;
-    email: string;
-    role: string;
-  };
-  error?: {
-    code: string;
-    message: string;
-  };
+interface VerifiedIdentity {
+  uid: string;
+  email: string;
+  role: string;
 }
 
-export const POST = async (request: NextRequest): Promise<NextResponse> => {
+// Sobre real del backend (AC0.1.2): el código de error viaja en `data.code`; `success` discrimina.
+type VerifyResponse = ApiSuccess<VerifiedIdentity> | ApiFailure;
+
+export const POST = bffRoute(async (request): Promise<NextResponse> => {
   // 1. Validar Authorization header
   const authHeader = request.headers.get('authorization');
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -38,14 +37,16 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
     return errorEnvelope('UNAUTHORIZED', 'El idToken no puede estar vacío', 401);
   }
 
-  // 2. Construir URL del backend interno
-  const internalKey = process.env.BFF_INTERNAL_KEY ?? 'placeholder-internal-key';
-  const backendUrl = new URL('/internal/auth/verify', request.url);
+  // 2. Llamar al backend interno (3.1). La URL incluye el nombre de la única
+  // función exportada (`api`); nunca se resuelve sobre request.url porque eso
+  // apuntaría a la propia app Next.js, no al backend.
+  const internalKey = env.BFF_INTERNAL_KEY;
+  const verifySessionUrl = backendUrl('/internal/auth/verify');
 
   // 3. Llamar al backend
   let backendResponse: Response;
   try {
-    backendResponse = await fetch(backendUrl, {
+    backendResponse = await fetch(verifySessionUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -67,14 +68,10 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
   }
 
   // 5. Backend denegó (idToken inválido o fuera de lista blanca)
-  if (!verifyData.success || !verifyData.data) {
+  if (!verifyData.success) {
     const code =
-      verifyData.error?.code === 'PERMISSION_DENIED' ? 'PERMISSION_DENIED' : 'UNAUTHORIZED';
-    return errorEnvelope(
-      code,
-      verifyData.error?.message ?? 'No autorizado',
-      backendResponse.status,
-    );
+      verifyData.data?.code === 'PERMISSION_DENIED' ? 'PERMISSION_DENIED' : 'UNAUTHORIZED';
+    return errorEnvelope(code, verifyData.message ?? 'No autorizado', backendResponse.status);
   }
 
   // 6. Backend autorizó: firmar JWT propio del BFF y establecer cookie
@@ -97,11 +94,11 @@ export const POST = async (request: NextRequest): Promise<NextResponse> => {
     'Secure',
     'SameSite=Strict',
     'Path=/',
-    `Max-Age=${SESSION_TTL}`,
+    `Max-Age=${env.SESSION_TTL}`,
   ].join('; ');
 
   response.headers.set('Set-Cookie', cookieAttributes);
   response.headers.set('Cache-Control', 'no-store');
 
   return response;
-};
+});

@@ -18,9 +18,10 @@ export interface paths {
          * @description US1.2 / AC1.2.1. El front envía el idToken en `Authorization: Bearer` una sola vez; el
          *     BFF lo reenvía al backend por `POST /internal/auth/verify` con `X-Internal-Key` (D26,
          *     D30), y solo si el backend confirma identidad y lista blanca (US1.1, AC1.2.3) el BFF
-         *     responde 200 y establece una cookie `HttpOnly; Secure; SameSite=Strict; Path=/` con su
-         *     propio JWT `{ sub, email, role, iat, exp }` (exp = 65 min, HS256 con secreto de servidor,
-         *     AC1.2.4). El idToken no se persiste ni queda en la cookie (AC1.2.5, AC1.2.6).
+         *     responde 200 y establece la cookie `__session` (`HttpOnly; Secure; SameSite=Strict;
+         *     Path=/`) con su propio JWT `{ sub, email, role, iss, aud, iat, exp }` (`exp − iat = 3900 s`,
+         *     HS256 con secreto de servidor, AC1.2.4, D34). El idToken no se persiste ni queda en la
+         *     cookie (AC1.2.5, AC1.2.6).
          *
          *     - idToken inválido/expirado/revocado → 401 `UNAUTHORIZED` sin cookie (AC1.2.2).
          *     - Fuera de la lista blanca → 403 `PERMISSION_DENIED` sin cookie (AC1.1.1, AC1.1.3).
@@ -44,7 +45,7 @@ export interface paths {
         put?: never;
         /**
          * Cerrar la sesión (borrado de cookie en el BFF)
-         * @description US1.4 / AC1.4.1. Borra la cookie de sesión (`Max-Age=0` con el mismo
+         * @description US1.4 / AC1.4.1. Borra la cookie `__session` (`Max-Age=0` con el mismo
          *     `Path`/`Domain`/`Secure`/`SameSite`) y responde **204 sin cuerpo** (excepción a la
          *     envoltura AC0.1.1). El logout es bidireccional: el front además ejecuta
          *     `signOut(auth)` (AC1.4.2); hacer solo `signOut()` dejaría la cookie viva hasta su
@@ -109,7 +110,7 @@ export interface paths {
          *     (AC1.3.1) y reenvía a `POST /api/v1/properties` con `X-Internal-Key` y
          *     `X-User-Id`/`X-User-Email`/`X-User-Role` tomados de su propia sesión, sobrescribiendo
          *     cualquier `X-User-*` del navegador (AC1.3.5). El backend autoriza con `X-User-Role:
-         *     admin` (D27) y es quien asigna el `codigo` `JF-XXXX` secuencial (D6), `nuevo = true` y
+         *     admin` (D27) y es quien asigna el `codigo` `JF-XXXX` secuencial (D6) y
          *     `createdAt`; el cliente no puede enviarlos (AC1.7.2). Tras la escritura, Functions
          *     dispara la revalidación (AC0.3.1).
          */
@@ -202,6 +203,53 @@ export interface paths {
          *     `next build` (AC0.3.2).
          */
         post: operations["activateProperty"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/properties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listado de inmuebles del panel (ACTIVE y HIDDEN, nunca DELETED)
+         * @description US4.1 / AC4.1.1. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía a
+         *     `GET /api/v1/admin/properties`. Por defecto devuelve activos y ocultos, ordenados por
+         *     `createdAt` descendente y paginados por cursor; el panel sigue `nextCursor` hasta el final.
+         */
+        get: operations["listAdminProperties"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/properties/{idOrSlug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador o slug del recurso. El BFF lo reenvía **sin transformar** a la ruta interna equivalente; un valor inexistente → 404 (`PROPERTY_NOT_FOUND` o `SERVICE_NOT_FOUND`). */
+                idOrSlug: components["parameters"]["IdOrSlug"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Detalle de un inmueble para el editor del panel (incluye HIDDEN)
+         * @description US4.1 / AC4.1.3. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía al
+         *     detalle `GET /api/v1/properties/{idOrSlug}` con la identidad del admin (`X-User-*`); con esa
+         *     identidad el backend incluye los inmuebles `HIDDEN`. El panel trata un `DELETED` como 404.
+         */
+        get: operations["getAdminProperty"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -317,6 +365,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/consignments/email-notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notificaciones de entrega del correo a Juan Fernando para una solicitud
+         * @description Nota de monitoreo de US3.2. Ruta **pública** (sin sesión): el BFF reenvía a
+         *     `GET /api/v1/consignments/email-notifications` con `X-Internal-Key`. Tras enviar una
+         *     consignación, el formulario consulta con el `requestId` recibido para detectar una
+         *     sospecha de fallo del correo y ofrecer el envío por WhatsApp. La respuesta solo trae tipos
+         *     de evento de Resend y fechas, sin datos del solicitante. Regla del cliente
+         *     (`lib/consignment/email-monitor.ts`): `email.delivered` es éxito; `email.bounced`,
+         *     `email.complained`, `email.failed` y `email.suppressed` son fallo; consulta cada 5 s y,
+         *     si a los 60 s no hay éxito, muestra el aviso de retraso.
+         */
+        get: operations["getConsignmentEmailNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/services": {
         parameters: {
             query?: never;
@@ -377,6 +452,54 @@ export interface paths {
          *     pide confirmación antes de llamar.
          */
         delete: operations["deleteService"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listado de servicios del panel (ACTIVE y HIDDEN, nunca DELETED)
+         * @description US4.4. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía a
+         *     `GET /api/v1/services` con la identidad del admin (`X-User-*`) y la query tal cual. Con
+         *     `includeHidden=true` el backend incluye los ocultos y cada ítem trae su `status`. Orden por
+         *     `orden`; el panel sigue `nextCursor` hasta el final.
+         */
+        get: operations["listAdminServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/services/{idOrSlug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador o slug del recurso. El BFF lo reenvía **sin transformar** a la ruta interna equivalente; un valor inexistente → 404 (`PROPERTY_NOT_FOUND` o `SERVICE_NOT_FOUND`). */
+                idOrSlug: components["parameters"]["IdOrSlug"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Detalle de un servicio para el editor del panel (incluye HIDDEN)
+         * @description US4.4. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía al detalle
+         *     `GET /api/v1/services/{idOrSlug}` con la identidad del admin y la query; con
+         *     `includeHidden=true` el backend incluye los servicios `HIDDEN`. Un `DELETED` → 404.
+         */
+        get: operations["getAdminService"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -515,6 +638,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Health check del BFF con agregación de Functions
+         * @description MT1.1 — Health check agregado para verificar que el BFF (Next.js) responde y que
+         *     Functions está vivo. El BFF llama a `GET /health` en Functions con timeout de 5s y
+         *     responde `overall: ok` o `degraded`.
+         */
+        get: operations["getHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -598,9 +743,9 @@ export interface components {
             es: string;
             /** @description Texto en inglés; vacío o ausente = traducción pendiente (AC0.4.5). */
             en?: string;
-            /** @description Solo lo escribe el backend; el admin no lo envía en el DTO (AC0.5.10). */
+            /** @description Interruptor por campo (activo por defecto) que decide si el backend traduce al guardar; lo envía el admin en `TranslatableInput` y el backend lo persiste (AC4.1.4, D-A). */
             autoTranslate?: boolean;
-            /** @description Solo lo escribe el backend (regla de estado de AC0.5.11); el admin no lo envía en el DTO (AC0.5.10). */
+            /** @description Solo lo escribe el backend (regla de estado de AC0.5.11); nunca se acepta en el DTO de entrada (AC0.5.10). */
             enPendiente?: boolean;
         };
         /** @description Tarjeta de listado (AC7.4.1): `Property` sin `descripcion`, sin `puntosInteres` y sin la lista completa de fotos. Fuente TS: `shared-types/src/models` (`PropertyCard`). */
@@ -620,9 +765,13 @@ export interface components {
             banos?: number;
             areaConstruida?: number;
             estrato?: number;
+            /** @description Filtro de frontend del catálogo (AC2.2.1). */
+            areaLote?: number;
+            /** @description Filtro de frontend del catálogo (AC2.2.1). */
+            parqueaderos?: number;
+            /** @description Filtro de frontend del catálogo (AC2.2.1). Catálogo cerrado de `shared-types`. */
+            amenidades?: string[];
             destacada: boolean;
-            /** @description Bandera automática (D18); insignia «Nuevo» en la tarjeta (AC2.2.11). */
-            nuevo: boolean;
             /** Format: date-time */
             createdAt: string;
             /** @description Derivados WebP de la foto en posición 1, indexados por lado mayor en px (US1.9). */
@@ -644,17 +793,19 @@ export interface components {
             /** @description Cursor `{ createdAt, id }` de la siguiente página; `null` al final (AC1.10.2). */
             nextCursor: string | null;
         };
-        /** @description DTO de entrada de un campo traducible: el admin escribe `es` y puede editar `en` (AC0.5.4); `autoTranslate` y `enPendiente` no se envían (AC0.5.10). */
+        /** @description DTO de entrada de un campo traducible: el admin escribe `es`, puede editar `en` (AC0.5.4) y envía el interruptor `autoTranslate` del campo (AC4.1.4, D-A); `enPendiente` no se envía (AC0.5.10). */
         TranslatableInput: {
             es: string;
             en?: string;
+            /** @description Interruptor individual de traducción automática para este campo; por defecto `true`. Solo lo acepta una petición autenticada de administrador (D-A). */
+            autoTranslate?: boolean;
         };
         /**
          * @description Estados de inmuebles y servicios (D7). Sin `DRAFT` ni estados de disponibilidad.
          * @enum {string}
          */
         EstadoPropiedad: "ACTIVE" | "HIDDEN" | "DELETED";
-        /** @description DTO de escritura del editor de inmuebles (AC4.1.3). Excluye los campos de solo lectura `codigo`, `nuevo`, `fechaPublicacion`, `createdAt` y `updatedAt` (AC1.7.2), y los campos que solo escribe el backend `autoTranslate`/`enPendiente` (AC0.5.10). */
+        /** @description DTO de escritura del editor de inmuebles (AC4.1.3). Excluye los campos de solo lectura `codigo`, `fechaPublicacion`, `createdAt` y `updatedAt` (AC1.7.2), y el campo que solo escribe el backend `enPendiente` (AC0.5.10). `autoTranslate` se envía por campo dentro de cada `TranslatableInput` (D-A). */
         PropertyInput: {
             operacion: components["schemas"]["Operacion"];
             tipo: components["schemas"]["TipoInmueble"];
@@ -665,8 +816,10 @@ export interface components {
             departamento: string;
             municipio: string;
             estrato?: number;
-            predial?: string;
-            administracion?: string;
+            /** @description Predial anual en pesos enteros (COP). */
+            predial?: number;
+            /** @description Administración mensual en pesos enteros (COP). */
+            administracion?: number;
             acabados?: components["schemas"]["TranslatableInput"];
             antiguedad?: string;
             areaConstruida?: number;
@@ -680,8 +833,11 @@ export interface components {
             amenidades?: string[];
             /** @description Categoría predefinida o ítem personalizado con etiqueta traducible. */
             puntosInteres?: {
-                /** @description Categoría predefinida (educación, gimnasio, zona comercial, avenida principal, transporte público, salud — AC2.4.4); ausente = ítem personalizado. */
-                categoria?: string;
+                /**
+                 * @description Categoría predefinida (AC2.4.4); ausente = ítem personalizado.
+                 * @enum {string}
+                 */
+                categoria?: "EDUCACION" | "SALUD" | "TRANSPORTE_PUBLICO" | "AVENIDA_PRINCIPAL" | "AEROPUERTO" | "ZONA_COMERCIAL" | "GASTRONOMIA" | "NATURALEZA" | "TURISMO" | "DEPORTE_RECREACION";
                 etiqueta: components["schemas"]["TranslatableInput"];
             }[];
             /** @description Orden = posición; posición 1 = portada (US4.2.1). Cada foto conserva las claves de sus derivados (MODELO DE DATOS). */
@@ -689,6 +845,7 @@ export interface components {
                 derivados: {
                     clave: string;
                     ancho: number;
+                    alto: number;
                 }[];
             }[];
             /** @description Máx. 2 URLs de YouTube (MODELO DE DATOS, D13). */
@@ -698,6 +855,7 @@ export interface components {
                 derivados: {
                     clave: string;
                     ancho: number;
+                    alto: number;
                 }[];
             }[];
             destacada?: boolean;
@@ -715,14 +873,70 @@ export interface components {
              */
             updatedAt?: string;
         };
-        /** @description PENDIENTE: definición pendiente en TASKS. Ficha completa del inmueble (US2.4): los campos del modelo `Property` de `shared-types/src/models`; TASKS no desglosa el DTO de respuesta de esta operación. */
+        /** @description Ficha completa del inmueble devuelta por el detalle público y por las mutaciones de administración; DTO plano `PropertyDto` (US2.4, AC1.7.7, US4.1). */
         PropertyDetail: {
-            id?: string;
-            codigo?: string;
-            slug?: string;
-            status?: components["schemas"]["EstadoPropiedad"];
-        } & {
-            [key: string]: unknown;
+            id: string;
+            /** @description Código secuencial `JF-XXXX` (D6, AC2.2.11). */
+            codigo: string;
+            slug: string;
+            status: components["schemas"]["EstadoPropiedad"];
+            operacion: components["schemas"]["Operacion"];
+            tipo: components["schemas"]["TipoInmueble"];
+            titulo: components["schemas"]["Translatable"];
+            descripcion?: components["schemas"]["Translatable"];
+            /** @description COP entero, sin decimales (D22, AC0.4.8). */
+            precio: number;
+            departamento: string;
+            municipio: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /**
+             * Format: date-time
+             * @description Se fija solo en la primera activación (AC1.7.5).
+             */
+            fechaPublicacion?: string;
+            destacada: boolean;
+            estrato?: number;
+            /** @description Predial anual en pesos enteros (COP). */
+            predial?: number;
+            /** @description Administración mensual en pesos enteros (COP). */
+            administracion?: number;
+            acabados?: components["schemas"]["Translatable"];
+            antiguedad?: string;
+            areaConstruida?: number;
+            areaLote?: number;
+            dormitorios?: number;
+            banos?: number;
+            parqueaderos?: number;
+            /** @description Cuarto útil. */
+            deposito?: number;
+            /** @description Catálogo cerrado definido en `shared-types` (p. ej. `PISCINA`, `CANCHA`, `GIMNASIO`). */
+            amenidades?: string[];
+            /** @description Orden = posición; posición 1 = portada (US4.2.1). */
+            fotos?: {
+                derivados: {
+                    clave: string;
+                    ancho: number;
+                    alto: number;
+                }[];
+            }[];
+            videos?: string[];
+            panoramas?: {
+                derivados: {
+                    clave: string;
+                    ancho: number;
+                    alto: number;
+                }[];
+            }[];
+            /** @description Solo si `operacion = PROYECTO_SOBRE_PLANOS` (D20, AC4.1.5). */
+            proyecto?: {
+                etapa?: components["schemas"]["Translatable"];
+                /** @description Mes y año de entrega en formato `AAAA-MM`. */
+                fechaEntregaEstimada?: string;
+                unidadesDisponibles?: number;
+            };
         };
         /** @description Solicitud «Consigne su propiedad» (US3.1). Obligatorios: nombre, teléfono, email, tipo, ubicación y consentimiento (SUPUESTO 9); el resto es opcional. No se persiste (D11). */
         ConsignmentInput: {
@@ -749,6 +963,34 @@ export interface components {
              */
             idioma?: "es" | "en";
         };
+        /**
+         * @description Notificación de evento de correo de Resend persistida (solo las que llevan tag
+         *     `consignmentKind: 'admin'`). El backend no clasifica el tipo de evento ni asigna
+         *     significado de éxito, espera o fallo; el BFF/client decide su propia regla.
+         */
+        ResendNotification: {
+            /** @description Identificador único del evento en Resend (Svix `svix-id`). */
+            eventId: string;
+            /** @description Tipo de evento de Resend (p. ej. `email.delivered`, `email.bounced`, `email.opened`, `email.clicked`). */
+            eventType: string;
+            /**
+             * Format: date-time
+             * @description Momento de creación del evento en Resend (timestamp del proveedor).
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Momento de recepción y persistencia en el backend.
+             */
+            receivedAt: string;
+        };
+        /** @description Respuesta de la consulta de notificaciones por `requestId`. */
+        ResendNotificationsData: {
+            /** @description Identificador de la solicitud de consignación consultada. */
+            requestId: string;
+            /** @description Lista de notificaciones persistidas ordenadas por `receivedAt` ascendente; vacía si no hay vigentes. */
+            notifications: components["schemas"]["ResendNotification"][];
+        };
         /** @description Tarjeta de servicio para el índice público (AC5.1.1). Fuente TS: `shared-types/src/models` (`Service`). */
         ServiceCard: {
             id: string;
@@ -757,6 +999,11 @@ export interface components {
             resumen?: components["schemas"]["Translatable"];
             /** @description Define el orden público (AC4.4.3). */
             orden: number;
+            /**
+             * @description Solo con `includeHidden=true` (listado del panel, US4.4): distingue activos de ocultos.
+             * @enum {string}
+             */
+            status?: "ACTIVE" | "HIDDEN";
             /** @description Derivados WebP de la foto de portada, indexados por lado mayor en px. */
             portada?: {
                 clavesPorAncho?: {
@@ -764,7 +1011,7 @@ export interface components {
                 };
             };
         };
-        /** @description DTO de escritura de servicios (US4.4): título, resumen, cuerpo y fotos son traducibles (T1, AC4.4.7); `cuerpo` es texto plano con párrafos, sin HTML (AC4.5.7). */
+        /** @description DTO de creación de servicios (US4.4): título, resumen, cuerpo y fotos son traducibles (T1, AC4.4.7); `cuerpo` es texto plano con párrafos, sin HTML (AC4.5.7). */
         ServiceInput: {
             titulo: components["schemas"]["TranslatableInput"];
             resumen: components["schemas"]["TranslatableInput"];
@@ -774,23 +1021,36 @@ export interface components {
                 derivados: {
                     clave: string;
                     ancho: number;
+                    alto: number;
                 }[];
             }[];
-            status?: components["schemas"]["EstadoPropiedad"];
             orden?: number;
-            /**
-             * Format: date-time
-             * @description Control de concurrencia optimista (patrón AC1.7.8 / AC4.5.5) → 409 `CONFLICT`.
-             */
-            updatedAt?: string;
         };
-        /** @description PENDIENTE: definición pendiente en TASKS. Detalle del servicio (US5.1.2); los campos del modelo `Service` de `shared-types/src/models`. */
+        /**
+         * @description Detalle completo del servicio (US5.1.2); campos del modelo `Service` de
+         *     `shared-types/src/models`. Incluye todos los campos traducibles, galería de obras
+         *     (mismo flujo de fotos de inmuebles con portada, orden y derivados — AC4.4.6),
+         *     estado y orden público.
+         */
         ServiceDetail: {
-            id?: string;
-            slug?: string;
-            status?: components["schemas"]["EstadoPropiedad"];
-        } & {
-            [key: string]: unknown;
+            id: string;
+            slug: string;
+            status: components["schemas"]["EstadoPropiedad"];
+            titulo: components["schemas"]["Translatable"];
+            resumen: components["schemas"]["Translatable"];
+            cuerpo: components["schemas"]["Translatable"];
+            /** @description Galería de obras; mismo flujo de fotos de inmuebles (portada, orden, derivados — AC4.4.6). */
+            fotos?: {
+                derivados: {
+                    clave: string;
+                    ancho: number;
+                    alto: number;
+                }[];
+            }[];
+            /** @description Define el orden público (AC4.4.3). */
+            orden: number;
+            /** Format: date-time */
+            updatedAt: string;
         };
         /** @description Documento único `pages/nosotros` tal como se sirve al público (D25, US5.6). `extracto` alimenta el bloque «Nosotros» de la portada (AC2.6.4); `secciones` y `equipo` alimentan `/nosotros` (AC5.6.1). El orden de `secciones` y `equipo` es la posición del arreglo (MODELO DE DATOS, TASKS). */
         AboutDocument: {
@@ -809,13 +1069,19 @@ export interface components {
                 nombre: string;
                 cargo: components["schemas"]["Translatable"];
                 descripcion?: components["schemas"]["Translatable"];
-                /** @description Clave de R2 de la foto (US4.5.2); el derivado de 640 px que pide AC5.6.1 se resuelve por la convención de US1.9. */
-                foto?: string;
+                /** @description Una sola foto por integrante, con los derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9, AC4.5.2). Al reemplazarla o quitarla se borran sus derivados al guardar. */
+                foto?: {
+                    derivados: {
+                        clave: string;
+                        ancho: number;
+                        alto: number;
+                    }[];
+                };
             }[];
             /** Format: date-time */
             updatedAt: string;
         };
-        /** @description Documento único `pages/nosotros` (D25, US4.5). El `extracto` tiene máximo 500 caracteres (AC4.5.3); el orden de `secciones` y `equipo` es la posición del arreglo (MODELO DE DATOS, TASKS). */
+        /** @description Documento único `pages/nosotros` (D25, US4.5). El `extracto` tiene máximo 500 caracteres (AC4.5.3); el orden de `secciones` y `equipo` es la posición del arreglo (MODELO DE DATOS, TASKS). Política OCC estricta: `updatedAt` es obligatorio. */
         AboutInput: {
             titulo: components["schemas"]["TranslatableInput"];
             /** @description Extracto mostrado en la portada (AC2.6.4). Es un `Translatable` (MODELO DE DATOS, TASKS): cualquier idioma con más de 500 caracteres → 422 `VALIDATION_ERROR` (AC4.5.3). */
@@ -836,14 +1102,20 @@ export interface components {
                 nombre: string;
                 cargo: components["schemas"]["TranslatableInput"];
                 descripcion?: components["schemas"]["TranslatableInput"];
-                /** @description Clave de R2 de la foto con sus derivados (US4.5.2); una sola por integrante. */
-                foto?: string;
+                /** @description Una sola foto por integrante, con los derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9, AC4.5.2). Al reemplazarla o quitarla se borran sus derivados al guardar. */
+                foto?: {
+                    derivados: {
+                        clave: string;
+                        ancho: number;
+                        alto: number;
+                    }[];
+                };
             }[];
             /**
              * Format: date-time
-             * @description Control de concurrencia optimista (AC4.5.5) → 409 `CONFLICT`.
+             * @description Control de concurrencia optimista obligatorio (Política OCC estricta) → 409 `CONFLICT` si está desactualizado.
              */
-            updatedAt?: string;
+            updatedAt: string;
         };
     };
     responses: {
@@ -960,10 +1232,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Sesión emitida; la cabecera `Set-Cookie` transporta la cookie HttpOnly de sesión (AC1.2.1). */
+            /** @description Sesión emitida; la cabecera `Set-Cookie` transporta la cookie HttpOnly `__session` (AC1.2.1). */
             200: {
                 headers: {
-                    /** @description Cookie de sesión: `HttpOnly; Secure; SameSite=Strict; Path=/`, JWT propio, 65 min (AC1.2.1). */
+                    /** @description Cookie `__session`: `HttpOnly; Secure; SameSite=Strict; Path=/`, JWT propio, 65 min (AC1.2.1). */
                     "Set-Cookie"?: string;
                     [name: string]: unknown;
                 };
@@ -978,6 +1250,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            405: components["responses"]["MethodNotAllowed"];
+            429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -990,13 +1264,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Cookie de sesión borrada; sin cuerpo (AC1.4.1). */
+            /** @description Cookie `__session` borrada; sin cuerpo (AC1.4.1). */
             204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
+            405: components["responses"]["MethodNotAllowed"];
             /** @description Fallo interno del BFF (sin envoltura: la respuesta no tiene cuerpo en el camino de éxito). */
             500: {
                 headers: {
@@ -1027,6 +1302,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            405: components["responses"]["MethodNotAllowed"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1070,6 +1346,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            405: components["responses"]["MethodNotAllowed"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
         };
@@ -1107,6 +1384,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            405: components["responses"]["MethodNotAllowed"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
@@ -1135,6 +1413,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            405: components["responses"]["MethodNotAllowed"];
+            422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1162,6 +1442,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1195,6 +1476,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
@@ -1226,6 +1508,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
             500: components["responses"]["InternalError"];
         };
@@ -1256,9 +1539,89 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
+        };
+    };
+    listAdminProperties: {
+        parameters: {
+            query?: {
+                status?: "active" | "hidden" | "all";
+                /** @description Una o varias operaciones separadas por coma. */
+                operacion?: string;
+                destacada?: "true" | "false";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página del listado administrativo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: {
+                            items: {
+                                id: string;
+                                codigo: string;
+                                slug: string;
+                                titulo: {
+                                    es: string;
+                                    en?: string;
+                                };
+                                /** @enum {string} */
+                                operacion: "VENTA" | "ALQUILER" | "PROYECTO_SOBRE_PLANOS";
+                                /** @enum {string} */
+                                status: "ACTIVE" | "HIDDEN";
+                                destacada: boolean;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                            }[];
+                            nextCursor?: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getAdminProperty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador o slug del recurso. El BFF lo reenvía **sin transformar** a la ruta interna equivalente; un valor inexistente → 404 (`PROPERTY_NOT_FOUND` o `SERVICE_NOT_FOUND`). */
+                idOrSlug: components["parameters"]["IdOrSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Inmueble completo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["PropertyDetail"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     hideProperty: {
@@ -1287,6 +1650,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
             500: components["responses"]["InternalError"];
         };
@@ -1336,7 +1700,9 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            405: components["responses"]["MethodNotAllowed"];
             422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1382,7 +1748,9 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            405: components["responses"]["MethodNotAllowed"];
             422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1406,19 +1774,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiSuccess"] & {
-                        /** @description PENDIENTE: definición pendiente en TASKS (US3.1/US3.2 no especifican el cuerpo de la respuesta de éxito). */
+                        /** @description Cuerpo que devuelve el backend tal cual. */
                         data: {
                             /** @description Falso cuando el honeypot `sitio` bloquea el envío (AC3.4.1). */
                             enviado?: boolean;
+                            /** @description Identificador de la solicitud; con él el formulario consulta `GET /api/consignments/email-notifications` (nota de monitoreo de US3.2). */
+                            requestId?: string;
                         };
                     };
                 };
             };
             401: components["responses"]["Unauthorized"];
+            405: components["responses"]["MethodNotAllowed"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
             502: components["responses"]["EmailDeliveryFailed"];
+        };
+    };
+    getConsignmentEmailNotifications: {
+        parameters: {
+            query: {
+                /** @description Identificador devuelto por `POST /api/consignments`. */
+                requestId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notificaciones persistidas (puede ser una lista vacía). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["ResendNotificationsData"];
+                    };
+                };
+            };
+            405: components["responses"]["MethodNotAllowed"];
+            422: components["responses"]["ValidationError"];
+            429: components["responses"]["RateLimited"];
         };
     };
     listServices: {
@@ -1444,6 +1843,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            405: components["responses"]["MethodNotAllowed"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1478,6 +1878,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            405: components["responses"]["MethodNotAllowed"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
         };
@@ -1506,6 +1907,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1539,6 +1941,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
@@ -1570,8 +1973,70 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
             500: components["responses"]["InternalError"];
+        };
+    };
+    listAdminServices: {
+        parameters: {
+            query?: {
+                includeHidden?: "true" | "false";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página del listado de servicios con su estado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: {
+                            items: components["schemas"]["ServiceCard"][];
+                            nextCursor?: string | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getAdminService: {
+        parameters: {
+            query?: {
+                includeHidden?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                /** @description Identificador o slug del recurso. El BFF lo reenvía **sin transformar** a la ruta interna equivalente; un valor inexistente → 404 (`PROPERTY_NOT_FOUND` o `SERVICE_NOT_FOUND`). */
+                idOrSlug: components["parameters"]["IdOrSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Servicio completo. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["ServiceDetail"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     activateService: {
@@ -1600,6 +2065,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
             500: components["responses"]["InternalError"];
         };
@@ -1630,6 +2096,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
             500: components["responses"]["InternalError"];
         };
@@ -1664,6 +2131,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            405: components["responses"]["MethodNotAllowed"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
         };
@@ -1689,6 +2157,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            405: components["responses"]["MethodNotAllowed"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1719,6 +2188,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
@@ -1758,6 +2228,51 @@ export interface operations {
             };
             /** @description 401 `UNAUTHORIZED`: `X-Internal-Key` ausente o incorrecto (AC0.3.3). */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            405: components["responses"]["MethodNotAllowed"];
+        };
+    };
+    getHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description BFF y Functions OK. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: {
+                            bff?: {
+                                status?: string;
+                                service?: string;
+                            };
+                            functions?: {
+                                status?: string;
+                                service?: string;
+                                latencyMs?: number;
+                            };
+                            /** @enum {string} */
+                            overall?: "ok" | "degraded";
+                        };
+                    };
+                };
+            };
+            405: components["responses"]["MethodNotAllowed"];
+            /** @description Degraded — Functions no responde o responde con error. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

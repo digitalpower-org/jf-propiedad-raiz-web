@@ -1,0 +1,106 @@
+.formulario {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+.volver {
+  align-self: flex-start;
+  margin-bottom: calc(var(--spacing-8) * -1);
+}
+
+.titulo {
+  font-weight: var(--font-weight-regular);
+  color: var(--color-tinta);
+}
+
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+/* Punto de interés: en móvil apilado; en escritorio categoría, español, inglés y quitar en fila. */
+.puntoInteres {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-8);
+  padding-bottom: var(--spacing-16);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.quitarPunto {
+  justify-self: end;
+}
+
+.agregarPunto {
+  align-self: flex-start;
+}
+
+/* Estado del inglés e interruptor de traducción automática, bajo cada campo traducible. */
+.traduccion {
+  margin-top: var(--spacing-8);
+}
+
+/* En la fila de un punto de interés, ocupa todo el ancho de la cuadrícula. */
+.traduccionPunto {
+  grid-column: 1 / -1;
+}
+
+/* Enlace de video y su botón de quitar en una fila; el campo toma el ancho libre. */
+.filaVideo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--spacing-8);
+}
+
+.filaVideo .quitarPunto {
+  margin-top: 26px;
+}
+
+@media (min-width: 48em) {
+  .puntoInteres {
+    grid-template-columns: 200px 1fr 1fr auto;
+    align-items: start;
+  }
+
+  .quitarPunto {
+    margin-top: 26px;
+  }
+}
+
+/* En móvil el botón ocupa todo el ancho. (No es sticky: un ancestro con overflow lo impide.) */
+.acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  padding: var(--spacing-12) 0;
+}
+
+.acciones button {
+  width: 100%;
+}
+
+/* En móvil los dos botones de guardar se apilan a todo el ancho. */
+.botonesGuardar {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+@media (min-width: 48em) {
+  .botonesGuardar {
+    flex-direction: row;
+  }
+
+  .acciones {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .acciones button {
+    width: auto;
+  }
+}

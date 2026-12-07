@@ -15,7 +15,7 @@ Plataforma web bilingüe (español de Colombia por defecto, inglés generado o e
 - **Frontend + BFF:** Next.js (App Hosting de Firebase) — `packages/client`.
 - **Backend de dominio:** Functions (Firebase) con Clean Architecture — `packages/functions`.
 - **Datos:** Firestore (documentos) y Cloudflare R2 (imágenes, videos referenciados y panorámicas 360°).
-- **Correo:** Resend. **Traducción:** Google Cloud Translation, detrás del puerto `Translator`. **Tareas programadas:** Cloud Scheduler.
+- **Correo:** Resend. **Traducción:** Google Cloud Translation, detrás del puerto `Translator`. **Tareas programadas:** NO USADO (eliminado de v1).
 - **Contratos:** dos specs OpenAPI (D26) — interna (BFF ↔ Functions) y pública (navegador ↔ BFF).
 
 ---
@@ -40,7 +40,7 @@ jf-propiedad-raiz-web/
 │   │       ├── health.ts        # Cuerpo tipado del health; consume @jf/shared-types
 │   │       ├── domain/          # Entidades, reglas e invariantes (sin dependencias de infraestructura)
 │   │       ├── application/     # Casos de uso (consulta pública, propiedad, media, correo, traducción)
-│   │       ├── infrastructure/  # Repositorios Firestore, R2, Resend, Scheduler
+│   │       ├── infrastructure/  # Repositorios Firestore, R2, Resend (sin Scheduler)
 │   │       └── presentation/     # Handlers HTTP, validación de contrato (OpenAPI), mapeo de errores
 │   └── client/              # Next.js: UI + BFF
 │       ├── messages/        # Diccionarios es.json / en.json (US0.4, D36)
@@ -135,13 +135,16 @@ Navegador ──idToken (solo canje)──> BFF ──POST /internal/auth/verify
 
 ## 4. Capas del backend (Clean Architecture)
 
+El detalle normativo de cada capa vive en [`BACKEND-ARCHITECTURE.md`](./BACKEND-ARCHITECTURE.md).
+
 | Capa | Contenido | Depende de |
 | :---- | :---- | :---- |
-| Dominio | Entidades, invariantes y reglas (precio en COP entero, una sola `operacion`, `nuevo` no escribible…) | nada |
-| Aplicación | Casos de uso (consulta pública, CRUD de inmuebles, media, correo, traducción) | dominio |
-| Infraestructura | Firestore, R2, Resend, Cloud Scheduler | aplicación |
-| Interfaces | Handlers HTTP, validación contra las specs OpenAPI, mapeo al catálogo de errores | aplicación |
+| Dominio | Entidades, value objects (Zod brandeados), invariantes y reglas (precio en COP entero, una sola `operacion`…), catálogo de errores | nada |
+| Aplicación | Casos de uso (consulta pública, CRUD de inmuebles, media, correo, traducción), puertos y `buildUseCases` | dominio |
+| Presentation | Enrutamiento Express (una sola Cloud Function `api`), handlers finos, validación Zod en la frontera, envelope y mapeo de errores a estados HTTP | aplicación |
+| Infraestructura | Adaptadores de los puertos: Firestore, R2, Resend, Google Cloud Translation, Sharp, Firebase Admin, logger | aplicación |
 
+- El catálogo de errores en runtime es `domain/errors/errorCatalog.ts`; la relación código → estado HTTP vive solo en Presentation (`presentation/errorStatus.ts`).
 - Las respuestas de error siguen el catálogo estándar (`VALIDATION_ERROR`, `PERMISSION_DENIED`, etc.), nunca códigos crudos de infraestructura.
 - El contrato con el BFF es la spec interna; el contrato con el navegador es la spec pública (D26).
 
@@ -174,7 +177,7 @@ Notas:
 
 **Consulta propia de portada (destacadas):** `status = ACTIVE` + `destacada = true`, orden `fechaPublicacion` desc, hasta 12 (AC1.10.6) → índice nº 9: `status ASC, destacada ASC, fechaPublicacion DESC, __name__ ASC`.
 
-**Consulta de la tarea «Nuevo» (US1.11):** solo `nuevo == true` (AC1.11.5); no recorre el catálogo.
+**Consulta de la insignia «Nuevo» (US1.11):** se evalúa en el frontend con `isNewProperty(createdAt)`; no hay campo `nuevo` ni consulta en backend.
 
 ---
 
@@ -203,7 +206,7 @@ Notas:
   - `/api/auth/*` — sesión: `POST /api/auth/session` (reenvía a `POST /internal/auth/verify`), `POST /api/auth/logout` y `GET /api/auth/me` (locales, sin reenvío).
   - `/api/properties*`, `/api/services*`, `/api/media/*`, `/api/consignments`, `/api/about` — superficie pública de datos y acciones (AC0.2.1), con o sin sesión según el catálogo.
   - `/api/revalidate` — **ruta del BFF** consumida *server-to-server* por Cloud Functions mediante webhook interno autenticado por `X-Internal-Key`; se documenta en el tag `Internal` de `./openapi.bff.yaml` (AC0.3.1/D26).
-  - El **mapeo** ruta pública ↔ ruta interna y la **política de sesión** (qué rutas exigen cookie) viven en un único módulo, `packages/client/src/server/routes.ts`, **generado** desde `./openapi.bff.yaml` (`gen:routes`, AC0.1.8): la spec es la fuente y el catálogo se deriva de ella, así que no pueden divergir.
+  - El **mapeo** ruta pública ↔ ruta interna y la **política de sesión** (qué rutas exigen cookie) viven en un único módulo, `packages/client/src/server/routes.ts`, **generado** desde `./openapi.bff.yaml` (`gen:routes`, AC0.1.8): la spec es la fuente y el catálogo se deriva de ella, así que no pueden divergir. Las operaciones internas que no llegan por el BFF (sonda de salud, webhooks) se declaran con `x-bff-exempt` en `./openapi.backend.yaml`.
 - **Planos del backend:** `/api/v1/*` es la API de dominio versionada (siempre con identidad propagada `X-User-*`); `/internal/*` es el plano **entre planos**, sin versionar, para la verificación de sesión (`POST /internal/auth/verify`) y **nunca alcanzable desde el navegador** (D30).
 - **`shared-types`:** paquete **sin código ejecutable** (solo `.d.ts` y datos JSON de solo lectura: `presets.json` y `errors.json`; sin `main`/`exports` de runtime); `functions` lo consume vía `paths` en su `tsconfig` y **sin** dependencia npm (requisito de despliegue de Firebase); `client` lo consume como dependencia de workspace y reexporta los presets desde `src/lib/filters.ts` (import profundo `@jf/shared-types/presets.json`, con `presets.json` en la raíz del paquete); `npm run build:types` genera `src/api/backend.gen.d.ts` y `src/api/bff.gen.d.ts` a partir de las dos specs (D26). El único helper de runtime compartido, `buildWhatsAppUrl`, **no** vive aquí: está en `packages/client/src/lib/whatsapp.ts` (D35).
 - **Configuración Auth en `firebase.json`:** la sección `auth` (proveedores `emailPassword`, `googleSignIn.supportEmail`) es configuración que **`firebase deploy` publica en el proyecto** (no es exclusiva del emulador). `emailPassword: true` se mantiene **intencionalmente**: además del login de producto (Google + lista blanca, US1.1) se usan usuarios de **desarrollo** con correo y contraseña.

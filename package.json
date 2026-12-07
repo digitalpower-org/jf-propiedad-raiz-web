@@ -17,13 +17,25 @@
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "test:e2e": "npm run test:e2e --workspaces --if-present",
+    "test:e2e:backend": "npm run test:e2e:backend --workspaces --if-present",
     "lhci": "lhci autorun",
-    "analyze:bundle": "node scripts/analyze-bundle.mjs"
+    "analyze:bundle": "node scripts/analyze-bundle.mjs",
+    "measure:bytes": "node scripts/measure-bytes.mjs",
+    "emulators": "mkdir -p \"$HOME/.firebase/emulators/firestore-data\" && firebase emulators:start --project=jf-propiedad-raiz --import=\"$HOME/.firebase/emulators/firestore-data\" --export-on-exit=\"$HOME/.firebase/emulators/firestore-data\"",
+    "emulators:clean": "rm -rf \"$HOME/.firebase/emulators/firestore-data\" && firebase emulators:start --project=jf-propiedad-raiz",
+    "emulators:only": "firebase emulators:start --only auth,firestore,functions,apphosting --project=jf-propiedad-raiz",
+    "emulators:be": "firebase emulators:start --only auth,firestore,functions --project=jf-propiedad-raiz",
+    "r2:up": "docker compose -f ${R2_COMPOSE_FILE:-../../docker-services/minio/docker-compose.yml} up -d",
+    "r2:down": "docker compose -f ${R2_COMPOSE_FILE:-../../docker-services/minio/docker-compose.yml} down",
+    "r2:init": "bash scripts/r2-init.sh",
+    "seed:admins": "FIRESTORE_EMULATOR_HOST=localhost:8080 node firestore-seed.js",
+    "seed:catalog": "npm run build -w @jf/functions && FIRESTORE_EMULATOR_HOST=localhost:8080 node --env-file=packages/functions/.env packages/functions/lib/seed/catalog-seed-cli.js",
+    "report": "node scripts/report.mjs"
   },
   "devEngines": {
     "packageManager": {
       "name": "npm",
-      "version": "^11.19.0",
+      "version": ">=10.0.0",
       "onFail": "download"
     }
   },

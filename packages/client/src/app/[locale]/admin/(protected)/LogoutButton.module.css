@@ -1,0 +1,37 @@
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-6);
+  min-height: 40px;
+  padding: var(--spacing-8) var(--spacing-12);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-buttons);
+  background: var(--color-blanco-puro);
+  color: var(--color-tinta);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.boton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  position: absolute;
+  top: 100%;
+  right: var(--spacing-16);
+  margin: 0;
+  padding: var(--spacing-8) var(--spacing-12);
+  border-radius: var(--radius-inputs);
+  background: var(--color-blanco-puro);
+  color: var(--color-error);
+  box-shadow: var(--shadow-subtle);
+  font-size: 14px;
+}

@@ -1,0 +1,82 @@
+.contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12);
+}
+
+.zona {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-8);
+  padding: var(--spacing-24) var(--spacing-16);
+  border: 2px dashed rgba(0, 0, 0, 0.18);
+  border-radius: var(--radius-cards);
+  color: var(--color-grafito);
+  background: var(--color-blanco-puro);
+}
+
+.zonaActiva {
+  border-color: var(--color-verde-bosque);
+  background: rgba(6, 116, 62, 0.06);
+}
+
+.pendiente {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.errorFila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8);
+}
+
+.foto {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-cards);
+  background: var(--color-arena-suave);
+  aspect-ratio: 4 / 3;
+}
+
+/* La portada ocupa dos columnas (AC4.2.2). */
+.portada {
+  grid-column: span 2;
+}
+
+.imagen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.insignia {
+  position: absolute;
+  top: var(--spacing-8);
+  left: var(--spacing-8);
+}
+
+/* Botones siempre visibles: en pantallas táctiles no hay «pasar el cursor» (AC4.2.3, AC4.2.5). */
+.acciones,
+.confirmar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-6);
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.confirmar {
+  flex-wrap: wrap;
+  justify-content: center;
+}

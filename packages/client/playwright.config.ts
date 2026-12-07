@@ -8,9 +8,21 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: 'list',
+  // Gate 7 (sin emuladores) no puede servir catálogo ni fichas: los tests marcados
+  // `@backend` se ejecutan en el gate 8 con `playwright.backend.config.ts`.
+  grepInvert: /@backend/,
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: 'http://localhost:3001',
     trace: 'on-first-retry',
+  },
+  webServer: {
+    command: 'npm run build && npm run start -- -p 3001',
+    url: 'http://localhost:3001',
+    reuseExistingServer: !process.env.CI,
+    timeout: 180000,
+    env: {
+      NEXT_PUBLIC_WHATSAPP_NUMBER: '573000000000',
+    },
   },
   projects: [
     {

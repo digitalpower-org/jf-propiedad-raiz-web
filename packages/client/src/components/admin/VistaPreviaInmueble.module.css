@@ -1,0 +1,25 @@
+.contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+/* `transform` hace que lo fijo del sitio (barra inferior de contacto, pantalla completa de la
+   galería) quede dentro del marco y no tape el panel. */
+.marcoTarjeta,
+.marcoFicha {
+  transform: translateZ(0);
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--color-marfil-elegante);
+  overflow: hidden;
+}
+
+.marcoTarjeta {
+  max-width: 340px;
+  padding: var(--spacing-16);
+}
+
+.marcoFicha {
+  padding: var(--spacing-16);
+}

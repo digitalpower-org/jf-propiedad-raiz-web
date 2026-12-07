@@ -3,13 +3,430 @@
     "title": "JF Propiedad Raíz"
   },
   "nav": {
-    "home": "Inicio"
+    "home": "Inicio",
+    "sale": "Venta",
+    "rent": "Alquiler",
+    "projects": "Proyectos",
+    "services": "Servicios",
+    "about": "Nosotros",
+    "contact": "Contacto",
+    "consign": "Consigne su propiedad",
+    "login": "Acceso administrador"
+  },
+  "navbar": {
+    "whatsapp": "WhatsApp",
+    "whatsappMessage": "Hola, me interesa la propiedad. ¿Podrían darme más información?",
+    "menuOpen": "Abrir menú",
+    "menuClose": "Cerrar menú"
   },
   "home": {
     "title": "Inmuebles en el Valle de Aburrá",
-    "intro": "Compra, venta y alquiler de propiedades."
+    "intro": "Compra, venta y alquiler de propiedades.",
+    "featured": "Destacados",
+    "quickAccessAriaLabel": "Accesos rápidos",
+    "featuredSubtitle": "Las mejores oportunidades seleccionadas por nuestro equipo",
+    "viewAllSale": "Ver todas las propiedades en venta",
+    "servicesPreviewSubtitle": "Soluciones integrales para tus proyectos inmobiliarios y de ingeniería",
+    "learnMore": "Conocer más",
+    "viewAllServicesContact": "Ver todos los servicios y contactarnos",
+    "partnersTitle": "Empresas Aliadas",
+    "partnersSubtitle": "Trabajamos con las mejores marcas para garantizar calidad en cada proyecto",
+    "partnersAriaLabel": "Logos de empresas aliadas",
+    "partners": ["Coninsa", "Colpatria", "Bancolombia", "Davivienda", "Coomeva", "Sura"],
+    "operation": "Venta"
   },
   "localeSwitcher": {
     "switchTo": "Ver en inglés"
+  },
+  "sale": {
+    "title": "Inmuebles en venta",
+    "empty": "No hay inmuebles en venta en este momento."
+  },
+  "rent": {
+    "title": "Inmuebles en alquiler",
+    "empty": "No hay inmuebles en alquiler en este momento."
+  },
+  "projects": {
+    "title": "Proyectos sobre planos",
+    "empty": "No hay proyectos disponibles en este momento."
+  },
+  "property": {
+    "newBadge": "Nuevo",
+    "details": "Detalles de la propiedad",
+    "features": "Características",
+    "amenities": "Amenidades",
+    "pointsOfInterest": "Puntos de interés",
+    "contactAgent": "Contactar agente",
+    "contactShort": "Contactar",
+    "whatsappMessage": "Hola, me interesa la propiedad {codigo} - {titulo}. ¿Podrían darme más información?",
+    "price": "Precio",
+    "area": "Área",
+    "bedrooms": "Habitaciones",
+    "bathrooms": "Baños",
+    "parking": "Parqueaderos",
+    "stratum": "Estrato",
+    "age": "Antigüedad",
+    "builtArea": "Área construida",
+    "lotArea": "Área lote",
+    "propertyTax": "Predial",
+    "adminFee": "Administración",
+    "finishes": "Acabados",
+    "status": "Estado",
+    "operation": "Operación",
+    "type": "Tipo",
+    "location": "Ubicación",
+    "department": "Departamento",
+    "municipality": "Municipio",
+    "code": "Código",
+    "published": "Publicado",
+    "gallery": "Galería",
+    "virtualTour": "Tour virtual 360°",
+    "fullscreen": "Ver en pantalla completa",
+    "videos": "Videos",
+    "breadcrumbHome": "Inicio",
+    "descriptionTitle": "Descripción",
+    "projectTitle": "Información del Proyecto",
+    "projectStage": "Etapa",
+    "projectDelivery": "Entrega estimada",
+    "projectUnits": "Unidades disponibles",
+    "langSwitcher": "Ver en inglés"
+  },
+  "search": {
+    "placeholder": "Buscar por tipo, ubicación, precio...",
+    "filters": "Filtros",
+    "type": "Tipo",
+    "location": "Ubicación",
+    "priceRange": "Rango de precio",
+    "minPrice": "Precio mínimo",
+    "maxPrice": "Precio máximo",
+    "featured": "Solo destacados",
+    "apply": "Aplicar",
+    "clear": "Limpiar",
+    "results": "resultados",
+    "loading": "Cargando...",
+    "loadMore": "Cargar más",
+    "operation": "Operación",
+    "propertyType": "Tipo de inmueble",
+    "priceMaxLabel": "Precio máximo (COP)",
+    "btnSearch": "Buscar"
+  },
+  "privacy": {
+    "title": "Aviso de Privacidad",
+    "lastUpdated": "Última actualización: {date}",
+    "intro": "En JF Propiedad Raíz (en adelante, «la Empresa»), nos comprometemos a proteger la privacidad de los datos personales de nuestros usuarios, clientes y visitantes, de conformidad con la Ley 1581 de 2012 (Régimen General de Protección de Datos Personales), el Decreto 1377 de 2013 y las demás normas concordantes de la República de Colombia.",
+    "controller": {
+      "title": "1. Responsable del Tratamiento",
+      "content": "JF Propiedad Raíz, identificada con NIT 900.000.000-0, con domicilio principal en Medellín, Antioquia, Colombia. Correo electrónico: info@jfpropiedadraiz.com"
+    },
+    "dataCollected": {
+      "title": "2. Datos Personales que Recolectamos",
+      "items": [
+        "Datos de identificación: nombre, documento de identidad, teléfono, correo electrónico.",
+        "Datos de ubicación: departamento, municipio de interés.",
+        "Datos de preferencias: tipo de inmueble, operación (venta/alquiler), rango de precio.",
+        "Datos de navegación: dirección IP, tipo de navegador, páginas visitadas, tiempo de permanencia (mediante cookies y tecnologías similares).",
+        "Datos de contacto: información proporcionada voluntariamente al usar formularios de contacto, consignación o suscripción."
+      ]
+    },
+    "purpose": {
+      "title": "3. Finalidades del Tratamiento",
+      "items": [
+        "Gestionar solicitudes de información, cotizaciones y visitas a inmuebles.",
+        "Enviar comunicaciones comerciales, promocionales y de marketing sobre propiedades y servicios (previa autorización).",
+        "Mejorar la experiencia de usuario en nuestra plataforma web.",
+        "Cumplir obligaciones legales, contables y tributarias.",
+        "Atender consultas, quejas y reclamos (PQR).",
+        "Realizar estudios estadísticos y de mercado anonimizados."
+      ]
+    },
+    "rights": {
+      "title": "4. Derechos del Titular",
+      "content": "Como titular de sus datos personales, usted tiene derecho a: (a) Conocer, actualizar y rectificar sus datos; (b) Solicitar prueba de la autorización otorgada; (c) Ser informado sobre el uso de sus datos; (d) Presentar ante la Superintendencia de Industria y Comercio quejas por infracciones; (e) Revocar la autorización y/o solicitar la supresión del dato cuando no se respeten los principios, derechos y garantías constitucionales y legales; (f) Acceder en forma gratuita a sus datos personales que hayan sido objeto de tratamiento."
+    },
+    "exerciseRights": {
+      "title": "5. Ejercicio de Derechos",
+      "content": "Para ejercer sus derechos, puede contactarnos a través del correo electrónico info@jfpropiedadraiz.com o mediante comunicación escrita radicada en nuestra sede principal. Atenderemos su solicitud en los términos establecidos por la ley."
+    },
+    "security": {
+      "title": "6. Medidas de Seguridad",
+      "content": "Implementamos medidas técnicas, humanas y administrativas razonables para proteger sus datos personales contra acceso no autorizado, pérdida, alteración o divulgación, considerando la naturaleza de los datos y los riesgos a los que están expuestos."
+    },
+    "retention": {
+      "title": "7. Vigencia y Conservación",
+      "content": "Conservaremos sus datos personales mientras sean necesarios para las finalidades descritas o mientras exista una obligación legal o contractual que lo exija. Una vez cumplida la finalidad, los datos serán suprimidos o anonimizados de forma segura."
+    },
+    "changes": {
+      "title": "8. Cambios al Aviso",
+      "content": "Cualquier modificación sustancial a este Aviso de Privacidad será comunicada a través de nuestra página web y, cuando sea posible, por correo electrónico. Le recomendamos revisar periódicamente esta página."
+    },
+    "contact": {
+      "title": "9. Contacto",
+      "content": "Para consultas sobre este Aviso de Privacidad o el tratamiento de sus datos, puede escribir a: info@jfpropiedadraiz.com"
+    }
+  },
+  "dataProcessing": {
+    "title": "Política de Tratamiento de Datos Personales",
+    "lastUpdated": "Última actualización: {date}",
+    "intro": "La presente Política de Tratamiento de Datos Personales (en adelante, «la Política») establece los lineamientos bajo los cuales JF Propiedad Raíz realiza la recolección, almacenamiento, uso, circulación y supresión de datos personales, en cumplimiento de la Ley 1581 de 2012, el Decreto 1377 de 2013 y la Circular Externa 002 de 2015 de la Superintendencia de Industria y Comercio.",
+    "principles": {
+      "title": "1. Principios Rectores",
+      "items": [
+        "Legalidad: Tratamiento conforme a la ley.",
+        "Finalidad: Tratamiento para fines legítimos e informados.",
+        "Libertad: Tratamiento solo con autorización previa, expresa e informada.",
+        "Veracidad o Calidad: Datos veraces, completos, exactos, actualizados y comprobables.",
+        "Transparencia: Derecho del titular a obtener información sobre sus datos.",
+        "Acceso y Circulación Restringida: Tratamiento solo por personal autorizado.",
+        "Seguridad: Medidas técnicas y administrativas para proteger la información.",
+        "Confidencialidad: Deber de reserva sobre la información personal."
+      ]
+    },
+    "authorization": {
+      "title": "2. Autorización",
+      "content": "El tratamiento de datos personales requiere la autorización previa, expresa e informada del titular, salvo las excepciones legales (datos de naturaleza pública, casos de urgencia médica o sanitaria, información requerida por entidad pública en ejercicio de sus funciones). La autorización se obtiene mediante mecanismos físicos, electrónicos o cualquier otro que permita garantizar su posterior consulta."
+    },
+    "duties": {
+      "title": "3. Deberes de la Empresa como Responsable",
+      "items": [
+        "Garantizar al titular el ejercicio de sus derechos (conocer, actualizar, rectificar, suprimir, revocar).",
+        "Solicitar y conservar copia de la autorización otorgada.",
+        "Informar debidamente al titular sobre la finalidad de la recolección y sus derechos.",
+        "Rectificar la información cuando sea incorrecta y comunicar lo pertinente al Encargado del Tratamiento.",
+        "Tramitar consultas y reclamos en los términos señalados en la ley.",
+        "Adoptar manual interno de políticas y procedimientos para el tratamiento de datos.",
+        "Informar a la Superintendencia de Industria y Comercio sobre incidentes de seguridad que comprometan datos personales."
+      ]
+    },
+    "internationalTransfer": {
+      "title": "4. Transferencia y Transmisión Internacional de Datos",
+      "content": "En caso de transferencia internacional de datos personales, la Empresa garantizará que el país receptor brinde niveles adecuados de protección o que existan cláusulas contractuales tipo aprobadas, de conformidad con lo establecido en el Decreto 1377 de 2013 y la normativa vigente."
+    },
+    "children": {
+      "title": "5. Tratamiento de Datos de Niños, Niñas y Adolescentes",
+      "content": "La Empresa no recolecta intencionalmente datos personales de menores de edad. En caso de detectar que se han recolectado datos de un menor sin autorización de su representante legal, procederemos a su supresión inmediata."
+    },
+    "contact": {
+      "title": "6. Área Responsable y Contacto",
+      "content": "El área responsable de la protección de datos es Gerencia / Dirección. Para consultas, reclamos o ejercicio de derechos: info@jfpropiedadraiz.com"
+    }
+  },
+  "terms": {
+    "title": "Términos y Condiciones de Uso",
+    "lastUpdated": "Última actualización: {date}",
+    "intro": "Al acceder y utilizar el sitio web jfpropiedadraiz.com (en adelante, «el Sitio»), usted (en adelante, «el Usuario») acepta cumplir y estar sujeto a los presentes Términos y Condiciones de Uso (en adelante, «los Términos»). Si no está de acuerdo, le rogamos no utilice el Sitio.",
+    "use": {
+      "title": "1. Uso del Sitio",
+      "items": [
+        "El Sitio tiene por finalidad la publicación, búsqueda y consulta de inmuebles en venta, alquiler y proyectos sobre planos en el Valle de Aburrá y zonas aledañas.",
+        "El Usuario se compromete a hacer un uso lícito, diligente y honesto del Sitio, absteniéndose de realizar actos que puedan dañar, inutilizar, sobrecargar o deteriorar los sistemas.",
+        "Queda prohibido el uso de robots, spiders, scrapers u otros medios automatizados para extraer información del Sitio sin autorización escrita previa."
+      ]
+    },
+    "content": {
+      "title": "2. Contenido e Información",
+      "content": "La información de los inmuebles (precios, características, disponibilidad, fotos, videos, tours virtuales) es proporcionada por los propietarios o sus representantes y es de su exclusiva responsabilidad. JF Propiedad Raíz actúa como intermediario tecnológico y no garantiza la exactitud, vigencia ni exhaustividad de dicha información. Los precios se expresan en pesos colombianos (COP) y están sujetos a cambio sin previo aviso."
+    },
+    "ip": {
+      "title": "3. Propiedad Intelectual",
+      "content": "Todos los contenidos del Sitio (textos, imágenes, logotipos, marcas, código, diseño, estructura) son propiedad de JF Propiedad Raíz o de terceros que han autorizado su uso, y están protegidos por las leyes de propiedad intelectual e industrial. Queda prohibida su reproducción, distribución, comunicación pública o transformación sin autorización escrita."
+    },
+    "links": {
+      "title": "4. Enlaces a Terceros",
+      "content": "El Sitio puede contener enlaces a sitios web de terceros (WhatsApp, YouTube, pasarelas de pago, mapas). JF Propiedad Raíz no controla ni se responsabiliza por el contenido, políticas de privacidad o prácticas de dichos sitios. El acceso a ellos es bajo exclusiva responsabilidad del Usuario."
+    },
+    "liability": {
+      "title": "5. Limitación de Responsabilidad",
+      "items": [
+        "JF Propiedad Raíz no será responsable por daños directos, indirectos, incidentales, consecuentes o punitivos derivados del uso o imposibilidad de usar el Sitio.",
+        "No garantizamos que el Sitio esté libre de errores, virus u otros componentes dañinos, ni que el acceso sea ininterrumpido o seguro.",
+        "La información de inmuebles es referencial; la decisión de compra, alquiler o consignación es responsabilidad exclusiva del Usuario."
+      ]
+    },
+    "modifications": {
+      "title": "6. Modificaciones",
+      "content": "JF Propiedad Raíz se reserva el derecho de modificar los presentes Términos en cualquier momento. Las modificaciones entrarán en vigor desde su publicación en el Sitio. El uso continuado del Sitio implica la aceptación de los Términos modificados."
+    },
+    "law": {
+      "title": "7. Ley Aplicable y Jurisdicción",
+      "content": "Los presentes Términos se rigen por las leyes de la República de Colombia. Cualquier controversia derivada de su interpretación o ejecución se someterá a la jurisdicción de los jueces de Medellín, Antioquia, con renuncia expresa a cualquier otro fuero."
+    },
+    "contact": {
+      "title": "8. Contacto",
+      "content": "Para consultas sobre estos Términos: info@jfpropiedadraiz.com"
+    }
+  },
+  "common": {
+    "loading": "Cargando...",
+    "error": "Error al cargar",
+    "retry": "Reintentar",
+    "back": "Volver",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "close": "Cerrar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "view": "Ver",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "sort": "Ordenar",
+    "clearFilters": "Limpiar filtros",
+    "noResults": "No se encontraron resultados",
+    "dateFormat": "DD/MM/YYYY",
+    "currency": "COP",
+    "loadMore": "Cargar más",
+    "loadingMore": "Cargando más propiedades...",
+    "endOfList": "Fin de la lista",
+    "loadError": "No pudimos cargar las propiedades",
+    "loadErrorHint": "Revisa tu conexión e inténtalo de nuevo en unos segundos.",
+    "emptyTitle": "No encontramos propiedades",
+    "emptyHint": "Prueba a ajustar o limpiar los filtros.",
+    "loadMoreError": "No se pudieron cargar más propiedades.",
+    "resultsCount": "{count, plural, one {# resultado} other {# resultados}}",
+    "emptyInvite": "Cuéntanos qué buscas y te ayudamos a encontrarlo.",
+    "emptyWhatsapp": "Escríbenos por WhatsApp"
+  },
+  "contact": {
+    "title": "Contacto",
+    "contactMessage": "Hola, me gustaría más información sobre sus servicios.",
+    "whatsappMessage": "Hola, me gustaría más información sobre sus servicios."
+  },
+  "consign": {
+    "title": "Consigne su propiedad",
+    "whatsapp": "Contactar por WhatsApp",
+    "whatsappMessage": "Hola, me gustaría consignar mi propiedad.",
+    "subtitle": "Publique su inmueble en nuestro catálogo.",
+    "intro": "Complete el formulario y uno de nuestros asesores se pondrá en contacto con usted a la brevedad.",
+    "contactLink": "Contactarnos directamente",
+    "sections": {
+      "personal": "Sus datos personales",
+      "property": "Datos de su inmueble"
+    },
+    "fields": {
+      "nombre": "Nombre completo",
+      "telefono": "Teléfono",
+      "email": "Correo electrónico",
+      "tipo": "Tipo de inmueble",
+      "departamento": "Departamento",
+      "municipio": "Municipio",
+      "valor": "Valor solicitado (COP)",
+      "areaConstruida": "Área construida (m²)",
+      "areaLote": "Área del lote (m²)",
+      "mensaje": "Mensaje"
+    },
+    "placeholders": {
+      "select": "Seleccione una opción",
+      "municipioFirst": "Seleccione primero el departamento"
+    },
+    "types": {
+      "CASA": "Casa",
+      "APARTAMENTO": "Apartamento",
+      "LOTE_CAMPESTRE": "Lote campestre",
+      "LOTE_URBANO": "Lote urbano",
+      "FINCA": "Finca",
+      "LOCAL_COMERCIAL": "Local comercial",
+      "BODEGA": "Bodega",
+      "OFICINA": "Oficina"
+    },
+    "consent": {
+      "label": "Autorizo el Tratamiento de Datos Personales",
+      "policy": "Ver la Política de Tratamiento de Datos"
+    },
+    "submit": "Enviar solicitud",
+    "submitting": "Enviando…",
+    "success": {
+      "title": "¡Solicitud recibida!",
+      "body": "Gracias por confiar en nosotros. Un asesor se comunicará con usted a la brevedad."
+    },
+    "fallback": {
+      "title": "No pudimos enviar su solicitud por correo",
+      "body": "Sus datos siguen en el formulario. Puede enviarlos por WhatsApp o intentar de nuevo.",
+      "button": "Enviar por WhatsApp"
+    },
+    "delay": {
+      "title": "Estamos experimentando retrasos con el correo",
+      "body": "Es posible que su solicitud tarde en llegarnos.",
+      "whatsappBody": "Si prefiere, envíenos la misma información por WhatsApp.",
+      "button": "Enviar por WhatsApp"
+    },
+    "errors": {
+      "required": "Este campo es obligatorio",
+      "invalidEmail": "Ingrese un correo electrónico válido",
+      "invalidPhone": "Ingrese un teléfono válido, por ejemplo 300 123 4567",
+      "invalidNumber": "Ingrese un número válido mayor que cero",
+      "invalidOption": "Seleccione una opción válida",
+      "consentRequired": "Debe autorizar el tratamiento de datos personales para continuar"
+    },
+    "formErrors": {
+      "invalid": "Revise los datos del formulario e intente de nuevo.",
+      "rateLimited": "Realizó demasiados envíos seguidos. Espere un minuto e intente de nuevo.",
+      "generic": "No pudimos enviar su solicitud. Intente de nuevo en unos minutos."
+    }
+  },
+  "about": {
+    "title": "Nosotros",
+    "teamTitle": "Nuestro equipo",
+    "emptyTitle": "Esta página aún no tiene contenido",
+    "emptyHint": "Vuelve más tarde.",
+    "unavailableTitle": "No pudimos cargar esta información",
+    "unavailableHint": "Inténtalo de nuevo en unos minutos."
+  },
+  "admin": {
+    "login": {
+      "title": "Acceso al panel de administración",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "emailPlaceholder": "admin@ejemplo.com",
+      "passwordPlaceholder": "••••••••",
+      "signIn": "Iniciar sesión",
+      "signInWithGoogle": "Continuar con Google",
+      "or": "o",
+      "forgotPassword": "¿Olvidó su contraseña?",
+      "invalidCredentials": "Credenciales inválidas. Verifique su correo y contraseña.",
+      "userNotFound": "Usuario no encontrado.",
+      "genericError": "Error al iniciar sesión. Intente nuevamente.",
+      "signingIn": "Iniciando sesión..."
+    },
+    "dashboard": {
+      "title": "Panel de administración",
+      "properties": "Inmuebles",
+      "services": "Servicios",
+      "about": "Nosotros",
+      "contact": "Contacto",
+      "logout": "Cerrar sesión"
+    }
+  },
+  "footer": {
+    "navigation": "Navegación",
+    "contact": "Contacto",
+    "whatsapp": "WhatsApp",
+    "whatsappMessage": "Hola, me interesa un inmueble. ¿Podrían darme más información?",
+    "whatsappText": "Escríbanos por WhatsApp",
+    "language": "Idioma",
+    "companyName": "JF Propiedad Raíz",
+    "companySubtitle": "Inmuebles en el Valle de Aburrá y zonas aledañas",
+    "contactLabel": "Gerencia / Dirección",
+    "contactEmailPlaceholder": "info@jfpropiedadraiz.com",
+    "copyright": "© {year} JF Propiedad Raíz SAS. Todos los derechos reservados.",
+    "legal": {
+      "privacy": "Aviso de Privacidad",
+      "dataPolicy": "Política de Tratamiento",
+      "terms": "Términos y Condiciones"
+    }
+  },
+  "legal": {
+    "draftNotice": "Aviso: Este documento es un borrador preliminar sujeto a revisión jurídica definitiva.",
+    "courtesyTranslation": "Nota: Esta versión en inglés se proporciona como traducción de cortesía. La versión en español prevalecerá en caso de discrepancia.",
+    "formStorageNotice": "Los datos enviados a través de formularios de contacto y consignación no se almacenan en bases de datos de la plataforma; se transmiten directamente por correo electrónico mediante el proveedor Resend."
+  },
+  "services": {
+    "emptyTitle": "Aún no hay servicios disponibles",
+    "emptyHint": "Vuelve más tarde.",
+    "unavailableTitle": "No pudimos cargar los servicios",
+    "unavailableHint": "Inténtalo de nuevo en unos minutos.",
+    "quoteWhatsapp": "Cotizar por WhatsApp",
+    "quoteMessage": "Hola, quiero cotizar el servicio {titulo}."
   }
 }

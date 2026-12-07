@@ -1,0 +1,187 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 150;
+  background: var(--color-blanco-puro);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.navbarContainer {
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: 0 var(--spacing-16);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbarLeft {
+  display: flex;
+  align-items: center;
+}
+
+.navbarLogo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-10);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-tinta);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+
+.navbarLogoImagen {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+
+.navbarLogoTexto {
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .navbarLogoTexto {
+    display: none;
+  }
+}
+
+.navbarRight {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-16);
+}
+
+.navbarLinks {
+  display: none;
+  gap: var(--spacing-8);
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .navbarLinks {
+    display: flex;
+  }
+}
+
+.navbarLink {
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-grafito);
+  text-decoration: none;
+  padding: var(--spacing-8) var(--spacing-12);
+  border-radius: var(--radius-buttons);
+  transition: all 0.2s ease;
+}
+
+.navbarLink:hover {
+  color: var(--color-verde-bosque);
+  background: var(--color-bruma-verde);
+}
+
+.navbarLinkActive {
+  color: var(--color-verde-bosque);
+  background: var(--color-bruma-verde);
+}
+
+.languageSwitcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  color: var(--color-verde-bosque);
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  padding: var(--spacing-10) var(--spacing-16);
+  border: 1px solid var(--color-verde-bosque);
+  border-radius: var(--radius-buttons);
+  line-height: 1;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.languageSwitcher:hover {
+  background: var(--color-verde-bosque);
+  color: var(--color-blanco-puro);
+}
+
+.languageIcon {
+  font-size: var(--text-body-sm);
+}
+
+.whatsappButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-10);
+  background: var(--color-verde-bosque);
+  color: var(--color-blanco-puro);
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  padding: var(--spacing-14) var(--spacing-24);
+  border-radius: var(--radius-pills);
+  min-height: 48px;
+  transition: background 0.2s ease;
+}
+
+.whatsappButton:hover {
+  background: var(--color-verde-profundo);
+}
+
+.whatsappIcon {
+  font-size: var(--text-body-sm);
+}
+
+/* Mobile menu toggle */
+.mobileMenuButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--color-tinta);
+  border-radius: var(--radius-buttons);
+  transition: background 0.2s ease;
+}
+
+.mobileMenuButton:hover {
+  background: var(--color-bruma-verde);
+}
+
+.mobileMenuButton:focus-visible {
+  outline: 2px solid var(--color-verde-bosque);
+  outline-offset: 2px;
+}
+
+.mobileMenuIcon {
+  font-size: 24px;
+}
+
+@media (min-width: 768px) {
+  .mobileMenuButton {
+    display: none;
+  }
+}
+
+.mobileMenuIcon {
+  font-size: 24px;
+}
+
+/* Barra móvil: solo logo y botón de menú; idioma y WhatsApp están en MobileMenu */
+.navbarRight .languageSwitcher,
+.navbarRight .whatsappButton {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .navbarRight .languageSwitcher,
+  .navbarRight .whatsappButton {
+    display: inline-flex;
+  }
+}

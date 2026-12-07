@@ -1,0 +1,48 @@
+.shell {
+  background: var(--color-marfil-elegante);
+}
+
+.header {
+  background: var(--color-blanco-puro);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  color: var(--color-tinta);
+  text-decoration: none;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+/* En 375 px no caben logo, texto y «Cerrar sesión»: el texto aparece desde 480 px. */
+.marcaTexto {
+  display: none;
+}
+
+@media (min-width: 30em) {
+  .marcaTexto {
+    display: inline;
+  }
+}
+
+.logo {
+  width: auto;
+  height: 36px;
+}
+
+.email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emailMovil {
+  overflow-wrap: anywhere;
+  padding: 0 var(--spacing-12) var(--spacing-12);
+}
+
+.main {
+  min-width: 0;
+}

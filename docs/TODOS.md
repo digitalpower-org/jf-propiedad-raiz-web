@@ -1,0 +1,186 @@
+# TODOS — Seguimiento de progreso (split por desarrollador)
+
+> **Proyecto:** jfpropiedadraiz.com · **Fuente de alcance:** `docs/DEVELOPMENT-PLAN.md` y `TASKS.md` (decisiones D1–D36).
+> Este archivo solo registra **estado**. Para detalle, criterios de aceptación y justificaciones, consultar el plan y `TASKS.md`.
+
+## Reglas para agentes
+
+1. Marcar `[x]` solo cuando se cumpla el DoD de ese nivel (`docs/DEFINITION-OF-DONE.md`): historia (US) o macro tarea (MT).
+2. Una MT se marca completa solo cuando **todas** sus historias (US) están marcadas y sus dependencias (`←`) están cerradas.
+3. No iniciar una MT con dependencias abiertas. No editar el plan ni `TASKS.md` desde aquí; cualquier cambio de alcance se hace primero en esos documentos.
+4. `COULD` = diferible: no bloquea el release ni a MT6.2.
+5. Las prioridades `MUST`/`SHOULD` de cada historia están en `TASKS.md`.
+6. **Responsables:** `[D1]` = Dev 1 (backend/BFF/Functions + route handlers `packages/client/src/app/api/**`, `packages/client/src/server/**`, `packages/client/src/proxy.ts`), `[D2]` = Dev 2 (frontend/Next.js UI: páginas `app/[locale]/**`, componentes cliente, formularios UI), `[D1+D2]` = mixto (coordinar).
+
+**Asignación base (según `docs/DEVELOPMENT-PLAN.md`):** Dev 1 → MT1.1, MT1.2, MT1.4, MT2.1, MT2.2, MT3.1 (incluye todo el BFF en `packages/client`). Dev 2 → MT0.4 (UI/i18n routing), MT1.3, MT2.3, MT3.2, MT4.1 (UI), MT4.2 (UI), MT5.1, MT5.2. Otras MTs se asignan por componentes (BFF/server → D1, UI → D2).
+
+**Cadena crítica:** MT0.1 → MT0.2 → MT0.4 → MT0.5 → MT1.1 → MT1.2 → MT2.1 → MT2.2 → MT2.3 → MT4.1 → MT4.2 → MT5.1 → MT6.1 → MT6.2
+
+---
+
+## FASE 0 — Habilitadores
+
+- [x] **MT0.1** `[D1+D2]` Planificación, proceso y decisiones (DoD, ramas, commits, QA, flujos de auth) ← —
+- [x] **MT0.2** `[D1+D2]` Repositorio y tooling (monorepo, lint/format, CI con 7 gates) ← MT0.1
+- [ ] **MT0.3** `[D1]` Infraestructura, cuentas y entornos (Firebase Blaze, R2, Resend, Translation, Secret Manager → .env, Scheduler eliminado, alerta presupuesto pendiente) ← MT0.1
+  **GAP:** Firebase Blaze plan no provisionado (requerido para App Hosting en producción). R2, Translation y Secret Manager no están configurados en el proyecto real. Resend tiene API key real en `packages/functions/.env` (gitignored) con entrega verificada en local por BFF (`:5002/api/consignments`) y backend directo (`:5001/.../api/v1/consignments`), con evidencia manual de dominio verificado con SPF/DKIM para el remitente del dominio configurado (AC3.2.6) registrada por Daniel Pacheco el 2026-11-23, pero falta el secreto en producción. CI usa clave falsa por diseño. Alerta de presupuesto pendiente. Sin estas cuentas, MT0.5 y MT1.5 no pueden desplegarse.
+- [x] **MT0.4** `[D1+D2]` Andamiaje técnico: contratos y base i18n ← MT0.2
+  - [x] US0.1 `[D1]` Contrato API (2 OpenAPI), `shared-types`, catálogo de errores y helper `buildWhatsAppUrl` (D35)
+  - [x] US0.4 `[D2]` Internacionalización por rutas `/es` y `/en`
+  - [x] US7.6 `[D1+D2]` (arranque) Playwright móvil/escritorio, `lighthouserc.json`, análisis de bundles (gates informativos)
+- [x] **MT0.5** `[D1]` Esqueleto desplegable (App Hosting + Functions + Firestore, health + función trivial) ← MT0.3, MT0.4
+  - Emulators: `firebase emulators:start --only apphosting,firestore,functions,auth` levanta exitosamente
+  - Health: Endpoints `/health` (Functions) y health check BFF probados con éxito
+  - `apphosting.yaml`: creado en raíz, compatible con `firebase.json` sin conflictos
+  - Datos seed: persisten en `/home/daniel/.firebase/emulators/`, volatilidad conocida (usar `--import/--export` para fijar)
+
+> **Hito 0:** repo, CI, Firebase/emuladores, cuentas, secretos, alerta de presupuesto, contratos, i18n base y esqueleto desplegado.
+
+---
+
+## OLA 1 — Núcleo: autenticación, BFF y operación base
+
+- [x] **MT1.1** `[D1]` BFF y seguridad interna ← MT0.3, MT0.4, MT0.5
+  - [x] US0.2 `[D1]` BFF de Next.js, `routes.ts` generado, `proxy.ts` (404/405), `X-Internal-Key`
+    - 2026-12-05: `gen:routes:check` vuelve a pasar. Las operaciones internas sin origen en el BFF se declaran con `x-bff-exempt: '<motivo>'` en `openapi.backend.yaml` (`GET /health` y el webhook de Resend; `GET /api/v1/consignments/email-notifications` dejó de estar exenta el 2026-12-06 al crear su ruta BFF). La lógica está en `packages/client/scripts/gen-routes-lib.mjs` y `src/server/gen-routes-lib.test.ts` la prueba y verifica las specs reales, así que el check corre con los tests de CI.
+- [x] **MT1.2** `[D1+D2]` Autenticación end-to-end (incluye seed de `authorized_users`) ← MT1.1, MT0.3
+  - Evidencia: `POST /api/auth/logout` → 204 + cookie `__session` borrada; `admin/(protected)/` creado con guard servidor (`force-dynamic` + cookie); `e2e/auth-session.spec.ts` creado; seed verificado (63 tests functions). E2E verificado: `POST /api/auth/session` → 200 + `Set-Cookie __session` para `admin@test.local`; guard de `/es/admin` sin cookie redirige a `/es/admin/login`; guard de `/es/admin` con cookie válida → 200 admin HTML.
+  - [x] US1.1 `[D1]` Lista blanca verificada por el backend
+  - [x] US1.2 `[D1]` `POST /api/auth/session` (BFF route handler)
+  - [x] US1.3 `[D1]` Guard y propagación de identidad (`X-User-*`) (BFF)
+  - [x] US1.4 `[D1]` `POST /api/auth/logout` (BFF route handler)
+  - [x] US1.5 `[D1+D2]` Front: ciclo de sesión, renovación, protección de `/admin`
+    - Evidencia: `lib/firebase-client.ts`; `lib/auth-session.ts` (single-flight `renewSession`); `admin/login/page.tsx` (Google sign-in); `admin/(protected)/layout.tsx` (guard servidor); `auth-renew.ts` borrado; `package.json` +firebase; tipo esperado (tsc) por falta de install.
+    - [x] `[D2]` UI/guard cliente: rutas `/admin/**`, layout/guard, Firebase Auth (`signInWithPopup`/`getIdToken`), renovación single-flight ante 401 y redirección al login (AC5.4.7) — AC1.5.7 resuelto en #103: `cerrarSesion` (`lib/logout.ts`) hace `signOut`, borra la cookie y va a `/`
+    - [x] `[D1]` Endpoints BFF: `/api/auth/session`, `/api/auth/me`, `/api/auth/logout` + JWT `__session` + propagación `X-User-*`
+    - [x] `[D2]` UI/guard cliente: rutas `/admin/**`, layout/guard, Firebase Auth (`onAuthStateChanged`/`onIdTokenChanged`), renovación single-flight ante 401 y redirección al login (AC5.4.7) — completado; revertido `00ffbef` (redirect temporal a `/es/`) y verificado E2E `admin-guard` + `auth-session` — AC1.5.7 resuelto en #103: `cerrarSesion` (`lib/logout.ts`) hace `signOut`, borra la cookie y va a `/`
+  - [x] US1.6 `[D1]` `GET /api/auth/me` (BFF route handler)
+- [ ] **MT1.3** `[D2]` Fundamentos de front compartidos ← MT0.4 — reabierto 2026-11-25: contiene US5.4 reabierta
+  - [ ] US5.4 `[D2]` Cliente HTTP centralizado y `ApiError` (evidencia: `lib/api-error.ts` + `lib/http-client.ts`; duplicado corregido; `ErrorBoundary` stub creado) — reabierto 2026-11-25: AC5.4.6: `ErrorBoundary` es un stub (`<div>Error</div>`) sin botón «Reintentar»
+- [ ] **MT1.4** `[D1]` Revalidación y traducción ← MT1.1, MT0.3
+  **GAP:** Revalidación cableada y probada en integración para las 5 escrituras de inmueble (crear, actualizar, activar, ocultar, borrado lógico). Traducción create/update de inmuebles, servicios y Nosotros cableada y probada con tests unitarios de handler y de integración HTTP (`translateContentFields` + revalidación). UI del editor de inmuebles hecha (2026-12-06): indicador «Actualizada/Pendiente» e interruptor de traducción automática por campo, interruptor global y «Reintentar traducción» (AC4.1.4, AC0.5.6); el backend ahora reintenta un campo «Pendiente» aunque su español no cambie. La MT sigue abierta hasta su E2E.
+  - [x] US0.3 `[D1]` Revalidación bajo demanda
+  - [ ] US0.5 `[D1]` Traducción ES→EN selectiva por campo + edición manual
+  **Nota:** AC0.5.5 quedó formalizado con D38 (`docs/TASKS.md`): `enPendiente: true` por campo en `Translatable` es la forma oficial de indicar traducción pendiente, equivalente a la bandera global `traduccionPendiente: true` del texto original. No se añade el campo global a `docs/openapi.backend.yaml` ni a `shared-types`.
+- [x] **MT1.5** `[D1]` Operación base y despliegue temprano ← MT0.5, MT1.1, MT1.4
+  - [x] US6.1 `[D1]` (andamiaje) Datos de ejemplo reproducibles ← Paquete: `packages/functions/src/seed/sample-data.ts`
+  - [x] US6.2 `[D1]` Costos y presupuesto bajo control ← Paquete: `packages/functions/src/budget-config.ts`
+  - [x] US6.3 `[D1]` (despliegue temprano) ← Paquete: `packages/functions/src/seed/early-deployment.ts`
+
+---
+
+## OLA 2 — Dominio backend y catálogo público
+
+- [x] **MT2.1** `[D1]` Dominio de inmuebles y media ← MT1.1, MT1.2, MT1.4, MT0.3
+  - [x] US1.7 `[D1]` Ciclo de vida del inmueble y código secuencial
+  - [x] US1.8 `[D1]` URLs presignadas de R2
+  - [x] US1.9 `[D1]` Confirmación de subida y derivados
+- [x] **MT2.2** `[D1]` Consulta pública y vigencia ← MT2.1, MT1.2, MT1.4, MT0.3
+  - [x] US1.10 `[D1]` Consulta pública (filtros, orden, cursor, índices)
+  - [x] US1.11 `[D1]` Bandera «Nuevo» (tarea programada) — ACs son de frontend (`isNewProperty(createdAt)` en UI); backend ya expone `createdAt` en la respuesta
+  - [x] US7.4 `[D1]` (backend) `PropertyCard` tipos en `shared-types` ya existen (AC7.4.1); compresión/caché son de infraestructura
+- [x] **MT2.4** `[D1]` Seed de catálogo ← MT2.1, MT2.2
+  - [x] US6.1 `[D1]` (catálogo) Inmuebles, servicios y Nosotros; idempotente, traductor falso
+- [x] **MT2.3** `[D2]` Catálogo público (UI) ← MT2.2, MT2.4, MT1.3, MT0.4  ← MT2.2 bloquea MT2.3 — sin backend de consulta pública, el catálogo usa mocks  ← MT2.4 (seed de catálogo) es prerequisito para datos reales — cerrado 2026-12-06: US2.2 y US7.1 cerradas
+  - [x] **US2.1** `[D2]` Pestañas independientes
+  - [x] **US2.2** `[D2]` Buscador, skeletons y estados de carga — cerrado 2026-12-06: filtros de frontend de área de lote, parqueaderos y amenidades (AC2.2.1; `PropertyCard` ahora trae `areaLote`, `parqueaderos` y `amenidades`, cambio aditivo del contrato pendiente de aprobación de backend) y tarjeta de carga con `Skeleton` de Mantine sobre las clases de la tarjeta real, imagen 4:3 y mismo alto (AC2.2.8)
+  - [x] **US2.3** `[D2]` Scroll infinito
+  - [x] **US2.4** `[D2]` Ficha técnica con SEO y puntos de interés
+  - [x] **US2.5** `[D2]` Botón de WhatsApp (usa `buildWhatsAppUrl`)
+  - [x] **US2.6** `[D2]` Portada (Home)
+  - [x] **US2.7** `[D2]` SEO técnico (parte inmuebles del sitemap)
+  - [x] **US7.1** `[D2]` Interfaz Mobile First — cerrado 2026-12-06: AC7.1.1: los 14 `@media (max-width)` que quedaban en 10 hojas pasaron a `min-width` (base = celular). Verificado con capturas de estilos calculados en 13 anchos (320 a 1280 px, bordes de cada breakpoint) antes y después: sin diferencias
+  - [x] **US7.3** `[D2]` Imágenes y multimedia bajo demanda
+  - [x] **US7.4** `[D2]` (cliente) API y caché eficientes
+- [x] **MT3.2** `[D2]` Páginas legales (adelantadas a Ola 2) ← MT0.4, MT1.4
+  - [x] US5.3 `[D2]` Aviso de privacidad, tratamiento de datos y términos
+
+---
+
+## OLA 3 — Consignación y correo
+
+- [ ] **MT3.1** `[D1+D2]` Consignación end-to-end ← MT1.1, MT1.3, MT3.2, MT0.4, MT0.3
+  - [ ] US3.1 `[D1+D2]` Formulario «Consigne su Propiedad»
+    - [x] `[D1]` Endpoint BFF/Functions `POST /api/consignments` (integración Resend, validación, límite de envíos)
+    - [x] `[D2]` UI formulario `app/[locale]/consignar` (campos, consentimiento, manejo 429/422/500)
+  - [x] US3.2 `[D1]` Notificación por correo con Resend (BFF/Functions)
+    - **Nota:** Evidencia local 23 nov 2026: `POST /api/consignments` vía BFF en `:5002` y `POST /api/v1/consignments` directo en `:5001` → `200` con correos recibidos por admin y solicitante; honeypot → `200`/`enviado:false`; 6.º envío → `429`; `CONSENT_REQUIRED`, `VALIDATION_ERROR`, `VALIDATION_ERROR` por falta de `X-Client-IP`, `401` por clave inválida y `405` por GET verificados.
+    - **Evidencia AC3.2.6:** Daniel Pacheco, 2026-11-23T18:44:10Z; Resend muestra DNS y dominio verificados el 12 nov 2026 (`docs/reports/resend-evidencia.png`). `GET /domains/{domain_id}` devuelve `jfpropiedadraiz.com` con `status=verified`, DKIM `resend._domainkey` TXT `verified`, SPF `rsend` y `send` CNAME `verified`; correo recibido por admin con `SPF_PASS`, `DKIM_VALID_AU`, `DKIM_VALID` y `d=jfpropiedadraiz.com`. US3.2 cerrada.
+  - [x] US3.3 `[D2]` Consentimiento de tratamiento de datos (UI)
+  - [x] US3.4 `[D1]` Protección contra bots y límite de envíos (BFF/Functions)
+- [ ] **Monitoreo de entrega de correo** `[D1]` (webhook Resend; US3.2, AC3.2.8–AC3.2.12) ← MT3.1, MT1.1, MT0.3
+  **Nota:** no lleva código MT propio; `MT3.2` son las páginas legales (`docs/DEVELOPMENT-PLAN.md`). Backend completo en #100; queda abierto solo por la verificación manual en Resend.
+  - [x] T1 Contrato y documentación (openapi.backend.yaml, TASKS, DATABASE, BACKEND-ARCHITECTURE, QA, TODOS)
+  - [x] T2 Configuración y env (RESEND_WEBHOOK_SECRET, CONSIGNMENT_NOTIFICATION_TTL_SECONDS)
+  - [x] T3 Dominio y puerto de notificación (tipos, puerto repositorio)
+  - [x] T4 Correlación en el envío (tags admin/client en EmailSender.send, requestId en response)
+  - [x] T5 Verificación de firma y webhook (puerto DeliveryWebhookVerifier, adaptador Resend, caso de uso registrar, handler, raw body en appBuilder)
+  - [x] T6 Consulta de notificaciones (caso de uso obtener, handler, X-Internal-Key)
+  - [x] T7 Wiring y rutas (API_PATHS, routes.ts con guards, handlers, buildUseCases, composition, appBuilder)
+  - [x] T8 Persistencia Firestore (repositorio, colección consignment_email_notifications, TTL, idempotencia)
+  - **Tests:** unitarios (filtro tag, casos de uso, verificador), integración supertest (webhook firmado admin/client/sin tag, replay, firma inválida, consulta autorizada/sin clave, expiradas, tags en envío), mutación requerida (romper filtro tag o verificación firma → test falla)
+  - **Verificación manual:** configuración webhook en dashboard Resend (eventos, secreto, prueba de envío)
+  - [x] Consumo en BFF/cliente (2026-12-06): ruta pública `GET /api/consignments/email-notifications` (se quitó `x-bff-exempt`) y aviso en el formulario. Regla en `lib/consignment/email-monitor.ts`: `email.delivered` = éxito; `email.bounced`, `email.complained`, `email.failed`, `email.suppressed` = fallo; consulta cada 5 s y, ante fallo o 60 s sin entrega, aviso «Estamos experimentando retrasos con el correo» con «Enviar por WhatsApp». Tests unitarios, de componente y E2E con reloj simulado. Falta la verificación con un webhook real de Resend.
+
+---
+
+## OLA 4 — CMS y gestión
+
+- [ ] **MT4.1** `[D1+D2]` CMS de inmuebles y media ← MT2.1, MT1.4, MT1.3, MT1.2, MT2.3
+  - [ ] US4.1 `[D1+D2]` CRUD de inmuebles
+    - [x] `[D1]` BFF/Functions CRUD (`/api/properties`, dominio, validación, transiciones) — evidencia `edff459` + tests integración
+    - [x] `[D2]` UI panel `/admin/propiedades`: listado (#132), editor (#133), eliminar, validación por campo (AC4.1.12), puntos de interés (#145), vistas previas de tarjeta y ficha (AC4.1.9, #148). Traducción por campo (AC4.1.4): indicador, interruptor por campo y global, y «Reintentar traducción».
+  - [ ] US4.2 `[D1+D2]` Uploader de fotos con reordenamiento y portada
+    - [x] `[D1]` Presigned URL + confirmación R2 (`/api/media/presigned-url`, `/api/media/confirm`) — evidencia `edff459` + tests integración
+    - [x] `[D2]` Uploader UI: subida, portada y orden (#134)
+  - [x] US4.3 `[D1+D2]` Videos y panorámicas 360°
+    - [x] `[D1]` Endpoints/media BFF/Functions — evidencia `edff459` + tests integración
+    - [x] `[D2]` UI panel: bloque «Videos de YouTube» (hasta 2 enlaces, formato validado en el cliente) y bloque «Panorámicas 360°» (hasta 3 JPG 2:1, subida con `recurso: 'panorama'`, comprobación 2:1 antes de subir), separados de la grilla de fotos. La vista previa los muestra sin guardar. Límites del backend con mensaje en español. Al quitar una panorámica sus derivados quedan en R2, igual que las fotos (papelera pendiente con Daniel).
+  - [ ] US7.4 `[D2]` (panel) TanStack Query, debounce, timeouts
+  - [ ] US7.5 `[D2]` Panel y subidas con datos móviles
+- [ ] **MT4.2** `[D1+D2]` CMS de contenido ← MT1.4, MT1.3, MT1.2, MT4.1
+  - [x] US4.4 `[D1+D2]` Gestión de Servicios
+    - [x] `[D1]` CRUD BFF/Functions Servicios
+    - [x] `[D2]` UI panel `/admin/servicios`: listado con estado y orden público (subir/bajar se guarda al momento), activar, ocultar con confirmación, crear (queda oculto, al final), editar solo en español con el estado de la traducción por campo (AC0.5.11), galería de obras con el flujo de fotos (AC4.4.6) y eliminar con confirmación. BFF: `GET /api/admin/services` y `/api/admin/services/{idOrSlug}` con sesión; el listado con `includeHidden=true` trae `status` (cambio de contrato aditivo en `ServiceCard`).
+  - [ ] US4.5 `[D1+D2]` Gestión de la página «Nosotros»
+    - [x] `[D1]` CRUD BFF/Functions Nosotros
+    - [x] `[D2]` UI panel `/admin/nosotros` (#141) con foto por integrante (AC4.5.2, #146)
+  - [ ] US7.1 `[D2]` (panel) Mobile First
+  - [ ] US7.5 `[D2]` (listas y borradores)
+
+---
+
+## OLA 5 — Contenido público y contacto
+
+- [x] **MT5.1** `[D1+D2]` Páginas públicas de contenido ← MT2.2, MT2.4, MT2.3, MT0.4
+  - [x] **US5.1** `[D2]` Índice y páginas de Servicios (UI) — cerrado por #127 (índice) y #128 (detalle con SEO y cotización por WhatsApp)
+  - [x] **US5.2** `[D2]` Pie de página y Contacto (UI)
+  - [x] **US5.6** `[D2]` Página «Nosotros» (UI) — cerrado por #102 (pinta el documento del backend, sin fecha de «última actualización»), #138 (contenido oficial) y #146 (fotos del equipo)
+  - [x] **US7.1** `[D2]` (contacto) Mobile First
+  - [x] **US2.7** `[D1]` (cierre) Sitemap completo (Servicios, Nosotros y legales) (BFF/Functions)
+- [ ] **MT5.2** `[D1+D2]` Contacto editable `COULD` ← MT4.2
+  - [ ] US5.5 `[D1+D2]` Configuración de contacto desde el panel
+    - [ ] `[D1]` CRUD BFF/Functions contacto editable
+    - [ ] `[D2]` UI panel `/admin/contacto`
+
+---
+
+## OLA 6 — Operación y cierre
+
+- [ ] **MT6.1** `[D1+D2]` Cierre de despliegue y documentación ← MT1.5, MT2.2, MT2.3, MT3.1, MT4.1, MT4.2, MT5.1, MT0.3
+  - [ ] US6.3 `[D1+D2]` (resto) README, `ADMIN-GUIDE.md`, `apphosting.yaml`, despliegue final
+    - [ ] `[D1]` Despliegue App Hosting/Functions, configuración de secretos, verificación BFF
+    - [ ] `[D2]` Actualización de documentación/UI referencias necesarias
+  - [ ] AC6.2.2 `[D1]` Índices = combinaciones documentadas
+- [ ] **MT6.2** `[D1+D2]` Hardening y QA final ← MT6.1 + todas las MUST/SHOULD (excluye MT5.2 y MT6.3)
+  - [ ] Repaso de `[Debe NOT]`
+    - [ ] `[D1]` Seguridad/BFF/Functions
+    - [ ] `[D2]` UI/a11y/frontend
+  - [ ] US7.2 `[D1+D2]` Presupuesto de rendimiento y de datos (gates bloqueantes)
+    - [ ] `[D1]` Métricas backend/indización
+    - [ ] `[D2]` Presupuesto de bundles/rutas cliente
+  - [ ] US7.6 `[D1+D2]` (cierre) Lighthouse móvil y presupuesto de bundles fallan la build
+    - [ ] `[D1]` Ajustes backend/cache
+    - [ ] `[D2]` Ajustes UI/bundles
+- [ ] **MT6.3** `[D1]` Autorización por roles múltiples `COULD` ← MT1.2
+  - [ ] US1.12 `[D1]` Roles/permisos múltiples (extensión de MT1.2)

@@ -122,6 +122,9 @@ dist
 # Firebase cache directory
 .firebase/
 
+# Firebase emulator exports
+firebase-export-*
+
 # TernJS port file
 .tern-port
 
@@ -152,6 +155,7 @@ vite.config.ts.timestamp-*
 .vscode/
 .omo/
 session-*.md
+oh-my-opencode.jsonc
 
 .env
 .env.*
@@ -161,3 +165,20 @@ firebase-adminsdk*.json
 
 # Patch files generated for MT1.1 handoff review
 .patches/
+
+# Firebase App Hosting emulator overrides (auto-generated)
+apphosting.emulator.yaml
+
+# Test results and reports
+test-results/
+playwright-report/
+.agents/
+
+# MT informes
+.informe_mt/
+
+# Arnés local de auditoría de modelos (herramienta de desarrollo, no se versiona)
+scripts/model-audit/
+
+# Codegraph generated index
+.codegraph/

@@ -8,7 +8,7 @@
 export interface Translatable {
     readonly es: string;
     readonly en?: string;
-    /** Solo lo escribe el backend; el admin no lo envía en el DTO (AC0.5.10). */
+    /** Lo envía el admin en el DTO de entrada y el backend lo persiste (AC4.1.4, D-A). */
     readonly autoTranslate?: boolean;
     /** Solo lo escribe el backend; regla de estado de AC0.5.11 (Pendiente/Actualizada). */
     readonly enPendiente?: boolean;
@@ -42,14 +42,19 @@ export type RecursoMedia = "foto" | "panorama";
  * GIMNASIO»). El catálogo es cerrado; ampliarlo es un cambio aquí. */
 export type Amenidad = "PISCINA" | "CANCHA" | "GIMNASIO";
 
-/** Categorías predefinidas de puntos de interés (AC2.4.4). */
+/** Categorías predefinidas de puntos de interés (AC2.4.4). `AVENIDA_PRINCIPAL` se muestra como
+ * «Vía principal» y `ZONA_COMERCIAL` como «Comercio». */
 export type PuntoInteresCategoria =
     | "EDUCACION"
-    | "GIMNASIO"
-    | "ZONA_COMERCIAL"
-    | "AVENIDA_PRINCIPAL"
+    | "SALUD"
     | "TRANSPORTE_PUBLICO"
-    | "SALUD";
+    | "AVENIDA_PRINCIPAL"
+    | "AEROPUERTO"
+    | "ZONA_COMERCIAL"
+    | "GASTRONOMIA"
+    | "NATURALEZA"
+    | "TURISMO"
+    | "DEPORTE_RECREACION";
 
 /** Punto de interés de categoría predefinida, con etiqueta opcional. */
 export interface PuntoInteresPredefinido {
@@ -66,9 +71,10 @@ export interface PuntoInteresPersonalizado {
 /** Punto de interés: categoría predefinida o ítem personalizado (MODELO DE DATOS, TASKS). */
 export type PuntoInteres = PuntoInteresPredefinido | PuntoInteresPersonalizado;
 
-/** Derivado WebP generado solo en el backend (US1.9); `ancho` es el lado mayor en px. */
+/** Derivado WebP generado solo en el backend (US1.9); `ancho` es el lado mayor en px y `alto` el lado menor. */
 export interface DerivadoImagen {
     readonly ancho: number;
+    readonly alto: number;
     readonly clave: string;
 }
 

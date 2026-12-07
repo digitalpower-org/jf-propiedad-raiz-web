@@ -53,6 +53,18 @@ export const ROUTES = [
     internalPath: '/api/v1/properties/{idOrSlug}/activate',
   },
   {
+    method: 'GET',
+    path: '/api/admin/properties',
+    auth: 'session',
+    internalPath: '/api/v1/admin/properties',
+  },
+  {
+    method: 'GET',
+    path: '/api/admin/properties/{idOrSlug}',
+    auth: 'session',
+    internalPath: '/api/v1/properties/{idOrSlug}',
+  },
+  {
     method: 'POST',
     path: '/api/properties/{idOrSlug}/hide',
     auth: 'session',
@@ -76,6 +88,12 @@ export const ROUTES = [
     auth: 'public',
     internalPath: '/api/v1/consignments',
   },
+  {
+    method: 'GET',
+    path: '/api/consignments/email-notifications',
+    auth: 'public',
+    internalPath: '/api/v1/consignments/email-notifications',
+  },
   { method: 'GET', path: '/api/services', auth: 'public', internalPath: '/api/v1/services' },
   { method: 'POST', path: '/api/services', auth: 'session', internalPath: '/api/v1/services' },
   {
@@ -93,6 +111,13 @@ export const ROUTES = [
   {
     method: 'DELETE',
     path: '/api/services/{idOrSlug}',
+    auth: 'session',
+    internalPath: '/api/v1/services/{idOrSlug}',
+  },
+  { method: 'GET', path: '/api/admin/services', auth: 'session', internalPath: '/api/v1/services' },
+  {
+    method: 'GET',
+    path: '/api/admin/services/{idOrSlug}',
     auth: 'session',
     internalPath: '/api/v1/services/{idOrSlug}',
   },
@@ -117,4 +142,5 @@ export const ROUTES = [
   { method: 'GET', path: '/api/about', auth: 'public', internalPath: '/api/v1/about' },
   { method: 'PUT', path: '/api/about', auth: 'session', internalPath: '/api/v1/about' },
   { method: 'POST', path: '/api/revalidate', auth: 'internal', internalPath: null },
+  { method: 'GET', path: '/api/health', auth: 'public', internalPath: null },
 ] as const satisfies readonly BffRoute[];

@@ -29,6 +29,32 @@ Regla: si un AC dice *qué*, el DoD dice *cuándo cuenta como hecho* y este docu
 - Las pruebas de integración backend y el seed (US6.1) corren **contra emuladores**, nunca contra producción.
 - El frontend E2E apunta al servidor Next (`npm run build && npm start`) conectado a los emuladores (`FIRESTORE_EMULATOR_HOST` etc. en `.env.local`).
 
+#### Reglas de Firestore (Fase 1)
+`firestore.rules` cierra toda escritura del SDK cliente: `properties`, `services` y `pages` solo se escriben desde el Admin SDK/BFF (`allow write: if false`), y `authorized_users` no se lee ni se escribe desde el cliente. El seed (`npm run seed:admins`) usa el Admin SDK y omite las reglas.
+
+Con los emuladores arriba (`npm run emulators:be`):
+
+```bash
+BASE="http://127.0.0.1:8080/v1/projects/jf-propiedad-raiz/databases/(default)/documents"
+AUTH="http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake-api-key"
+
+# 1) escritura anónima → 403
+curl -s -o /dev/null -w '%{http_code}\n' -X PATCH "$BASE/properties/rule-test" \
+  -H 'Content-Type: application/json' -d '{"fields":{"status":{"stringValue":"ACTIVE"}}}'
+
+# 2) lectura anónima de la lista blanca → 403
+curl -s -o /dev/null -w '%{http_code}\n' "$BASE/authorized_users/admin@test.local"
+
+# 3) escritura con usuario autenticado (no admin) → 403
+TOKEN=$(curl -s -X POST "$AUTH" -H 'Content-Type: application/json' \
+  -d '{"email":"intruso@test.local","password":"password123","returnSecureToken":true}' | jq -r .idToken)
+curl -s -o /dev/null -w '%{http_code}\n' -X PATCH "$BASE/properties/rule-test" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"fields":{"status":{"stringValue":"ACTIVE"}}}'
+```
+
+Esperado: `403`, `403`, `403`.
+
 #### Mocks de Resend (US3.2)
 - El envío de correo pasa por un puerto `EmailSender` (mismo patrón que `Translator` e `ImageProcessor`).
 - En tests: **falso capturador** que registra asunto/destinatario/HTML en memoria → aserciones sobre el contenido sin red ni API key.
@@ -56,7 +82,7 @@ Regla: si un AC dice *qué*, el DoD dice *cuándo cuenta como hecho* y este docu
 | `@lhci/cli` | ✅ instalado en la raíz; `lighthouserc.json` creado (perfil móvil, umbrales de §5.2; **cobertura incremental**: hoy `/es` y `/en`; cada MT añade sus rutas y el set completo de AC7.2.1 se cierra antes del gate de MT6.2). Assertions en `warn` hasta MT6.2; `npm run lhci` es **manual e informativo** | hoy el comando / MT6.2 el gate |
 | Análisis de bundles | ✅ `npm run analyze:bundle` (JS/CSS gzip de las rutas construidas, presupuesto de `PERFORMANCE.md` §3); informativo hasta MT6.2 (`--enforce` lo vuelve bloqueante) | hoy el comando / MT6.2 el gate |
 | CI (GitHub Actions) | ✅ `.github/workflows/ci.yml` ejecuta los 7 gates de §5.1 en orden, en un único job (gate 4 ejecuta i18n + matcher del Proxy; 5 sigue sin umbral y 7 en vacío: ver nota en §5.1) | hoy |
-| Emuladores (config) | ✅ `firebase.json` | script `npm run emulators` pendiente |
+| Emuladores (config) | ✅ `firebase.json`; usados en CI por el job Gate 8 (`emulators:exec`) | hoy |
 | Tipos de contrato (`*.gen.d.ts`) | ✅ `npm run build:types -w @jf/shared-types` idempotente | hoy |
 
 ---
@@ -96,7 +122,7 @@ npm run lint -w @jf/functions
 - **Sin secretos ni PII en logs** (T2, AC1.1.7, AC3.2.7): grep de tokens/secretos en código y snapshots de logs.
 
 ### 2.3 Qué se prueba (mapa mínimo AC → suite)
-
+ 
 | Suite | Cubre | Tipo |
 |---|---|---|
 | `domain/` | invariantes: precio COP entero >0, estados, código JF-XXXX, reglas Translatable | unitario puro |
@@ -104,6 +130,41 @@ npm run lint -w @jf/functions
 | `presentation/` | mapeo de errores al catálogo, validación 422, `X-Internal-Key` 401, `X-User-Role` 403 | unitario/integración |
 | integración (emuladores) | CRUD + consulta pública con índices, cursor `{createdAt,id}` (AC1.10.2), rate-limit (US3.4), tarea «Nuevo» idempotente (AC1.11.3) | integración |
 | contrato | requests contra `openapi.backend.yaml` y `openapi.bff.yaml` (tipos generados en `@jf/shared-types`) | integración |
+ 
+**Nuevas suites para webhook de entrega y consulta de notificaciones (T1–T8 del plan Resend):**
+ 
+| Suite | Cubre | Tipo |
+|---|---|---|
+| `application/use-cases/consignments/registrar-notificacion-resend.test.ts` | Filtro por tag `admin` vs `client`/sin tag; persistencia solo admin; idempotencia por `svix-id`; no deriva estado | unitario (puertos falsos) |
+| `application/use-cases/consignments/obtener-notificaciones-resend.test.ts` | Consulta por `requestId`; excluye expirados por `expiresAt`; ordena por `receivedAt`; sin interpretación de `eventType` | unitario (puerto falso) |
+| `infrastructure/email/resend-webhook-verifier.test.ts` | Firma Svix válida → evento parseado; firma inválida → error; headers requeridos; payload validado con Zod | unitario (SDK mockeado) |
+| `infrastructure/consignments/firestore-consignment-email-notification-repository.test.ts` | `appendIfAbsent` idempotente; `listByRequestId` filtra expirados y ordena en memoria; sin PII en documento | integración (emulador Firestore) |
+| `presentation/handlers/consignments/resend-delivery-webhook.test.ts` | Guard de firma: 401 inválida, 200 válida; rate limit fail-open; raw body capturado | integración (supertest) |
+| `presentation/handlers/consignments/get-email-notifications.test.ts` | `X-Internal-Key` 401; query `requestId` 422; 200 con lista (vacía o con datos); sin PII | integración (supertest) |
+| `presentation/routes.test.ts` | 25 rutas declaradas; orden exacto de guards: webhook sin `guardInternal` + `rateResendWebhook` + `deliveryWebhookGuard`; consulta con `guardInternal` | integración (supertest) |
+ 
+**Mutación requerida (verificación de efectividad de tests):**
+- Romper el filtro de tag `admin` en `registrar-notificacion-resend.ts` → al menos un test debe fallar.
+- Romper la verificación de firma en `resend-webhook-verifier.ts` → al menos un test debe fallar.
+- Restaurar y confirmar green.
+
+### 2.4 Cobertura de operaciones del contrato por MT
+
+**Definición:** `in-scope para esta MT` significa una operación de `docs/openapi.backend.yaml` referenciada por los criterios de éxito (`IS`), gaps (`GAP`), todos o ACs del plan de la MT. Operaciones declaradas en el contrato pero asignadas a MTs futuras son `out-of-scope` para esta MT.
+
+**Matriz requerida por operación in-scope:**
+- `operationId` → `METHOD /path` en `openapi.backend.yaml`
+- Entrada correspondiente en `API_PATHS` de `presentation/paths.ts`
+- Ruta registrada en `presentation/routes.ts` con handler/caso de uso cableado
+- Evidencia HTTP (curl contra emuladores o salida de integración `supertest`) cubriendo camino feliz y caminos de error relevantes
+
+**Regla dura:** toda operación in-scope sin ruta registrada o sin evidencia HTTP es un `fallo del plan de esta MT`. El éxito del typecheck o la mera presencia de la operación en OpenAPI **no** cuentan como evidencia de implementación.
+
+**Manejo de out-of-scope:** cada operación del contrato excluida de esta MT debe listarse explícitamente en el plan de la MT con su MT propietaria o decisión; una operación no clasificada como in-scope ni out-of-scope es ambigüedad que debe resolverse antes de cerrar la MT.
+
+**Consecuencia:** un ítem faltante se convierte en un nuevo todo de implementación numerado, nunca en una nota de seguimiento.
+
+**Referencias cruzadas:** `./DEFINITION-OF-DONE.md` §2.4 y §3; `./BACKEND-ARCHITECTURE.md` §6.9.
 
 ---
 
@@ -181,13 +242,14 @@ Todo AC marcado `[agente]` en `TASKS.md` debe quedar demostrado con uno de estos
 - Los `\[Debe NOT\]` se verifican igual (grep/evaluación negativa), no solo la vía feliz.
 
 ### 4.2 Criterios `[manual]`: checklist de inspección humana
-
+ 
 Marcar con **quién** y **cuándo** (exige DoD §2.1):
-
+ 
 - [ ] **Drag-and-drop de fotos** en el editor: reordenar con mouse y con botones «mover antes/después» en táctil (AC4.2.3/AC4.2.5); portada correcta tras recargar.
 - [ ] **Visor Pannellum 360°**: carga solo al pulsar «Ver en 360°»; 3 panorámicas como máximo; comportamiento en móvil real.
 - [ ] **Upload en red lenta/móvil real**: 2 en paralelo, barra de progreso, reintento por foto sin bloquear el formulario (AC7.5.3/4).
-- [ ] **Credenciales/dominio Resend**: remitente con SPF/DKIM válidos (AC3.2.6).
+- [x] **Credenciales/dominio Resend**: remitente con SPF/DKIM válidos (AC3.2.6). Verificado por Daniel Pacheco el 2026-11-23T18:44:10Z; Resend muestra DNS y dominio verificados el 12 nov 2026, con captura en `docs/reports/resend-evidencia.png`. `GET /domains/{domain_id}` devuelve `jfpropiedadraiz.com` con `status=verified`, DKIM `resend._domainkey` TXT `verified`, SPF `rsend` y `send` CNAME `verified`. Correo recibido por admin con `SPF_PASS`, `DKIM_VALID_AU`, `DKIM_VALID` y `d=jfpropiedadraiz.com`.
+- [ ] **Configuración del webhook en Resend (verificación manual post-tests)**: en el dashboard de Resend → Webhooks, crear/verificar endpoint `POST https://<dominio>/api/v1/webhooks/resend-delivery` con eventos `email.delivered`, `email.bounced`, `email.opened`, `email.clicked`, `email.complained`; secreto copiado a `RESEND_WEBHOOK_SECRET` en Secret Manager; enviar evento de prueba desde Resend → respuesta `200` y notificación persistida en `consignment_email_notifications` con `consignmentKind: 'admin'`. Verificar que eventos `client` no persisten. Registrar quién y cuándo.
 - [ ] **Alerta de presupuesto** de Firebase creada (AC6.2.1).
 - [ ] **Revisión jurídica** de páginas legales y retiro del aviso de «borrador» (AC5.3.4).
 - [ ] **Dispositivo Android real** de gama media: listado con filtros, ficha, consignación, carga de foto en panel (AC7.6.6).
@@ -217,6 +279,9 @@ npm run test:coverage -w @jf/functions
 npm run build
 # 7. E2E móvil (Playwright + axe)        [desde MT0.4]
 npm run test:e2e
+# 8. E2E con backend real (emuladores + seed) — condicional
+# Solo se ejecuta si el PR lleva la etiqueta `e2e-backend` (o en workflow_dispatch).
+npm run test:e2e:backend
 ```
 
 Los gates de **rendimiento** (Lighthouse móvil `npm run lhci` y presupuesto de bundles `npm run analyze:bundle`) se activan en **MT6.2** con los valores de `PERFORMANCE.md` §2/§3 y fallan la build si se incumplen (AC7.2.8, AC7.6.3). La cobertura de Lighthouse es **incremental**: cada MT añade sus rutas y el set completo de AC7.2.1 se cierra antes de activar el gate; hasta MT6.2 las assertions están en `warn`. Mientras tanto son informativos y **no forman parte** de los 7 gates de §5.1.
@@ -236,7 +301,9 @@ npm run lhci
 
 `npm run lhci` con una sola pasada tiene varianza: sus números son una **referencia**, no un veredicto, hasta que el gate sea bloqueante en MT6.2 (ahí se sube `numberOfRuns`).
 
-> **Réplica en CI:** `.github/workflows/ci.yml` ejecuta **exactamente estos 7 gates, en este orden y en un único job** (jobs paralelos romperían la regla «falla en el primer gate rojo»). Usa `npm ci` y Node según `.nvmrc`.
+> **Réplica en CI:** `.github/workflows/ci.yml` ejecuta **los 7 gates en este orden y en un único job** (jobs paralelos romperían la regla «falla en el primer gate rojo»). Usa `npm ci` y Node según `.nvmrc`.
+>
+> **Gate 8 (E2E con backend):** se ejecuta como job separado solo si el PR lleva la etiqueta `e2e-backend` (o en `workflow_dispatch`). Nunca bloquea un PR por defecto; gate 7 sigue siendo el gate bloqueante.
 >
 > **Estado real de los gates 4–7 hoy:** el gate 4 ejecuta **26 tests** en `@jf/client` (i18n + matcher del Proxy) y **2** en `@jf/functions` (health); el gate 5 ejecuta cobertura pero sigue en vacío porque `@jf/functions` no tiene `coverage.thresholds` (el ≥ 80 % no puede fallar) y el único spec E2E (`packages/client/e2e/placeholder.spec.ts`) sigue en `test.skip`. Verde en CI significa «compila, formatea, tipa, los tests existentes pasan y no rompe nada», **no** «probado»; la suite completa y los umbrales entran en **MT6.2**.
 

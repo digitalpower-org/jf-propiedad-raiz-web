@@ -1,0 +1,56 @@
+.formulario {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+.titulo {
+  font-weight: var(--font-weight-regular);
+  color: var(--color-tinta);
+}
+
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+
+.contador {
+  margin-top: calc(var(--spacing-8) * -1);
+  text-align: right;
+}
+
+.elemento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12);
+  padding: var(--spacing-12);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  min-width: 0;
+}
+
+/* En móvil el botón ocupa todo el ancho (AC4.5.6). */
+.acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  padding: var(--spacing-12) 0;
+}
+
+.acciones button {
+  width: 100%;
+}
+
+@media (min-width: 48em) {
+  .acciones {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .acciones button {
+    width: auto;
+  }
+}
