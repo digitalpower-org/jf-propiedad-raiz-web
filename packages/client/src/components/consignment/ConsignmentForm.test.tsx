@@ -15,6 +15,10 @@ vi.mock('next-intl', () => ({
   useLocale: () => 'es',
 }));
 vi.mock('@/lib/whatsapp', async (importOriginal) => importOriginal());
+// La vigilancia del correo (nota de monitoreo de US3.2) tiene sus propios tests; aquí se simula
+// su resultado para ver qué muestra el formulario.
+const monitor = vi.hoisted(() => ({ vigilarCorreo: vi.fn() }));
+vi.mock('@/lib/consignment/email-monitor', () => ({ vigilarCorreo: monitor.vigilarCorreo }));
 
 const POLICY_HREF = '/es/politica-de-tratamiento-de-datos';
 const NUMBER = '573000000000';
@@ -80,6 +84,8 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
+  monitor.vigilarCorreo.mockReset();
+  monitor.vigilarCorreo.mockResolvedValue('entregado');
   fetchMock = vi.fn<typeof fetch>(async () => ok());
   vi.stubGlobal('fetch', fetchMock);
 });
@@ -256,6 +262,77 @@ describe('AC3.1.4 | envío exitoso', () => {
       consent: true,
       idioma: 'en',
     });
+  });
+});
+
+describe('nota de monitoreo de US3.2 | aviso de retraso del correo', () => {
+  const okConSeguimiento = () =>
+    json(200, { success: true, data: { enviado: true, requestId: 'req-42' } });
+  const enviar = async (props: Partial<Props> = {}) => {
+    fetchMock.mockImplementation(async () => okConSeguimiento());
+    const vista = renderForm(props);
+    fillValid();
+    fireEvent.click(submitButton());
+    await screen.findByText('consign.success.title');
+    return vista;
+  };
+
+  it('tras el envío vigila el correo con el requestId recibido', async () => {
+    await enviar();
+    await waitFor(() =>
+      expect(monitor.vigilarCorreo).toHaveBeenCalledWith('req-42', {
+        signal: expect.any(AbortSignal),
+      }),
+    );
+  });
+
+  it('si el correo se entrega no muestra ningún aviso', async () => {
+    await enviar();
+    await waitFor(() => expect(monitor.vigilarCorreo).toHaveBeenCalled());
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText('consign.delay.title')).toBeNull();
+  });
+
+  it('si se retrasa avisa, conserva la confirmación y ofrece WhatsApp con los datos', async () => {
+    monitor.vigilarCorreo.mockResolvedValue('retraso');
+    await enviar();
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('consign.delay.title');
+    expect(aviso).toHaveTextContent('consign.delay.body');
+    expect(screen.getByRole('status')).toHaveTextContent('consign.success.title');
+    const enlace = screen.getByRole('link', { name: 'consign.delay.button' });
+    const href = enlace.getAttribute('href') ?? '';
+    expect(href).toContain(`wa.me/${NUMBER}`);
+    expect(enlace).toHaveAttribute('target', '_blank');
+    const texto = decodeURIComponent(href.split('?text=')[1] ?? '');
+    expect(texto).toContain('Hola, quiero consignar mi inmueble.');
+    expect(texto).toContain('Nombre: Ana Pérez');
+  });
+
+  it('sin número de WhatsApp avisa del retraso pero no ofrece el botón', async () => {
+    monitor.vigilarCorreo.mockResolvedValue('retraso');
+    await enviar({ whatsappNumber: null });
+    expect(await screen.findByText('consign.delay.title')).toBeInTheDocument();
+    expect(screen.queryByText('consign.delay.whatsappBody')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'consign.delay.button' })).toBeNull();
+  });
+
+  it('sin requestId (p. ej. honeypot) no vigila nada', async () => {
+    renderForm();
+    fillValid();
+    fireEvent.click(submitButton());
+    await screen.findByText('consign.success.title');
+    expect(monitor.vigilarCorreo).not.toHaveBeenCalled();
+  });
+
+  it('al salir de la página deja de vigilar', async () => {
+    monitor.vigilarCorreo.mockReturnValue(new Promise(() => {}));
+    const { unmount } = await enviar();
+    await waitFor(() => expect(monitor.vigilarCorreo).toHaveBeenCalled());
+    const { signal } = monitor.vigilarCorreo.mock.calls[0]?.[1] as { signal: AbortSignal };
+    expect(signal.aborted).toBe(false);
+    unmount();
+    expect(signal.aborted).toBe(true);
   });
 });
 

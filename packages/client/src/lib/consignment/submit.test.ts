@@ -45,6 +45,27 @@ describe('AC3.1.4 | éxito', () => {
     expect(result).toEqual({ status: 'success' });
   });
 
+  it('200 con enviado:true y requestId lo devuelve para vigilar el correo (US3.2)', async () => {
+    const result = await submitConsignment(
+      PAYLOAD,
+      respondWith(json(200, { success: true, data: { enviado: true, requestId: 'req-1' } })),
+    );
+    expect(result).toEqual({ status: 'success', requestId: 'req-1' });
+  });
+
+  it('con el honeypot (enviado:false) no hay requestId: no hay correo que vigilar', async () => {
+    const result = await submitConsignment(
+      PAYLOAD,
+      respondWith(json(200, { success: true, data: { enviado: false, requestId: 'req-1' } })),
+    );
+    expect(result).toEqual({ status: 'success' });
+  });
+
+  it('un 200 sin cuerpo JSON sigue siendo éxito, sin requestId', async () => {
+    const result = await submitConsignment(PAYLOAD, respondWith(new Response('', { status: 200 })));
+    expect(result).toEqual({ status: 'success' });
+  });
+
   it('envía un POST JSON a /api/consignments con el payload', async () => {
     const fetchMock = respondWith(json(200, { success: true, data: { enviado: true } }));
     await submitConsignment(PAYLOAD, fetchMock);

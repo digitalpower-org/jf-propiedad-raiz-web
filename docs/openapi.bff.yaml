@@ -839,11 +839,14 @@ paths:
                     properties:
                       data:
                         type: object
-                        description: 'PENDIENTE: definición pendiente en TASKS (US3.1/US3.2 no especifican el cuerpo de la respuesta de éxito).'
+                        description: 'Cuerpo que devuelve el backend tal cual.'
                         properties:
                           enviado:
                             type: boolean
                             description: 'Falso cuando el honeypot `sitio` bloquea el envío (AC3.4.1).'
+                          requestId:
+                            type: string
+                            description: 'Identificador de la solicitud; con él el formulario consulta `GET /api/consignments/email-notifications` (nota de monitoreo de US3.2).'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '422':
@@ -856,6 +859,47 @@ paths:
           $ref: '#/components/responses/InternalError'
         '502':
           $ref: '#/components/responses/EmailDeliveryFailed'
+  /api/consignments/email-notifications:
+    get:
+      tags: [consignments]
+      operationId: getConsignmentEmailNotifications
+      summary: Notificaciones de entrega del correo a Juan Fernando para una solicitud
+      description: |
+        Nota de monitoreo de US3.2. Ruta **pública** (sin sesión): el BFF reenvía a
+        `GET /api/v1/consignments/email-notifications` con `X-Internal-Key`. Tras enviar una
+        consignación, el formulario consulta con el `requestId` recibido para detectar una
+        sospecha de fallo del correo y ofrecer el envío por WhatsApp. La respuesta solo trae tipos
+        de evento de Resend y fechas, sin datos del solicitante. Regla del cliente
+        (`lib/consignment/email-monitor.ts`): `email.delivered` es éxito; `email.bounced`,
+        `email.complained`, `email.failed` y `email.suppressed` son fallo; consulta cada 5 s y,
+        si a los 60 s no hay éxito, muestra el aviso de retraso.
+      security: []
+      parameters:
+        - name: requestId
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Identificador devuelto por `POST /api/consignments`.
+      responses:
+        '200':
+          description: Notificaciones persistidas (puede ser una lista vacía).
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: './openapi.backend.yaml#/components/schemas/ResendNotificationsData'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
   /api/services:
     get:
       tags: [services]
