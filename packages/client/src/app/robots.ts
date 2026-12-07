@@ -1,7 +1,11 @@
 import { MetadataRoute } from 'next';
+import { sinIndexar } from '@/lib/indexacion';
 
 export default function Robots(): MetadataRoute.Robots {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://jfpropiedadraiz.com';
+
+  // Copia de prueba: nada se indexa (NEXT_PUBLIC_NOINDEX, ver lib/indexacion.ts).
+  if (sinIndexar()) return { rules: [{ userAgent: '*', disallow: '/' }] };
 
   const disallowAdminApi = ['/admin/', '/api/'];
 
