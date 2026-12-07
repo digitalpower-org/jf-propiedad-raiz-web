@@ -99,4 +99,75 @@ describe('Rate limit — modos de fallo (fail-close / fail-open)', () => {
     expect(warnMeta).not.toHaveProperty('key');
     expect(errorSpy).not.toHaveBeenCalled();
   });
+
+  it('(g) fallo de infra en consignaciones → 200 y logger.warn, sin logger.error', async () => {
+    const { app, rateLimiter, logger } = setup();
+    vi.mocked(rateLimiter.check).mockRejectedValue(new Error('firestore down'));
+    const warnSpy = vi.mocked(logger.warn);
+    const errorSpy = vi.mocked(logger.error);
+
+    const response = await request(app)
+      .post('/api/v1/consignments')
+      .set('X-Internal-Key', INTERNAL_KEY)
+      .set('X-Client-IP', '203.0.113.10')
+      .send({
+        nombre: 'Juan Pérez',
+        telefono: '+573001234567',
+        email: 'cliente@ejemplo.com',
+        tipo: 'CASA',
+        departamento: 'Antioquia',
+        municipio: 'Medellín',
+        consent: true,
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(warnSpy).toHaveBeenCalledWith(
+      'rate_limiter_unavailable',
+      expect.objectContaining({ guard: 'rate-consignment', requestId: expect.any(String) }),
+    );
+    const warnCalls = warnSpy.mock.calls.filter(([msg]) => msg === 'rate_limiter_unavailable');
+    expect(warnCalls).toHaveLength(1);
+    const [, warnMeta] = warnCalls[0];
+    expect(warnMeta).not.toHaveProperty('ip');
+    expect(warnMeta).not.toHaveProperty('uid');
+    expect(warnMeta).not.toHaveProperty('key');
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it('(h) fallo de infra en webhook → 200 y logger.warn, sin logger.error', async () => {
+    const { app, rateLimiter, logger } = setup({
+      deliveryWebhookVerifier: {
+        verify: vi.fn().mockResolvedValue({
+          eventId: 'msg-123',
+          eventType: 'email.delivered',
+          createdAt: '2026-01-01T00:00:00Z',
+          tags: { consignmentKind: 'admin', consignmentRequestId: 'req-1' },
+        }),
+      },
+    });
+    vi.mocked(rateLimiter.check).mockRejectedValue(new Error('firestore down'));
+    const warnSpy = vi.mocked(logger.warn);
+    const errorSpy = vi.mocked(logger.error);
+
+    const response = await request(app)
+      .post('/api/v1/webhooks/resend-delivery')
+      .set('svix-id', 'msg-123')
+      .set('svix-timestamp', '1732444800')
+      .set('svix-signature', 'v1,signature-dummy')
+      .send({});
+
+    expect(response.status).toBe(200);
+    expect(warnSpy).toHaveBeenCalledWith(
+      'rate_limiter_unavailable',
+      expect.objectContaining({ guard: 'rate-webhook', requestId: expect.any(String) }),
+    );
+    const warnCalls = warnSpy.mock.calls.filter(([msg]) => msg === 'rate_limiter_unavailable');
+    expect(warnCalls).toHaveLength(1);
+    const [, warnMeta] = warnCalls[0];
+    expect(warnMeta).not.toHaveProperty('ip');
+    expect(warnMeta).not.toHaveProperty('uid');
+    expect(warnMeta).not.toHaveProperty('key');
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
 });

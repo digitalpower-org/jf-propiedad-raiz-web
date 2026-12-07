@@ -756,7 +756,7 @@ Reglas:
 - Fallan con `next(new ApiError(...))`, nunca con `res.status(...)` directo.
 - La comparación de secretos usa `timingSafeEqual` (Node `crypto`) o un `SecretComparator` inyectado desde Infrastructure.
  
-**Guard de firma del webhook Resend (`deliveryWebhookGuard`):**
+**Guard de firma del webhook Resend (`svix-headers`):**
 - Se ejecuta **antes** del handler en `POST /api/v1/webhooks/resend-delivery`.
 - Recibe `req.rawBody` (bytes originales) y headers `svix-id`, `svix-timestamp`, `svix-signature`.
 - Delega al puerto `DeliveryWebhookVerifier.verify({ rawBody, headers })`.
@@ -764,10 +764,20 @@ Reglas:
 - Firma válida → adjunta evento validado (`eventId`, `eventType`, `createdAt`, `tags`) a `res.locals.resendEvent` y continúa.
 - No expone el SDK de Resend ni el payload crudo fuera del guard.
  
-**Rate limit del webhook (`rateResendWebhook`):**
+**Rate limit del webhook (`rate-webhook`):**
 - Fail-open por IP de socket (`req.ip`).
 - Una firma inválida no debe agotar una cuota compartida con otras rutas.
-- Límite generoso (p. ej. 100 req/min por IP) para absorber reintentos legítimos de Resend.
+- Límite 600 req/min por IP para absorber reintentos legítimos de Resend.
+
+**Rate limit de consignaciones (`rate-consignment`):**
+- Fail-open por IP de cliente (`x-client-ip`, `clientIpKey`).
+- La ruta no persiste en Firestore (solo envía correos); un hipo del limitador no debe bloquear envíos legítimos.
+- Límite 5 req/min por IP; el honeypot (`sitio`) es la defensa principal contra bots.
+- Tradeoff aceptado: durante una caída del limitador no hay cota de abuso; se compensa con el honeypot y los límites de Resend.
+
+**Política de modos de fallo del rate limit:**
+- Fail-open (`/health`, `/api/v1/consignments`, `/api/v1/webhooks/resend-delivery`): un fallo de infraestructura del limitador no bloquea la operación; solo el límite excedido (`RateLimitedError`) responde 429.
+- Fail-close (resto: admin, lecturas públicas, media, verify-internal-session, email-notifications): se mantiene el comportamiento actual; no forma parte de este cambio.
 
 ### 6.11. `requestId`
 
