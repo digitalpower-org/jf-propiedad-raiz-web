@@ -637,7 +637,7 @@ export const aboutCatalogo = {
   equipo: [
     {
       id: 'fundador',
-      nombre: 'Juan Fernando',
+      nombre: 'Juan Fuentes',
       cargo: { es: 'Fundador y Gerente General', en: 'Founder and General Manager' },
       descripcion: {
         es: 'Con más de 8 años de experiencia en el sector inmobiliario y de construcción, lidera la visión estratégica y el desarrollo de proyectos integrales.',
