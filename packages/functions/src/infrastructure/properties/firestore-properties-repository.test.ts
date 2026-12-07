@@ -364,6 +364,34 @@ describe('createFirestorePropertiesRepository', () => {
     });
   });
 
+  it('AC0.5.11 | update guarda el enPendiente que decidió la traducción (automática apagada)', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestorePropertiesRepository(db);
+    const creado = await repo.create({
+      operacion: 'VENTA',
+      tipo: 'CASA',
+      titulo: { es: 'Casa original', en: 'Original house', autoTranslate: true },
+      precio: 150000000,
+      departamento: 'Antioquia',
+      municipio: 'Medellín',
+    });
+
+    // El español cambió con la traducción automática apagada: se conserva el inglés anterior y
+    // el campo queda «Pendiente» aunque tenga inglés.
+    const actualizado = await repo.update(creado.property.id, {
+      titulo: { es: 'Casa nueva', en: 'Original house', autoTranslate: false, enPendiente: true },
+    });
+
+    expect(actualizado.property.titulo).toEqual({
+      es: 'Casa nueva',
+      en: 'Original house',
+      autoTranslate: false,
+      enPendiente: true,
+    });
+    const leido = await repo.findByIdOrSlug(creado.property.id, false, true);
+    expect(leido?.property.titulo.enPendiente).toBe(true);
+  });
+
   it('update devuelve el inmueble actualizado sin leer después de escribir en la transacción', async () => {
     const db = makeMockFirestore();
     const repo = createFirestorePropertiesRepository(db);

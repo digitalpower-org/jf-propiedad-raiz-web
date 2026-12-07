@@ -11,6 +11,7 @@ import type {
   AboutRepository,
   IntegranteEquipo,
   SeccionAbout,
+  TextoTraducibleInput,
 } from '../../application/ports/about-repository';
 
 const DOCUMENTO_NOSOTROS = 'pages/nosotros';
@@ -83,14 +84,12 @@ function toISO(value: unknown): string {
   return new Date(value as number).toISOString();
 }
 
-function toFirestoreTranslatable(input: {
-  readonly es: string;
-  readonly en?: string;
-  readonly autoTranslate?: boolean;
-}): Record<string, unknown> {
+function toFirestoreTranslatable(input: TextoTraducibleInput): Record<string, unknown> {
   const result: Record<string, unknown> = { es: input.es };
   if (input.en !== undefined) result.en = input.en;
   if (input.autoTranslate !== undefined) result.autoTranslate = input.autoTranslate;
+  // AC0.5.11: el estado «Pendiente» que decidió la traducción se guarda tal cual.
+  if (input.enPendiente !== undefined) result.enPendiente = input.enPendiente;
   return result;
 }
 
