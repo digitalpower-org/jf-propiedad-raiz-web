@@ -6,11 +6,22 @@ import type { Request, Response, NextFunction } from 'express';
 import { writeSuccess } from '../../protocol';
 import { ApiError } from '../../../domain/errors/api-error';
 import { errorCode } from '../../../domain/errors/errorCatalog';
+import { TELEFONO_E164, normalizarTelefono } from '../../schemas/telefono';
 
 const bodySchema = z.object({
-  nombre: z.string().min(1, 'El nombre es obligatorio'),
-  telefono: z.string().min(1, 'El teléfono es obligatorio'),
-  email: z.string().email('Email inválido'),
+  nombre: z
+    .string()
+    .trim()
+    .min(1, 'El nombre es obligatorio')
+    .max(120, 'El nombre es demasiado largo'),
+  telefono: z
+    .string()
+    .trim()
+    .min(1, 'El teléfono es obligatorio')
+    .max(30, 'El teléfono es demasiado largo')
+    .transform(normalizarTelefono)
+    .pipe(z.string().regex(TELEFONO_E164, 'Teléfono inválido')),
+  email: z.string().trim().max(254, 'El email es demasiado largo').email('Email inválido'),
   tipo: z.enum([
     'CASA',
     'APARTAMENTO',
@@ -21,14 +32,22 @@ const bodySchema = z.object({
     'BODEGA',
     'OFICINA',
   ]),
-  departamento: z.string().min(1, 'El departamento es obligatorio'),
-  municipio: z.string().min(1, 'El municipio es obligatorio'),
-  valor: z.number().int().nonnegative().optional(),
+  departamento: z
+    .string()
+    .trim()
+    .min(1, 'El departamento es obligatorio')
+    .max(80, 'El departamento es demasiado largo'),
+  municipio: z
+    .string()
+    .trim()
+    .min(1, 'El municipio es obligatorio')
+    .max(120, 'El municipio es demasiado largo'),
+  valor: z.number().int().positive('El valor debe ser mayor que 0').optional(),
   areaConstruida: z.number().nonnegative().optional(),
   areaLote: z.number().nonnegative().optional(),
-  mensaje: z.string().optional(),
+  mensaje: z.string().max(2000, 'El mensaje es demasiado largo').optional(),
   consent: z.boolean(),
-  sitio: z.string().optional(),
+  sitio: z.string().max(200, 'El sitio es demasiado largo').optional(),
   idioma: z.enum(['es', 'en']).optional(),
 });
 

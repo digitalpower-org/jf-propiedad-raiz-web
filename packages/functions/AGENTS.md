@@ -100,17 +100,17 @@ Envelope (D15):
 
 ## 7. Decisiones por implementar (no asumas que existen)
 
-| Área                     | Decisión                                                                                         | Estado       |
-| :----------------------- | :----------------------------------------------------------------------------------------------- | :----------- |
-| Mensajes de error        | Catálogo de mensajes por código en `errorCatalog.ts`                                             | Pendiente    |
-| Validación               | `errorMap` global en `presentation/validation/zodErrorMap.ts`                                    | Pendiente    |
-| Tiempo                   | Puerto `Clock` + `createSystemClock`                                                             | Pendiente    |
-| Email                    | `EmailSender` (Resend): 3 intentos con backoff, admin → solicitante, `502 EMAIL_DELIVERY_FAILED` | Pendiente    |
-| Rate limit               | `RateLimiter`: IP en públicos, `X-User-Id` en admin, 5/min en consignaciones, `429 RATE_LIMITED` | Implementado |
-| Cobertura                | `coverage.thresholds` al 80 % en `vitest.config.ts`                                              | Pendiente    |
-| R2                       | TTL 900 s, MIME jpeg/png/webp, 5 MB, derivados WebP 320/640/1280/2048                            | Parcial      |
-| Traducción               | 1 reintento (500 ms); fallo → `enPendiente: true`; no pisar `en` editado a mano; sin caché       | Implementado |
-| Limpieza de huérfanos R2 | Job nocturno para `pending/` > 24 h                                                              | No en v1     |
+| Área                     | Decisión                                                                                                                                                          | Estado       |
+| :----------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------- |
+| Mensajes de error        | Catálogo de mensajes por código en `errorCatalog.ts`                                                                                                              | Pendiente    |
+| Validación               | `errorMap` global en `presentation/validation/zodErrorMap.ts`                                                                                                     | Pendiente    |
+| Tiempo                   | Puerto `Clock` + `createSystemClock`                                                                                                                              | Pendiente    |
+| Email                    | `EmailSender` (Resend): 3 intentos con backoff, admin → solicitante, `502 EMAIL_DELIVERY_FAILED`                                                                  | Pendiente    |
+| Rate limit               | `RateLimiter`: IP en públicos, UID en admin y claves fijas en operaciones internas; límites por guard en `docs/BACKEND-ARCHITECTURE.md` §6.10; `429 RATE_LIMITED` | Implementado |
+| Cobertura                | `coverage.thresholds` al 80 % en `vitest.config.ts`                                                                                                               | Pendiente    |
+| R2                       | TTL 900 s, MIME jpeg/png/webp, 5 MB, derivados WebP 320/640/1280/2048                                                                                             | Parcial      |
+| Traducción               | 1 reintento (500 ms); fallo → `enPendiente: true`; no pisar `en` editado a mano; sin caché                                                                        | Implementado |
+| Limpieza de huérfanos R2 | Job nocturno para `pending/` > 24 h                                                                                                                               | No en v1     |
 
 ---
 

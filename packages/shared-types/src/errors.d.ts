@@ -29,7 +29,9 @@ export type ErrorCode =
     | "CONFLICT"
     | "RATE_LIMITED"
     | "EMAIL_DELIVERY_FAILED"
-    | "INTERNAL";
+    | "INTERNAL"
+    | "PAYLOAD_TOO_LARGE"
+    | "UNSUPPORTED_MEDIA_TYPE";
 
 /** Tabla código → estado HTTP (AC0.1.3). */
 export interface ErrorCodeTable {
@@ -48,6 +50,8 @@ export interface ErrorCodeTable {
     readonly RATE_LIMITED: 429;
     readonly EMAIL_DELIVERY_FAILED: 502;
     readonly INTERNAL: 500;
+    readonly PAYLOAD_TOO_LARGE: 413;
+    readonly UNSUPPORTED_MEDIA_TYPE: 415;
 }
 
 /** Estado HTTP asociado a un código del catálogo (AC0.1.3). */

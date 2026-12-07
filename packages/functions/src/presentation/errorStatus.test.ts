@@ -18,4 +18,9 @@ describe('STATUS_BY_CODE', () => {
     expect(STATUS_BY_CODE.VALIDATION_ERROR).toBe(422);
     expect(STATUS_BY_CODE.INTERNAL).toBe(500);
   });
+
+  it('asigna 413 a PAYLOAD_TOO_LARGE y 415 a UNSUPPORTED_MEDIA_TYPE', () => {
+    expect(STATUS_BY_CODE.PAYLOAD_TOO_LARGE).toBe(413);
+    expect(STATUS_BY_CODE.UNSUPPORTED_MEDIA_TYPE).toBe(415);
+  });
 });

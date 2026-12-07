@@ -190,4 +190,288 @@ describe('POST /api/v1/consignments', () => {
     expect(response.status).toBe(405);
     expect(response.body.data.code).toBe('METHOD_NOT_ALLOWED');
   });
+
+  describe('validación de frontera', () => {
+    it('teléfono 3001234567 → 200 y el correo usa +573001234567', async () => {
+      const emailSender = { send: vi.fn().mockResolvedValue(undefined) };
+      const { app } = setup({ emailSender });
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, telefono: '3001234567' });
+
+      expect(response.status).toBe(200);
+      const html = vi.mocked(emailSender.send).mock.calls[0]?.[2] as string;
+      expect(html).toContain('wa.me/573001234567');
+      expect(html).toContain('tel:+573001234567');
+    });
+
+    it('teléfono +573001234567 → 200 sin cambios', async () => {
+      const emailSender = { send: vi.fn().mockResolvedValue(undefined) };
+      const { app } = setup({ emailSender });
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send(inputValido);
+
+      expect(response.status).toBe(200);
+      const html = vi.mocked(emailSender.send).mock.calls[0]?.[2] as string;
+      expect(html).toContain('wa.me/573001234567');
+      expect(html).toContain('tel:+573001234567');
+    });
+
+    it('teléfono 6041234567 → 422 VALIDATION_ERROR', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, telefono: '6041234567' });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('teléfono vacío → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, telefono: '' });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('teléfono 9 dígitos → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, telefono: '300123456' });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('teléfono 11 dígitos → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, telefono: '30012345678' });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('nombre 121 → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, nombre: 'a'.repeat(121) });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('nombre 120 → 200', async () => {
+      const emailSender = { send: vi.fn().mockResolvedValue(undefined) };
+      const { app } = setup({ emailSender });
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, nombre: 'a'.repeat(120) });
+
+      expect(response.status).toBe(200);
+    });
+
+    it('nombre solo espacios → 422 (trim)', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, nombre: '   ' });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('mensaje 2001 → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, mensaje: 'a'.repeat(2001) });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('mensaje 2000 → 200', async () => {
+      const emailSender = { send: vi.fn().mockResolvedValue(undefined) };
+      const { app } = setup({ emailSender });
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, mensaje: 'a'.repeat(2000) });
+
+      expect(response.status).toBe(200);
+    });
+
+    it('email 255 caracteres → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, email: 'a'.repeat(243) + '@ejemplo.com' });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('email malformado → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, email: 'no-es-un-email' });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('departamento 81 → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, departamento: 'a'.repeat(81) });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('municipio 121 → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, municipio: 'a'.repeat(121) });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('sitio 201 → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, sitio: 'a'.repeat(201) });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('sitio normal → 200 enviado=false', async () => {
+      const emailSender = { send: vi.fn().mockResolvedValue(undefined) };
+      const { app } = setup({ emailSender });
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, sitio: 'bot-value' });
+
+      expect(response.status).toBe(200);
+      expect(response.body.data.enviado).toBe(false);
+      expect(emailSender.send).not.toHaveBeenCalled();
+    });
+
+    it('valor 0 → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, valor: 0 });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('valor -1 → 422', async () => {
+      const { app } = setup();
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, valor: -1 });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('valor 1 → 200', async () => {
+      const emailSender = { send: vi.fn().mockResolvedValue(undefined) };
+      const { app } = setup({ emailSender });
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send({ ...inputValido, valor: 1 });
+
+      expect(response.status).toBe(200);
+    });
+
+    it('valor ausente → 200', async () => {
+      const emailSender = { send: vi.fn().mockResolvedValue(undefined) };
+      const { app } = setup({ emailSender });
+      const sinValor = { ...inputValido };
+
+      const response = await request(app)
+        .post('/api/v1/consignments')
+        .set('X-Internal-Key', INTERNAL_KEY)
+        .set('X-Client-IP', '203.0.113.10')
+        .send(sinValor);
+
+      expect(response.status).toBe(200);
+    });
+  });
 });

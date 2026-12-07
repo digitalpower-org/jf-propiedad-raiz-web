@@ -19,4 +19,6 @@ export const STATUS_BY_CODE = {
   RATE_LIMITED: 429,
   EMAIL_DELIVERY_FAILED: 502,
   INTERNAL: 500,
+  PAYLOAD_TOO_LARGE: 413,
+  UNSUPPORTED_MEDIA_TYPE: 415,
 } as const satisfies Record<ErrorCode, ErrorStatus>;

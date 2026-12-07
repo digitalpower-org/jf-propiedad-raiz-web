@@ -592,9 +592,11 @@ export interface components {
          *     | `RATE_LIMITED` | 429 |
          *     | `EMAIL_DELIVERY_FAILED` | 502 |
          *     | `INTERNAL` | 500 |
+         *     | `PAYLOAD_TOO_LARGE` | 413 |
+         *     | `UNSUPPORTED_MEDIA_TYPE` | 415 |
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "CONSENT_REQUIRED" | "UNSUPPORTED_MEDIA" | "IMAGE_TOO_LARGE" | "IMAGE_TOO_SMALL" | "UNAUTHORIZED" | "PERMISSION_DENIED" | "NOT_FOUND" | "PROPERTY_NOT_FOUND" | "SERVICE_NOT_FOUND" | "METHOD_NOT_ALLOWED" | "CONFLICT" | "RATE_LIMITED" | "EMAIL_DELIVERY_FAILED" | "INTERNAL";
+        ErrorCode: "VALIDATION_ERROR" | "CONSENT_REQUIRED" | "UNSUPPORTED_MEDIA" | "IMAGE_TOO_LARGE" | "IMAGE_TOO_SMALL" | "UNAUTHORIZED" | "PERMISSION_DENIED" | "NOT_FOUND" | "PROPERTY_NOT_FOUND" | "SERVICE_NOT_FOUND" | "METHOD_NOT_ALLOWED" | "CONFLICT" | "RATE_LIMITED" | "EMAIL_DELIVERY_FAILED" | "INTERNAL" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE";
         /**
          * @description Estados de inmuebles y servicios (D7). Sin `DRAFT` ni estados de disponibilidad.
          * @enum {string}
@@ -851,14 +853,14 @@ export interface components {
         /** @description Solicitud «Consigne su propiedad» (US3.1). Obligatorios: nombre, teléfono, email, tipo, ubicación y consentimiento (SUPUESTO 9); el resto es opcional. No se persiste (D11). */
         ConsignmentInput: {
             nombre: string;
-            /** @description Normalizado a formato internacional; 10 dígitos que empiezan por 3 se asumen `+57` (AC3.1.3). */
+            /** @description Normalizado a formato internacional (E.164). 10 dígitos que empiezan por 3 se asumen `+57` (Colombia, AC3.1.3); un E.164 ya válido se respeta tal cual; `57` + 10 dígitos se convierte a `+57...`. Cualquier otro valor se rechaza con 422 `VALIDATION_ERROR`. */
             telefono: string;
             /** Format: email */
             email: string;
             tipo: components["schemas"]["TipoInmueble"];
             departamento: string;
             municipio: string;
-            /** @description Valor solicitado por el dueño (opcional). */
+            /** @description Valor solicitado por el dueño (opcional; debe ser > 0). */
             valor?: number;
             areaConstruida?: number;
             areaLote?: number;
@@ -1086,7 +1088,7 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
-        /** @description 422 con `code` según la operación (AC0.1.4): `VALIDATION_ERROR` (validación de contrato o de negocio) · `CONSENT_REQUIRED` (consentimiento ausente o falso) · `UNSUPPORTED_MEDIA` (tipo de contenido no permitido) · `IMAGE_TOO_LARGE` (peso o píxeles excedidos) · `IMAGE_TOO_SMALL` (lado mayor < 800 px). `details` lista los campos con su mensaje. */
+        /** @description 422 con `code` según la operación (AC0.1.4): `VALIDATION_ERROR` (validación de contrato o de negocio) · `CONSENT_REQUIRED` (consentimiento ausente o falso) · `UNSUPPORTED_MEDIA` (tipo de contenido no permitido en media/R2, p. ej. MIME de imagen) · `IMAGE_TOO_LARGE` (peso o píxeles excedidos) · `IMAGE_TOO_SMALL` (lado mayor < 800 px). `UNSUPPORTED_MEDIA_TYPE` (415) es el código para el `Content-Type` de la petición y **no** se reporta aquí. `details` lista los campos con su mensaje. */
         ValidationError: {
             headers: {
                 [name: string]: unknown;
@@ -1115,6 +1117,24 @@ export interface components {
         };
         /** @description 502 `EMAIL_DELIVERY_FAILED`: falló el correo a Juan Fernando; no se envía el recibo (AC3.2.4). */
         EmailDeliveryFailed: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description 413 `PAYLOAD_TOO_LARGE`: el cuerpo JSON supera el límite de 1 MB. */
+        PayloadTooLarge: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description 415 `UNSUPPORTED_MEDIA_TYPE`: el body no declara `application/json` o usa un charset/encoding no soportado. */
+        UnsupportedMediaType: {
             headers: {
                 [name: string]: unknown;
             };
@@ -1178,6 +1198,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             405: components["responses"]["MethodNotAllowed"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             429: components["responses"]["RateLimited"];
         };
     };
@@ -1261,6 +1283,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             405: components["responses"]["MethodNotAllowed"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
@@ -1362,6 +1386,8 @@ export interface operations {
             404: components["responses"]["NotFound"];
             405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
@@ -1577,6 +1603,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             405: components["responses"]["MethodNotAllowed"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
@@ -1635,6 +1663,8 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             405: components["responses"]["MethodNotAllowed"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
@@ -1674,6 +1704,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             405: components["responses"]["MethodNotAllowed"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
@@ -1751,6 +1783,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             405: components["responses"]["MethodNotAllowed"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
         };
@@ -1824,6 +1858,8 @@ export interface operations {
             404: components["responses"]["NotFound"];
             405: components["responses"]["MethodNotAllowed"];
             409: components["responses"]["Conflict"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
         };
@@ -1976,6 +2012,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             405: components["responses"]["MethodNotAllowed"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
         };
@@ -2040,6 +2078,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];
         };
@@ -2103,6 +2143,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             405: components["responses"]["MethodNotAllowed"];
+            413: components["responses"]["PayloadTooLarge"];
+            415: components["responses"]["UnsupportedMediaType"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["RateLimited"];
         };
