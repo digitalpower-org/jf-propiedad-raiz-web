@@ -7,6 +7,7 @@ import { API_PATHS } from './paths';
 import { makeErrorMiddleware } from './middlewares/error';
 import { notFoundMiddleware } from './middlewares/not-found';
 import { requestId } from './middlewares/request-id';
+import { requireJsonContentType } from './middlewares/require-json-content-type';
 import { apiRouter } from './routes';
 
 export interface ApiDeps {
@@ -19,6 +20,8 @@ export function appBuilder(useCases: UseCases, deps: ApiDeps): Express {
   const app = express();
 
   app.disable('x-powered-by');
+  app.use(requestId);
+  app.use(requireJsonContentType);
   app.use(
     express.json({
       limit: '1mb',
@@ -30,7 +33,6 @@ export function appBuilder(useCases: UseCases, deps: ApiDeps): Express {
       },
     }),
   );
-  app.use(requestId);
   app.use(apiRouter(useCases, deps));
   app.use(notFoundMiddleware);
   app.use(makeErrorMiddleware(deps.logger));
