@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "jf-propiedad-raiz"
+    "default": "jf-propiedad-raiz",
+    "prod": "jf-propiedad-raiz"
   }
 }

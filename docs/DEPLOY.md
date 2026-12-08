@@ -34,11 +34,12 @@ Estas cosas no se pueden cambiar después, o cambiarlas cuesta mucho.
 ## 2. Bloqueantes del backend (antes del primer `firebase deploy --only functions`)
 
 1. **El `.env` de Functions se sube con el despliegue.** `firebase deploy` carga
-   `packages/functions/.env` y `.env.<projectId>`. Solo `.env.local` queda fuera, porque es exclusivo
+   `packages/functions/.env` y `.env.<projectId o alias>`. Solo `.env.local` queda fuera, porque es exclusivo
    del emulador. Hoy `.env` tiene los valores de desarrollo: MinIO, `TRANSLATOR_FAKE=1` y la llave
    local. Si se despliega así, producción usa el traductor falso y el R2 local. Propuesta:
    - Valores locales → `packages/functions/.env.local` (lo lee solo el emulador).
-   - Valores de producción no secretos → `packages/functions/.env.jf-propiedad-raiz`:
+   - Valores de producción no secretos → `packages/functions/.env.prod`, que se carga porque
+     `.firebaserc` define el alias `prod`. Se despliega siempre con `--project prod`:
      `R2_ENDPOINT`, `R2_REGION`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL`, `RESEND_FROM_EMAIL`,
      `CONSIGNMENT_TO_EMAIL`, `BFF_URL`.
    - Secretos → Secret Manager, declarados en la función (`onRequest({ secrets: [...] })` o
@@ -72,7 +73,7 @@ Estas cosas no se pueden cambiar después, o cambiarlas cuesta mucho.
    - `resend-api-key`, `resend-webhook-secret`, `r2-access-key-id`, `r2-secret-access-key`: solo
      Functions.
 7. **Backend de Functions**: resolver §2 y luego
-   `firebase deploy --only functions,firestore:rules,firestore:indexes`.
+   `firebase deploy --project prod --only functions,firestore:rules,firestore:indexes`.
 8. **Usuarios del panel**: crear en Firestore `authorized_users/<correo en minúsculas>` para Juan y
    para quien administre. `npm run seed:admins` apunta al emulador y no sirve para producción.
 9. **App Hosting**:
