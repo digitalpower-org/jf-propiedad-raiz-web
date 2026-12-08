@@ -5,6 +5,7 @@ import AlquilerPage from '@/app/[locale]/alquiler/page';
 import ProyectosPage from '@/app/[locale]/proyectos/page';
 
 vi.mock('@/components/catalog/CatalogoServidor', () => ({ CatalogoServidor: () => null }));
+vi.mock('@/server/metadatos-pagina-fija', () => ({ metadatosPaginaFija: async () => ({}) }));
 afterEach(cleanup);
 
 describe.each([

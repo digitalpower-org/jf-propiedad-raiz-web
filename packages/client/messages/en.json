@@ -440,5 +440,41 @@
       "home": "Go to homepage",
       "reference": "Reference code: {code}"
     }
+  },
+  "seo": {
+    "home": {
+      "title": "Properties for sale, rent and projects",
+      "description": "Properties for sale, rent and projects in Rionegro and Eastern Antioquia, plus engineering and construction services. JF Propiedad Raíz."
+    },
+    "sale": {
+      "description": "Houses, apartments, lots and more properties for sale in Rionegro and Eastern Antioquia. Filter by type, price and municipality."
+    },
+    "rent": {
+      "description": "Properties for rent in Rionegro and Eastern Antioquia. Filter by type, price and municipality and contact us on WhatsApp."
+    },
+    "projects": {
+      "description": "Off-plan real estate projects in Rionegro and Eastern Antioquia, with the support of JF Propiedad Raíz."
+    },
+    "contact": {
+      "description": "Talk to JF Propiedad Raíz on WhatsApp to buy, sell, rent or list your property in Eastern Antioquia."
+    },
+    "consign": {
+      "description": "List your property with JF Propiedad Raíz: fill in the form and we will contact you to publish it in our catalog."
+    },
+    "terms": {
+      "description": "Terms and conditions of use of the JF Propiedad Raíz website."
+    },
+    "privacy": {
+      "description": "JF Propiedad Raíz privacy notice: what personal data we collect, why, and how to exercise your rights."
+    },
+    "dataPolicy": {
+      "description": "JF Propiedad Raíz personal data processing policy under Colombian Law 1581 of 2012."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has moved.",
+    "home": "Go to homepage",
+    "sale": "See properties for sale"
   }
 }

@@ -20,3 +20,12 @@ export function cabecerasDeLaCopia(valor?: string) {
     ? [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
     : [];
 }
+
+/**
+ * `robots` de una página que decide si se indexa (ficha, servicios, Nosotros…). Next reemplaza el
+ * `robots` de la raíz por el de la página, así que el interruptor de la copia se vuelve a aplicar
+ * aquí: si está puesto, `noindex, nofollow` gana sobre lo que decida la página.
+ */
+export function robotsDePagina(indexar: boolean, valor?: string): NonNullable<Metadata['robots']> {
+  return sinIndexar(valor) ? { index: false, follow: false } : { index: indexar, follow: true };
+}

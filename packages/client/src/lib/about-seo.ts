@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/config';
 import type { AboutData } from '@/server/about';
 import { pickTranslatable } from './translatable';
 import { SITE_NAME, getBaseUrl } from './property-seo';
+import { robotsDePagina } from './indexacion';
 
 const MAX_DESCRIPCION = 160;
 
@@ -46,6 +47,6 @@ export function buildAboutMetadata({ about, locale, tituloRespaldo }: AboutSeoIn
       locale: locale === 'es' ? 'es-CO' : 'en_US',
       siteName: SITE_NAME,
     },
-    robots: { index: indexar, follow: true },
+    robots: robotsDePagina(indexar),
   };
 }

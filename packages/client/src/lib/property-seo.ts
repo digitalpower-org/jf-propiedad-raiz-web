@@ -6,6 +6,7 @@
 import type { Metadata } from 'next';
 import type { PropertyDetail } from '@jf/shared-types';
 import { getRoute } from '@/i18n/routes';
+import { robotsDePagina } from './indexacion';
 import { urlMedia } from './media-url';
 
 export type SeoLocale = 'es' | 'en';
@@ -122,9 +123,6 @@ export function buildPropertyMetadata(input: PropertySeoInput): Metadata {
       description: descripcion.slice(0, 160),
       images: [imageUrl],
     },
-    robots: {
-      index: locale === 'es' || !!(property.titulo.en && property.descripcion.en),
-      follow: true,
-    },
+    robots: robotsDePagina(locale === 'es' || !!(property.titulo.en && property.descripcion.en)),
   };
 }

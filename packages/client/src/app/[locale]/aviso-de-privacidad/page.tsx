@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { loadMessages } from '@/i18n/messages';
 import { isLocale } from '@/i18n/config';
@@ -8,6 +9,10 @@ import styles from './page.module.css';
 type PrivacidadPageProps = {
   params: Promise<{ locale: string }>;
 };
+
+export function generateMetadata({ params }: PrivacidadPageProps) {
+  return metadatosPaginaFija(params, 'privacy');
+}
 
 export default async function PrivacidadPage({ params }: PrivacidadPageProps) {
   const { locale } = await params;
