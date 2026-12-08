@@ -422,7 +422,7 @@ describe('Properties validation integration (MT4.1 P1)', () => {
       expect(response.body.data.code).toBe('VALIDATION_ERROR');
     });
 
-    it('responde 200 cuando cursor y limit se envían (excluidos de preset) e ignora includeHidden (AC1.7.6)', async () => {
+    it('responde 200 cuando cursor y limit se envían (excluidos de preset)', async () => {
       const { app, properties } = setup(basePorts);
 
       const response = await request(app).get(API_PATHS.properties).set(publicHeaders()).query({
@@ -431,7 +431,6 @@ describe('Properties validation integration (MT4.1 P1)', () => {
         tipo: 'CASA',
         cursor: 'abc123',
         limit: '10',
-        includeHidden: 'true',
       });
 
       expect(response.status).toBe(200);
@@ -445,6 +444,21 @@ describe('Properties validation integration (MT4.1 P1)', () => {
           limit: 10,
         }),
       );
+    });
+
+    it('responde 422 cuando se envía includeHidden en el listado público (AC1.7.6)', async () => {
+      const { app, properties } = setup(basePorts);
+
+      const response = await request(app).get(API_PATHS.properties).set(publicHeaders()).query({
+        operacion: 'VENTA',
+        destacada: 'false',
+        includeHidden: 'true',
+      });
+
+      expect(response.status).toBe(422);
+      expect(response.body.success).toBe(false);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+      expect(properties.listPublico).not.toHaveBeenCalled();
     });
   });
 });
