@@ -5,6 +5,10 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Las lecturas públicas reenvían la IP del visitante (cabeceras-lectura.ts); fuera de una petición
+// de Next no hay headers(), así que se simula sin IP.
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+
 vi.mock('server-only', () => ({ default: undefined }));
 
 const BASE = 'http://127.0.0.1:5001/jf-propiedad-raiz/us-central1';

@@ -7,7 +7,7 @@ import 'server-only';
 import type { Translatable } from '@jf/shared-types';
 import type { Locale } from '@/i18n/config';
 import { backendUrl } from '@/server/backend-url';
-import { env } from '@/server/config/server-config';
+import { cabecerasLecturaPublica } from '@/server/cabeceras-lectura';
 
 interface AboutBody {
   success?: boolean;
@@ -19,7 +19,7 @@ const clean = (value: unknown): string => (typeof value === 'string' ? value.tri
 /** Texto del extracto en `locale` (con respaldo al español), o `null` si no hay nada que mostrar (AC2.6.5). */
 export async function fetchAboutExtractServer(locale: Locale): Promise<string | null> {
   const res = await fetch(backendUrl('/api/v1/about'), {
-    headers: { 'X-Internal-Key': env.BFF_INTERNAL_KEY, Accept: 'application/json' },
+    headers: await cabecerasLecturaPublica(),
     cache: 'no-store',
   });
   if (!res.ok) {

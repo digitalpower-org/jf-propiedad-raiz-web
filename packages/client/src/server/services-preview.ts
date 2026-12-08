@@ -6,7 +6,7 @@
 import 'server-only';
 import type { Translatable } from '@jf/shared-types';
 import { backendUrl } from '@/server/backend-url';
-import { env } from '@/server/config/server-config';
+import { cabecerasLecturaPublica } from '@/server/cabeceras-lectura';
 
 const MAX_SERVICES = 3;
 
@@ -50,7 +50,7 @@ function isShowable(item: RawService): item is ShowableService {
 
 export async function fetchServicesPreviewServer(): Promise<ServicePreview[]> {
   const res = await fetch(backendUrl('/api/v1/services'), {
-    headers: { 'X-Internal-Key': env.BFF_INTERNAL_KEY, Accept: 'application/json' },
+    headers: await cabecerasLecturaPublica(),
     cache: 'no-store',
   });
   if (!res.ok) {

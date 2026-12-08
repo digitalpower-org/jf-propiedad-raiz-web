@@ -25,6 +25,10 @@ vi.mock('@/server/config/server-config', () => ({
 
 import Sitemap from './sitemap';
 
+// Las lecturas públicas reenvían la IP del visitante (cabeceras-lectura.ts); fuera de una petición
+// de Next no hay headers(), así que se simula sin IP.
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+
 const BASE = 'https://example.test';
 const CREATED = '2026-11-01T10:00:00.000Z';
 const aboutCompleto = {
