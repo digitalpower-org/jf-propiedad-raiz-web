@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { Locale } from '@/i18n/config';
 import { getRoute, type RouteKey } from '@/i18n/routes';
+import { robotsDePagina } from './indexacion';
 import { SITE_NAME, getBaseUrl } from './property-seo';
 
 const MAX_DESCRIPCION = 160;
@@ -43,6 +44,6 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
       locale: locale === 'es' ? 'es-CO' : 'en_US',
       siteName: SITE_NAME,
     },
-    robots: { index: indexar, follow: true },
+    robots: robotsDePagina(indexar),
   };
 }

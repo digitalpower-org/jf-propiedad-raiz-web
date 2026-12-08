@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cabecerasDeLaCopia, robotsDeLaCopia, sinIndexar } from './indexacion';
+import { cabecerasDeLaCopia, robotsDeLaCopia, robotsDePagina, sinIndexar } from './indexacion';
 
 describe('interruptor de copia de prueba (NEXT_PUBLIC_NOINDEX)', () => {
   it('se activa con 1 o true; vacío o ausente, no', () => {
@@ -19,5 +19,16 @@ describe('interruptor de copia de prueba (NEXT_PUBLIC_NOINDEX)', () => {
   it('inactivo: no cambia nada', () => {
     expect(robotsDeLaCopia('')).toEqual({});
     expect(cabecerasDeLaCopia('')).toEqual([]);
+  });
+});
+
+describe('robotsDePagina: el interruptor de la copia gana sobre la página', () => {
+  it('copia de prueba: noindex/nofollow aunque la página quiera indexarse', () => {
+    expect(robotsDePagina(true, '1')).toEqual({ index: false, follow: false });
+  });
+
+  it('control: sin interruptor, la página decide', () => {
+    expect(robotsDePagina(true, '')).toEqual({ index: true, follow: true });
+    expect(robotsDePagina(false, '')).toEqual({ index: false, follow: true });
   });
 });

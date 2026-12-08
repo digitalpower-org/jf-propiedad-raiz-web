@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { setRequestLocale } from 'next-intl/server';
 import { getTranslations } from 'next-intl/server';
 import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
@@ -10,6 +11,10 @@ import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
 type ContactoPageProps = {
   params: Promise<{ locale: string }>;
 };
+
+export function generateMetadata({ params }: ContactoPageProps) {
+  return metadatosPaginaFija(params, 'contact');
+}
 
 export default async function ContactoPage({ params }: ContactoPageProps) {
   const { locale } = await params;

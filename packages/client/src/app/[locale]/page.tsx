@@ -1,4 +1,5 @@
-import { notFound } from 'next/navigation';
+import { notFound, unstable_rethrow } from 'next/navigation';
+import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getRoute } from '@/i18n/routes';
@@ -19,6 +20,10 @@ type HomePageProps = {
   params: Promise<{ locale: string }>;
 };
 
+export function generateMetadata({ params }: HomePageProps) {
+  return metadatosPaginaFija(params, 'home');
+}
+
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -34,6 +39,8 @@ export default async function HomePage({ params }: HomePageProps) {
   try {
     featured = await fetchFeaturedPropertiesServer();
   } catch (error) {
+    // La señal interna de Next que vuelve dinámica la página (lee `headers()`) no es un error.
+    unstable_rethrow(error);
     console.error('[home] No se pudieron cargar las destacadas:', error);
   }
 
@@ -41,6 +48,7 @@ export default async function HomePage({ params }: HomePageProps) {
   try {
     services = await fetchServicesPreviewServer();
   } catch (error) {
+    unstable_rethrow(error);
     console.error('[home] No se pudieron cargar los servicios:', error);
   }
 
@@ -48,6 +56,7 @@ export default async function HomePage({ params }: HomePageProps) {
   try {
     aboutExtract = await fetchAboutExtractServer(locale);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('[home] No se pudo cargar el extracto de Nosotros:', error);
   }
 
