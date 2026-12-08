@@ -1,0 +1,64 @@
+# Configuración de Firebase App Hosting para el sitio (Next.js).
+#
+# App Hosting lee este archivo desde el «root directory» del backend, que es `packages/client`
+# (no la raíz del repo). Los valores puestos en la consola reemplazan a los de aquí.
+# Guía completa: docs/DEPLOY.md.
+#
+# Reglas:
+# - Los secretos (BFF_INTERNAL_KEY, SESSION_JWT_SECRET) NO se declaran aquí: se crean en Secret
+#   Manager y se asignan en la consola (App Hosting → backend → Configuración → Entorno), con
+#   disponibilidad de compilación y ejecución. Si se declararan aquí, el emulador de App Hosting
+#   (que también lee este archivo) intentaría leerlos del proyecto real. Ver docs/DEPLOY.md.
+# - Ningún secreto lleva prefijo NEXT_PUBLIC_: esas variables quedan dentro del JS del navegador.
+# - Toda variable nueva de aquí necesita su valor local en `apphosting.emulator.yaml`; si no, el
+#   emulador usa el de producción y pisa el de `.env.local`.
+# - Las NEXT_PUBLIC_ se fijan al compilar: cambiarlas exige un despliegue nuevo.
+
+runConfig:
+  # Sitio de pocas visitas: sin instancias calientes (costo cero en reposo) y tope bajo de escala
+  # para acotar el gasto si llega tráfico abusivo.
+  minInstances: 0
+  maxInstances: 4
+  cpu: 1
+  memoryMiB: 512
+  concurrency: 80
+
+env:
+  # --- Backend ---
+  # Base de Cloud Functions (sin `/api`: `backend-url.ts` agrega el nombre de la función).
+  # Debe coincidir con la región de `setGlobalOptions` en packages/functions/src/index.ts.
+  - variable: FUNCTIONS_BASE_URL
+    value: https://us-central1-jf-propiedad-raiz.cloudfunctions.net
+    availability: [BUILD, RUNTIME]
+
+  # --- Públicas (se fijan al compilar) ---
+  # Canonical, hreflang, sitemap y robots. Se deja el dominio definitivo también durante la prueba
+  # en hosted.app: con NOINDEX nada se indexa y no hay que recompilar al pasar al dominio.
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://jfpropiedadraiz.com
+    availability: [BUILD, RUNTIME]
+  # Copia de prueba: robots.txt bloquea todo y las páginas llevan noindex. QUITAR al publicar.
+  - variable: NEXT_PUBLIC_NOINDEX
+    value: '1'
+    availability: [BUILD, RUNTIME]
+  # Dominio público de las fotos (mismo valor que R2_PUBLIC_BASE_URL de Functions). Mientras
+  # `media.` no apunte al bucket, usar la URL r2.dev del bucket.
+  - variable: NEXT_PUBLIC_MEDIA_BASE_URL
+    value: https://media.jfpropiedadraiz.com
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_WHATSAPP_NUMBER
+    value: '573024679380'
+    availability: [BUILD, RUNTIME]
+
+  # Configuración web de Firebase (login con Google del panel). No son secretos: Firebase las
+  # publica en el navegador. Se copian de Configuración del proyecto → Tus apps → App web.
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: jf-propiedad-raiz
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: jf-propiedad-raiz.firebaseapp.com
+    availability: [BUILD, RUNTIME]
+  # PENDIENTE: pegar el apiKey de la app web al registrarla.
+  # - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+  #   value: AIza...
+  #   availability: [BUILD, RUNTIME]
