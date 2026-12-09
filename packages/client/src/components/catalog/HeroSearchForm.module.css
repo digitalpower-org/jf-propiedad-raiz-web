@@ -3,7 +3,7 @@
   border-radius: var(--radius-search);
   box-shadow: var(--shadow-search);
   padding: var(--spacing-16);
-  max-width: 720px;
+  max-width: 880px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -17,8 +17,14 @@
     gap: var(--spacing-12);
   }
 
+  /* Campos del mismo ancho, pero nunca más angostos que su etiqueta en una línea. */
   .searchField {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+
+  .searchLabel {
+    white-space: nowrap;
   }
 
   .searchField + .searchField {
@@ -47,7 +53,13 @@
   font-family: var(--font-regola);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
-  padding: var(--spacing-14) var(--spacing-24);
+  /* Alto fijo con el texto centrado en flex: con relleno vertical e interlineado de cuerpo
+     (14 + 28 + 14 px) el texto no cabía en 48 px y bajaba. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding: 0 var(--spacing-24);
   height: 48px;
   min-height: 48px;
   border: none;

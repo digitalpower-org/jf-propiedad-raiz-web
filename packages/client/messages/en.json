@@ -37,7 +37,7 @@
     "operation": "For Sale"
   },
   "localeSwitcher": {
-    "switchTo": "View in Spanish"
+    "switchTo": "Ver en español"
   },
   "sale": {
     "title": "Properties for Sale",
@@ -90,7 +90,7 @@
     "projectStage": "Stage",
     "projectDelivery": "Estimated delivery",
     "projectUnits": "Available units",
-    "langSwitcher": "View in Spanish",
+    "langSwitcher": "Ver en español",
     "viewIn360": "View in 360°",
     "heavyLoad": "Larger download: best on wifi"
   },
@@ -413,6 +413,7 @@
     "contactLabel": "Management / Direction",
     "contactEmailPlaceholder": "info@jfpropiedadraiz.com",
     "copyright": "© {year} JF Propiedad Raíz SAS. All rights reserved.",
+    "credit": "Web development by DigitalPower",
     "legal": {
       "privacy": "Privacy Notice",
       "dataPolicy": "Data Processing Policy",

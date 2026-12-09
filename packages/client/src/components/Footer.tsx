@@ -9,7 +9,11 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getWhatsAppNumber, BRAND_NAME, buildWhatsAppUrl } from '@/lib/whatsapp';
 
 import styles from './Footer.module.css';
+
 import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
+
+/** Sitio de quien desarrolla la web (crédito del pie). */
+const WEB_DESARROLLO = 'https://desarrollosdigitalpower.com';
 
 const NAV_LINKS: { readonly key: string; readonly labelKey: string }[] = [
   { key: 'sale', labelKey: 'nav.sale' },
@@ -99,6 +103,9 @@ export default function Footer({ locale }: { readonly locale: Locale }) {
           <p className={styles.copyright}>
             {t('footer.copyright', { year: new Date().getFullYear() })}
           </p>
+          <a href={WEB_DESARROLLO} target="_blank" rel="noopener" className={styles.credit}>
+            {t('footer.credit')}
+          </a>
           <div className={styles.legalLinks}>
             {LEGAL_LINKS.map((link) => (
               <Link

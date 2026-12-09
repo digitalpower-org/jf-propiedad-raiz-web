@@ -37,7 +37,7 @@
     "operation": "Venta"
   },
   "localeSwitcher": {
-    "switchTo": "Ver en inglés"
+    "switchTo": "View in English"
   },
   "sale": {
     "title": "Inmuebles en venta",
@@ -90,7 +90,7 @@
     "projectStage": "Etapa",
     "projectDelivery": "Entrega estimada",
     "projectUnits": "Unidades disponibles",
-    "langSwitcher": "Ver en inglés",
+    "langSwitcher": "View in English",
     "viewIn360": "Ver en 360°",
     "heavyLoad": "Carga más pesada: mejor con wifi"
   },
@@ -413,6 +413,7 @@
     "contactLabel": "Gerencia / Dirección",
     "contactEmailPlaceholder": "info@jfpropiedadraiz.com",
     "copyright": "© {year} JF Propiedad Raíz SAS. Todos los derechos reservados.",
+    "credit": "Desarrollo web por DigitalPower",
     "legal": {
       "privacy": "Aviso de Privacidad",
       "dataPolicy": "Política de Tratamiento",

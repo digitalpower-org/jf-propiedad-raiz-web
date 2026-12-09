@@ -80,6 +80,7 @@ export default async function PropiedadDetailPage({ params }: PropiedadDetailPag
             <a
               href={getRoute('property', locale === 'es' ? 'en' : 'es', { slug })}
               hrefLang={locale === 'es' ? 'en' : 'es-CO'}
+              lang={locale === 'es' ? 'en' : 'es'}
               className={styles.langLink}
             >
               {tProperty('langSwitcher')}

@@ -8,6 +8,8 @@ import '../globals.css';
 import { isLocale, locales, type Locale } from '@/i18n/config';
 import { loadMessages, mensajesDelCliente } from '@/i18n/messages';
 import { robotsDeLaCopia } from '@/lib/indexacion';
+import { imagenesOpenGraph } from '@/lib/imagen-social';
+import { SITE_NAME, getBaseUrl } from '@/lib/property-seo';
 import LayoutWrapper from '@/components/catalog/LayoutWrapper';
 import { BarraProgreso } from '@/components/BarraProgreso';
 
@@ -35,8 +37,29 @@ export async function generateMetadata({ params }: LocaleLayoutProps): Promise<M
   if (!isLocale(locale)) return {};
 
   const t = await getTranslations({ locale, namespace: 'meta' });
-  // Descripción por defecto (SEO): las páginas con la suya la reemplazan.
-  return { title: t('title'), description: t('description'), ...robotsDeLaCopia() };
+  const base = getBaseUrl();
+  const imagenes = imagenesOpenGraph(base);
+  // Valores por defecto (SEO y vista previa al compartir): las páginas con los suyos los reemplazan.
+  return {
+    metadataBase: new URL(base),
+    title: t('title'),
+    description: t('description'),
+    openGraph: {
+      title: t('title'),
+      description: t('description'),
+      type: 'website',
+      locale: locale === 'es' ? 'es_CO' : 'en_US',
+      siteName: SITE_NAME,
+      images: imagenes,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: t('title'),
+      description: t('description'),
+      images: imagenes.map((i) => i.url),
+    },
+    ...robotsDeLaCopia(),
+  };
 }
 
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
@@ -61,7 +84,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="America/Bogota">
-          {/* AC7.2.1: sin Mantine en las páginas públicas; el panel lo trae en admin/layout.tsx. */}
+          {/* AC7.2.1: sin Mantine global; el panel lo trae en admin/layout.tsx y los filtros del catálogo en FiltrosMantine. */}
           <BarraProgreso />
           <LayoutWrapper locale={locale}>{children}</LayoutWrapper>
         </NextIntlClientProvider>

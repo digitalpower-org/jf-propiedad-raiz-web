@@ -19,8 +19,8 @@ done
 
 FICHA=/es/propiedad/apartamento-en-venta-en-quinta-JF-0001
 node scripts/analyze-bundle.mjs --enforce \
-  --route=/es/venta:235 --route=/es/alquiler:235 --route=/es/proyectos:235 \
-  --route=/en/sale:235 --route=/en/rent:235 --route=/en/projects:235 \
+  --route=/es/venta:320 --route=/es/alquiler:320 --route=/es/proyectos:320 \
+  --route=/en/sale:320 --route=/en/rent:320 --route=/en/projects:320 \
   --route=/es:205 --route=/en:205 \
   --route="$FICHA:215" --route=/es/consigne-su-propiedad:215 --route=/es/terminos:205
 

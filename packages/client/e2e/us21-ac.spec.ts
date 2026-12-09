@@ -25,7 +25,7 @@ test.describe('AC2.1.1 | Menú principal - desktop', () => {
     await expect(nav.getByRole('link', { name: /servicios|services/i })).toBeVisible();
 
     // Verificar selector de idioma (LanguageSwitcher)
-    await expect(nav.getByRole('link', { name: /ver en inglés|view in spanish/i })).toBeVisible();
+    await expect(nav.getByRole('link', { name: /view in english|ver en español/i })).toBeVisible();
 
     // Verificar que el logo permanece visible
     await expect(nav.getByRole('link', { name: /JF Propiedad Raíz/i })).toBeVisible();
@@ -244,7 +244,7 @@ test.describe('AC2.1.4-2.1.7 | Menú hamburguesa - solo mobile', () => {
 test.describe('Navbar móvil | barra colapsada', () => {
   test.use({ viewport: { width: 375, height: 667 }, isMobile: true });
 
-  const idioma = /ver en inglés|view in spanish/i;
+  const idioma = /view in english|ver en español/i;
 
   for (const width of [320, 375, 414]) {
     test(`${width}px: botón de menú a la derecha, en la misma fila que el logo`, async ({
