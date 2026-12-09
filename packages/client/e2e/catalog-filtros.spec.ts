@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { elegirTipo, elegirUbicacion, llenar } from './helpers/filtros';
 
 // Gate 7 (sin backend): /api/properties se simula en el navegador.
 // US2.2: la URL es la única fuente de verdad (AC2.2.2) y las combinaciones que el backend
@@ -36,10 +37,6 @@ async function simular(page: Page): Promise<URLSearchParams[]> {
   return consultas;
 }
 
-/** Selector nativo (AC7.2.1): se elige por la etiqueta del campo y el texto de la opción. */
-const elegir = async (page: Page, etiqueta: string, opcion: string) => {
-  await page.getByLabel(etiqueta, { exact: true }).selectOption({ label: opcion });
-};
 const aplicar = (page: Page) => page.getByRole('button', { name: 'Buscar', exact: true });
 const consultaUrl = (page: Page) => new URL(page.url()).searchParams;
 
@@ -50,8 +47,8 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     const consultas = await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await elegir(page, 'Tipo de inmueble', 'Casa');
-    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('2');
+    await elegirTipo(page, 'Casa');
+    await llenar(page, 'Dormitorios mín.', '2');
     await aplicar(page).click();
 
     await expect.poll(() => consultaUrl(page).get('tipo'), { timeout: 8000 }).toBe('CASA');
@@ -69,9 +66,8 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
     await expect(page.getByText('Solo destacadas')).toHaveCount(0);
-    const tipo = page.getByLabel('Tipo de inmueble', { exact: true });
-    // La primera opción, vacía, hace de placeholder.
-    await expect(tipo.locator('option:not([value=""])')).toHaveCount(8);
+    await page.locator('#filtro-tipo').click();
+    await expect(page.getByRole('option')).toHaveCount(8);
   });
 
   test('AC2.2.2 | departamento y municipio viajan juntos en la URL y en la petición', async ({
@@ -80,8 +76,7 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     const consultas = await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await elegir(page, 'Departamento', 'Antioquia');
-    await elegir(page, 'Municipio', 'Medellín');
+    await elegirUbicacion(page, 'Antioquia', 'Medellín');
     await aplicar(page).click();
 
     await expect.poll(() => consultaUrl(page).get('municipio'), { timeout: 8000 }).toBe('Medellín');
@@ -97,27 +92,29 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
       .toBe(true);
   });
 
-  test('AC2.2.3 | departamento sin municipio: avisa, deshabilita «Buscar» y no pide', async ({
+  test('AC2.2.3 | departamento sin municipio en la URL: avisa, deshabilita «Buscar» y no lo pide', async ({
     page,
   }) => {
     const consultas = await simular(page);
-    await page.goto('/es/venta', { waitUntil: 'networkidle' });
-    const antes = consultas.length;
+    await page.goto('/es/venta?departamento=Antioquia', { waitUntil: 'networkidle' });
 
-    await elegir(page, 'Departamento', 'Antioquia');
     await expect(page.getByText('Elige también el municipio.')).toBeVisible();
     await expect(aplicar(page)).toBeDisabled();
-    await page.waitForTimeout(500);
-    expect(consultas.length).toBe(antes);
-    expect(new URL(page.url()).search).toBe('');
+    for (const q of consultas) expect(q.has('departamento')).toBe(false);
   });
 
   test('AC2.2.2 | el rango de precio viaja en la URL y en la petición', async ({ page }) => {
     const consultas = await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await page.getByPlaceholder('Mín', { exact: true }).fill('100000000');
-    await page.getByPlaceholder('Máx', { exact: true }).fill('500000000');
+    // Control de dos extremos con el teclado: pasos de $ 10 M en venta (tope $ 3.000 M).
+    const minimo = page.getByRole('slider', { name: 'Precio mínimo' });
+    const maximo = page.getByRole('slider', { name: 'Precio máximo' });
+    await minimo.focus();
+    for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
+    await maximo.focus();
+    for (let i = 0; i < 250; i++) await page.keyboard.press('ArrowLeft');
+    await expect(page.getByText('$ 100 M – $ 500 M')).toBeVisible();
     await aplicar(page).click();
 
     await expect
@@ -141,9 +138,9 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     const consultas = await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await page.getByPlaceholder('Baños mín.', { exact: true }).fill('2');
-    await page.getByPlaceholder('Área construida mín. (m²)', { exact: true }).fill('80');
-    await page.getByPlaceholder('Estrato', { exact: true }).fill('3');
+    await llenar(page, 'Baños mín.', '2');
+    await llenar(page, 'Área construida mín. (m²)', '80');
+    await llenar(page, 'Estrato', '3');
     await aplicar(page).click();
 
     await expect.poll(() => consultaUrl(page).get('estrato'), { timeout: 8000 }).toBe('3');
@@ -158,7 +155,7 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('2');
+    await llenar(page, 'Dormitorios mín.', '2');
     await aplicar(page).click();
     await expect.poll(() => consultaUrl(page).get('dormitorios'), { timeout: 8000 }).toBe('2');
 
@@ -167,13 +164,14 @@ test.describe('US2.2 | filtros del catálogo: URL y combinaciones válidas', () 
     await expect(page.getByPlaceholder('Dormitorios mín.', { exact: true })).toHaveValue('');
   });
 
-  test('AC2.2.3 | precio mínimo mayor que el máximo: avisa y deshabilita «Buscar»', async ({
+  test('AC2.2.3 | precio mínimo mayor que el máximo en la URL: avisa y deshabilita «Buscar»', async ({
     page,
   }) => {
+    // Con el control de dos extremos no se puede cruzar el rango: solo llega escrito a mano.
     await simular(page);
-    await page.goto('/es/venta', { waitUntil: 'networkidle' });
-    await page.getByPlaceholder('Mín', { exact: true }).fill('900000000');
-    await page.getByPlaceholder('Máx', { exact: true }).fill('100000');
+    await page.goto('/es/venta?precioMin=900000000&precioMax=100000', {
+      waitUntil: 'networkidle',
+    });
     await expect(
       page.getByText('El precio mínimo no puede ser mayor que el máximo.'),
     ).toBeVisible();

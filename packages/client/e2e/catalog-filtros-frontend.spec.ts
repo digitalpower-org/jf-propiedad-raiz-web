@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { elegirAmenidades, elegirTipo, llenar } from './helpers/filtros';
 
 // Gate 7 (sin backend): /api/properties se simula en el navegador.
 // US2.2 (PR-B): dormitorios, baños, áreas, estrato, parqueaderos y amenidades se filtran en el
@@ -40,11 +41,6 @@ const cards = (page: Page) => page.locator('article:has(a[href*="/propiedad/"])'
 const contador = (n: number) => `${n} ${n === 1 ? 'resultado' : 'resultados'}`;
 const aplicar = (page: Page) => page.getByRole('button', { name: 'Buscar', exact: true });
 const consultaUrl = (page: Page) => new URL(page.url()).searchParams;
-
-/** Selector nativo (AC7.2.1): se elige por la etiqueta del campo y el texto de la opción. */
-const elegir = async (page: Page, etiqueta: string, opcion: string) => {
-  await page.getByLabel(etiqueta, { exact: true }).selectOption({ label: opcion });
-};
 
 /** Una respuesta retenida: la petición espera a `espera` hasta que se llama a `liberar`. */
 function compuerta() {
@@ -98,7 +94,7 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
     await expect(cards(page)).toHaveCount(12);
 
-    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('3');
+    await llenar(page, 'Dormitorios mín.', '3');
     await aplicar(page).click();
 
     // Solo se llega a ese total si se cargaron las tres tandas (12 + 5 + 3).
@@ -115,13 +111,13 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     const consultas = await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('3');
+    await llenar(page, 'Dormitorios mín.', '3');
     await aplicar(page).click();
     const con3 = TODAS.filter((c) => c.dormitorios >= 3).length;
     await expect(page.getByTestId('result-count')).toHaveText(contador(con3));
 
     const peticionesAntes = consultas.length;
-    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('4');
+    await llenar(page, 'Dormitorios mín.', '4');
     await aplicar(page).click();
     const con4 = TODAS.filter((c) => c.dormitorios >= 4).length;
     await expect(page.getByTestId('result-count')).toHaveText(contador(con4));
@@ -134,8 +130,8 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await page.getByPlaceholder('Estrato', { exact: true }).fill('3');
-    await page.getByPlaceholder('Área construida mín. (m²)', { exact: true }).fill('100');
+    await llenar(page, 'Estrato', '3');
+    await llenar(page, 'Área construida mín. (m²)', '100');
     await aplicar(page).click();
 
     const esperados = TODAS.filter((c) => c.estrato === 3 && c.areaConstruida >= 100).length;
@@ -161,7 +157,7 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     await simular(page, { c1: retenida.espera });
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('5'); // ningún inmueble tiene 5 o más
+    await llenar(page, 'Dormitorios mín.', '5'); // ningún inmueble tiene 5 o más
     await aplicar(page).click();
 
     // La primera página no trae coincidencias, pero faltan páginas: esqueletos, no «vacío».
@@ -178,7 +174,7 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     await simular(page, { c1: retenida.espera });
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('3');
+    await llenar(page, 'Dormitorios mín.', '3');
     await aplicar(page).click();
 
     // La primera página ya trae coincidencias, pero faltan páginas: un total parcial engañaría.
@@ -199,7 +195,7 @@ test.describe('US2.2 | filtros de frontend sobre lo ya cargado', () => {
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
     // Las destacadas (1 a 17) no llegan a 130 m²: solo cumplen las no destacadas (18 a 20).
-    await page.getByPlaceholder('Área construida mín. (m²)', { exact: true }).fill('130');
+    await llenar(page, 'Área construida mín. (m²)', '130');
     await aplicar(page).click();
 
     await expect(page.getByTestId('skeleton-card').first()).toBeVisible();
@@ -220,7 +216,7 @@ test.describe('US2.2 | filtros de frontend sin ir al servidor', () => {
   }) => {
     await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
-    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('3');
+    await llenar(page, 'Dormitorios mín.', '3');
     await aplicar(page).click();
     const con3 = TODAS.filter((c) => c.dormitorios >= 3).length;
     await expect(page.getByTestId('result-count')).toHaveText(contador(con3));
@@ -235,7 +231,7 @@ test.describe('US2.2 | filtros de frontend sin ir al servidor', () => {
       }
     });
 
-    await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill('4');
+    await llenar(page, 'Dormitorios mín.', '4');
     await aplicar(page).click();
     const con4 = TODAS.filter((c) => c.dormitorios >= 4).length;
     await expect(page.getByTestId('result-count')).toHaveText(contador(con4));
@@ -265,7 +261,7 @@ test.describe('US2.2 | la URL manda sin recargar desde el servidor', () => {
     const total = (n: number) => contador(TODAS.filter((c) => c.dormitorios >= n).length);
 
     for (const n of [3, 4]) {
-      await page.getByPlaceholder('Dormitorios mín.', { exact: true }).fill(String(n));
+      await llenar(page, 'Dormitorios mín.', String(n));
       await aplicar(page).click();
       await expect(page.getByTestId('result-count')).toHaveText(total(n));
     }
@@ -286,7 +282,7 @@ test.describe('US2.2 | la URL manda sin recargar desde el servidor', () => {
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
     const alServidor = vigilarServidor(page);
 
-    await elegir(page, 'Tipo de inmueble', 'Casa');
+    await elegirTipo(page, 'Casa');
     await aplicar(page).click();
 
     await expect.poll(() => consultas.some((q) => q.get('tipo') === 'CASA')).toBe(true);
@@ -311,7 +307,7 @@ test.describe('US2.2 | barra de progreso', () => {
     const contenedor = barra.locator('..');
     await expect(contenedor).toHaveCSS('opacity', '0');
 
-    await elegir(page, 'Tipo de inmueble', 'Casa');
+    await elegirTipo(page, 'Casa');
     await aplicar(page).click();
 
     await expect(contenedor).toHaveCSS('opacity', '1');
@@ -331,10 +327,9 @@ test.describe('US2.2 | barra de progreso', () => {
     const consultas = await simular(page);
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
 
-    await page.getByPlaceholder('Área de lote mín. (m²)', { exact: true }).fill('300');
-    await page.getByPlaceholder('Parqueaderos mín.', { exact: true }).fill('1');
-    await page.locator('label', { hasText: 'Gimnasio' }).click();
-    await page.locator('label', { hasText: 'Piscina' }).click();
+    await llenar(page, 'Área de lote mín. (m²)', '300');
+    await llenar(page, 'Parqueaderos mín.', '1');
+    await elegirAmenidades(page, ['Gimnasio', 'Piscina']);
     await aplicar(page).click();
 
     const esperados = TODAS.filter(
@@ -357,6 +352,8 @@ test.describe('US2.2 | barra de progreso', () => {
     // La URL es la fuente de verdad: al recargar se ve lo mismo (AC2.2.2).
     await page.reload({ waitUntil: 'networkidle' });
     await expect(cards(page)).toHaveCount(esperados);
-    await expect(page.getByRole('checkbox', { name: 'Piscina' })).toBeChecked();
+    // «Más filtros» arranca abierto y la amenidad aparece elegida en el selector.
+    const amenidades = page.locator('.mantine-MultiSelect-root');
+    await expect(amenidades.getByText('Piscina', { exact: true })).toBeVisible();
   });
 });

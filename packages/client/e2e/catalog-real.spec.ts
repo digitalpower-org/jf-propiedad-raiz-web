@@ -3,6 +3,7 @@
  * /es/venta, /es/alquiler, /es/proyectos (y /en/...)
  * Verifica: PropertyCard con datos backend, filtros, scroll infinito, SEO
  */
+import { elegirTipo } from './helpers/filtros';
 import { test, expect, type Page } from './helpers/client-ip';
 
 const CATALOG_ROUTES = [
@@ -156,27 +157,18 @@ for (const route of CATALOG_ROUTES) {
           await waitForPropertyCards(page, 1);
 
           // Verificar que existen controles de filtro
-          const tipoSelect = page.locator('select[name="tipo"], [role="combobox"]').first();
-          const hasTipo = (await tipoSelect.count()) > 0;
+          const hasTipo = (await page.locator('#filtro-tipo').count()) > 0;
 
           if (hasTipo) {
-            // Cambiar tipo
-            await tipoSelect.selectOption('CASA');
+            // Cambiar tipo y buscar
+            await elegirTipo(page, 'Casa');
+            await page.getByRole('button', { name: 'Buscar', exact: true }).click();
             await page.waitForLoadState('networkidle');
             // URL debe actualizarse
             await expect(page).toHaveURL(/tipo=/);
           }
 
-          // Filtro de precio (si existe)
-          const precioMin = page
-            .locator('input[name="precioMin"], input[placeholder*="Mín"]')
-            .first();
-          const hasPrecio = (await precioMin.count()) > 0;
-          if (hasPrecio) {
-            await precioMin.fill('100000000');
-            await page.waitForLoadState('networkidle');
-            await expect(page).toHaveURL(/precioMin=/);
-          }
+          // El precio (control de dos extremos) lo cubre catalog-filtros.spec.ts.
         });
       });
     }

@@ -191,7 +191,7 @@ Accesibilidad 100, SEO 100, buenas prácticas 100, CLS 0 y peso total ≤ 576 KB
 
 ### 10.2 Sin Mantine en las páginas públicas (2026-12-07)
 
-Filtros del listado, buscador del inicio, formulario de consignación, tarjetas de carga y barra de progreso pasaron a controles nativos y CSS propio (`components/ui/Campos.module.css`). Mantine (JS, CSS y `MantineProvider`) solo se carga en `/admin`. `@mantine/form` sigue en la consignación: es lógica sin interfaz y no arrastra `@mantine/core`.
+Filtros del listado, buscador del inicio, formulario de consignación, tarjetas de carga y barra de progreso pasaron a controles nativos y CSS propio (`components/ui/Campos.module.css`). Mantine (JS, CSS y `MantineProvider`) solo se carga en `/admin` (los filtros de los listados lo recuperan en §10.4). `@mantine/form` sigue en la consignación: es lógica sin interfaz y no arrastra `@mantine/core`.
 
 | Ruta | JS antes | JS ahora | CSS antes → ahora |
 | :---- | :---- | :---- | :---- |
@@ -216,6 +216,19 @@ Cambios:
 - `numberOfRuns` 2 → 3 (mejor de tres, `optimistic`): el umbral de 2,5 s no cambia; se reduce la probabilidad de que una corrida lenta del runner tumbe el gate.
 
 Pendiente: la ficha pide el inmueble con `cache: 'no-store'` y ejecuta Functions en cada visita, contra AC7.4.5 (ISR con revalidación bajo demanda; el backend ya invalida el tag `propiedades` en cada escritura). Con caché el LCP simulado no baja, pero sí se estabiliza; queda como decisión aparte porque afecta a todas las páginas públicas.
+
+### 10.4 Mantine vuelve a los filtros del catálogo (2026-12-09)
+
+Decisión de producto: los filtros de los listados usan componentes de Mantine (`Select` con búsqueda, `Cascader` para departamento/municipio, `RangeSlider` para el precio, `NumberInput` y `MultiSelect`) en un bloque compacto con «Más filtros» desplegable. Revierte §10.2 **solo en los listados**: `MantineProvider` y el CSS de esos componentes (no `styles.css` completo) se cargan en `components/catalog/FiltrosMantine.tsx`; inicio, ficha, consignación y legales siguen sin Mantine.
+
+| Ruta | JS antes | JS ahora | CSS antes → ahora |
+| :---- | :---- | :---- | :---- |
+| Listados (`venta`, `alquiler`, `proyectos` y en) | 229 KB | 313,5 KB | 12 → 23 KB |
+| Inicio, legales | sin cambio | sin cambio | sin cambio |
+
+Lighthouse móvil local (3 corridas, con emuladores y servidor de desarrollo abiertos en la misma máquina): `/es/venta` rendimiento 0,87–0,89, LCP 2,66–3,09 s, TBT 300–337 ms; `/es/alquiler` 0,88, LCP ~3,09 s, TBT 279–286 ms; CLS 0.
+
+**Umbral del gate:** JS de listados 235 → **320 KB** (`scripts/perf-ci.sh`). LCP (3,2 s) y TBT (300 ms) no se relajan: el mejor de tres de `/es/venta` quedó en el límite de TBT; si el runner de CI lo supera, la salida es cargar los controles de «Más filtros» solo al abrirlo, no subir el umbral.
 
 ---
 

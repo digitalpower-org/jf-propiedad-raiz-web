@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Filters } from '@/components/catalog/Filters';
+import styles from './CatalogClient.module.css';
 import { PropertyGrid } from '@/components/catalog/PropertyGrid';
 import { filtrosParaApi, leerFiltrosDeUrl, leerFiltrosFrontend } from '@/lib/catalog-filters';
 
@@ -23,14 +24,10 @@ export function CatalogClient({ operacion, locale }: CatalogClientProps) {
   const filtrosFrontend = useMemo(() => leerFiltrosFrontend(filtros), [filtros]);
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8">
-      <aside className="lg:w-72 flex-shrink-0">
-        <div className="sticky top-24">
-          <Filters operacion={operacion} locale={locale} />
-        </div>
-      </aside>
+    <div className={styles.catalogo}>
+      <Filters operacion={operacion} locale={locale} />
 
-      <main className="flex-1 min-w-0">
+      <main className={styles.resultados}>
         <PropertyGrid
           operacion={operacion}
           locale={locale}
