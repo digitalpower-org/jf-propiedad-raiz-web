@@ -123,7 +123,7 @@ NEXT_PUBLIC_FUNCTIONS_EMULATOR_HOST=localhost:5001
 
 # Identidad del proyecto y URL canónica local
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=jf-propiedad-raiz
-NEXT_PUBLIC_FIREBASE_REGION=us-central1
+NEXT_PUBLIC_FIREBASE_REGION=us-east4
 NEXT_PUBLIC_SITE_URL=http://localhost:3001
 
 # Traductor falso (AC0.5.9)
@@ -131,17 +131,24 @@ TRANSLATOR_FAKE=1
 ```
 
 > Sin esto, el cliente intentará conectarse a producción.
-> `BFF_INTERNAL_KEY` debe ser **idéntica** a la de `packages/functions/.env`.
+> `BFF_INTERNAL_KEY` debe ser **idéntica** a la de `packages/functions/.env.local`.
 
-### `packages/functions/.env` (backend)
+### `packages/functions/.env.local` (backend)
 
 El emulador de Functions **no lee** `packages/client/.env.local` ni el `.env.local` de la raíz.
 Solo inyecta `FIREBASE_AUTH_EMULATOR_HOST` y `FIRESTORE_EMULATOR_HOST`; el resto
-(R2, traductor, `BFF_INTERNAL_KEY`) va en `packages/functions/.env` (gitignored).
+(R2, traductor, `BFF_INTERNAL_KEY`) va en `packages/functions/.env.local` (gitignored).
 Plantilla: `packages/functions/.env.example`.
 
+> **No use `packages/functions/.env`:** `firebase deploy` lo sube junto con `.env.<alias>`, y
+> producción quedaría con el traductor falso, MinIO y estas claves. `.env.local` solo lo lee el
+> emulador. Producción: `.env.prod` y Secret Manager (`docs/DEPLOY.md` §2).
+>
+> En el emulador, `index.ts` no declara los secretos (`FUNCTIONS_EMULATOR=true`): si los
+> declarara, el emulador los buscaría en Secret Manager con sus credenciales de gcloud.
+
 > `BFF_INTERNAL_KEY` debe ser idéntica en `packages/client/.env.local` y
-> `packages/functions/.env`. Si difieren, `/internal/auth/verify` devolverá 401.
+> `packages/functions/.env.local`. Si difieren, `/internal/auth/verify` devolverá 401.
 
 ---
 
@@ -286,7 +293,7 @@ Este endpoint solo es alcanzable desde el BFF (lleva `X-Internal-Key`). **No se 
 
 ```bash
 # Verificar un idToken contra la lista blanca (usar idToken obtenido del emulador Auth)
-curl -s -X POST "http://127.0.0.1:5001/jf-propiedad-raiz/us-central1/internalAuth/internal/auth/verify" \
+curl -s -X POST "http://127.0.0.1:5001/jf-propiedad-raiz/us-east4/internalAuth/internal/auth/verify" \
   -H 'Content-Type: application/json' \
   -H 'X-Internal-Key: 4s0Blfo4c0Zr7pfCYOAcpEaD8Zs/cppx0Jm4ozsmBgM=' \
   -d '{"idToken":"<idToken_de_Firebase>"}'
@@ -374,7 +381,7 @@ npm run test:e2e    # E2E con Playwright
 GET /health  →  { "status": "ok", "service": "functions" }
 ```
 
-**Local:** `http://127.0.0.1:5001/jf-propiedad-raiz/us-central1/health`
+**Local:** `http://127.0.0.1:5001/jf-propiedad-raiz/us-east4/health`
 
 ### BFF (Next.js) — **Implementado**
 ```
@@ -404,11 +411,11 @@ GET http://localhost:5002/api/health
 }
 ```
 
-**Variable de entorno:** `FUNCTIONS_BASE_URL` (opcional, default: `http://127.0.0.1:5001/jf-propiedad-raiz/us-central1`)
+**Variable de entorno:** `FUNCTIONS_BASE_URL` (opcional, default: `http://127.0.0.1:5001/jf-propiedad-raiz/us-east4`)
 
 > El emulador (y producción) montan cada función exportada bajo `/<projectId>/<region>/<functionName>`.
 > `FUNCTIONS_BASE_URL` es solo la base proyecto+región; la URL final debe incluir el nombre de la función:
-> `.../us-central1/internalAuth/internal/auth/verify` (sesión) y `.../us-central1/health` (health).
+> `.../us-east4/internalAuth/internal/auth/verify` (sesión) y `.../us-east4/health` (health).
 > El mapeo prefijo→función vive en `packages/client/src/server/backend-url.ts`.
 
 ---

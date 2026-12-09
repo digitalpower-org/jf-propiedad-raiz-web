@@ -11,7 +11,7 @@ vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
 
 vi.mock('server-only', () => ({ default: undefined }));
 
-const BASE = 'http://127.0.0.1:5001/jf-propiedad-raiz/us-central1';
+const BASE = 'http://127.0.0.1:5001/jf-propiedad-raiz/us-east4';
 const KEY = 'test-key-with-at-least-32-chars!!!';
 const fetchMock = vi.fn<typeof fetch>();
 
