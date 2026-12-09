@@ -92,7 +92,10 @@
     "projectUnits": "Unidades disponibles",
     "langSwitcher": "Ver en inglés",
     "viewIn360": "Ver en 360°",
-    "heavyLoad": "Carga más pesada: mejor con wifi"
+    "heavyLoad": "Carga más pesada: mejor con wifi",
+    "panoramaLoading": "Cargando vista 360°…",
+    "panoramaError": "No se pudo cargar la vista 360°. Intente de nuevo más tarde.",
+    "closeTour": "Cerrar tour 360°"
   },
   "search": {
     "placeholder": "Buscar por tipo, ubicación, precio...",
