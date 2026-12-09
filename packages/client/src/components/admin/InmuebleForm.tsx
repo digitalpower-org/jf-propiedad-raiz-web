@@ -421,8 +421,9 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             <Fieldset legend="Videos de YouTube">
               <div className={styles.pila}>
                 <Text size="sm" c="dimmed">
-                  Hasta {MAX_VIDEOS} enlaces: youtube.com/watch?v=…, youtu.be/… o
-                  youtube.com/embed/…. Al guardar se comprueba que el video exista.
+                  Hasta {MAX_VIDEOS} enlaces: youtube.com/watch?v=…, youtu.be/…,
+                  youtube.com/shorts/… o youtube.com/embed/…. Al guardar se comprueba que el video
+                  exista.
                 </Text>
                 {v.videos.map((_, i) => (
                   <div key={i} className={styles.filaVideo}>

@@ -5,6 +5,7 @@ import {
   conTraduccionAutomatica,
   desdeInmueble,
   esEnlaceYouTube,
+  normalizarEnlaceYouTube,
   faltantesParaPublicar,
   filasPuntosInteres,
   formularioVacio,
@@ -410,6 +411,9 @@ describe('videos y panorámicas (US4.3)', () => {
       'https://youtu.be/dQw4w9WgXcQ?si=abc',
       'https://www.youtube.com/embed/dQw4w9WgXcQ',
       'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+      'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+      'https://youtube.com/shorts/dQw4w9WgXcQ?si=abc',
+      'https://m.youtube.com/shorts/dQw4w9WgXcQ',
       `  ${VIDEO}  `,
     ])
       expect(esEnlaceYouTube(url), url).toBe(true);
@@ -420,11 +424,24 @@ describe('videos y panorámicas (US4.3)', () => {
       'https://vimeo.com/123456',
       'https://www.youtube.com/channel/UC123',
       'https://youtu.be/corto',
+      'https://www.youtube.com/shorts/corto',
       'https://evil.com/?u=https://youtu.be/dQw4w9WgXcQ',
       'youtube.com/watch?v=dQw4w9WgXcQ',
       'hola',
     ])
       expect(esEnlaceYouTube(url), url).toBe(false);
+  });
+
+  it('los Shorts se guardan como enlace clásico del mismo video', () => {
+    expect(normalizarEnlaceYouTube('https://youtube.com/shorts/dQw4w9WgXcQ?si=abc')).toBe(
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    );
+    expect(normalizarEnlaceYouTube(` ${VIDEO} `)).toBe(VIDEO);
+    const cuerpo = aCuerpo(
+      minimo({ videos: ['https://www.youtube.com/shorts/dQw4w9WgXcQ'] }),
+      'crear',
+    );
+    expect(cuerpo.videos).toEqual(['https://www.youtube.com/watch?v=dQw4w9WgXcQ']);
   });
 
   it('valida cada fila de video con su mensaje en español', () => {

@@ -100,7 +100,8 @@ Estas cosas no se pueden cambiar después, o cambiarlas cuesta mucho.
 10. **R2**:
     - Token _Object Read & Write_ solo sobre `jf-media`.
     - Regla de lifecycle `pending/` a 1 día.
-    - Agregar a CORS el dominio `…hosted.app`.
+    - Agregar a CORS el dominio `…hosted.app` con `PUT` (subidas del panel) y `GET`/`HEAD` (el
+      visor 360° dibuja la panorámica con WebGL y sin CORS no carga). Base: `infra/r2/cors.xml`.
     - Mientras `media.` no exista: activar `r2.dev` y usar esa URL en `R2_PUBLIC_BASE_URL` y en
       `NEXT_PUBLIC_MEDIA_BASE_URL`.
 11. **Resend**:

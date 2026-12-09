@@ -6,7 +6,7 @@ import styles from './VideoFacade.module.css';
 
 function extractYouTubeId(url: string): string | null {
   const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([^&\n?#]+)/,
     /youtube\.com\/v\/([^&\n?#]+)/,
   ];
   for (const pattern of patterns) {
@@ -35,9 +35,9 @@ export function VideoFacade({ videos, locale }: VideoFacadeProps) {
       <div className={styles.grid} role="list">
         {videos.map((videoUrl, index) => {
           const videoId = extractYouTubeId(videoUrl);
-          const thumbnailUrl = videoId
-            ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
-            : '';
+          // hqdefault (480×360) existe en todos los videos; maxresdefault solo en los subidos en HD
+          // y, si falta, YouTube devuelve un cuadro gris.
+          const thumbnailUrl = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : '';
           const titulo = `${t('videos')} ${index + 1}`;
 
           return (
@@ -49,7 +49,7 @@ export function VideoFacade({ videos, locale }: VideoFacadeProps) {
                     alt={titulo}
                     className={styles.thumbnail}
                     loading="lazy"
-                    width="640"
+                    width="480"
                     height="360"
                   />
                   <button

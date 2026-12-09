@@ -152,9 +152,13 @@ const definidos = <T>(lista: readonly (T | undefined)[] | undefined): T[] =>
 export const MAX_VIDEOS = 2;
 export const MAX_PANORAMAS = 3;
 
+/** Video corto de YouTube (`youtube.com/shorts/ID`), el formato que da el celular al grabar en vertical. */
+const SHORTS = /^https?:\/\/(www\.|m\.)?youtube\.com\/shorts\/([\w-]{11})([?&]\S*)?$/;
+
 /**
  * Enlace de video de YouTube en uno de los formatos admitidos (AC4.3.1): `youtube.com/watch?v=`,
- * `youtu.be/` o `youtube.com/embed/`. El backend además comprueba que el video exista (oEmbed).
+ * `youtu.be/`, `youtube.com/embed/` o `youtube.com/shorts/`. El backend además comprueba que el
+ * video exista (oEmbed).
  */
 export function esEnlaceYouTube(url: string): boolean {
   const id = '[\\w-]{11}';
@@ -162,7 +166,18 @@ export function esEnlaceYouTube(url: string): boolean {
     new RegExp(`^https?://(www\\.|m\\.)?youtube\\.com/watch\\?(\\S*&)?v=${id}(&\\S*)?$`),
     new RegExp(`^https?://youtu\\.be/${id}([?&]\\S*)?$`),
     new RegExp(`^https?://(www\\.)?youtube(-nocookie)?\\.com/embed/${id}([?&]\\S*)?$`),
+    SHORTS,
   ].some((formato) => formato.test(url.trim()));
+}
+
+/**
+ * Enlace que se guarda: los Shorts pasan a `youtube.com/watch?v=ID` (el mismo video), así la
+ * comprobación del backend y el reproductor de la ficha reciben el formato clásico.
+ */
+export function normalizarEnlaceYouTube(url: string): string {
+  const limpio = url.trim();
+  const corto = SHORTS.exec(limpio);
+  return corto ? `https://www.youtube.com/watch?v=${corto[2]}` : limpio;
 }
 
 /** Detalle del backend → estado del formulario (para editar). */
@@ -275,7 +290,7 @@ export function validarFormulario(f: FormInmueble): ErroresInmueble {
     if (!url.trim()) e[`videos.${i}`] = 'Pegue el enlace de YouTube o quite esta fila.';
     else if (!esEnlaceYouTube(url))
       e[`videos.${i}`] =
-        'Use un enlace de YouTube: youtube.com/watch?v=…, youtu.be/… o youtube.com/embed/….';
+        'Use un enlace de YouTube: youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/… o youtube.com/embed/….';
   });
   if (f.videos.length > MAX_VIDEOS) e.videos = `Como máximo ${MAX_VIDEOS} videos.`;
   if (f.panoramas.length > MAX_PANORAMAS) e.panoramas = `Como máximo ${MAX_PANORAMAS} panorámicas.`;
@@ -451,7 +466,7 @@ export function aCuerpo(
   // Igual que las fotos: al editar, la lista vacía quita todas las panorámicas.
   if (modo === 'editar' || f.panoramas.length > 0) cuerpo.panoramas = [...f.panoramas];
   // Los videos solo se envían si cambiaron: el backend consulta YouTube por cada uno al guardar.
-  const videos = f.videos.map((url) => url.trim());
+  const videos = f.videos.map(normalizarEnlaceYouTube);
   const videosGuardados = definidos(guardado?.videos);
   const mismosVideos =
     videos.length === videosGuardados.length &&

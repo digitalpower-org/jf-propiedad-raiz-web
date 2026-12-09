@@ -6,6 +6,7 @@ const mockVideos = [
   'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
   'https://youtu.be/abc123',
   'https://www.youtube.com/embed/xyz789',
+  'https://www.youtube.com/shorts/shortVid123',
 ];
 
 describe('VideoFacade', () => {
@@ -17,17 +18,19 @@ describe('VideoFacade', () => {
   it('renderiza una card por video', () => {
     render(<VideoFacade videos={mockVideos} locale="es" />);
     const cards = screen.getAllByRole('listitem');
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(4);
   });
 
   it('renderiza thumbnails con imagen de YouTube', () => {
     render(<VideoFacade videos={mockVideos} locale="es" />);
     const images = screen.getAllByAltText(/Videos \d+/);
-    expect(images).toHaveLength(3);
+    expect(images).toHaveLength(4);
+    // hqdefault existe en todos los videos (maxresdefault solo en los HD).
     images.forEach((img) => {
       const src = img.getAttribute('src');
-      expect(src).toMatch(/https:\/\/img\.youtube\.com\/vi\/[^/]+\/maxresdefault\.jpg/);
+      expect(src).toMatch(/^https:\/\/i\.ytimg\.com\/vi\/[^/]+\/hqdefault\.jpg$/);
     });
+    expect(images[3]).toHaveAttribute('src', 'https://i.ytimg.com/vi/shortVid123/hqdefault.jpg');
   });
 
   it('no renderiza nada si array vacío', () => {
