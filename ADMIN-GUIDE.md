@@ -47,7 +47,7 @@ Los botones **Ver tarjeta** y **Ver ficha** muestran el inmueble tal como se ver
 
 ### Videos y panorámicas 360°
 
-- **Videos de YouTube:** pulse **Agregar video** y pegue el enlace del video (por ejemplo, `https://youtu.be/…`). Se admiten hasta 2 videos. Solo funcionan enlaces de YouTube.
+- **Videos de YouTube:** pulse **Agregar video** y pegue el enlace del video (por ejemplo, `https://youtu.be/…`; también sirven los Shorts, `https://youtube.com/shorts/…`). Se admiten hasta 2 videos. Solo funcionan enlaces de YouTube, y el video debe ser público o «no listado»: si es privado, no se puede guardar.
 - **Panorámicas 360°:** pulse **Subir panorámica** y elija una foto 360° en formato **JPG con proporción 2:1** (el doble de ancha que de alta), como las que entregan las cámaras 360°. Se admiten hasta 3.
 
 ### Eliminar un inmueble
