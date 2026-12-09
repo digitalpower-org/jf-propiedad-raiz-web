@@ -1,113 +1,134 @@
 'use client';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Panorama, DerivadoImagen } from '@jf/shared-types';
+// Estilos del visor (lienzo, controles, pantalla completa). Sin ellos Pannellum no se ve bien.
+import 'pannellum/build/pannellum.css';
 import styles from './PanoramaViewer.module.css';
 import { urlMedia } from '@/lib/media-url';
 
 interface PanoramaViewerProps {
-  readonly panoramas: readonly Panorama[];
+  readonly panoramas?: readonly Panorama[] | undefined;
   readonly locale: 'es' | 'en';
 }
 
-interface PannellumViewer {
-  destroy: () => void;
+/** Lo que se usa de la instancia de Pannellum. */
+interface VisorPannellum {
+  on(evento: 'load' | 'error', manejador: (mensaje?: string) => void): VisorPannellum;
+  destroy(): void;
 }
 
-interface PannellumModule {
-  viewer: (container: HTMLElement, options: unknown) => PannellumViewer;
+interface LibPannellum {
+  viewer(contenedor: HTMLElement, opciones: Record<string, unknown>): VisorPannellum;
 }
 
-export function PanoramaViewer({ panoramas, locale }: PanoramaViewerProps) {
+type Estado = 'cargando' | 'listo' | 'error';
+
+/**
+ * Pannellum no exporta nada: al importarlo se registra en `window.pannellum`. Se descarga solo al
+ * abrir la primera panorámica (AC7.3.7).
+ */
+async function cargarPannellum(): Promise<LibPannellum> {
+  await import('pannellum');
+  const lib = (window as unknown as { pannellum?: LibPannellum }).pannellum;
+  if (!lib) throw new Error('pannellum no se registró');
+  return lib;
+}
+
+/**
+ * Derivado que se muestra: el más grande que el equipo maneja con soltura. En pantallas angostas
+ * (celulares) basta con 2048 px y se descarga mucho menos; en escritorio, hasta 4096 px.
+ */
+function derivadoParaPantalla(derivados: readonly DerivadoImagen[]): DerivadoImagen | undefined {
+  const tope = typeof window !== 'undefined' && window.innerWidth < 768 ? 2048 : 4096;
+  const ordenados = [...derivados].sort((a, b) => a.ancho - b.ancho);
+  return ordenados.filter((d) => d.ancho <= tope).at(-1) ?? ordenados[0];
+}
+
+export function PanoramaViewer({ panoramas }: PanoramaViewerProps) {
   const t = useTranslations('property');
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const [pannellumViewer, setPannellumViewer] = useState<PannellumViewer | null>(null);
-  const viewerRef = useRef<HTMLDivElement>(null);
-  const initializedRef = useRef<Set<number>>(new Set());
+  const tituloId = useId();
+  const [abierta, setAbierta] = useState<number | null>(null);
+  const [estado, setEstado] = useState<Estado>('cargando');
+  const contenedorRef = useRef<HTMLDivElement>(null);
+  const cerrarRef = useRef<HTMLButtonElement>(null);
+  const disparadorRef = useRef<HTMLButtonElement | null>(null);
 
-  const loadPannellum = useCallback(() => {
-    import('pannellum')
-      .then((module) => {
-        const pannellum = module.default || module;
-        setPannellumViewer(() => ({
-          destroy: () => {
-            // Pannellum doesn't have a standard destroy method on the module
-            // We'll just set to null and let React handle cleanup
-          },
-        }));
+  const cerrar = useCallback(() => {
+    setAbierta(null);
+    // El foco vuelve al botón que abrió el tour.
+    disparadorRef.current?.focus();
+  }, []);
+
+  // Crea el visor cuando el modal está en pantalla y lo destruye al cerrar o cambiar de panorámica.
+  useEffect(() => {
+    if (abierta === null) return;
+    const panorama = panoramas?.[abierta];
+    const derivado = panorama ? derivadoParaPantalla(panorama.derivados) : undefined;
+    const contenedor = contenedorRef.current;
+    if (!derivado || !contenedor) {
+      setEstado('error');
+      return;
+    }
+
+    let visor: VisorPannellum | null = null;
+    let cancelado = false;
+    setEstado('cargando');
+
+    cargarPannellum()
+      .then((lib) => {
+        if (cancelado) return;
+        // Campo de visión horizontal: en vertical (celular) uno ancho deforma mucho la imagen.
+        const vertical = contenedor.clientHeight > contenedor.clientWidth;
+        visor = lib.viewer(contenedor, {
+          type: 'equirectangular',
+          panorama: urlMedia(derivado.clave, 'panorama'),
+          autoLoad: true,
+          // Cargando y errores los muestra el modal, en el idioma de la página.
+          showControls: true,
+          showZoomCtrl: true,
+          showFullscreenCtrl: true,
+          keyboardZoom: true,
+          mouseZoom: true,
+          hfov: vertical ? 65 : 100,
+          minHfov: vertical ? 35 : 50,
+          maxHfov: vertical ? 90 : 120,
+          autoRotate: -2,
+          autoRotateInactivityDelay: 3000,
+          compass: false,
+        });
+        visor.on('load', () => !cancelado && setEstado('listo'));
+        visor.on('error', () => !cancelado && setEstado('error'));
       })
-      .catch(() => {
-        // Silently fail - Pannellum is optional
-      });
-  }, []);
+      .catch(() => !cancelado && setEstado('error'));
 
-  useEffect(() => {
-    if (openIndex !== null) {
-      loadPannellum();
-    }
-  }, [openIndex, loadPannellum]);
-
-  useEffect(() => {
-    if (!pannellumViewer || openIndex === null || !viewerRef.current) return;
-    if (initializedRef.current.has(openIndex)) return;
-
-    const panorama = panoramas[openIndex];
-    if (!panorama || panorama.derivados.length === 0) return;
-
-    const bestDerivative = panorama.derivados.reduce<DerivadoImagen>(
-      (best, current) => (current.ancho > best.ancho ? current : best),
-      panorama.derivados[0]!,
-    );
-
-    const panoramaUrl = urlMedia(bestDerivative.clave, 'panorama');
-
-    try {
-      // @ts-expect-error - pannellum is dynamically loaded
-      const viewer = window.pannellum?.viewer(viewerRef.current!, {
-        type: 'equirectangular',
-        panorama: panoramaUrl,
-        autoLoad: true,
-        showZoomCtrl: true,
-        showFullscreenCtrl: true,
-        keyboardZoom: true,
-        mouseZoom: true,
-        touchZoom: true,
-        autoRotate: -2,
-        autoRotateInactivityDelay: 3000,
-        hfov: 100,
-        minHfov: 50,
-        maxHfov: 120,
-        pitch: 0,
-        yaw: 0,
-        minPitch: -90,
-        maxPitch: 90,
-        minYaw: -180,
-        maxYaw: 180,
-        compass: true,
-        northOffset: 0,
-        showControls: true,
-        orientationOnByDefault: false,
-      });
-      if (viewer) {
-        initializedRef.current.add(openIndex);
-      }
-    } catch {
-      // Silently fail
-    }
-  }, [openIndex, panoramas]);
-
-  useEffect(() => {
     return () => {
-      // Cleanup is handled by Pannellum internally
-      initializedRef.current.clear();
+      cancelado = true;
+      visor?.destroy();
     };
-  }, []);
+  }, [abierta, panoramas]);
+
+  // Modal: Escape cierra, el foco entra al botón de cerrar y el fondo no se desplaza.
+  useEffect(() => {
+    if (abierta === null) return;
+    cerrarRef.current?.focus();
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cerrar();
+    };
+    const desbordeAnterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', alTeclear);
+    return () => {
+      document.removeEventListener('keydown', alTeclear);
+      document.body.style.overflow = desbordeAnterior;
+    };
+  }, [abierta, cerrar]);
 
   if (!panoramas || panoramas.length === 0) return null;
 
   return (
-    <section className={styles.section} aria-labelledby={styles.titleId}>
-      <h2 id={styles.titleId} className={styles.title}>
+    <section className={styles.section} aria-labelledby={tituloId}>
+      <h2 id={tituloId} className={styles.title}>
         {t('virtualTour')}
       </h2>
       <div className={styles.grid} role="list">
@@ -119,7 +140,10 @@ export function PanoramaViewer({ panoramas, locale }: PanoramaViewerProps) {
               <button
                 type="button"
                 className={styles.viewBtn}
-                onClick={() => setOpenIndex(index)}
+                onClick={(e) => {
+                  disparadorRef.current = e.currentTarget;
+                  setAbierta(index);
+                }}
                 aria-label={`${t('viewIn360')} ${index + 1}. ${t('heavyLoad')}`}
               >
                 <svg
@@ -144,26 +168,43 @@ export function PanoramaViewer({ panoramas, locale }: PanoramaViewerProps) {
         ))}
       </div>
 
-      {/* Modal */}
-      {openIndex !== null && pannellumViewer && panoramas[openIndex] && (
+      {abierta !== null && (
         <div
           className={styles.modalOverlay}
-          onClick={() => setOpenIndex(null)}
+          onClick={cerrar}
           role="dialog"
           aria-modal="true"
-          aria-label={t('virtualTour')}
+          aria-label={`${t('virtualTour')} ${abierta + 1}`}
         >
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             <button
+              ref={cerrarRef}
+              type="button"
               className={styles.modalClose}
-              onClick={() => setOpenIndex(null)}
-              aria-label={locale === 'es' ? 'Cerrar tour 360°' : 'Close 360° tour'}
+              onClick={cerrar}
+              aria-label={t('closeTour')}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
             </button>
-            <div className={styles.modalContent} ref={viewerRef} />
+            <div
+              className={styles.modalContent}
+              ref={contenedorRef}
+              data-testid="visor-360"
+              data-estado={estado}
+            />
+            {estado !== 'listo' && (
+              <p className={styles.estado} role={estado === 'error' ? 'alert' : 'status'}>
+                {estado === 'error' ? t('panoramaError') : t('panoramaLoading')}
+              </p>
+            )}
           </div>
         </div>
       )}

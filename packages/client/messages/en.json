@@ -92,7 +92,10 @@
     "projectUnits": "Available units",
     "langSwitcher": "Ver en español",
     "viewIn360": "View in 360°",
-    "heavyLoad": "Larger download: best on wifi"
+    "heavyLoad": "Larger download: best on wifi",
+    "panoramaLoading": "Loading 360° view…",
+    "panoramaError": "The 360° view could not be loaded. Please try again later.",
+    "closeTour": "Close 360° tour"
   },
   "search": {
     "placeholder": "Search by type, location, price...",
