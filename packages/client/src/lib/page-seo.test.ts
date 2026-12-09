@@ -89,7 +89,8 @@ describe('buildPageMetadata | indexación y Open Graph', () => {
       title: 'Servicios',
       url: `${base}/es/servicios`,
       type: 'website',
-      locale: 'es-CO',
+      // Open Graph usa guion bajo (es_CO), no la etiqueta BCP 47 de hreflang (es-CO).
+      locale: 'es_CO',
       siteName: SITE_NAME,
     });
     expect(construir('en').openGraph).toMatchObject({
@@ -97,6 +98,27 @@ describe('buildPageMetadata | indexación y Open Graph', () => {
       url: `${base}/en/services`,
       locale: 'en_US',
     });
+  });
+});
+
+describe('buildPageMetadata | vista previa al compartir', () => {
+  it('Open Graph y X llevan la imagen del sitio de 1200×630 con URL absoluta', () => {
+    const base = getBaseUrl();
+    const meta = construir('es');
+    expect(meta.openGraph?.images).toEqual([
+      { url: `${base}/og-default.jpg`, width: 1200, height: 630, alt: SITE_NAME },
+    ]);
+    expect(meta.twitter).toMatchObject({
+      card: 'summary_large_image',
+      images: [`${base}/og-default.jpg`],
+    });
+  });
+
+  it('marcaPrimero pone el nombre del sitio delante en la pestaña y al compartir', () => {
+    const meta = construir('es', { marcaPrimero: true });
+    expect(meta.title).toBe(`${SITE_NAME} | Servicios`);
+    expect(meta.openGraph?.title).toBe(`${SITE_NAME} | Servicios`);
+    expect(construir('es').title).toBe(`Servicios | ${SITE_NAME}`);
   });
 });
 

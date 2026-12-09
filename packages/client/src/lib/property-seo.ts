@@ -8,6 +8,7 @@ import type { PropertyDetail } from '@jf/shared-types';
 import { getRoute } from '@/i18n/routes';
 import { robotsDePagina } from './indexacion';
 import { urlMedia } from './media-url';
+import { IMAGEN_SOCIAL } from './imagen-social';
 
 export type SeoLocale = 'es' | 'en';
 
@@ -40,7 +41,8 @@ function resolveSeoBasics({ property, locale, slug, baseUrl }: PropertySeoInput)
     canonicalUrl: `${baseUrl}${getRoute('property', locale, { slug })}`,
     alternateEs: `${baseUrl}${getRoute('property', 'es', { slug })}`,
     alternateEn: `${baseUrl}${getRoute('property', 'en', { slug })}`,
-    imageUrl: portada ? absoluta(urlMedia(portada), baseUrl) : `${baseUrl}/og-default.jpg`,
+    imageUrl: portada ? absoluta(urlMedia(portada), baseUrl) : `${baseUrl}${IMAGEN_SOCIAL.ruta}`,
+    conPortada: Boolean(portada),
   };
 }
 
@@ -94,7 +96,7 @@ export function serializeJsonLd(data: Record<string, unknown>): string {
 /** Metadatos de la ficha (AC2.7.1/2.7.2/2.7.3): título, canonical, hreflang, OG, Twitter. */
 export function buildPropertyMetadata(input: PropertySeoInput): Metadata {
   const { property, locale } = input;
-  const { titulo, descripcion, canonicalUrl, alternateEs, alternateEn, imageUrl } =
+  const { titulo, descripcion, canonicalUrl, alternateEs, alternateEn, imageUrl, conPortada } =
     resolveSeoBasics(input);
 
   return {
@@ -113,9 +115,14 @@ export function buildPropertyMetadata(input: PropertySeoInput): Metadata {
       description: descripcion.slice(0, 160),
       url: canonicalUrl,
       type: 'website',
-      locale: locale === 'es' ? 'es-CO' : 'en_US',
+      locale: locale === 'es' ? 'es_CO' : 'en_US',
       siteName: SITE_NAME,
-      images: [{ url: imageUrl, width: 1280, height: 720, alt: titulo }],
+      // Sin foto, la imagen genérica del sitio (1200×630); con foto, el derivado grande (1280×720).
+      images: [
+        conPortada
+          ? { url: imageUrl, width: 1280, height: 720, alt: titulo }
+          : { url: imageUrl, width: IMAGEN_SOCIAL.ancho, height: IMAGEN_SOCIAL.alto, alt: titulo },
+      ],
     },
     twitter: {
       card: 'summary_large_image',

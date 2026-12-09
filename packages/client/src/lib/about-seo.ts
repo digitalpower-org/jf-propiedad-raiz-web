@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/config';
 import type { AboutData } from '@/server/about';
 import { pickTranslatable } from './translatable';
 import { SITE_NAME, getBaseUrl } from './property-seo';
+import { imagenesOpenGraph } from './imagen-social';
 import { robotsDePagina } from './indexacion';
 
 const MAX_DESCRIPCION = 160;
@@ -44,8 +45,15 @@ export function buildAboutMetadata({ about, locale, tituloRespaldo }: AboutSeoIn
       ...conDescripcion,
       url: canonical,
       type: 'website',
-      locale: locale === 'es' ? 'es-CO' : 'en_US',
+      locale: locale === 'es' ? 'es_CO' : 'en_US',
       siteName: SITE_NAME,
+      images: imagenesOpenGraph(base),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: titulo,
+      ...conDescripcion,
+      images: imagenesOpenGraph(base).map((i) => i.url),
     },
     robots: robotsDePagina(indexar),
   };

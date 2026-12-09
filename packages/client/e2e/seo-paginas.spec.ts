@@ -53,8 +53,24 @@ for (const pagina of PAGINAS) {
     test(`${ruta}: título, descripción, canonical y hreflang propios`, async ({ page }) => {
       await page.goto(ruta);
 
+      // El inicio lleva la marca primero; las demás, la marca al final.
       await expect(page).toHaveTitle(
-        new RegExp(`^${pagina.titulo[locale]}.* \\| JF Propiedad Raíz$`),
+        ruta === '/es' || ruta === '/en'
+          ? new RegExp(`^JF Propiedad Raíz \\| ${pagina.titulo[locale]}`)
+          : new RegExp(`^${pagina.titulo[locale]}.* \\| JF Propiedad Raíz$`),
+      );
+      // Vista previa al compartir: imagen absoluta de 1200×630 y tarjeta grande de X.
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        'content',
+        /^https?:\/\/.+\/og-default\.jpg$/,
+      );
+      await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+        'content',
+        '1200',
+      );
+      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+        'content',
+        'summary_large_image',
       );
       const descripcion = await page.locator('meta[name="description"]').getAttribute('content');
       expect(descripcion?.length).toBeGreaterThan(40);

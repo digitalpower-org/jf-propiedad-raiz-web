@@ -49,5 +49,7 @@ export async function metadatosPaginaFija(
     title: t(TITULO[pagina]),
     description: t(`seo.${pagina}.description`),
     indexar: true,
+    // En la pestaña y al compartir el inicio se lee primero la marca.
+    marcaPrimero: pagina === 'home',
   });
 }
