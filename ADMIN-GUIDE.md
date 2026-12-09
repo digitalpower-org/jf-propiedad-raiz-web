@@ -1,16 +1,110 @@
-# Guía del panel de administración
+# Manual de JF Propiedad Raíz
 
-Esta guía explica cómo administrar el contenido de **jfpropiedadraiz.com**: inmuebles, fotos, servicios y la página Nosotros. El panel está solo en español y funciona en el celular y en el computador.
+Manual de uso del sitio **jfpropiedadraiz.com** y de su panel de administración, para Juan Fernando y quien le ayude a administrar el contenido. Explica qué ve un visitante, cómo publicar y mantener inmuebles, servicios y la página Nosotros, y qué hacer cuando algo no sale como se espera.
 
-## 1. Entrar al panel
+El panel está en español y funciona en el celular y en el computador. Versión del manual: diciembre de 2026.
+
+## Índice
+
+1. [Cómo usar este manual (también con inteligencia artificial)](#1-cómo-usar-este-manual-también-con-inteligencia-artificial)
+2. [El sitio: qué ve un visitante](#2-el-sitio-qué-ve-un-visitante)
+3. [Entrar al panel](#3-entrar-al-panel)
+4. [Inmuebles](#4-inmuebles)
+5. [Fotos y portada](#5-fotos-y-portada)
+6. [Videos de YouTube](#6-videos-de-youtube)
+7. [Panorámicas 360°](#7-panorámicas-360)
+8. [Servicios](#8-servicios)
+9. [Página Nosotros](#9-página-nosotros)
+10. [Inglés y traducción automática](#10-inglés-y-traducción-automática)
+11. [Solicitudes de consignación](#11-solicitudes-de-consignación)
+12. [WhatsApp y contacto](#12-whatsapp-y-contacto)
+13. [Buenas prácticas para publicar](#13-buenas-prácticas-para-publicar)
+14. [Situaciones frecuentes y errores](#14-situaciones-frecuentes-y-errores)
+15. [Preguntas frecuentes](#15-preguntas-frecuentes)
+16. [Glosario](#16-glosario)
+17. [Soporte técnico](#17-soporte-técnico)
+
+---
+
+## 1. Cómo usar este manual (también con inteligencia artificial)
+
+Puede leerlo de corrido o ir directo a la sección que necesite desde el índice. Los nombres de botones y avisos aparecen en **negrita**, tal como se ven en el panel.
+
+### Preguntarle a una IA
+
+Este archivo está escrito para que una herramienta de inteligencia artificial lo entienda y responda con él:
+
+- **NotebookLM** (Google): cree un cuaderno, pulse **Agregar fuente** y suba este archivo. Las respuestas citan la parte del manual de donde salen.
+- **Claude, ChatGPT o Gemini**: adjunte el archivo en una conversación nueva y escriba algo como: «Responde solo con base en este manual; si algo no está, dímelo».
+
+Ejemplos de preguntas:
+
+- «¿Cómo cambio la foto de portada de un inmueble?»
+- «Subí un video y me dice que el enlace no es válido, ¿qué hago?»
+- «¿Qué datos necesito para publicar un inmueble?»
+- «¿Por qué la página en inglés sigue mostrando el texto en español?»
+- «Un propietario me escribió por el formulario de consignación, ¿dónde veo sus datos?»
+
+Cuidados:
+
+- **No le pegue a la IA contraseñas, códigos de verificación ni datos personales de clientes.** El manual no los contiene y no los necesita.
+- Si la IA responde algo que no encuentra en el panel, confíe en lo que ve en pantalla y consulte la sección 17.
+- Cuando el sitio cambie, use la versión más reciente de este manual.
+
+---
+
+## 2. El sitio: qué ve un visitante
+
+El sitio tiene versión en español (`/es`) y en inglés (`/en`). En el menú, el enlace **View in English** (o **Ver en español** en la versión en inglés) cambia de idioma en la misma página.
+
+### Páginas
+
+| Página                                  | Qué muestra                                                                                                                                                                     |
+| :-------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Inicio**                              | Foto principal con buscador (operación, tipo, ubicación y precio máximo), accesos a Venta, Alquiler y Proyectos, inmuebles **destacados**, servicios y un extracto de Nosotros. |
+| **Venta**, **Alquiler** y **Proyectos** | Listado de inmuebles activos de esa operación, con filtros y tarjetas.                                                                                                          |
+| **Ficha del inmueble**                  | Fotos, precio, características, descripción, ubicación, puntos de interés, videos, panorámicas 360° y botón de contacto por WhatsApp.                                           |
+| **Servicios**                           | Servicios activos, cada uno con su página y galería de obras.                                                                                                                   |
+| **Nosotros**                            | Historia, secciones y equipo.                                                                                                                                                   |
+| **Consigne su propiedad**               | Formulario para que un propietario ofrezca su inmueble (sección 11).                                                                                                            |
+| **Contacto**                            | Datos de contacto y WhatsApp.                                                                                                                                                   |
+| Páginas legales                         | Aviso de privacidad, política de tratamiento de datos y términos.                                                                                                               |
+
+### Filtros de los listados
+
+Arriba de cada listado están los filtros básicos:
+
+- **Tipo de inmueble** (con buscador).
+- **Ubicación**: se elige departamento y luego municipio.
+- **Precio**: una barra con dos extremos. En venta y proyectos llega hasta $ 3.000 millones; en alquiler, hasta $ 20 millones mensuales. Llevar el extremo derecho al tope significa «sin tope».
+
+**Más filtros** despliega: dormitorios, baños, parqueaderos, estrato, área construida, área de lote y amenidades. El botón muestra cuántos de esos filtros están activos. **Buscar** aplica los filtros y **Limpiar** los quita.
+
+Los filtros quedan en la dirección de la página: si el visitante copia y comparte el enlace, la otra persona ve el mismo resultado.
+
+### Tarjetas
+
+Cada tarjeta muestra la foto de portada, el título, la ubicación, el precio y las características principales. Los inmuebles creados en los **últimos 30 días** llevan la insignia **Nuevo**, que se quita sola.
+
+### Orden
+
+Los destacados aparecen primero y, dentro de cada grupo, los más recientes. El orden no se puede cambiar a mano.
+
+---
+
+## 3. Entrar al panel
 
 1. Abra `https://jfpropiedadraiz.com/admin` (o la dirección de prueba que le compartan antes de publicar el dominio).
 2. Pulse **Continuar con Google** e ingrese con una cuenta autorizada por JF Propiedad Raíz.
 3. Si aparece «Esta cuenta de Google no tiene acceso al panel», está usando otra cuenta: cierre la sesión de Google en ese navegador o use la cuenta autorizada. Para dar acceso a una cuenta nueva, pídalo al equipo técnico.
 
-En el menú del panel están **Inicio**, **Inmuebles**, **Servicios** y **Nosotros**. En el celular el menú se abre con el botón de las tres rayas.
+En el menú del panel están **Inicio**, **Inmuebles**, **Servicios** y **Nosotros**. En el celular el menú se abre con el botón de las tres rayas. Para salir, use **Cerrar sesión**.
 
-## 2. Inmuebles
+Recomendación: active la verificación en dos pasos de su cuenta de Google y no comparta la contraseña. Quien tiene la cuenta tiene el panel.
+
+---
+
+## 4. Inmuebles
 
 ### Ver la lista
 
@@ -25,10 +119,43 @@ Desde la lista puede **Ocultar** o **Activar** un inmueble sin entrar a editarlo
 
 1. Pulse **Nuevo inmueble**.
 2. Llene los datos. Los obligatorios tienen asterisco.
-3. Pulse **Guardar**. El inmueble se guarda **oculto** y recibe su código (por ejemplo, JF-0021).
-4. Agregue las fotos (ver la sección 3) y pulse **Guardar y activar** para publicarlo.
+3. Pulse **Guardar**. El inmueble se guarda **oculto** y recibe su código (por ejemplo, JF-0021). El código no cambia nunca.
+4. Agregue las fotos (sección 5) y pulse **Guardar y activar** para publicarlo.
 
-Para publicar un inmueble hace falta: operación, tipo de inmueble, título en español, departamento, municipio, precio y al menos una foto. Si falta algo, el panel muestra el aviso «Falta para publicarlo» con la lista.
+Para **publicar** un inmueble hace falta: operación, tipo de inmueble, título en español, departamento, municipio, precio y al menos una foto. Si falta algo, el panel muestra el aviso **Falta para publicarlo** con la lista.
+
+### Los campos, uno por uno
+
+El formulario está dividido en bloques:
+
+- **Operación y tipo:**
+  - Operación: Venta, Alquiler o Proyecto sobre planos.
+  - Tipo: Casa, Apartamento, Lote campestre, Lote urbano, Finca, Local comercial, Bodega u Oficina.
+  - **Destacado en la portada:** lo muestra en el bloque de destacados del inicio y primero en su listado.
+- **Fotos**, **Videos de YouTube** y **Panorámicas 360°:** secciones 5, 6 y 7.
+- **Textos:**
+  - Título y descripción.
+  - Acabados.
+  - En la descripción puede mencionar el sector o barrio: el sitio no tiene un campo aparte para eso.
+- **Ubicación:**
+  - Departamento y municipio, siempre los dos juntos.
+  - El sitio no muestra direcciones exactas ni mapa.
+- **Precio y costos:**
+  - **Precio** en pesos colombianos, sin puntos ni signos. En **alquiler** es el **canon mensual**.
+  - **Administración** y **predial** son opcionales.
+- **Características:**
+  - Área construida y área de lote (m²).
+  - Dormitorios, baños y parqueaderos.
+  - Estrato (1 a 6), antigüedad y depósito (cuarto útil).
+  - **Amenidades:** Piscina, Cancha y Gimnasio.
+- **Puntos de interés:**
+  - Lugares cercanos por categoría: Educación, Salud, Transporte público, Vía principal, Aeropuerto, Comercio, Gastronomía, Naturaleza, Turismo, Deporte y recreación.
+  - Puede añadir un detalle, como «Colegio X a 5 minutos».
+  - También puede crear un ítem personalizado; en ese caso el texto en español es obligatorio.
+- **Proyecto sobre planos** (solo si la operación es Proyecto):
+  - Etapa del proyecto.
+  - Fecha estimada de entrega en formato AAAA-MM (por ejemplo 2027-05).
+  - Unidades disponibles.
 
 ### Editar un inmueble
 
@@ -37,24 +164,20 @@ Abra el inmueble con **Editar**, cambie lo que necesite y guarde:
 - Si el inmueble está **oculto**, verá dos botones: **Guardar y activar** (guarda y lo publica) y **Guardar sin activar** (guarda y lo deja oculto).
 - Si está **activo** (publicado), el botón **Guardar** guarda y lo deja publicado. Un inmueble publicado debe seguir completo: si quita un dato obligatorio, el panel no deja guardar y dice qué falta.
 
-Guardar nunca cambia el estado por sí solo: para ocultar un inmueble use **Ocultar** en la lista.
-
-El formulario está dividido en bloques: Operación y tipo, Fotos, Videos de YouTube, Panorámicas 360°, Textos, Ubicación, Precio y costos, Características, Puntos de interés y, si aplica, Proyecto sobre planos. La casilla **Destacado en la portada** lo muestra en la página de inicio.
+Guardar nunca cambia el estado por sí solo: para ocultar un inmueble use **Ocultar** en la lista. Los cambios se ven en el sitio unos segundos después de guardar.
 
 ### Ver cómo quedará antes de guardar
 
 Los botones **Ver tarjeta** y **Ver ficha** muestran el inmueble tal como se verá en el sitio, con lo que lleva escrito, aunque todavía no lo haya guardado.
 
-### Videos y panorámicas 360°
+### Ocultar o eliminar
 
-- **Videos de YouTube:** pulse **Agregar video** y pegue el enlace del video (por ejemplo, `https://youtu.be/…`; también sirven los Shorts, `https://youtube.com/shorts/…`). Se admiten hasta 2 videos. Solo funcionan enlaces de YouTube, y el video debe ser público o «no listado»: si es privado, no se puede guardar.
-- **Panorámicas 360°:** pulse **Subir panorámica** y elija una foto 360° en formato **JPG con proporción 2:1** (el doble de ancha que de alta), como las que entregan las cámaras 360°. Se admiten hasta 3.
+- **Ocultar** (en la lista) lo retira del sitio y conserva todo. Úselo cuando el inmueble se vende o se arrienda, o mientras corrige algo. **Activar** lo vuelve a publicar.
+- **Eliminar inmueble** (dentro del editor) pide confirmación. El inmueble deja de aparecer en el sitio y en el panel, y **no se puede recuperar desde el panel**. Si duda, mejor oculte.
 
-### Eliminar un inmueble
+---
 
-Dentro del editor, **Eliminar inmueble** pide confirmación. El inmueble deja de aparecer en el sitio y en el panel. Si solo quiere retirarlo por un tiempo, es mejor **Ocultar**.
-
-## 3. Fotos y portada
+## 5. Fotos y portada
 
 Las fotos de inmuebles y la galería de obras de los servicios funcionan igual.
 
@@ -69,14 +192,50 @@ Con datos móviles, suba pocas fotos a la vez y prefiera el wifi para las panor�
 
 ### Cambiar la portada y el orden
 
-- La **portada** es la primera foto: es la que aparece en la tarjeta del inmueble y en los listados. Tiene la etiqueta «Portada».
+- La **portada** es la primera foto: es la que aparece en la tarjeta del inmueble, en los listados y al compartir el enlace por WhatsApp o redes. Tiene la etiqueta «Portada».
 - Para cambiarla, en la foto que quiera use **Establecer como portada** (el ícono de la estrella).
 - Para ordenar, use las flechas **Mover antes** (izquierda) y **Mover después** (derecha).
 - Para quitar una foto, use el ícono de la papelera y confirme.
 
 Recuerde **Guardar** después de cambiar la portada o el orden.
 
-## 4. Servicios
+---
+
+## 6. Videos de YouTube
+
+Los videos no se suben al sitio: se publican en YouTube y en el panel se pega el enlace.
+
+1. Suba el video a YouTube como **Público** o **No listado**. Un video **Privado** no se puede usar: el panel no deja guardarlo.
+2. Copie el enlace con el botón **Compartir** de YouTube.
+3. En el inmueble, pulse **Agregar video** y péguelo.
+4. Pulse **Guardar**. Al guardar se comprueba que el video exista.
+
+Se admiten **hasta 2 videos** por inmueble. Sirven enlaces de estas formas:
+
+- `https://youtu.be/…`
+- `https://www.youtube.com/watch?v=…`
+- `https://youtube.com/shorts/…`, los videos verticales grabados con el celular.
+- `https://www.youtube.com/embed/…`
+
+En la ficha se muestra la miniatura del video y solo se reproduce cuando el visitante pulsa play, para que la página cargue rápido.
+
+---
+
+## 7. Panorámicas 360°
+
+Las panorámicas permiten al visitante «mirar alrededor» dentro del inmueble, arrastrando con el dedo o el ratón.
+
+1. Tome la foto con una cámara o app 360° y descárguela en **JPG con proporción 2:1** (el doble de ancha que de alta, por ejemplo 6000 × 3000). Es el formato normal de las cámaras 360°.
+2. En el inmueble, pulse **Subir panorámica** y elija el archivo. Se admiten **hasta 3**.
+3. Pulse **Guardar**.
+
+En la ficha aparece el bloque **Tour virtual 360°** con un botón por panorámica. Se descarga solo cuando el visitante lo abre, porque pesa más que una foto: en el celular se envía una versión más liviana. Se cierra con la **X**, con la tecla Escape o tocando fuera de la imagen.
+
+Si una foto normal (no 360°) se sube como panorámica, se verá deformada: use solo fotos 360°.
+
+---
+
+## 8. Servicios
 
 **Servicios** muestra la lista en el mismo orden en que aparecen en el sitio. Solo los servicios activos se ven en el sitio.
 
@@ -88,13 +247,15 @@ Recuerde **Guardar** después de cambiar la portada o el orden.
 
 1. Pulse **Nuevo servicio**.
 2. Escriba el **Título**, el **Resumen** (se muestra en la lista de servicios) y la **Descripción**. Separe los párrafos con una línea en blanco.
-3. En **Galería de obras**, suba fotos de trabajos realizados (como en la sección 3).
+3. En **Galería de obras**, suba fotos de trabajos realizados (como en la sección 5).
 4. Pulse **Guardar**. El servicio se crea **oculto** y al final de la lista.
 5. Cuando esté listo, vuelva a **Servicios** y pulse **Activar**.
 
 **Eliminar servicio**, dentro del editor, pide confirmación y lo saca del panel y del sitio.
 
-## 5. Página Nosotros
+---
+
+## 9. Página Nosotros
 
 En **Nosotros** se edita la página del mismo nombre:
 
@@ -104,7 +265,9 @@ En **Nosotros** se edita la página del mismo nombre:
 
 Pulse **Guardar** al terminar.
 
-## 6. Inglés y traducción automática
+---
+
+## 10. Inglés y traducción automática
 
 El sitio tiene versión en inglés. Usted escribe en **español** y el inglés se genera **al guardar**.
 
@@ -127,12 +290,159 @@ A veces el servicio de traducción no responde. Lo que escribió en español **s
 - En servicios y Nosotros, vuelva a pulsar **Guardar** más tarde.
 - Si sigue pendiente, puede apagar la traducción automática del campo y escribir el inglés a mano.
 
-## 7. Situaciones frecuentes
+---
+
+## 11. Solicitudes de consignación
+
+En **Consigne su propiedad** un propietario llena un formulario con sus datos y los de su inmueble y acepta la política de tratamiento de datos.
+
+Al enviarlo:
+
+1. **A JF Propiedad Raíz** le llega un correo con el asunto «Nueva solicitud de consignación de propiedad», con todos los datos y un botón para responderle por correo.
+2. **Al propietario** le llega un recibo («Recibo de tu solicitud de consignación») con lo que envió.
+
+Importante:
+
+- **Las solicitudes no se guardan en el panel ni en el sitio.** El único registro es el correo: no lo borre y archívelo en una carpeta.
+- Si no le llega un correo que esperaba, revise la carpeta de spam y luego avise al equipo técnico.
+- Son datos personales: trátelos según la política de tratamiento de datos de la empresa (Ley 1581 de 2012). No los reenvíe a terceros sin autorización del propietario.
+
+---
+
+## 12. WhatsApp y contacto
+
+- La ficha de cada inmueble tiene un botón de **WhatsApp** que abre una conversación con el número de la empresa, con un mensaje que ya incluye el código y el título del inmueble. Así sabe de cuál le preguntan.
+- Cuando un listado no tiene resultados, el sitio invita a escribir por WhatsApp con los filtros que buscó el visitante.
+- El número, los correos y los datos de la empresa no se cambian desde el panel: pídalo al equipo técnico.
+
+---
+
+## 13. Buenas prácticas para publicar
+
+- **Título:** claro y concreto, con tipo, operación y lugar, como «Casa campestre en venta en Rionegro». Evite mayúsculas sostenidas y signos de exclamación.
+- **Descripción:** empiece por lo que más vende (vista, ubicación, remodelación); mencione el sector y la cercanía a vías, colegios o comercio; separe párrafos con una línea en blanco.
+- **Precio:** siempre actualizado. Si cambia, edítelo el mismo día.
+- **Fotos:**
+  - Horizontales, con buena luz natural y orden, de 8 a 20 por inmueble.
+  - La portada debe ser la mejor: fachada o espacio principal.
+  - Evite fotos con marcas de agua de otras inmobiliarias.
+- **Estado:** oculte de inmediato los inmuebles vendidos o arrendados, para no recibir consultas de algo que ya no está disponible.
+- **Destacados:** marque pocos (los que más quiere mover) para que el inicio se vea cuidado.
+- **Antes de publicar:** revise con **Ver ficha** y, después de publicar, abra la ficha en el celular.
+
+---
+
+## 14. Situaciones frecuentes y errores
 
 - **Sin conexión:** el panel muestra un aviso y conserva lo que escribió. Guardar y subir fotos vuelven a funcionar cuando regresa la conexión.
 - **«Hay cambios sin guardar» al volver a un inmueble:** el panel guardó un borrador en ese navegador. Pulse **Recuperar cambios** para seguir donde iba o **Descartar** para empezar desde lo guardado.
 - **«Otra persona guardó cambios en este inmueble…»:** alguien más editó el mismo inmueble mientras usted lo tenía abierto. Lo que usted escribió sigue en pantalla: copie lo necesario, recargue y vuelva a aplicarlo.
 - **«No se pudo guardar»** o **«No se pudieron cargar…»:** suele ser la conexión. Use **Reintentar** o vuelva a intentarlo en un momento.
 - **Salir sin guardar:** si intenta volver a la lista con cambios pendientes, el panel pregunta antes. **Seguir editando** lo devuelve al formulario.
+- **El enlace de YouTube no es válido:** revise que sea de YouTube, que el video no sea privado y que copió el enlace completo (sección 6).
+- **Guardé pero no veo el cambio en el sitio:** espere unos segundos y recargue la página. Si es un inmueble, confirme que esté **Activo**.
 
-Ante cualquier error que se repita, tome una captura de pantalla con el mensaje y envíela al equipo técnico.
+Ante cualquier error que se repita, tome una captura de pantalla con el mensaje y envíela al equipo técnico (sección 17).
+
+---
+
+## 15. Preguntas frecuentes
+
+### ¿Cómo publico un inmueble nuevo?
+
+**Nuevo inmueble**, llene los datos obligatorios, **Guardar**, suba al menos una foto y pulse **Guardar y activar**.
+
+### ¿Qué datos son obligatorios para publicar?
+
+Operación, tipo, título en español, departamento, municipio, precio y al menos una foto.
+
+### ¿Cómo retiro un inmueble que ya se vendió?
+
+En **Inmuebles**, pulse **Ocultar**. Se conserva todo por si vuelve a estar disponible.
+
+### ¿Ocultar y eliminar es lo mismo?
+
+No. Ocultar lo retira del sitio y lo conserva; eliminar lo quita también del panel y no se puede recuperar desde ahí.
+
+### ¿Cómo cambio la foto principal?
+
+En la foto que quiera, **Establecer como portada** (estrella) y luego **Guardar**.
+
+### ¿Cuántas fotos, videos y panorámicas puedo poner?
+
+Fotos, las que necesite (se recomiendan de 8 a 20); videos, hasta 2; panorámicas 360°, hasta 3.
+
+### ¿Puedo usar videos cortos (Shorts) de YouTube?
+
+Sí. Pegue el enlace `youtube.com/shorts/…`; el video debe ser público o no listado.
+
+### ¿Por qué una panorámica se ve deformada?
+
+Probablemente no es una foto 360° en proporción 2:1. Use el archivo que entrega la cámara 360°.
+
+### ¿Tengo que escribir todo en inglés?
+
+No. Escriba en español y el inglés se genera al guardar. Si quiere, puede corregirlo a mano apagando la traducción automática de ese campo.
+
+### ¿Qué significa «traducción pendiente»?
+
+Que el inglés no se pudo generar en ese momento. El español quedó guardado; reintente más tarde (sección 10).
+
+### ¿Qué significa la insignia «Nuevo»?
+
+Que el inmueble se creó hace menos de 30 días. Se quita sola.
+
+### ¿Cómo hago para que un inmueble salga en el inicio?
+
+Marque **Destacado en la portada** y guarde. Debe estar **Activo**.
+
+### ¿Dónde veo las solicitudes de consignación?
+
+Solo en el correo de la empresa. No se guardan en el panel (sección 11).
+
+### ¿Cómo doy acceso al panel a otra persona?
+
+Pídalo al equipo técnico con el correo de Google de esa persona.
+
+### ¿Puedo cambiar el número de WhatsApp o los correos del sitio?
+
+No desde el panel. Pídalo al equipo técnico.
+
+### ¿Cómo cambio la foto grande del inicio o el título de la portada?
+
+No se editan desde el panel. Envíe la foto (horizontal, de al menos 1920 píxeles de ancho, sin texto) al equipo técnico.
+
+### ¿Se puede deshacer un cambio?
+
+El panel no guarda versiones anteriores. Antes de cambios grandes, revise con **Ver ficha** antes de guardar.
+
+---
+
+## 16. Glosario
+
+- **Activo / Oculto:** si el inmueble o servicio se ve o no en el sitio.
+- **Canon:** valor mensual del arriendo; es el precio en los inmuebles de alquiler.
+- **Código:** identificador del inmueble (JF-0001, JF-0002…). Lo asigna el sistema y no cambia.
+- **Consignación:** cuando un propietario entrega su inmueble a la inmobiliaria para venderlo o arrendarlo.
+- **Destacado:** inmueble marcado para salir en el inicio y primero en su listado.
+- **Ficha:** página de detalle de un inmueble.
+- **Panel:** la zona privada `/admin` donde se administra el contenido.
+- **Panorámica 360°:** foto esférica que el visitante puede girar.
+- **Portada:** primera foto de un inmueble; la que se ve en tarjetas y al compartir.
+- **Proyecto sobre planos:** inmueble en construcción o por construir, que se vende antes de terminarse.
+- **Tarjeta:** recuadro con foto, título y precio de un inmueble en los listados.
+
+---
+
+## 17. Soporte técnico
+
+Para dar o quitar accesos, cambiar datos de la empresa (teléfonos, correos, redes, textos legales, foto del inicio), reportar errores o pedir mejoras, escriba al equipo técnico:
+
+- **DigitalPower** — `desarrollosdigitalpower@gmail.com` — [desarrollosdigitalpower.com](https://desarrollosdigitalpower.com)
+
+Al reportar un problema incluya:
+
+- Qué intentaba hacer.
+- En qué inmueble o página (el código JF-XXXX ayuda mucho).
+- Una captura de pantalla con el mensaje.
+- Si estaba en el celular o en el computador.

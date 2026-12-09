@@ -2,7 +2,7 @@
 
 Plataforma web inmobiliaria para JF Propiedad Raíz (Valle de Aburrá). Next.js + Firebase + Cloudflare R2.
 
-- **Para administrar el contenido** (inmuebles, fotos, servicios, Nosotros): [`ADMIN-GUIDE.md`](ADMIN-GUIDE.md).
+- **Para administrar el contenido** (manual de Juan Fernando: sitio, inmuebles, fotos, videos, 360°, servicios, Nosotros, consignación y preguntas frecuentes; también sirve para cargarlo en NotebookLM o en un chat de IA): [`ADMIN-GUIDE.md`](ADMIN-GUIDE.md).
 - **Para desarrollar:** sigue esta página.
 
 ## Estructura
