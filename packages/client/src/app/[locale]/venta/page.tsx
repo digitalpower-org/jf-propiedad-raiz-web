@@ -30,7 +30,7 @@ export default async function VentaPage({ params, searchParams }: CatalogoPagePr
           <h1 className={styles.title}>{t('sale.title')}</h1>
         </div>
 
-        <Suspense fallback={<div className="h-[400px] animate-pulse" />}>
+        <Suspense fallback={<div className={styles.cargando} />}>
           <CatalogoServidor operacion="VENTA" locale={locale} searchParams={searchParams} />
         </Suspense>
       </div>

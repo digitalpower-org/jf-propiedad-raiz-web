@@ -25,7 +25,7 @@ vi.mock('next-intl', () => ({
   useTranslations: (namespace?: string) => {
     const translations: Record<string, Record<string, string>> = {
       localeSwitcher: {
-        switchTo: 'Ver en inglés',
+        switchTo: 'View in English',
       },
     };
     return (key: string) => translations[namespace ?? 'localeSwitcher']?.[key] ?? key;
@@ -130,7 +130,7 @@ describe('LanguageSwitcher', () => {
     mockUsePathname.mockReturnValue('/es');
     render(<LanguageSwitcher locale="es" />);
 
-    const link = screen.getByRole('link', { name: /ver en inglés/i });
+    const link = screen.getByRole('link', { name: /view in english/i });
     expect(link).toHaveAttribute('href', '/en');
   });
 
@@ -138,7 +138,7 @@ describe('LanguageSwitcher', () => {
     mockUsePathname.mockReturnValue('/en');
     render(<LanguageSwitcher locale="en" />);
 
-    const link = screen.getByRole('link', { name: /ver en inglés/i }); // translation mocked
+    const link = screen.getByRole('link', { name: /view in english/i }); // translation mocked
     expect(link).toHaveAttribute('href', '/es');
   });
 
@@ -146,7 +146,7 @@ describe('LanguageSwitcher', () => {
     mockUsePathname.mockReturnValue('/es/propiedad/casa-1');
     render(<LanguageSwitcher locale="es" />);
 
-    const link = screen.getByRole('link', { name: /ver en inglés/i });
+    const link = screen.getByRole('link', { name: /view in english/i });
     expect(link).toHaveAttribute('href', '/en/property/casa-1');
   });
 
@@ -154,7 +154,7 @@ describe('LanguageSwitcher', () => {
     mockUsePathname.mockReturnValue('/en/property/casa-1');
     render(<LanguageSwitcher locale="en" />);
 
-    const link = screen.getByRole('link', { name: /ver en inglés/i });
+    const link = screen.getByRole('link', { name: /view in english/i });
     expect(link).toHaveAttribute('href', '/es/propiedad/casa-1');
   });
 
@@ -162,7 +162,7 @@ describe('LanguageSwitcher', () => {
     mockUsePathname.mockReturnValue('/es/servicios/asesoria-legal');
     render(<LanguageSwitcher locale="es" />);
 
-    const link = screen.getByRole('link', { name: /ver en inglés/i });
+    const link = screen.getByRole('link', { name: /view in english/i });
     expect(link).toHaveAttribute('href', '/en/services/asesoria-legal');
   });
 
@@ -171,7 +171,7 @@ describe('LanguageSwitcher', () => {
     mockUseSearchParams.mockReturnValue(new URLSearchParams('page=2'));
     render(<LanguageSwitcher locale="es" />);
 
-    const link = screen.getByRole('link', { name: /ver en inglés/i });
+    const link = screen.getByRole('link', { name: /view in english/i });
     expect(link).toHaveAttribute('href', '/en/sale?page=2');
   });
 
@@ -180,7 +180,7 @@ describe('LanguageSwitcher', () => {
     mockUseSearchParams.mockReturnValue(new URLSearchParams('tipo=CASA&departamento=Antioquia'));
     render(<LanguageSwitcher locale="es" />);
 
-    const link = screen.getByRole('link', { name: /ver en inglés/i });
+    const link = screen.getByRole('link', { name: /view in english/i });
     expect(link).toHaveAttribute('href', '/en/rent?tipo=CASA&departamento=Antioquia');
   });
 
@@ -188,7 +188,7 @@ describe('LanguageSwitcher', () => {
     mockUsePathname.mockReturnValue('/es/ruta-desconocida');
     render(<LanguageSwitcher locale="es" />);
 
-    const link = screen.getByRole('link', { name: /ver en inglés/i });
+    const link = screen.getByRole('link', { name: /view in english/i });
     expect(link).toHaveAttribute('href', '/en');
   });
 
@@ -196,22 +196,24 @@ describe('LanguageSwitcher', () => {
     mockUsePathname.mockReturnValue('/en/unknown-route');
     render(<LanguageSwitcher locale="en" />);
 
-    const link = screen.getByRole('link', { name: /ver en inglés/i });
+    const link = screen.getByRole('link', { name: /view in english/i });
     expect(link).toHaveAttribute('href', '/es');
   });
 
   it('renders globe icon and translated text', () => {
     render(<LanguageSwitcher locale="es" />);
 
-    const link = screen.getByRole('link', { name: /ver en inglés/i });
+    const link = screen.getByRole('link', { name: /view in english/i });
     expect(link.querySelector('svg')).not.toBeNull();
-    expect(link).toHaveTextContent('Ver en inglés');
+    expect(link).toHaveTextContent('View in English');
+    // El texto va en el idioma de destino y se anuncia con su pronunciación.
+    expect(link).toHaveAttribute('lang', 'en');
   });
 
   it('applies custom className', () => {
     render(<LanguageSwitcher locale="es" className="custom-class" />);
 
-    const link = screen.getByRole('link', { name: /ver en inglés/i });
+    const link = screen.getByRole('link', { name: /view in english/i });
     expect(link).toHaveClass('custom-class');
   });
 

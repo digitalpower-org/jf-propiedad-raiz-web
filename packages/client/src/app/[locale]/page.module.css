@@ -142,8 +142,34 @@
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   text-decoration: none;
+  -webkit-backdrop-filter: blur(8px); /* Safari */
   backdrop-filter: blur(8px);
   transition: all 0.2s ease;
+}
+
+/* Celular: los tres accesos en una sola fila, repartidos a partes iguales. */
+@media (max-width: 640px) {
+  .quickAccess {
+    flex-wrap: nowrap;
+    gap: var(--spacing-8);
+  }
+
+  .quickLink {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    gap: var(--spacing-4);
+    padding: var(--spacing-10) var(--spacing-8);
+    font-size: var(--text-caption);
+    white-space: nowrap;
+  }
+}
+
+/* Pantallas muy angostas: sin ícono, para que «Proyectos» quepa. */
+@media (max-width: 359px) {
+  .quickLinkIcon {
+    display: none;
+  }
 }
 
 .quickLink:hover {
@@ -154,6 +180,7 @@
 
 .quickLinkIcon {
   font-size: var(--text-body);
+  flex-shrink: 0;
 }
 
 /* Search fallback */

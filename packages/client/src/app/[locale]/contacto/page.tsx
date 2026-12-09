@@ -76,8 +76,13 @@ export default async function ContactoPage({ params }: ContactoPageProps) {
         </div>
 
         <div className={styles.localeSwitcher}>
-          <a href={locale === 'es' ? '/en/contact' : '/es/contacto'} className={styles.localeLink}>
-            {locale === 'es' ? 'Ver en inglés' : 'View in Spanish'}
+          <a
+            href={locale === 'es' ? '/en/contact' : '/es/contacto'}
+            hrefLang={locale === 'es' ? 'en' : 'es-CO'}
+            lang={locale === 'es' ? 'en' : 'es'}
+            className={styles.localeLink}
+          >
+            {locale === 'es' ? 'View in English' : 'Ver en español'}
           </a>
         </div>
       </div>

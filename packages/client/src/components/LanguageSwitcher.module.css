@@ -1,0 +1,9 @@
+/* Ícono del selector de idioma: en línea con el texto, atenuado mientras carga. */
+.icono {
+  display: inline-block;
+}
+
+.iconoCargando {
+  display: inline-block;
+  opacity: 0.5;
+}
