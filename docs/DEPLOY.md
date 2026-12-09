@@ -22,14 +22,12 @@ La cuenta de facturación (Blaze) es de la empresa, tipo Organización.
 
 Estas cosas no se pueden cambiar después, o cambiarlas cuesta mucho.
 
-1. **Región de Firestore.** `firebase.json` dice `us-east4`. Las Functions están en `us-central1`
-   (`setGlobalOptions`) y App Hosting en `us-central`. Cada lectura del sitio cruza regiones dos
-   veces. Propuesta: todo en **`us-east4`** (Virginia), que es la más cercana a Colombia de las que
-   ofrece App Hosting. Si se decide así, cambiar la región en `packages/functions/src/index.ts` y la
-   URL de `FUNCTIONS_BASE_URL` en `packages/client/apphosting.yaml`. **La ubicación de Firestore
-   es permanente**: se fija al crear la base.
-2. **ID del proyecto.** El repo asume `jf-propiedad-raiz` (`.firebaserc`, CI, scripts, valores por
-   defecto). Si el proyecto real tiene otro ID, cambiarlo en esos archivos antes de desplegar.
+1. **Región: `us-east4` (decidida).** La base `(default)` de Firestore ya existe en `us-east4` y
+   esa ubicación es permanente. Functions (`setGlobalOptions` en `packages/functions/src/index.ts`)
+   debe pasar de `us-central1` a `us-east4`, y App Hosting se crea en `us-east4`.
+   `FUNCTIONS_BASE_URL` de `packages/client/apphosting.yaml` ya apunta a `us-east4`. Así ninguna
+   lectura cruza regiones.
+2. **ID del proyecto: `jf-propiedad-raiz`** (número 1055735013017). Coincide con el repo.
 
 ## 2. Bloqueantes del backend (antes del primer `firebase deploy --only functions`)
 
@@ -49,38 +47,54 @@ Estas cosas no se pueden cambiar después, o cambiarlas cuesta mucho.
 2. **Validación al cargar el módulo.** `server-config.ts` valida `process.env` apenas se importa.
    Durante el análisis del despliegue, el CLI carga el código sin los secretos. Hay que comprobar
    que la validación no tumbe ese análisis; si lo hace, validar de forma perezosa.
-3. **Traductor real.** Habilitar la Cloud Translation API y dar a la cuenta de servicio de
-   Functions el rol `roles/cloudtranslate.user`. Verificar que `TRANSLATOR_FAKE` no llegue a
-   producción.
+3. **Traductor real.** Hecho en el proyecto: la Translation API está habilitada, la cuenta de
+   servicio de Functions tiene `roles/cloudtranslate.user` y una traducción de prueba con la API v2
+   respondió bien. Falta solo que `TRANSLATOR_FAKE` no llegue a producción (punto 1).
+4. **Cuenta de servicio de Functions.** Functions 2.ª gen. corre con la cuenta por defecto
+   `1055735013017-compute@developer.gserviceaccount.com`, que tiene `roles/editor` sobre todo el
+   proyecto. Conviene una cuenta propia (`serviceAccount` en `setGlobalOptions`) con solo:
+   `roles/datastore.user`, `roles/cloudtranslate.user`, `roles/secretmanager.secretAccessor` y
+   `roles/logging.logWriter`.
 
 ## 3. Pasos en la consola (en orden)
 
 1. **Blaze** activo con la cuenta de facturación de la empresa. Presupuesto de USD 10/mes con
    alertas al 50, 90 y 100 % a los dos correos.
-2. **APIs**: Secret Manager, Cloud Translation, Cloud Build, Cloud Run y Artifact Registry. App
-   Hosting y Functions piden las suyas al primer despliegue.
-3. **Firestore**: crear `(default)` en la región decidida (§1), en modo producción.
+2. **APIs** (hecho, 2026-12-08): Secret Manager, Cloud Translation, Cloud Build, Cloud Run,
+   Artifact Registry, App Hosting y Eventarc.
+3. **Firestore** (ya existe): `(default)` en `us-east4`.
 4. **Authentication**:
    - Habilitar el proveedor Google con correo de soporte `jfpropiedadraiz@gmail.com`.
    - En _Authorized domains_, agregar el dominio `…hosted.app` cuando exista y, al final,
      `jfpropiedadraiz.com` y `www.jfpropiedadraiz.com`.
 5. **App web**: Configuración del proyecto → Tus apps → Web. Copiar el `apiKey` a
    `NEXT_PUBLIC_FIREBASE_API_KEY` en `packages/client/apphosting.yaml`. No es secreto.
-6. **Secretos** (Secret Manager). Generar cada llave con `openssl rand -base64 48`. Nunca pegarla
-   en chats ni en el repo.
-   - `bff-internal-key`: la misma para App Hosting y Functions.
-   - `session-jwt-secret`: solo App Hosting.
-   - `resend-api-key`, `resend-webhook-secret`, `r2-access-key-id`, `r2-secret-access-key`: solo
-     Functions.
+6. **Secretos** (Secret Manager). El nombre del secreto es el mismo de la variable, así
+   `defineSecret('BFF_INTERNAL_KEY')` lo encuentra sin más. Nunca pegar valores en chats ni en el
+   repo.
+   - Hechos (2026-12-08, generados al azar, 64 caracteres, nadie los ha visto):
+     `BFF_INTERNAL_KEY` (App Hosting y Functions) y `SESSION_JWT_SECRET` (solo App Hosting).
+   - Pendientes, con el valor que dé cada servicio:
+     ```bash
+     gcloud secrets create RESEND_API_KEY --project jf-propiedad-raiz --data-file=-
+     gcloud secrets create RESEND_WEBHOOK_SECRET --project jf-propiedad-raiz --data-file=-
+     gcloud secrets create R2_ACCESS_KEY_ID --project jf-propiedad-raiz --data-file=-
+     gcloud secrets create R2_SECRET_ACCESS_KEY --project jf-propiedad-raiz --data-file=-
+     ```
+     Cada comando espera el valor por la entrada estándar: pegarlo y terminar con Ctrl+D dos veces (sin
+     Enter antes, para no guardar un salto de línea). `firebase deploy` da acceso a la cuenta de
+     servicio de Functions a los secretos que la función declare.
+   - Rotar una llave: `gcloud secrets versions add <NOMBRE> --data-file=-` y volver a desplegar.
 7. **Backend de Functions**: resolver §2 y luego
    `firebase deploy --project prod --only functions,firestore:rules,firestore:indexes`.
 8. **Usuarios del panel**: crear en Firestore `authorized_users/<correo en minúsculas>` para Juan y
    para quien administre. `npm run seed:admins` apunta al emulador y no sirve para producción.
 9. **App Hosting**:
    - Crear el backend `jf-web` conectado a GitHub, con directorio raíz **`packages/client`**, rama
-     en vivo `main` y la región decidida.
-   - En Configuración → Entorno, agregar los secretos `BFF_INTERNAL_KEY → bff-internal-key` y
-     `SESSION_JWT_SECRET → session-jwt-secret`, disponibles en compilación y ejecución. No van en
+     en vivo `main` y región `us-east4`. Después dar acceso a los secretos:
+     `firebase apphosting:secrets:grantaccess BFF_INTERNAL_KEY,SESSION_JWT_SECRET --backend jf-web`.
+   - En Configuración → Entorno, agregar los secretos `BFF_INTERNAL_KEY → BFF_INTERNAL_KEY` y
+     `SESSION_JWT_SECRET → SESSION_JWT_SECRET`, disponibles en compilación y ejecución. No van en
      `apphosting.yaml`: el emulador lo lee e intentaría traerlos del proyecto real.
    - El resto de variables sale de `packages/client/apphosting.yaml`.
 10. **R2**:
@@ -92,9 +106,9 @@ Estas cosas no se pueden cambiar después, o cambiarlas cuesta mucho.
 11. **Resend**:
     - Verificar `jfpropiedadraiz.com` con los registros DNS que da Resend.
     - Webhook de entrega hacia
-      `https://<región>-jf-propiedad-raiz.cloudfunctions.net/api/api/v1/webhooks/resend-delivery`.
+      `https://us-east4-jf-propiedad-raiz.cloudfunctions.net/api/api/v1/webhooks/resend-delivery`.
       La primera `api` es el nombre de la función; confirmar la URL exacta con
-      `firebase functions:list`. Su secreto va en `resend-webhook-secret`.
+      `firebase functions:list`. Su secreto va en `RESEND_WEBHOOK_SECRET`.
 
 ## 4. Riesgo conocido: monorepo
 
