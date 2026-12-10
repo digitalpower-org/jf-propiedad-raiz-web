@@ -947,7 +947,7 @@ import { buildUseCases } from './application/buildUseCases';
 import { createInfrastructure } from './infrastructure/composition';
 import { appBuilder } from './presentation/appBuilder';
 
-setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
+setGlobalOptions({ region: 'us-east4', maxInstances: 10 });
 
 const infrastructure = createInfrastructure();
 const useCases = buildUseCases(infrastructure);

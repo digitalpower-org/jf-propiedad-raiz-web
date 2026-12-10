@@ -20,8 +20,8 @@ info:
     - Las operaciones que TASKS no define por completo llevan la nota
       `PENDIENTE: definición pendiente en TASKS`.
 servers:
-  - url: http://127.0.0.1:5001/jf-propiedad-raiz/us-central1
-    description: Emulador de Cloud Functions (proyecto `jf-propiedad-raiz`, región `us-central1`)
+  - url: http://127.0.0.1:5001/jf-propiedad-raiz/us-east4
+    description: Emulador de Cloud Functions (proyecto `jf-propiedad-raiz`, región `us-east4`)
 security:
   - X-Internal-Key: []
 tags:

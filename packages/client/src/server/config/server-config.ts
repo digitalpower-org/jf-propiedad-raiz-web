@@ -35,11 +35,11 @@ function getFunctionsBaseUrl(): string {
   if (parsedEnv.NODE_ENV !== 'production' && parsedEnv.NEXT_PUBLIC_FUNCTIONS_EMULATOR_HOST) {
     const host = parsedEnv.NEXT_PUBLIC_FUNCTIONS_EMULATOR_HOST;
     const projectId = parsedEnv.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? 'jf-propiedad-raiz';
-    const region = parsedEnv.NEXT_PUBLIC_FIREBASE_REGION ?? 'us-central1';
+    const region = parsedEnv.NEXT_PUBLIC_FIREBASE_REGION ?? 'us-east4';
     return `http://${host}/${projectId}/${region}`;
   }
 
-  return 'http://127.0.0.1:5001/jf-propiedad-raiz/us-central1';
+  return 'http://127.0.0.1:5001/jf-propiedad-raiz/us-east4';
 }
 
 const functionsBaseUrl = getFunctionsBaseUrl();

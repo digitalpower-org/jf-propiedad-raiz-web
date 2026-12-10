@@ -27,7 +27,7 @@ env:
   # --- Backend ---
   # Base de Cloud Functions (sin `/api`: `backend-url.ts` agrega el nombre de la función).
   # Región us-east4, la de Firestore. Debe coincidir con `setGlobalOptions` de
-  # packages/functions/src/index.ts (hoy us-central1: lo cambia el backend, ver docs/DEPLOY.md §1).
+  # packages/functions/src/index.ts (REGION).
   - variable: FUNCTIONS_BASE_URL
     value: https://us-east4-jf-propiedad-raiz.cloudfunctions.net
     availability: [BUILD, RUNTIME]

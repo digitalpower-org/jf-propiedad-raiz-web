@@ -4,7 +4,7 @@
 # Los secretos no están en `apphosting.yaml`, así que siguen saliendo de `.env.local`.
 env:
   - variable: FUNCTIONS_BASE_URL
-    value: http://127.0.0.1:5001/jf-propiedad-raiz/us-central1
+    value: http://127.0.0.1:5001/jf-propiedad-raiz/us-east4
   - variable: NEXT_PUBLIC_SITE_URL
     value: http://localhost:5002
   - variable: NEXT_PUBLIC_NOINDEX

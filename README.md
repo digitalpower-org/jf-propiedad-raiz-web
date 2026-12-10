@@ -29,7 +29,7 @@ Variables de entorno (las plantillas no tienen secretos; genera cada secreto con
 
 ```bash
 cp packages/client/.env.example packages/client/.env.local
-cp packages/functions/.env.example packages/functions/.env
+cp packages/functions/.env.example packages/functions/.env.local
 ```
 
 Completa los dos archivos como explica [`docs/EMULATORS.md`](docs/EMULATORS.md) («Variables de entorno»). `BFF_INTERNAL_KEY` debe ser la misma en ambos.

@@ -23,7 +23,7 @@ beforeAll(() => {
   process.env.BFF_INTERNAL_KEY = KEY;
   process.env.SESSION_JWT_SECRET = 'test-secret-with-at-least-32-chars!!!';
   process.env.SESSION_JWT_SECRET_PREVIOUS = '';
-  process.env.FUNCTIONS_BASE_URL = 'http://127.0.0.1:5001/jf-propiedad-raiz/us-central1';
+  process.env.FUNCTIONS_BASE_URL = 'http://127.0.0.1:5001/jf-propiedad-raiz/us-east4';
 });
 
 beforeEach(() => {
