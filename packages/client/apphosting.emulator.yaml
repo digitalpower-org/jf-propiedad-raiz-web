@@ -7,7 +7,9 @@ env:
     value: http://127.0.0.1:5001/jf-propiedad-raiz/us-east4
   - variable: NEXT_PUBLIC_SITE_URL
     value: http://localhost:5002
+  # '0' y no '': el emulador toma un valor vacío como faltante y no arranca. Solo '1' o 'true'
+  # activan el noindex (lib/indexacion.ts), así que en local el sitio se indexa.
   - variable: NEXT_PUBLIC_NOINDEX
-    value: ''
+    value: '0'
   - variable: NEXT_PUBLIC_MEDIA_BASE_URL
     value: http://127.0.0.1:9000/jf-media
