@@ -117,17 +117,18 @@ firebase deploy --only functions --project prod
       La primera `api` es el nombre de la función; confirmar la URL exacta con
       `firebase functions:list`. Su secreto va en `RESEND_WEBHOOK_SECRET`.
 
-## 4. Riesgo conocido: monorepo
+## 4. Monorepo en App Hosting (resuelto el 2026-12-10)
 
-El cliente depende del workspace `@jf/shared-types` y el único `package-lock.json` está en la
-raíz. La documentación de App Hosting solo cubre monorepos con Turborepo y Nx, y no aclara si la
-instalación usa el lockfile de la raíz cuando el directorio raíz es `packages/client`. Hay que
-verificarlo en el primer _rollout_. Si la instalación falla con `@jf/shared-types` no encontrado,
-las salidas son:
+El cliente depende del workspace `@jf/shared-types` y el único `package-lock.json` está en la raíz.
+El buildpack de App Hosting solo reconoce un monorepo si en la raíz hay `turbo.json` o `nx.json`;
+sin ellos compila `packages/client` aislado y falla con «Missing dependency lock file at path
+'/workspace/packages/client'» (primer _rollout_ de `jf-web`).
 
-- Directorio raíz `/` con `scripts.buildCommand` / `runCommand` propios en `apphosting.yaml`.
-  Ojo: eso desactiva el adaptador de Next.
-- Que `shared-types` deje de ser una dependencia de instalación del cliente, si solo aporta tipos.
+Por eso la raíz tiene un `turbo.json` mínimo y `turbo` como devDependency. Con el directorio raíz
+del backend en `packages/client`, el buildpack instala con el lockfile de la raíz y compila con
+`turbo run build --filter=@jf/client --env-mode=loose`, sin perder el adaptador de Next. `turbo` no
+se usa en el desarrollo local ni en CI. Si se quitara `turbo` de las devDependencies, el buildpack
+volvería a compilar todo el monorepo con `npm run build` de la raíz.
 
 ## 5. Verificación del primer despliegue (en `hosted.app`)
 
