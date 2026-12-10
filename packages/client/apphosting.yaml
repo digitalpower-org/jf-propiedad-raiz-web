@@ -42,10 +42,10 @@ env:
   - variable: NEXT_PUBLIC_NOINDEX
     value: '1'
     availability: [BUILD, RUNTIME]
-  # Dominio público de las fotos (mismo valor que R2_PUBLIC_BASE_URL de Functions). Mientras
-  # `media.` no apunte al bucket, usar la URL r2.dev del bucket.
+  # Dominio público de las fotos (mismo valor que R2_PUBLIC_BASE_URL de Functions). Hoy es la URL
+  # r2.dev del bucket; al conectar `media.jfpropiedadraiz.com` se cambia aquí y en Functions.
   - variable: NEXT_PUBLIC_MEDIA_BASE_URL
-    value: https://media.jfpropiedadraiz.com
+    value: https://pub-79e17fa9bb6a40b8abfd3596272e199c.r2.dev
     availability: [BUILD, RUNTIME]
   - variable: NEXT_PUBLIC_WHATSAPP_NUMBER
     value: '573024679380'
@@ -59,7 +59,8 @@ env:
   - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
     value: jf-propiedad-raiz.firebaseapp.com
     availability: [BUILD, RUNTIME]
-  # PENDIENTE: pegar el apiKey de la app web al registrarla.
-  # - variable: NEXT_PUBLIC_FIREBASE_API_KEY
-  #   value: AIza...
-  #   availability: [BUILD, RUNTIME]
+  # apiKey de la app web (Configuración del proyecto → Tus apps). Identifica el proyecto ante
+  # Firebase; no da acceso a datos (eso lo controlan las reglas y la sesión).
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: AIzaSyD-M4lf1U99ijnpCt8vf4rLc4r35nDoHR4
+    availability: [BUILD, RUNTIME]

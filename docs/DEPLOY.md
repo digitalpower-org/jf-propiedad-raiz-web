@@ -73,8 +73,8 @@ firebase deploy --only functions --project prod
    - Habilitar el proveedor Google con correo de soporte `jfpropiedadraiz@gmail.com`.
    - En _Authorized domains_, agregar el dominio `…hosted.app` cuando exista y, al final,
      `jfpropiedadraiz.com` y `www.jfpropiedadraiz.com`.
-5. **App web**: Configuración del proyecto → Tus apps → Web. Copiar el `apiKey` a
-   `NEXT_PUBLIC_FIREBASE_API_KEY` en `packages/client/apphosting.yaml`. No es secreto.
+5. **App web** (hecho, 2026-12-10): el `apiKey` de la app web ya está en
+   `NEXT_PUBLIC_FIREBASE_API_KEY` de `packages/client/apphosting.yaml`. No es secreto.
 6. **Secretos** (Secret Manager). El nombre del secreto es el mismo de la variable, así
    `defineSecret('BFF_INTERNAL_KEY')` lo encuentra sin más. Nunca pegar valores en chats ni en el
    repo.
@@ -91,7 +91,7 @@ firebase deploy --only functions --project prod
      Enter antes, para no guardar un salto de línea). `firebase deploy` da acceso a la cuenta de
      servicio de Functions a los secretos que la función declare.
    - Rotar una llave: `gcloud secrets versions add <NOMBRE> --data-file=-` y volver a desplegar.
-7. **Backend de Functions**: resolver §2 y luego
+7. **Backend de Functions** (desplegado el 2026-12-10, con los 6 secretos ya creados): resolver §2 y luego
    `firebase deploy --project prod --only functions,firestore:rules,firestore:indexes`.
 8. **Usuarios del panel**: crear en Firestore `authorized_users/<correo en minúsculas>` para Juan y
    para quien administre. `npm run seed:admins` apunta al emulador y no sirve para producción.
