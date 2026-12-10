@@ -61,7 +61,7 @@ export const ROUTES = [
 | 4 | Ejecutar `npm run test` en `packages/functions` | Verificar tests |
 | 5 | Ejecutar `npm run build` en `packages/functions` | Verificar build |
 | 6 | Ejecutar `npm run lint` en `packages/functions` | Verificar lint |
-| 7 | Probar con curl (emulador): `curl http://127.0.0.1:5001/<project>/us-central1/<fn>` | Verificar respuesta |
+| 7 | Probar con curl (emulador): `curl http://127.0.0.1:5001/<project>/us-east4/<fn>` | Verificar respuesta |
 
 ### Ejemplo: Health function
 
@@ -181,7 +181,7 @@ node firestore-seed.js
 
 # Health checks
 curl http://localhost:5002/api/health       # BFF
-curl http://127.0.0.1:5001/jf-propiedad-raiz/us-central1/health  # Functions
+curl http://127.0.0.1:5001/jf-propiedad-raiz/us-east4/health  # Functions
 
 # Tests
 cd packages/client && npm run test

@@ -1,0 +1,152 @@
+/*
+ * Controles nativos de las páginas públicas (AC7.2.1: sin Mantine fuera del panel y de los filtros del catálogo).
+ * Siguen DESIGN-SYSTEM «Text Input Field» y «Primary Button»: fondo gris 3 %, borde 10 %,
+ * radio de inputs, foco verde bosque. Alto mínimo de 44 px para el área tocable (US7.1).
+ */
+
+.campo {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--spacing-10) var(--spacing-12);
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-inputs);
+  color: var(--color-tinta);
+  font-size: var(--text-body-sm);
+  line-height: 1.25;
+}
+
+.campo::placeholder {
+  color: var(--color-grafito);
+  opacity: 1;
+}
+
+.campo:focus {
+  outline: none;
+  border-color: var(--color-verde-bosque);
+  box-shadow: 0 0 0 2px rgba(6, 116, 62, 0.25);
+}
+
+.campo[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.campo:disabled {
+  background: var(--color-arena-suave);
+  color: var(--color-grafito);
+  cursor: not-allowed;
+}
+
+/* Selector: flecha propia (la nativa cambia entre navegadores) y sin relleno vertical, así el texto
+   no se corta. */
+.selector {
+  appearance: none;
+  padding-block: 0;
+  padding-inline-end: var(--spacing-36);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%234d4d4d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--spacing-14) center;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-caption);
+  line-height: 1.4;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  min-height: 44px;
+  padding: 0 var(--spacing-18);
+  border: 1px solid transparent;
+  border-radius: var(--radius-buttons);
+  background: var(--color-verde-bosque);
+  color: var(--color-blanco-puro);
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--color-verde-profundo);
+}
+
+.boton:focus-visible,
+.botonSutil:focus-visible,
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--color-verde-bosque);
+  outline-offset: 2px;
+}
+
+.boton:disabled {
+  background: var(--color-ceniza);
+  color: var(--color-grafito);
+  cursor: not-allowed;
+}
+
+.botonSutil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--spacing-12);
+  border: none;
+  border-radius: var(--radius-buttons);
+  background: transparent;
+  color: var(--color-grafito);
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.botonSutil:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Chip: casilla nativa oculta visualmente dentro de una etiqueta con forma de píldora. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-6);
+  min-height: 44px;
+  padding: 0 var(--spacing-16);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-pills);
+  background: var(--color-blanco-puro);
+  color: var(--color-tinta);
+  font-size: var(--text-caption);
+  cursor: pointer;
+  user-select: none;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.chip:has(input:checked) {
+  border-color: var(--color-verde-bosque);
+  background: var(--color-bruma-verde);
+  color: var(--color-verde-bosque);
+}
+
+.chip:has(input:checked)::before {
+  content: '✓';
+  font-weight: var(--font-weight-medium);
+}

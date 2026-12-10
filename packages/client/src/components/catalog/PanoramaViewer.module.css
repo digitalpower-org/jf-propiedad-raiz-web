@@ -38,54 +38,45 @@
 .thumbnailWrapper {
   position: relative;
   aspect-ratio: 2 / 1;
-  background: var(--color-piedra-clara);
+  /* Sin imagen (AC7.3.7): fondo de marca en lugar de descargar la panorámica. */
+  background: linear-gradient(135deg, var(--color-verde-bosque), var(--color-tinta));
   overflow: hidden;
-}
-
-.thumbnail {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.card:hover .thumbnail {
-  transform: scale(1.02);
 }
 
 .viewBtn {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-8);
-  background: rgba(0, 0, 0, 0.4);
+  gap: var(--spacing-6);
+  background: transparent;
   color: var(--color-blanco-puro);
+  font-family: inherit;
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   border: none;
   cursor: pointer;
-  opacity: 0;
-  transition:
-    opacity 0.2s ease,
-    background 0.2s ease;
   padding: var(--spacing-12);
+  transition: background 0.2s ease;
 }
 
-.card:hover .viewBtn,
-.viewBtn:focus {
-  opacity: 1;
-}
-
-.viewBtn:hover {
-  background: rgba(0, 0, 0, 0.6);
+.viewBtn:hover,
+.viewBtn:focus-visible {
+  background: rgba(0, 0, 0, 0.2);
 }
 
 .viewBtn svg {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
+}
+
+.aviso {
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-weight-regular);
+  opacity: 0.85;
 }
 
 /* Modal */
@@ -115,7 +106,8 @@
   width: 100%;
   max-width: 1200px;
   height: 100vh;
-  max-height: 100vh;
+  height: 100dvh; /* sin la barra del navegador móvil */
+  max-height: 100dvh;
   background: #000;
   border-radius: 0;
   overflow: hidden;
@@ -164,6 +156,29 @@
 .modalContent {
   width: 100%;
   height: 100%;
+}
+
+/* Cargando y error los muestra el modal en el idioma de la página; los de Pannellum van en inglés. */
+.modalContent :global(.pnlm-load-box),
+.modalContent :global(.pnlm-error-msg) {
+  display: none !important;
+}
+
+.estado {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: calc(100% - var(--spacing-48));
+  margin: 0;
+  padding: var(--spacing-12) var(--spacing-16);
+  border-radius: var(--radius-cards);
+  background: rgba(0, 0, 0, 0.75);
+  text-align: center;
+  color: var(--color-blanco-puro);
+  font-size: var(--text-body-sm);
+  pointer-events: none;
 }
 
 @media (min-width: 641px) {

@@ -24,6 +24,8 @@ export const ERROR_CODES = [
   'RATE_LIMITED',
   'EMAIL_DELIVERY_FAILED',
   'INTERNAL',
+  'PAYLOAD_TOO_LARGE',
+  'UNSUPPORTED_MEDIA_TYPE',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -52,4 +54,6 @@ export const errorCode = {
   rateLimited: 'RATE_LIMITED',
   emailDeliveryFailed: 'EMAIL_DELIVERY_FAILED',
   internal: 'INTERNAL',
+  payloadTooLarge: 'PAYLOAD_TOO_LARGE',
+  unsupportedMediaType: 'UNSUPPORTED_MEDIA_TYPE',
 } as const;

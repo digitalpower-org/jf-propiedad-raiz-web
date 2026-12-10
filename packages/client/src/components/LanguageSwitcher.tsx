@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { getEquivalentPath, routes } from '@/i18n/routes';
 import type { Locale } from '@/i18n/config';
 import { GlobeIcon } from '@phosphor-icons/react/ssr';
+import styles from './LanguageSwitcher.module.css';
 
 interface LanguageSwitcherProps {
   readonly locale: Locale;
@@ -16,7 +17,7 @@ interface LanguageSwitcherProps {
 
 function LanguageSwitcherFallback({ targetLocale }: { targetLocale: Locale }) {
   return (
-    <span className="opacity-50" aria-hidden="true">
+    <span className={styles.iconoCargando} aria-hidden="true">
       <GlobeIcon size="1em" />
     </span>
   );
@@ -38,8 +39,11 @@ function LanguageSwitcherInner({
       href={getEquivalentPath(pathname, search, targetLocale)}
       className={className ?? ''}
       aria-label={ariaLabel ?? t('switchTo')}
+      // El texto está en el idioma de destino («View in English» en la versión en español).
+      lang={targetLocale}
+      hrefLang={targetLocale === 'es' ? 'es-CO' : 'en'}
     >
-      <span className="inline-block" aria-hidden="true">
+      <span className={styles.icono} aria-hidden="true">
         <GlobeIcon size="1em" />
       </span>
       <span>{t('switchTo')}</span>

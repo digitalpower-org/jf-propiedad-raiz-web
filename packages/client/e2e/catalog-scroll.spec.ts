@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { elegirTipo } from './helpers/filtros';
 
 // Gate 7 (sin backend): /api/properties se simula en el navegador.
 // El selector de tarjetas es el mismo de catalog-real.spec.ts.
@@ -82,8 +83,7 @@ test.describe('US2.2 / US2.3 | catálogo: filtros y scroll infinito', () => {
     });
     await page.goto('/es/venta', { waitUntil: 'networkidle' });
     await expect(cards(page)).toHaveCount(3);
-    await page.getByPlaceholder('Tipo de inmueble', { exact: true }).click();
-    await page.getByRole('option', { name: 'Casa', exact: true }).click();
+    await elegirTipo(page, 'Casa');
     await page.getByRole('button', { name: 'Buscar', exact: true }).click();
     await expect
       .poll(() => consultas.some((q) => q.get('tipo') === 'CASA'), { timeout: 5000 })

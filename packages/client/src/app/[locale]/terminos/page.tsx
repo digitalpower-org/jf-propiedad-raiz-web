@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { loadMessages } from '@/i18n/messages';
 import { isLocale } from '@/i18n/config';
@@ -8,6 +9,10 @@ import styles from './page.module.css';
 type TermsPageProps = {
   params: Promise<{ locale: string }>;
 };
+
+export function generateMetadata({ params }: TermsPageProps) {
+  return metadatosPaginaFija(params, 'terms');
+}
 
 export default async function TermsPage({ params }: TermsPageProps) {
   const { locale } = await params;

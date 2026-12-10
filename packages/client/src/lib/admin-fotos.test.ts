@@ -8,6 +8,7 @@ import {
   reintentarPanorama,
   subirPanorama,
   dimensionesReducidas,
+  LADO_MAXIMO_PANORAMA,
   hacerPortada,
   mensajeErrorMedia,
   moverFoto,
@@ -21,6 +22,17 @@ const ids = (fotos: readonly Foto[]) => fotos.map((f) => f.derivados[0]!.clave.s
 const FOTOS = [foto('a'), foto('b'), foto('c')];
 
 describe('dimensionesReducidas (AC4.2.9)', () => {
+  it('AC7.5.2 | una panorámica conserva 2:1 con hasta 4096 px de ancho', () => {
+    expect(dimensionesReducidas(8192, 4096, LADO_MAXIMO_PANORAMA)).toEqual({
+      ancho: 4096,
+      alto: 2048,
+    });
+    expect(dimensionesReducidas(3000, 1500, LADO_MAXIMO_PANORAMA)).toEqual({
+      ancho: 3000,
+      alto: 1500,
+    });
+  });
+
   it('reduce el lado mayor a 2048 manteniendo la proporción', () => {
     expect(dimensionesReducidas(4000, 3000)).toEqual({ ancho: 2048, alto: 1536 });
     expect(dimensionesReducidas(3000, 4000)).toEqual({ ancho: 1536, alto: 2048 });

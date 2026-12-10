@@ -128,7 +128,7 @@ npm run lint -w @jf/functions
 | `domain/` | invariantes: precio COP entero >0, estados, código JF-XXXX, reglas Translatable | unitario puro |
 | `application/` | casos de uso con dobles falsos (`ImageProcessor`, `Translator`, `EmailSender`, repositorios) | unitario |
 | `presentation/` | mapeo de errores al catálogo, validación 422, `X-Internal-Key` 401, `X-User-Role` 403 | unitario/integración |
-| integración (emuladores) | CRUD + consulta pública con índices, cursor `{createdAt,id}` (AC1.10.2), rate-limit (US3.4), tarea «Nuevo» idempotente (AC1.11.3) | integración |
+| integración (emuladores) | CRUD + consulta pública con índices, cursor `{createdAt,id}` (AC1.10.2), rate-limit (US3.4; límites por guard en `BACKEND-ARCHITECTURE.md` §6.10), tarea «Nuevo» idempotente (AC1.11.3) | integración |
 | contrato | requests contra `openapi.backend.yaml` y `openapi.bff.yaml` (tipos generados en `@jf/shared-types`) | integración |
  
 **Nuevas suites para webhook de entrega y consulta de notificaciones (T1–T8 del plan Resend):**
@@ -141,7 +141,7 @@ npm run lint -w @jf/functions
 | `infrastructure/consignments/firestore-consignment-email-notification-repository.test.ts` | `appendIfAbsent` idempotente; `listByRequestId` filtra expirados y ordena en memoria; sin PII en documento | integración (emulador Firestore) |
 | `presentation/handlers/consignments/resend-delivery-webhook.test.ts` | Guard de firma: 401 inválida, 200 válida; rate limit fail-open; raw body capturado | integración (supertest) |
 | `presentation/handlers/consignments/get-email-notifications.test.ts` | `X-Internal-Key` 401; query `requestId` 422; 200 con lista (vacía o con datos); sin PII | integración (supertest) |
-| `presentation/routes.test.ts` | 25 rutas declaradas; orden exacto de guards: webhook sin `guardInternal` + `rateResendWebhook` + `deliveryWebhookGuard`; consulta con `guardInternal` | integración (supertest) |
+| `presentation/routes.test.ts` | 25 rutas declaradas; orden exacto de guards: webhook sin `guardInternal` + `svix-headers` + `rate-webhook`; consulta con `guardInternal` | integración (supertest) |
  
 **Mutación requerida (verificación de efectividad de tests):**
 - Romper el filtro de tag `admin` en `registrar-notificacion-resend.ts` → al menos un test debe fallar.

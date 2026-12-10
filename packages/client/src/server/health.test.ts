@@ -60,7 +60,7 @@ describe('health — lógica pura', () => {
 
   describe('functionsBaseUrl', () => {
     it('usa default cuando no hay FUNCTIONS_BASE_URL', () => {
-      expect(config.functionsBaseUrl).toBe('http://127.0.0.1:5001/jf-propiedad-raiz/us-central1');
+      expect(config.functionsBaseUrl).toBe('http://127.0.0.1:5001/jf-propiedad-raiz/us-east4');
     });
 
     it('usa FUNCTIONS_BASE_URL cuando existe', async () => {
@@ -95,7 +95,7 @@ describe('health — lógica pura', () => {
       expect(result.latencyMs).toBeGreaterThanOrEqual(0);
       expect(result.error).toBeUndefined();
       expect(mockFetch).toHaveBeenCalledWith(
-        'http://127.0.0.1:5001/jf-propiedad-raiz/us-central1/api/health',
+        'http://127.0.0.1:5001/jf-propiedad-raiz/us-east4/api/health',
         expect.objectContaining({ method: 'GET' }),
       );
     });

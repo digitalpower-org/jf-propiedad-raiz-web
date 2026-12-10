@@ -22,7 +22,6 @@ import {
 } from '@phosphor-icons/react/ssr';
 import type { Foto } from '@jf/shared-types';
 import {
-  ErrorSubida,
   hacerPortada,
   moverFoto,
   quitarFoto,
@@ -31,15 +30,9 @@ import {
 } from '@/lib/admin-fotos';
 import { urlMedia } from '@/lib/media-url';
 import styles from './FotosEditor.module.css';
-
-interface Pendiente {
-  readonly id: number;
-  readonly archivo: File;
-  readonly progreso: number;
-  readonly error?: string | undefined;
-  /** Si la subida terminó pero falló la confirmación, se reintenta solo la confirmación. */
-  readonly key?: string | undefined;
-}
+import { useAvisoDatosMoviles } from './AvisoDatosMoviles';
+import { useSubidas } from './useSubidas';
+import { useEnLinea } from './useEnLinea';
 
 interface FotosEditorProps {
   readonly fotos: readonly Foto[];
@@ -62,11 +55,9 @@ export function FotosEditor({
   subir = subirFoto,
   reintentar = reintentarConfirmacion,
 }: FotosEditorProps) {
-  const [pendientes, setPendientes] = useState<Pendiente[]>([]);
   const [porEliminar, setPorEliminar] = useState<number | null>(null);
   const [arrastrando, setArrastrando] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const siguienteId = useRef(0);
   // Lista más reciente: dos subidas que terminan casi juntas no deben pisarse.
   const ultimas = useRef<readonly Foto[]>(fotos);
   useEffect(() => {
@@ -77,50 +68,26 @@ export function FotosEditor({
     ultimas.current = nuevas;
     onChange(nuevas);
   };
-  const actualizar = (id: number, cambios: Partial<Pendiente>) =>
-    setPendientes((lista) => lista.map((p) => (p.id === id ? { ...p, ...cambios } : p)));
-  const quitarPendiente = (id: number) =>
-    setPendientes((lista) => lista.filter((p) => p.id !== id));
-
-  const procesar = async (pendiente: Pendiente, intento: () => Promise<Foto>) => {
-    try {
-      const foto = await intento();
-      cambiar([...ultimas.current, foto]); // al final: no reemplaza la portada (AC4.2.4)
-      quitarPendiente(pendiente.id);
-    } catch (error) {
-      const mensaje =
-        error instanceof ErrorSubida
-          ? error.message
-          : 'No se pudo subir la foto. Intente de nuevo.';
-      const key = error instanceof ErrorSubida ? error.key : undefined;
-      actualizar(pendiente.id, { error: mensaje, ...(key ? { key } : {}) });
-    }
-  };
-
-  const agregarArchivos = async (archivos: FileList | File[] | null) => {
-    if (!archivos) return;
-    const nuevos = Array.from(archivos).map((archivo) => ({
-      id: siguienteId.current++,
-      archivo,
-      progreso: 0,
-    }));
-    if (nuevos.length === 0) return;
-    setPendientes((lista) => [...lista, ...nuevos]);
-    // Una tras otra: se conserva el orden en que se eligieron.
-    for (const p of nuevos) {
-      await procesar(p, () => subir(p.archivo, (progreso) => actualizar(p.id, { progreso })));
-    }
-  };
-
-  const reintentarPendiente = (p: Pendiente) => {
-    actualizar(p.id, { error: undefined, progreso: 0 });
-    void procesar(p, () =>
-      p.key ? reintentar(p.key) : subir(p.archivo, (progreso) => actualizar(p.id, { progreso })),
-    );
+  // Se agregan al final: no reemplazan la portada (AC4.2.4).
+  const subidas = useSubidas<Foto>({
+    subir,
+    reintentar,
+    alTerminar: (nuevas) => cambiar([...ultimas.current, ...nuevas]),
+    mensajeError: 'No se pudo subir la foto. Intente de nuevo.',
+  });
+  const { pendientes } = subidas;
+  // AC7.5.6: sin conexión no se sube; lo ya cargado se conserva.
+  const enLinea = useEnLinea();
+  // Más de 2 desde el celular con datos móviles: pregunta antes (US7.5).
+  const { filtrar, aviso } = useAvisoDatosMoviles('fotos');
+  const agregarArchivos = (archivos: FileList | null) => {
+    if (!archivos || !enLinea) return;
+    filtrar(Array.from(archivos), (elegidos) => void subidas.agregar(elegidos));
   };
 
   return (
     <div className={styles.contenedor}>
+      {aviso}
       <div
         className={`${styles.zona} ${arrastrando ? styles.zonaActiva : ''}`}
         onDragOver={(e) => {
@@ -131,7 +98,7 @@ export function FotosEditor({
         onDrop={(e) => {
           e.preventDefault();
           setArrastrando(false);
-          void agregarArchivos(e.dataTransfer.files);
+          agregarArchivos(e.dataTransfer.files);
         }}
       >
         <UploadSimpleIcon size={28} aria-hidden />
@@ -143,6 +110,7 @@ export function FotosEditor({
           variant="default"
           size="sm"
           leftSection={<ImageSquareIcon size={18} aria-hidden />}
+          disabled={!enLinea}
           onClick={() => inputRef.current?.click()}
         >
           Elegir fotos
@@ -155,7 +123,7 @@ export function FotosEditor({
           hidden
           aria-label="Elegir fotos"
           onChange={(e) => {
-            void agregarArchivos(e.target.files);
+            agregarArchivos(e.target.files);
             e.target.value = '';
           }}
         />
@@ -169,14 +137,19 @@ export function FotosEditor({
                 {p.archivo.name}: {p.error}
               </Text>
               <Group gap="xs" wrap="nowrap">
-                <Button size="xs" variant="default" onClick={() => reintentarPendiente(p)}>
+                <Button
+                  size="xs"
+                  variant="default"
+                  disabled={!enLinea}
+                  onClick={() => void subidas.reintentar(p)}
+                >
                   Reintentar
                 </Button>
                 <Button
                   size="xs"
                   variant="subtle"
                   color="gray"
-                  onClick={() => quitarPendiente(p.id)}
+                  onClick={() => subidas.descartar(p.id)}
                 >
                   Descartar
                 </Button>

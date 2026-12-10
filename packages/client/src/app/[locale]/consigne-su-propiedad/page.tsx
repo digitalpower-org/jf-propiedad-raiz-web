@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ConsignmentForm } from '@/components/consignment/ConsignmentForm';
 import { isLocale } from '@/i18n/config';
@@ -9,6 +10,10 @@ import styles from './page.module.css';
 type ConsignPageProps = {
   params: Promise<{ locale: string }>;
 };
+
+export function generateMetadata({ params }: ConsignPageProps) {
+  return metadatosPaginaFija(params, 'consign');
+}
 
 export default async function ConsignPage({ params }: ConsignPageProps) {
   const { locale } = await params;

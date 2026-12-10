@@ -87,6 +87,69 @@ describe('makeErrorMiddleware', () => {
     });
   });
 
+  it('mapea entity.too.large a 413 PAYLOAD_TOO_LARGE sin logger.error', () => {
+    const logger = { error: vi.fn() } as unknown as Logger;
+    const middleware = makeErrorMiddleware(logger);
+    const res = makeRes();
+
+    middleware(
+      { type: 'entity.too.large' } as unknown as Error,
+      {} as unknown as Request,
+      res,
+      next,
+    );
+
+    expect(res.status).toHaveBeenCalledWith(413);
+    expect(res.json).toHaveBeenCalledWith({
+      success: false,
+      data: { code: errorCode.payloadTooLarge, requestId: 'req-123' },
+      message: 'Solicitud demasiado grande',
+    });
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it('mapea charset.unsupported a 415 UNSUPPORTED_MEDIA_TYPE sin logger.error', () => {
+    const logger = { error: vi.fn() } as unknown as Logger;
+    const middleware = makeErrorMiddleware(logger);
+    const res = makeRes();
+
+    middleware(
+      { type: 'charset.unsupported' } as unknown as Error,
+      {} as unknown as Request,
+      res,
+      next,
+    );
+
+    expect(res.status).toHaveBeenCalledWith(415);
+    expect(res.json).toHaveBeenCalledWith({
+      success: false,
+      data: { code: errorCode.unsupportedMediaType, requestId: 'req-123' },
+      message: 'Content-Type no soportado',
+    });
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it('mapea encoding.unsupported a 415 UNSUPPORTED_MEDIA_TYPE sin logger.error', () => {
+    const logger = { error: vi.fn() } as unknown as Logger;
+    const middleware = makeErrorMiddleware(logger);
+    const res = makeRes();
+
+    middleware(
+      { type: 'encoding.unsupported' } as unknown as Error,
+      {} as unknown as Request,
+      res,
+      next,
+    );
+
+    expect(res.status).toHaveBeenCalledWith(415);
+    expect(res.json).toHaveBeenCalledWith({
+      success: false,
+      data: { code: errorCode.unsupportedMediaType, requestId: 'req-123' },
+      message: 'Content-Type no soportado',
+    });
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
   it('registra y responde 500 para errores no controlados', () => {
     const logger = { error: vi.fn() } as unknown as Logger;
     const middleware = makeErrorMiddleware(logger);

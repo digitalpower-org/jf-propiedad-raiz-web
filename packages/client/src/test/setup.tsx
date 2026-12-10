@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
-import { vi } from 'vitest';
+import { beforeEach, vi } from 'vitest';
+import { reiniciarClienteAdmin } from '@/lib/admin-query-client';
 
 // vi.mock se hoistea al inicio del archivo, así que lo compartido debe ir en vi.hoisted
 const { createTranslator, setLocale } = vi.hoisted(() => {
@@ -8,6 +9,11 @@ const { createTranslator, setLocale } = vi.hoisted(() => {
       gallery: 'Galería',
       details: 'Detalles',
       virtualTour: 'Tour virtual 360°',
+      viewIn360: 'Ver en 360°',
+      heavyLoad: 'Carga más pesada: mejor con wifi',
+      panoramaLoading: 'Cargando vista 360°…',
+      panoramaError: 'No se pudo cargar la vista 360°. Intente de nuevo más tarde.',
+      closeTour: 'Cerrar tour 360°',
       fullscreen: 'Ver en pantalla completa',
       videos: 'Videos',
       pointsOfInterest: 'Puntos de interés',
@@ -38,6 +44,11 @@ const { createTranslator, setLocale } = vi.hoisted(() => {
       gallery: 'Gallery',
       details: 'Details',
       virtualTour: '360° Virtual Tour',
+      viewIn360: 'View in 360°',
+      heavyLoad: 'Larger download: best on wifi',
+      panoramaLoading: 'Loading 360° view…',
+      panoramaError: 'The 360° view could not be loaded. Please try again later.',
+      closeTour: 'Close 360° tour',
       fullscreen: 'View fullscreen',
       videos: 'Videos',
       pointsOfInterest: 'Points of Interest',
@@ -188,3 +199,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => '/es/propiedad/test-property',
 }));
+
+// El panel comparte un cliente de consultas (AC7.4.6): cada prueba empieza sin caché y sin
+// reintentos, para que los errores se vean al primer intento.
+beforeEach(() => reiniciarClienteAdmin({ queries: { retry: false } }));

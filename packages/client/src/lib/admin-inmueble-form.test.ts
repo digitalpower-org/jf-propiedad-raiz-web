@@ -5,6 +5,7 @@ import {
   conTraduccionAutomatica,
   desdeInmueble,
   esEnlaceYouTube,
+  normalizarEnlaceYouTube,
   faltantesParaPublicar,
   filasPuntosInteres,
   formularioVacio,
@@ -343,6 +344,40 @@ describe('aCuerpo | inglés viejo al editar (AC0.5.5)', () => {
   });
 });
 
+describe('aCuerpo | reintentar un campo «Pendiente» (AC0.5.6)', () => {
+  const pendiente = detalle({
+    titulo: { es: 'Casa', en: 'Old house', autoTranslate: true, enPendiente: true },
+  });
+
+  it('con traducción automática no reenvía el inglés viejo, para que el backend lo traduzca', () => {
+    const cuerpo = aCuerpo(
+      minimo({ titulo: { es: 'Casa', en: 'Old house' } }),
+      'editar',
+      pendiente,
+    );
+    expect(cuerpo.titulo).toEqual({ es: 'Casa', en: '' });
+    expect(seTraduceAlGuardar({ es: 'Casa', en: 'Old house' }, pendiente.titulo)).toBe(true);
+  });
+
+  it('con traducción automática apagada conserva el inglés: se escribe a mano', () => {
+    const cuerpo = aCuerpo(
+      minimo({ titulo: { es: 'Casa', en: 'Old house', auto: false } }),
+      'editar',
+      pendiente,
+    );
+    expect(cuerpo.titulo).toEqual({ es: 'Casa', en: 'Old house', autoTranslate: false });
+  });
+
+  it('un inglés corregido a mano se envía tal cual', () => {
+    const cuerpo = aCuerpo(
+      minimo({ titulo: { es: 'Casa', en: 'Nice house' } }),
+      'editar',
+      pendiente,
+    );
+    expect(cuerpo.titulo).toEqual({ es: 'Casa', en: 'Nice house' });
+  });
+});
+
 describe('administración y predial: pesos enteros (AC4.1.12)', () => {
   it('rechaza texto y decimales; envía la cifra como número', () => {
     expect(validarFormulario(minimo({ administracion: 'hola', predial: '2.500,5' }))).toEqual({
@@ -376,6 +411,9 @@ describe('videos y panorámicas (US4.3)', () => {
       'https://youtu.be/dQw4w9WgXcQ?si=abc',
       'https://www.youtube.com/embed/dQw4w9WgXcQ',
       'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+      'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+      'https://youtube.com/shorts/dQw4w9WgXcQ?si=abc',
+      'https://m.youtube.com/shorts/dQw4w9WgXcQ',
       `  ${VIDEO}  `,
     ])
       expect(esEnlaceYouTube(url), url).toBe(true);
@@ -386,11 +424,24 @@ describe('videos y panorámicas (US4.3)', () => {
       'https://vimeo.com/123456',
       'https://www.youtube.com/channel/UC123',
       'https://youtu.be/corto',
+      'https://www.youtube.com/shorts/corto',
       'https://evil.com/?u=https://youtu.be/dQw4w9WgXcQ',
       'youtube.com/watch?v=dQw4w9WgXcQ',
       'hola',
     ])
       expect(esEnlaceYouTube(url), url).toBe(false);
+  });
+
+  it('los Shorts se guardan como enlace clásico del mismo video', () => {
+    expect(normalizarEnlaceYouTube('https://youtube.com/shorts/dQw4w9WgXcQ?si=abc')).toBe(
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    );
+    expect(normalizarEnlaceYouTube(` ${VIDEO} `)).toBe(VIDEO);
+    const cuerpo = aCuerpo(
+      minimo({ videos: ['https://www.youtube.com/shorts/dQw4w9WgXcQ'] }),
+      'crear',
+    );
+    expect(cuerpo.videos).toEqual(['https://www.youtube.com/watch?v=dQw4w9WgXcQ']);
   });
 
   it('valida cada fila de video con su mensaje en español', () => {

@@ -40,11 +40,16 @@ export interface FiltrosListadoServicios {
   readonly includeHidden?: boolean;
 }
 
-/** DTO de entrada para campos traducibles (solo es, en?, autoTranslate?). */
+/** DTO de entrada para campos traducibles (es, en?, autoTranslate?, enPendiente?). */
 export interface TranslatableInputDto {
   readonly es: string;
   readonly en?: string;
   readonly autoTranslate?: boolean;
+  /**
+   * Solo lo fija el paso de traducción de la capa de aplicación (AC0.5.5, AC0.5.11) para que el
+   * repositorio lo persista. Presentación nunca lo copia del cuerpo de la petición (AC0.5.10).
+   */
+  readonly enPendiente?: boolean;
 }
 
 /** DTO de entrada para crear un servicio. */

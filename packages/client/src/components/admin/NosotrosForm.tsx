@@ -29,7 +29,10 @@ import {
   type FormNosotros,
 } from '@/lib/admin-nosotros';
 import { ApiError } from '@/lib/api-error';
+import { MENSAJE_GUARDADO_SIN_RESPUESTA, esTiempoAgotado } from '@/lib/mensajes-panel';
+import { invalidarPanel } from '@/lib/admin-query-client';
 import { FotoIntegrante } from './FotoIntegrante';
+import { useEnLinea } from './useEnLinea';
 import styles from './NosotrosForm.module.css';
 
 const MENSAJE_CONFLICTO =
@@ -37,6 +40,7 @@ const MENSAJE_CONFLICTO =
   'copie lo que necesite, recargue la página y vuelva a aplicarlo.';
 
 function mensajeDeError(error: unknown): string {
+  if (esTiempoAgotado(error)) return MENSAJE_GUARDADO_SIN_RESPUESTA;
   if (error instanceof ApiError && error.status === 409) return MENSAJE_CONFLICTO;
   if (error instanceof ApiError && error.status === 422)
     return 'El servidor rechazó algunos datos. Revise los campos e intente de nuevo.';
@@ -97,6 +101,7 @@ interface NosotrosFormProps {
  * guardar (AC4.5.4). Secciones y equipo se agregan, editan, quitan y reordenan (AC4.5.1).
  */
 export function NosotrosForm({ about }: NosotrosFormProps) {
+  const enLinea = useEnLinea(); // AC7.5.6
   // Documento que el backend conoce: base del PUT (inglés previo) y de la concurrencia (AC4.5.5).
   const [original, setOriginal] = useState(about);
   const [guardando, setGuardando] = useState(false);
@@ -111,9 +116,13 @@ export function NosotrosForm({ about }: NosotrosFormProps) {
   const v = form.getValues();
 
   const guardar = form.onSubmit(async (valores) => {
-    setGuardando(true);
     setError(null);
     setPendientes(null);
+    if (!enLinea) {
+      setError('Sin conexión: lo escrito se conserva. Guarde cuando vuelva la conexión.');
+      return;
+    }
+    setGuardando(true);
     try {
       const guardado = await guardarNosotros(
         aCuerpoNosotros(valores, original),
@@ -125,6 +134,7 @@ export function NosotrosForm({ about }: NosotrosFormProps) {
       setError(mensajeDeError(e));
     } finally {
       setGuardando(false);
+      void invalidarPanel({ soloInactivas: true }); // AC7.4.6
     }
   });
 
@@ -285,7 +295,7 @@ export function NosotrosForm({ about }: NosotrosFormProps) {
       )}
 
       <div className={styles.acciones}>
-        <Button type="submit" loading={guardando} size="md">
+        <Button type="submit" loading={guardando} disabled={!enLinea} size="md">
           Guardar
         </Button>
       </div>

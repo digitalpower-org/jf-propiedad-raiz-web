@@ -17,7 +17,7 @@ import { PAGE_SIZE, propertiesQueryKey } from '@/lib/properties-query';
 
 vi.mock('server-only', () => ({ default: undefined }));
 
-const BASE = 'http://127.0.0.1:5001/jf-propiedad-raiz/us-central1';
+const BASE = 'http://127.0.0.1:5001/jf-propiedad-raiz/us-east4';
 const KEY = 'test-key-with-at-least-32-chars!!!';
 const IP = '203.0.113.7';
 const fetchMock = vi.fn<typeof fetch>();

@@ -21,7 +21,7 @@
 
 ## Colección `rate_limits` (infraestructura)
 
-Contadores globales de límite de tasa para proteger endpoints públicos (consignaciones, formularios) contra abuso. Un documento por clave de rate-limit (IP, identidad, clave fija). Los contadores son atómicos entre instancias mediante transacción de Firestore y expiran automáticamente por TTL.
+Contadores globales de límite de tasa para proteger endpoints públicos (consignaciones, formularios) contra abuso. Un documento por clave de rate-limit (IP, identidad, clave fija). Los contadores son atómicos entre instancias mediante transacción de Firestore y expiran automáticamente por TTL. Los guards, claves y límites concretos están en la tabla de rate limits de `BACKEND-ARCHITECTURE.md` §6.10.
 
 ### Identificador del documento
 
@@ -33,7 +33,7 @@ Contadores globales de límite de tasa para proteger endpoints públicos (consig
 | :---- | :---- | :---------- |
 | `keyHash` | `string` | SHA-256 hex de la clave (id del documento). |
 | `count` | `number` (entero ≥ 0) | Contador de solicitudes en la ventana actual. |
-| `windowStart` | `number` (epoch ms) | Inicio de la ventana deslizante fija. |
+| `windowStart` | `number` (epoch ms) | Inicio de la ventana fija de conteo; se reinicia al cumplirse `windowSeconds`. |
 | `expiresAt` | `Timestamp` | Momento de expiración TTL; Firestore borra el documento automáticamente. |
 
 ### Política TTL

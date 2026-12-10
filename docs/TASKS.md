@@ -529,6 +529,8 @@
   - AC3.4.3 **Dado** de 1 a 5 envíos normales en un minuto **Entonces** nunca se responde 429\. `[agente]`  
   - AC3.4.4 **\[Debe NOT\]** No se usa CAPTCHA ni vendor de verificación. `[agente]`
 
+> Límites por guard: ver la tabla de rate limits en `docs/BACKEND-ARCHITECTURE.md` §6.10.
+
 ---
 
 ## ÉPICA 4: CMS y Gestión (`packages/client` \+ `packages/functions`)

@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Foto, Translatable } from '@jf/shared-types';
 import { backendUrl } from '@/server/backend-url';
-import { env } from '@/server/config/server-config';
+import { cabecerasLecturaPublica } from '@/server/cabeceras-lectura';
 
 /** Documento de `/api/v1/about` según el contrato: `foto` trae sus derivados WebP (AC4.5.2). */
 export interface AboutData {
@@ -47,7 +47,7 @@ function esAbout(datos: unknown): datos is AboutData {
  */
 export async function fetchAboutServer(): Promise<AboutData | null> {
   const res = await fetch(backendUrl('/api/v1/about'), {
-    headers: { 'X-Internal-Key': env.BFF_INTERNAL_KEY, Accept: 'application/json' },
+    headers: await cabecerasLecturaPublica(),
     cache: 'no-store',
   });
 

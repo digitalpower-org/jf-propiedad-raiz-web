@@ -33,7 +33,10 @@ import {
   type FormServicio,
 } from '@/lib/admin-servicios';
 import { ApiError } from '@/lib/api-error';
+import { MENSAJE_GUARDADO_SIN_RESPUESTA, esTiempoAgotado } from '@/lib/mensajes-panel';
+import { invalidarPanel } from '@/lib/admin-query-client';
 import { FotosEditor } from '@/components/admin/FotosEditor';
+import { useEnLinea } from '@/components/admin/useEnLinea';
 import styles from './InmuebleForm.module.css';
 
 const MENSAJE_CONFLICTO =
@@ -41,6 +44,7 @@ const MENSAJE_CONFLICTO =
   'copie lo que necesite, recargue la página y vuelva a aplicarlo.';
 
 function mensajeDeError(error: unknown): string {
+  if (esTiempoAgotado(error)) return MENSAJE_GUARDADO_SIN_RESPUESTA;
   if (error instanceof ApiError && error.status === 409) return MENSAJE_CONFLICTO;
   if (error instanceof ApiError && error.status === 422)
     return 'El servidor rechazó algunos datos. Revise los campos e intente de nuevo.';
@@ -62,6 +66,7 @@ interface ServicioFormProps {
  */
 export function ServicioForm({ locale, servicio }: ServicioFormProps) {
   const router = useRouter();
+  const enLinea = useEnLinea(); // AC7.5.6
   const editando = servicio !== undefined;
   const listado = `/${locale}/admin/servicios`;
   // Versión que el backend conoce; se envía en cada PUT para detectar conflictos.
@@ -84,6 +89,10 @@ export function ServicioForm({ locale, servicio }: ServicioFormProps) {
   const guardar = form.onSubmit(async (valores) => {
     setError(null);
     setPendientes(null);
+    if (!enLinea) {
+      setError('Sin conexión: lo escrito se conserva. Guarde cuando vuelva la conexión.');
+      return;
+    }
     setGuardando(true);
     try {
       if (!guardadoBase) {
@@ -107,6 +116,8 @@ export function ServicioForm({ locale, servicio }: ServicioFormProps) {
       setError(mensajeDeError(e));
     } finally {
       setGuardando(false);
+      // AC7.4.6: lo guardado deja viejas las listas del panel; el editor ya tiene lo nuevo.
+      void invalidarPanel({ soloInactivas: true });
     }
   });
 
@@ -116,6 +127,7 @@ export function ServicioForm({ locale, servicio }: ServicioFormProps) {
     setErrorEliminar(null);
     try {
       await eliminarServicio(guardadoBase.id);
+      void invalidarPanel({ soloInactivas: true });
       router.push(listado);
     } catch {
       setErrorEliminar('No se pudo eliminar el servicio. Intente de nuevo.');
@@ -221,13 +233,14 @@ export function ServicioForm({ locale, servicio }: ServicioFormProps) {
       )}
 
       <div className={styles.acciones}>
-        <Button type="submit" loading={guardando} size="md">
+        <Button type="submit" loading={guardando} disabled={!enLinea} size="md">
           {editando ? 'Guardar' : 'Crear servicio'}
         </Button>
         {editando && (
           <Button
             variant="subtle"
             color="red"
+            disabled={!enLinea}
             onClick={() => {
               setErrorEliminar(null);
               setConfirmarEliminar(true);
@@ -277,7 +290,12 @@ export function ServicioForm({ locale, servicio }: ServicioFormProps) {
             <Button variant="default" onClick={() => setConfirmarEliminar(false)}>
               Cancelar
             </Button>
-            <Button color="red" loading={eliminando} onClick={() => void eliminar()}>
+            <Button
+              color="red"
+              loading={eliminando}
+              disabled={!enLinea}
+              onClick={() => void eliminar()}
+            >
               Sí, eliminar
             </Button>
           </Group>

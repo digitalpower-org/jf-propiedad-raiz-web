@@ -103,6 +103,29 @@ export function validarFiltros(
   return { ubicacion, precio: formatoInvalido ? 'formato' : rangoInvalido ? 'rango' : null };
 }
 
+/**
+ * Escala del control de precio según la operación: la venta se mueve en cientos de millones y el
+ * alquiler en millones al mes. El extremo derecho significa «sin tope» (no se envía `precioMax`).
+ */
+export const RANGO_PRECIO: Readonly<
+  Record<
+    'VENTA' | 'ALQUILER' | 'PROYECTO_SOBRE_PLANOS',
+    { readonly max: number; readonly paso: number }
+  >
+> = {
+  VENTA: { max: 3_000_000_000, paso: 10_000_000 },
+  PROYECTO_SOBRE_PLANOS: { max: 3_000_000_000, paso: 10_000_000 },
+  ALQUILER: { max: 20_000_000, paso: 100_000 },
+};
+
+/** Precio abreviado en millones: «$ 450 M», «$ 1.200 M», «$ 2,5 M» (en: «$1,200M»). */
+export function precioCorto(valor: number, locale: 'es' | 'en'): string {
+  const millones = new Intl.NumberFormat(locale === 'es' ? 'es-CO' : 'en-US', {
+    maximumFractionDigits: 1,
+  }).format(valor / 1_000_000);
+  return locale === 'es' ? `$ ${millones} M` : `$${millones}M`;
+}
+
 export function tieneErrores(errores: ErroresFiltros): boolean {
   return errores.ubicacion || errores.precio !== null;
 }

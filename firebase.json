@@ -49,7 +49,7 @@
       "emailPassword": true,
       "googleSignIn": {
         "oAuthBrandDisplayName": "jfpropiedadraiz-auth",
-        "supportEmail": "dev.diegopacheco@gmail.com"
+        "supportEmail": "jfpropiedadraiz@gmail.com"
       }
     }
   }

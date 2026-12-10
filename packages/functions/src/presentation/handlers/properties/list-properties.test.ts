@@ -383,7 +383,7 @@ describe('makeListPropertiesHandler', () => {
       expect(res.status).not.toHaveBeenCalled();
     });
 
-    it('acepta cursor y limit sin afectar preset e ignora includeHidden (AC1.7.6)', async () => {
+    it('acepta cursor y limit sin afectar preset (AC1.7.6)', async () => {
       const useCase = { execute: vi.fn() } as unknown as ListarPropertiesUseCase;
       (useCase.execute as ReturnType<typeof vi.fn>).mockResolvedValue({
         items: [],
@@ -397,7 +397,6 @@ describe('makeListPropertiesHandler', () => {
         tipo: 'CASA',
         cursor: 'abc123',
         limit: '10',
-        includeHidden: 'true',
       });
 
       await (handler as AsyncHandler)(req, res, next);
@@ -413,6 +412,23 @@ describe('makeListPropertiesHandler', () => {
       );
       expect(res.status).toHaveBeenCalledWith(200);
       expect(next).not.toHaveBeenCalled();
+    });
+
+    it('rechaza includeHidden en el listado público (AC1.7.6)', async () => {
+      const useCase = { execute: vi.fn() } as unknown as ListarPropertiesUseCase;
+      const handler = makeListPropertiesHandler(useCase);
+      const res = makeRes();
+      const req = makeReq({
+        operacion: 'VENTA',
+        destacada: 'false',
+        includeHidden: 'true',
+      });
+
+      await (handler as AsyncHandler)(req, res, next);
+
+      expect(useCase.execute).not.toHaveBeenCalled();
+      expect(next).toHaveBeenCalledWith(expect.any(Error));
+      expect(res.status).not.toHaveBeenCalled();
     });
   });
 });

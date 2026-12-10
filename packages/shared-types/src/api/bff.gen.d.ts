@@ -941,14 +941,14 @@ export interface components {
         /** @description Solicitud «Consigne su propiedad» (US3.1). Obligatorios: nombre, teléfono, email, tipo, ubicación y consentimiento (SUPUESTO 9); el resto es opcional. No se persiste (D11). */
         ConsignmentInput: {
             nombre: string;
-            /** @description Normalizado a formato internacional; 10 dígitos que empiezan por 3 se asumen `+57` (AC3.1.3). */
+            /** @description Normalizado a formato internacional (E.164). 10 dígitos que empiezan por 3 se asumen `+57` (Colombia, AC3.1.3); un E.164 ya válido se respeta tal cual; `57` + 10 dígitos se convierte a `+57...`. Cualquier otro valor se rechaza con 422 `VALIDATION_ERROR`. */
             telefono: string;
             /** Format: email */
             email: string;
             tipo: components["schemas"]["TipoInmueble"];
             departamento: string;
             municipio: string;
-            /** @description Valor solicitado por el dueño (opcional). */
+            /** @description Valor solicitado por el dueño (opcional; debe ser > 0). */
             valor?: number;
             areaConstruida?: number;
             areaLote?: number;

@@ -118,6 +118,29 @@ describe('createFirestoreAboutRepository.guardar', () => {
     expect(escrito.titulo).toEqual({ es: 'Sobre nosotros', en: 'About us', autoTranslate: false });
   });
 
+  it('AC0.5.11 | guarda el enPendiente que decidió la traducción', async () => {
+    const db = makeFakeFirestore();
+    const repo = createFirestoreAboutRepository(db as unknown as Firestore);
+    const existingUpdatedAt = '2024-01-01T00:00:00.000Z';
+    await db.doc('pages/nosotros').set({ updatedAt: existingUpdatedAt, titulo: { es: 'Viejo' } });
+
+    await repo.guardar(
+      {
+        ...input,
+        titulo: { es: 'Nuevo', en: 'About us', autoTranslate: false, enPendiente: true },
+      },
+      existingUpdatedAt,
+    );
+
+    const escrito = db._docs.get('pages/nosotros') as Record<string, unknown>;
+    expect(escrito.titulo).toEqual({
+      es: 'Nuevo',
+      en: 'About us',
+      autoTranslate: false,
+      enPendiente: true,
+    });
+  });
+
   it('crea el documento si aún no existe (la lectura sirvió el seed por defecto)', async () => {
     const db = makeFakeFirestore();
     const repo = createFirestoreAboutRepository(db as unknown as Firestore);

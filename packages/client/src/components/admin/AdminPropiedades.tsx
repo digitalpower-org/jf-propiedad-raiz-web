@@ -2,13 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import {
-  QueryClient,
-  QueryClientProvider,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query';
 import { Alert, Badge, Button, Group, Loader, Table, Text, Title } from '@mantine/core';
 import {
   activarInmueble,
@@ -17,8 +11,11 @@ import {
   type InmuebleAdmin,
   type OperacionInmueble,
 } from '@/lib/admin-propiedades';
+import { mensajeCarga } from '@/lib/mensajes-panel';
+import { clienteAdmin, invalidarPanel } from '@/lib/admin-query-client';
 import { ApiError } from '@/lib/api-error';
 import styles from './AdminPropiedades.module.css';
+import { useEnLinea } from './useEnLinea';
 
 const OPERACION: Record<OperacionInmueble, string> = {
   VENTA: 'Venta',
@@ -63,15 +60,15 @@ function mensajeAccionFallida(error: unknown, inmueble: InmuebleAdmin): string {
 }
 
 function ListaInmuebles({ locale }: { readonly locale: string }) {
-  const queryClient = useQueryClient();
   const lista = useQuery({ queryKey: CLAVE, queryFn: listarInmueblesAdmin });
+  const enLinea = useEnLinea(); // AC7.5.6
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const cambio = useMutation({
     mutationFn: (inmueble: InmuebleAdmin) =>
       inmueble.status === 'ACTIVE' ? ocultarInmueble(inmueble.id) : activarInmueble(inmueble.id),
     onMutate: () => setErrorAccion(null),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CLAVE }),
+    onSuccess: () => invalidarPanel(),
     onError: (error, inmueble) => setErrorAccion(mensajeAccionFallida(error, inmueble)),
   });
   const enCurso = cambio.isPending ? cambio.variables?.id : undefined;
@@ -98,7 +95,7 @@ function ListaInmuebles({ locale }: { readonly locale: string }) {
       {lista.isError && (
         <Alert color="red" variant="light" role="alert" title="Error">
           <Text size="sm" mb="sm">
-            No se pudieron cargar los inmuebles.
+            {mensajeCarga(lista.error, 'No se pudieron cargar los inmuebles.')}
           </Text>
           <Button size="xs" variant="default" onClick={() => void lista.refetch()}>
             Reintentar
@@ -160,7 +157,7 @@ function ListaInmuebles({ locale }: { readonly locale: string }) {
                         size="xs"
                         variant="default"
                         loading={enCurso === inmueble.id}
-                        disabled={cambio.isPending && enCurso !== inmueble.id}
+                        disabled={(cambio.isPending && enCurso !== inmueble.id) || !enLinea}
                         onClick={() => cambio.mutate(inmueble)}
                       >
                         {activo ? 'Ocultar' : 'Activar'}
@@ -180,14 +177,8 @@ function ListaInmuebles({ locale }: { readonly locale: string }) {
 /** Listado de inmuebles del panel (AC4.1.1): código, título, operación, estado; ocultar/activar. */
 export function AdminPropiedades({ locale }: { readonly locale: string }) {
   // Sin reintentos automáticos: el error se muestra enseguida con «Reintentar».
-  const [cliente] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-      }),
-  );
   return (
-    <QueryClientProvider client={cliente}>
+    <QueryClientProvider client={clienteAdmin()}>
       <ListaInmuebles locale={locale} />
     </QueryClientProvider>
   );

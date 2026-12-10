@@ -1,6 +1,7 @@
 {
   "meta": {
-    "title": "JF Propiedad Raíz"
+    "title": "JF Propiedad Raíz",
+    "description": "Inmuebles en venta, alquiler y proyectos en Rionegro y el Oriente Antioqueño, más servicios de ingeniería y construcción. JF Propiedad Raíz."
   },
   "nav": {
     "home": "Inicio",
@@ -36,7 +37,7 @@
     "operation": "Venta"
   },
   "localeSwitcher": {
-    "switchTo": "Ver en inglés"
+    "switchTo": "View in English"
   },
   "sale": {
     "title": "Inmuebles en venta",
@@ -89,7 +90,12 @@
     "projectStage": "Etapa",
     "projectDelivery": "Entrega estimada",
     "projectUnits": "Unidades disponibles",
-    "langSwitcher": "Ver en inglés"
+    "langSwitcher": "View in English",
+    "viewIn360": "Ver en 360°",
+    "heavyLoad": "Carga más pesada: mejor con wifi",
+    "panoramaLoading": "Cargando vista 360°…",
+    "panoramaError": "No se pudo cargar la vista 360°. Intente de nuevo más tarde.",
+    "closeTour": "Cerrar tour 360°"
   },
   "search": {
     "placeholder": "Buscar por tipo, ubicación, precio...",
@@ -116,7 +122,7 @@
     "intro": "En JF Propiedad Raíz (en adelante, «la Empresa»), nos comprometemos a proteger la privacidad de los datos personales de nuestros usuarios, clientes y visitantes, de conformidad con la Ley 1581 de 2012 (Régimen General de Protección de Datos Personales), el Decreto 1377 de 2013 y las demás normas concordantes de la República de Colombia.",
     "controller": {
       "title": "1. Responsable del Tratamiento",
-      "content": "JF Propiedad Raíz, identificada con NIT 900.000.000-0, con domicilio principal en Medellín, Antioquia, Colombia. Correo electrónico: info@jfpropiedadraiz.com"
+      "content": "JF PROPIEDAD RAÍZ S.A.S., identificada con NIT 902.076.199-5, con domicilio principal en Rionegro, Antioquia, Colombia. Dirección: Diagonal 55 AB # 18 A-13, Urbanización El Caney, barrio San Antonio de Pereira, Rionegro (código postal 054040). Representante legal: Juan Fernando Fuentes Gómez. Correo electrónico: info@jfpropiedadraiz.com"
     },
     "dataCollected": {
       "title": "2. Datos Personales que Recolectamos",
@@ -207,7 +213,7 @@
     },
     "contact": {
       "title": "6. Área Responsable y Contacto",
-      "content": "El área responsable de la protección de datos es Gerencia / Dirección. Para consultas, reclamos o ejercicio de derechos: info@jfpropiedadraiz.com"
+      "content": "El responsable del tratamiento es JF PROPIEDAD RAÍZ S.A.S., NIT 902.076.199-5, con dirección en Diagonal 55 AB # 18 A-13, Urbanización El Caney, barrio San Antonio de Pereira, Rionegro, Antioquia. El área responsable de la protección de datos es Gerencia / Dirección. Para consultas, reclamos o ejercicio de derechos: info@jfpropiedadraiz.com"
     }
   },
   "terms": {
@@ -248,7 +254,7 @@
     },
     "law": {
       "title": "7. Ley Aplicable y Jurisdicción",
-      "content": "Los presentes Términos se rigen por las leyes de la República de Colombia. Cualquier controversia derivada de su interpretación o ejecución se someterá a la jurisdicción de los jueces de Medellín, Antioquia, con renuncia expresa a cualquier otro fuero."
+      "content": "Los presentes Términos se rigen por las leyes de la República de Colombia. Cualquier controversia derivada de su interpretación o ejecución se someterá a la jurisdicción de los jueces de Rionegro, Antioquia, con renuncia expresa a cualquier otro fuero."
     },
     "contact": {
       "title": "8. Contacto",
@@ -410,6 +416,7 @@
     "contactLabel": "Gerencia / Dirección",
     "contactEmailPlaceholder": "info@jfpropiedadraiz.com",
     "copyright": "© {year} JF Propiedad Raíz SAS. Todos los derechos reservados.",
+    "credit": "Desarrollo web por DigitalPower",
     "legal": {
       "privacy": "Aviso de Privacidad",
       "dataPolicy": "Política de Tratamiento",
@@ -428,5 +435,50 @@
     "unavailableHint": "Inténtalo de nuevo en unos minutos.",
     "quoteWhatsapp": "Cotizar por WhatsApp",
     "quoteMessage": "Hola, quiero cotizar el servicio {titulo}."
+  },
+  "errors": {
+    "page": {
+      "title": "Algo salió mal",
+      "body": "No pudimos mostrar esta página. Inténtalo de nuevo y, si el problema sigue, vuelve al inicio.",
+      "retry": "Reintentar",
+      "home": "Ir al inicio",
+      "reference": "Código de referencia: {code}"
+    }
+  },
+  "seo": {
+    "home": {
+      "title": "Inmuebles en venta, alquiler y proyectos",
+      "description": "Inmuebles en venta, alquiler y proyectos en Rionegro y el Oriente Antioqueño, más servicios de ingeniería y construcción. JF Propiedad Raíz."
+    },
+    "sale": {
+      "description": "Casas, apartamentos, lotes y más inmuebles en venta en Rionegro y el Oriente Antioqueño. Filtre por tipo, precio y municipio."
+    },
+    "rent": {
+      "description": "Inmuebles en alquiler en Rionegro y el Oriente Antioqueño. Filtre por tipo, precio y municipio y contáctenos por WhatsApp."
+    },
+    "projects": {
+      "description": "Proyectos inmobiliarios sobre planos en Rionegro y el Oriente Antioqueño, con el acompañamiento de JF Propiedad Raíz."
+    },
+    "contact": {
+      "description": "Hable con JF Propiedad Raíz por WhatsApp para comprar, vender, alquilar o consignar su inmueble en el Oriente Antioqueño."
+    },
+    "consign": {
+      "description": "Consigne su inmueble con JF Propiedad Raíz: complete el formulario y lo contactamos para publicarlo en nuestro catálogo."
+    },
+    "terms": {
+      "description": "Términos y condiciones de uso del sitio web de JF Propiedad Raíz."
+    },
+    "privacy": {
+      "description": "Aviso de privacidad de JF Propiedad Raíz: qué datos personales recogemos, para qué y cómo ejercer sus derechos."
+    },
+    "dataPolicy": {
+      "description": "Política de tratamiento de datos personales de JF Propiedad Raíz según la Ley 1581 de 2012."
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "La página que busca no existe o cambió de dirección.",
+    "home": "Ir al inicio",
+    "sale": "Ver inmuebles en venta"
   }
 }

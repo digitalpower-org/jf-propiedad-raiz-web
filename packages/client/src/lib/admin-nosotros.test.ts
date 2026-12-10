@@ -55,6 +55,14 @@ describe('aCuerpoNosotros', () => {
     });
   });
 
+  it('AC0.5.6 | un campo «Pendiente» no reenvía su inglés viejo, así el backend lo reintenta', () => {
+    const pendiente: AboutAdmin = {
+      ...ABOUT,
+      extracto: { es: 'Extracto', en: 'Old excerpt', enPendiente: true },
+    };
+    expect(aCuerpoNosotros(desdeAbout(pendiente), pendiente).extracto).toEqual({ es: 'Extracto' });
+  });
+
   it('si el español cambió no envía `en`, así el backend lo traduce', () => {
     const form = { ...desdeAbout(ABOUT), extracto: 'Nuevo extracto' };
     expect(aCuerpoNosotros(form, ABOUT).extracto).toEqual({ es: 'Nuevo extracto' });

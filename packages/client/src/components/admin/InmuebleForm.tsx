@@ -49,11 +49,15 @@ import {
   eliminarInmueble,
 } from '@/lib/admin-propiedades';
 import { ApiError } from '@/lib/api-error';
+import { MENSAJE_GUARDADO_SIN_RESPUESTA, esTiempoAgotado } from '@/lib/mensajes-panel';
+import { invalidarPanel } from '@/lib/admin-query-client';
 import { ArrowLeftIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react/ssr';
 import { FotosEditor } from '@/components/admin/FotosEditor';
 import { PanoramasEditor } from '@/components/admin/PanoramasEditor';
 import { IconoPuntoInteres } from '@/components/catalog/IconoPuntoInteres';
 import { VistaPreviaInmueble } from '@/components/admin/VistaPreviaInmueble';
+import { AvisoBorrador, useBorradorInmueble } from '@/components/admin/BorradorInmueble';
+import { useEnLinea } from '@/components/admin/useEnLinea';
 import { CATEGORIAS_PUNTO_INTERES } from '@/lib/puntos-interes';
 import { estadoTraduccion, type EstadoTraduccion } from '@/lib/traduccion';
 import { TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
@@ -84,6 +88,7 @@ const MENSAJE_CONFLICTO =
   'copie lo que necesite, recargue la página y vuelva a aplicarlo.';
 
 function mensajeDeError(error: unknown): string {
+  if (esTiempoAgotado(error)) return MENSAJE_GUARDADO_SIN_RESPUESTA;
   if (error instanceof ApiError && error.status === 409) return MENSAJE_CONFLICTO;
   if (error instanceof ApiError && error.status === 422)
     return 'El servidor rechazó algunos datos. Revise los campos e intente de nuevo.';
@@ -111,6 +116,8 @@ type CampoNumerico =
 
 export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
   const router = useRouter();
+  // AC7.5.6: sin conexión no se guarda, no se activa ni se elimina; lo escrito se conserva.
+  const enLinea = useEnLinea();
   const editando = inmueble !== undefined;
   // Versión que el backend conoce; se envía en cada PUT para detectar conflictos (AC4.1.8).
   const [updatedAt, setUpdatedAt] = useState(inmueble?.updatedAt ?? '');
@@ -133,6 +140,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
     setErrorEliminar(null);
     try {
       await eliminarInmueble(inmueble.id);
+      void invalidarPanel({ soloInactivas: true });
       router.push(`/${locale}/admin/propiedades`);
     } catch {
       setErrorEliminar('No se pudo eliminar el inmueble. Intente de nuevo.');
@@ -146,6 +154,8 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
     validate: (valores) => validarFormulario(valores) as Record<string, string>,
   });
   const v = form.getValues();
+  // AC7.5.5: borrador local de lo no guardado; se compara con la versión que se abrió.
+  const borrador = useBorradorInmueble(form, inmueble?.id, inmueble?.updatedAt ?? '');
 
   /**
    * Campos numéricos como en los filtros del catálogo: teclado numérico en el celular y sin
@@ -189,6 +199,10 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         setError(null);
         setGuardado(false);
         setRecienPublicado(false);
+        if (!enLinea) {
+          setError('Sin conexión: lo escrito se conserva. Guarde cuando vuelva la conexión.');
+          return;
+        }
         if (activo && faltan.length > 0) {
           setError(
             `No se puede guardar: un inmueble publicado debe estar completo. Falta: ${faltan.join(', ')}.`,
@@ -199,6 +213,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         try {
           if (!editando) {
             const creado = await crearInmueble(aCuerpo(valores, 'crear'));
+            borrador.limpiar();
             router.push(`/${locale}/admin/propiedades/${creado.id}`);
             return;
           }
@@ -214,6 +229,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
           const guardados = desdeInmueble(actualizado);
           form.setValues(guardados);
           form.resetDirty(guardados);
+          borrador.limpiar();
           if (activar && faltan.length === 0) {
             await activarInmueble(inmueble.id);
             setEstado('ACTIVE');
@@ -224,6 +240,8 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
           setError(mensajeDeError(e));
         } finally {
           setGuardando(false);
+          // AC7.4.6: lo guardado deja viejas las listas del panel; el editor ya tiene lo nuevo.
+          void invalidarPanel({ soloInactivas: true });
         }
       },
       // Los errores están en la pestaña «Editar»: si se guarda desde una vista previa, se vuelve.
@@ -334,6 +352,15 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         </div>
       </Group>
 
+      {borrador.pendiente && (
+        <AvisoBorrador
+          borrador={borrador.pendiente}
+          versionActual={inmueble?.updatedAt ?? ''}
+          onRecuperar={borrador.recuperar}
+          onDescartar={borrador.descartar}
+        />
+      )}
+
       {editando && faltan.length > 0 && (
         <Alert
           color="yellow"
@@ -394,8 +421,9 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             <Fieldset legend="Videos de YouTube">
               <div className={styles.pila}>
                 <Text size="sm" c="dimmed">
-                  Hasta {MAX_VIDEOS} enlaces: youtube.com/watch?v=…, youtu.be/… o
-                  youtube.com/embed/…. Al guardar se comprueba que el video exista.
+                  Hasta {MAX_VIDEOS} enlaces: youtube.com/watch?v=…, youtu.be/…,
+                  youtube.com/shorts/… o youtube.com/embed/…. Al guardar se comprueba que el video
+                  exista.
                 </Text>
                 {v.videos.map((_, i) => (
                   <div key={i} className={styles.filaVideo}>
@@ -671,7 +699,13 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             Quedó pendiente en: {porReintentar.join(', ')}. Mientras tanto, la página en inglés
             muestra el español o la traducción anterior.
           </Text>
-          <Button size="xs" variant="default" loading={guardando} onClick={() => guardar()}>
+          <Button
+            size="xs"
+            variant="default"
+            loading={guardando}
+            disabled={!enLinea}
+            onClick={() => guardar()}
+          >
             Reintentar traducción
           </Button>
         </Alert>
@@ -684,16 +718,22 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
               loading={guardando}
               size="md"
               onClick={() => guardarYActivar()}
-              disabled={faltan.length > 0}
+              disabled={faltan.length > 0 || !enLinea}
             >
               Guardar y activar
             </Button>
-            <Button type="submit" variant="default" loading={guardando} size="md">
+            <Button
+              type="submit"
+              variant="default"
+              loading={guardando}
+              disabled={!enLinea}
+              size="md"
+            >
               Guardar sin activar
             </Button>
           </Group>
         ) : (
-          <Button type="submit" loading={guardando} size="md">
+          <Button type="submit" loading={guardando} disabled={!enLinea} size="md">
             Guardar
           </Button>
         )}
@@ -702,6 +742,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             variant="subtle"
             color="red"
             size="md"
+            disabled={!enLinea}
             onClick={() => {
               setErrorEliminar(null);
               setConfirmarEliminar(true);
@@ -731,7 +772,12 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
             <Button variant="default" onClick={() => setConfirmarEliminar(false)}>
               Cancelar
             </Button>
-            <Button color="red" loading={eliminando} onClick={() => void eliminar()}>
+            <Button
+              color="red"
+              loading={eliminando}
+              disabled={!enLinea}
+              onClick={() => void eliminar()}
+            >
               Sí, eliminar
             </Button>
           </Group>

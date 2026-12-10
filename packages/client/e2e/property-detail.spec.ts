@@ -91,7 +91,7 @@ test.describe('US2.4 - Ficha de inmueble', () => {
     const hasVideos = (await videosSection.count()) > 0;
     if (hasVideos) {
       await expect(videosSection).toBeVisible();
-      const videoThumb = page.locator('img[src*="img.youtube.com"]').first();
+      const videoThumb = page.locator('img[src*="i.ytimg.com"]').first();
       await expect(videoThumb).toBeVisible();
       const playBtn = page.locator('button[aria-label*="Video"]').first();
       if ((await playBtn.count()) > 0) {

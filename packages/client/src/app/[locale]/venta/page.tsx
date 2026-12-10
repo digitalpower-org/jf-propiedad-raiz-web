@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { isLocale } from '@/i18n/config';
@@ -10,6 +11,10 @@ type CatalogoPageProps = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
+
+export function generateMetadata({ params }: CatalogoPageProps) {
+  return metadatosPaginaFija(params, 'sale');
+}
 
 export default async function VentaPage({ params, searchParams }: CatalogoPageProps) {
   const { locale } = await params;
@@ -25,7 +30,7 @@ export default async function VentaPage({ params, searchParams }: CatalogoPagePr
           <h1 className={styles.title}>{t('sale.title')}</h1>
         </div>
 
-        <Suspense fallback={<div className="h-[400px] animate-pulse" />}>
+        <Suspense fallback={<div className={styles.cargando} />}>
           <CatalogoServidor operacion="VENTA" locale={locale} searchParams={searchParams} />
         </Suspense>
       </div>

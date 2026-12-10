@@ -3,10 +3,10 @@
  *
  * Tanto el emulador como producción montan cada función exportada bajo
  * `<base>/<functionName>`, donde `<base>` es solo proyecto + región
- * (p. ej. `http://127.0.0.1:5001/jf-propiedad-raiz/us-central1`). Todo el
+ * (p. ej. `http://127.0.0.1:5001/jf-propiedad-raiz/us-east4`). Todo el
  * backend vive en la única función exportada `api`, por lo que la URL final es
- * `.../us-central1/api/internal/auth/verify`, nunca
- * `.../us-central1/internal/auth/verify` (esto último devuelve 404).
+ * `.../us-east4/api/internal/auth/verify`, nunca
+ * `.../us-east4/internal/auth/verify` (esto último devuelve 404).
  */
 
 import { functionsBaseUrl } from '@/server/config/server-config';

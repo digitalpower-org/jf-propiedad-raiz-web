@@ -1,93 +1,152 @@
+/*
+ * Filtros del catálogo: barra compacta sobre la grilla. Fila de filtros básicos (tipo,
+ * ubicación, precio) y «Más filtros» desplegable. Los controles son de Mantine (tema público).
+ */
+
 .container {
   background: var(--color-blanco-puro);
   border-radius: var(--radius-cards);
   border: 1px solid rgba(0, 0, 0, 0.1);
-  padding: var(--spacing-10);
+  padding: var(--spacing-12);
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--spacing-12);
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
-.title {
-  font-size: var(--text-body);
-  line-height: var(--leading-subheading);
-  letter-spacing: var(--tracking-subheading);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-tinta);
-  margin: 0;
+.basicos,
+.avanzados {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-12);
 }
 
-.clearAllBtn {
-  font-size: var(--text-caption);
-  color: var(--color-grafito);
-}
-
-.grid {
-  margin-bottom: var(--spacing-12);
+.avanzados {
+  /* En el celular, dos campos numéricos por fila: la sección se mantiene corta. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-top: var(--spacing-12);
+  /* Etiquetas de una o dos líneas: los campos quedan alineados por abajo. */
+  align-items: end;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-6);
+  gap: var(--spacing-4);
+  min-width: 0;
 }
 
-.label {
+/* `.container` sube la especificidad sobre la etiqueta de Mantine (Input.css carga después). */
+.container .label {
   font-size: var(--text-caption);
   font-weight: var(--font-weight-medium);
   color: var(--color-grafito);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  margin-bottom: var(--spacing-4);
+}
+
+/* Mantine pone la etiqueta como hijo del wrapper; dentro de .field el gap ya separa. */
+.container .field > .label {
+  margin-bottom: 0;
+}
+
+.precioCabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-8);
+}
+
+.precioResumen {
+  font-size: var(--text-caption);
+  color: var(--color-tinta);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+/* Deja aire para las etiquetas flotantes de los extremos y alinea con el alto de los campos. */
+.deslizador {
+  padding-block: var(--spacing-12);
+  margin-inline: var(--spacing-8);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-caption);
+  line-height: 1.4;
+}
+
+.amenidades {
+  grid-column: 1 / -1;
 }
 
 .actions {
-  margin-top: var(--spacing-6);
-  padding-top: var(--spacing-12);
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  margin-top: var(--spacing-12);
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--spacing-8);
 }
 
-.fieldSpan2 {
-  gridcolumn: span 2;
+.botones {
+  display: flex;
+  gap: var(--spacing-8);
+  margin-inline-start: auto;
 }
 
-.priceGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--spacing-8);
+.chevron,
+.chevronAbierto {
+  transition: transform 0.15s ease;
+}
+
+.chevronAbierto {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron,
+  .chevronAbierto {
+    transition: none;
+  }
 }
 
 @media (min-width: 641px) {
   .container {
-    padding: var(--spacing-12);
+    padding: var(--spacing-16);
   }
 
-  .title {
-    font-size: var(--text-subheading);
+  .basicos,
+  .avanzados {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .avanzados {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1025px) {
-  .container {
-    padding: var(--spacing-16);
+  .basicos {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
+    align-items: start;
   }
 
-  .header {
-    margin-bottom: var(--spacing-16);
+  .avanzados {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .grid {
-    margin-bottom: var(--spacing-16);
-  }
-
-  .actions {
-    margin-top: var(--spacing-8);
-    padding-top: var(--spacing-16);
+  .amenidades {
+    grid-column: span 2;
   }
 }

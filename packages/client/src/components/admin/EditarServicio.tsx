@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { Alert, Button, Group, Loader, Text } from '@mantine/core';
 import { ServicioForm } from '@/components/admin/ServicioForm';
 import { obtenerServicioAdmin } from '@/lib/admin-servicios';
+import { mensajeCarga } from '@/lib/mensajes-panel';
+import { CONSULTA_EDITOR, clienteAdmin } from '@/lib/admin-query-client';
 import { ApiError } from '@/lib/api-error';
 
 interface EditarServicioProps {
@@ -17,6 +18,7 @@ function Cargador({ locale, id }: EditarServicioProps) {
   const consulta = useQuery({
     queryKey: ['admin', 'servicio', id],
     queryFn: () => obtenerServicioAdmin(id),
+    ...CONSULTA_EDITOR,
   });
   const volver = (
     <Button component={Link} href={`/${locale}/admin/servicios`} variant="default" size="xs">
@@ -24,7 +26,9 @@ function Cargador({ locale, id }: EditarServicioProps) {
     </Button>
   );
 
-  if (consulta.isPending) {
+  // Se espera la carga hecha al abrir: una copia anterior traería un `updatedAt` viejo y el
+  // guardado terminaría en conflicto (409).
+  if (consulta.isPending || (!consulta.isFetchedAfterMount && !consulta.isError)) {
     return (
       <Group gap="sm" py="lg">
         <Loader size="sm" />
@@ -46,7 +50,7 @@ function Cargador({ locale, id }: EditarServicioProps) {
     return (
       <Alert color="red" variant="light" role="alert" title="Error">
         <Text size="sm" mb="sm">
-          No se pudo cargar el servicio.
+          {mensajeCarga(consulta.error, 'No se pudo cargar el servicio.')}
         </Text>
         <Group gap="xs">
           <Button size="xs" variant="default" onClick={() => void consulta.refetch()}>
@@ -62,11 +66,8 @@ function Cargador({ locale, id }: EditarServicioProps) {
 
 /** Página de edición: carga el servicio (también oculto) y muestra el formulario. */
 export function EditarServicio(props: EditarServicioProps) {
-  const [cliente] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
-  );
   return (
-    <QueryClientProvider client={cliente}>
+    <QueryClientProvider client={clienteAdmin()}>
       <Cargador {...props} />
     </QueryClientProvider>
   );

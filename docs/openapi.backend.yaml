@@ -20,8 +20,8 @@ info:
     - Las operaciones que TASKS no define por completo llevan la nota
       `PENDIENTE: definición pendiente en TASKS`.
 servers:
-  - url: http://127.0.0.1:5001/jf-propiedad-raiz/us-central1
-    description: Emulador de Cloud Functions (proyecto `jf-propiedad-raiz`, región `us-central1`)
+  - url: http://127.0.0.1:5001/jf-propiedad-raiz/us-east4
+    description: Emulador de Cloud Functions (proyecto `jf-propiedad-raiz`, región `us-east4`)
 security:
   - X-Internal-Key: []
 tags:
@@ -79,6 +79,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '429':
           $ref: '#/components/responses/RateLimited'
         '405':
@@ -217,6 +221,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '429':
           $ref: '#/components/responses/RateLimited'
         '500':
@@ -351,6 +359,10 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '429':
@@ -631,6 +643,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '429':
           $ref: '#/components/responses/RateLimited'
         '500':
@@ -709,6 +725,10 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '404':
           $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '429':
           $ref: '#/components/responses/RateLimited'
         '500':
@@ -771,6 +791,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '429':
           $ref: '#/components/responses/RateLimited'
         '500':
@@ -888,6 +912,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '405':
@@ -995,6 +1023,10 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '405':
@@ -1171,6 +1203,10 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
         '405':
@@ -1251,6 +1287,10 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
   /health:
@@ -1346,6 +1386,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '422':
           $ref: '#/components/responses/ValidationError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '429':
           $ref: '#/components/responses/RateLimited'
         '405':
@@ -1465,8 +1509,10 @@ components:
       description: >-
         422 con `code` según la operación (AC0.1.4): `VALIDATION_ERROR` (validación de contrato o
         de negocio) · `CONSENT_REQUIRED` (consentimiento ausente o falso) · `UNSUPPORTED_MEDIA`
-        (tipo de contenido no permitido) · `IMAGE_TOO_LARGE` (peso o píxeles excedidos) ·
-        `IMAGE_TOO_SMALL` (lado mayor < 800 px). `details` lista los campos con su mensaje.
+        (tipo de contenido no permitido en media/R2, p. ej. MIME de imagen) ·
+        `IMAGE_TOO_LARGE` (peso o píxeles excedidos) · `IMAGE_TOO_SMALL` (lado mayor < 800 px).
+        `UNSUPPORTED_MEDIA_TYPE` (415) es el código para el `Content-Type` de la petición y
+        **no** se reporta aquí. `details` lista los campos con su mensaje.
       content:
         application/json:
           schema:
@@ -1485,6 +1531,20 @@ components:
             $ref: '#/components/schemas/ApiError'
     EmailDeliveryFailed:
       description: '502 `EMAIL_DELIVERY_FAILED`: falló el correo a Juan Fernando; no se envía el recibo (AC3.2.4).'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    PayloadTooLarge:
+      description: '413 `PAYLOAD_TOO_LARGE`: el cuerpo JSON supera el límite de 1 MB.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    UnsupportedMediaType:
+      description: >-
+        415 `UNSUPPORTED_MEDIA_TYPE`: el body no declara `application/json` o usa un
+        charset/encoding no soportado.
       content:
         application/json:
           schema:
@@ -1554,6 +1614,8 @@ components:
         | `RATE_LIMITED` | 429 |
         | `EMAIL_DELIVERY_FAILED` | 502 |
         | `INTERNAL` | 500 |
+        | `PAYLOAD_TOO_LARGE` | 413 |
+        | `UNSUPPORTED_MEDIA_TYPE` | 415 |
       enum:
         - VALIDATION_ERROR
         - CONSENT_REQUIRED
@@ -1570,6 +1632,8 @@ components:
         - RATE_LIMITED
         - EMAIL_DELIVERY_FAILED
         - INTERNAL
+        - PAYLOAD_TOO_LARGE
+        - UNSUPPORTED_MEDIA_TYPE
     EstadoPropiedad:
       type: string
       description: 'Estados de inmuebles y servicios (D7). Sin `DRAFT` ni estados de disponibilidad.'
@@ -2076,32 +2140,43 @@ components:
       properties:
         nombre:
           type: string
+          maxLength: 120
         telefono:
           type: string
-          description: 'Normalizado a formato internacional; 10 dígitos que empiezan por 3 se asumen `+57` (AC3.1.3).'
+          maxLength: 30
+          description: >-
+            Normalizado a formato internacional (E.164). 10 dígitos que empiezan por 3 se asumen
+            `+57` (Colombia, AC3.1.3); un E.164 ya válido se respeta tal cual; `57` + 10 dígitos
+            se convierte a `+57...`. Cualquier otro valor se rechaza con 422 `VALIDATION_ERROR`.
         email:
           type: string
           format: email
+          maxLength: 254
         tipo:
           $ref: '#/components/schemas/TipoInmueble'
         departamento:
           type: string
+          maxLength: 80
         municipio:
           type: string
+          maxLength: 120
         valor:
           type: integer
-          description: Valor solicitado por el dueño (opcional).
+          minimum: 1
+          description: Valor solicitado por el dueño (opcional; debe ser > 0).
         areaConstruida:
           type: number
         areaLote:
           type: number
         mensaje:
           type: string
+          maxLength: 2000
         consent:
           type: boolean
           description: 'Consentimiento obligatorio y nunca premarcado (AC3.3.1); falso o ausente → 422 `CONSENT_REQUIRED` (AC3.3.2).'
         sitio:
           type: string
+          maxLength: 200
           description: 'Campo oculto (honeypot): con valor, la respuesta es de éxito pero no se envía ningún correo (AC3.4.1).'
         idioma:
           type: string

@@ -47,10 +47,11 @@ for (const locale of ['es', 'en'] as const) {
   });
 }
 
-test('el archivo del logo se sirve como PNG', async ({ request }) => {
-  const respuesta = await request.get('/images/logo-jfpr.png');
+test('el logo que usa el sitio se sirve como WebP liviano (AC7.2.1)', async ({ request }) => {
+  const respuesta = await request.get('/images/logo-jfpr.webp');
   expect(respuesta.status()).toBe(200);
-  expect(respuesta.headers()['content-type']).toContain('image/png');
+  expect(respuesta.headers()['content-type']).toContain('image/webp');
+  expect((await respuesta.body()).byteLength).toBeLessThan(15 * 1024);
 });
 
 for (const ancho of [320, 375, 414]) {

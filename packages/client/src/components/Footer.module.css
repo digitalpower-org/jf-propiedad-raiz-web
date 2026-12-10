@@ -130,6 +130,16 @@
   margin: 0;
 }
 
+.credit {
+  font-size: var(--text-caption-sm);
+  color: var(--color-blanco-puro);
+  text-decoration: none;
+}
+
+.credit:hover {
+  color: var(--color-oro-claro);
+}
+
 .legalLinks {
   display: flex;
   gap: var(--spacing-16);

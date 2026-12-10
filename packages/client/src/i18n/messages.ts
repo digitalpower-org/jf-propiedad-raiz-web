@@ -27,3 +27,27 @@ export async function loadMessages(locale: Locale): Promise<Messages> {
   const { default: messages } = await loaders[locale]();
   return messages;
 }
+
+/**
+ * Namespaces que solo leen páginas de servidor con `getTranslations` (textos legales, SEO y 404). No se
+ * mandan al navegador: son la mitad del diccionario y agrandaban el HTML de todas las páginas
+ * (LCP de la ficha, AC7.2.1). Si un componente de cliente llega a necesitar uno, se saca de aquí;
+ * `messages.cliente.test.ts` lo detecta.
+ */
+export const SOLO_SERVIDOR = [
+  'privacy',
+  'terms',
+  'dataProcessing',
+  'legal',
+  'seo',
+  'notFound',
+] as const;
+
+type SoloServidor = (typeof SOLO_SERVIDOR)[number];
+
+/** El diccionario que recibe `NextIntlClientProvider`: todo menos {@link SOLO_SERVIDOR}. */
+export function mensajesDelCliente(messages: Messages): Omit<Messages, SoloServidor> {
+  const cliente: Partial<Messages> = { ...messages };
+  for (const namespace of SOLO_SERVIDOR) delete cliente[namespace];
+  return cliente as Omit<Messages, SoloServidor>;
+}

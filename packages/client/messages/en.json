@@ -1,6 +1,7 @@
 {
   "meta": {
-    "title": "JF Propiedad Raíz"
+    "title": "JF Propiedad Raíz",
+    "description": "Properties for sale, rent and projects in Rionegro and Eastern Antioquia, plus engineering and construction services. JF Propiedad Raíz."
   },
   "nav": {
     "home": "Home",
@@ -36,7 +37,7 @@
     "operation": "For Sale"
   },
   "localeSwitcher": {
-    "switchTo": "View in Spanish"
+    "switchTo": "Ver en español"
   },
   "sale": {
     "title": "Properties for Sale",
@@ -89,7 +90,12 @@
     "projectStage": "Stage",
     "projectDelivery": "Estimated delivery",
     "projectUnits": "Available units",
-    "langSwitcher": "View in Spanish"
+    "langSwitcher": "Ver en español",
+    "viewIn360": "View in 360°",
+    "heavyLoad": "Larger download: best on wifi",
+    "panoramaLoading": "Loading 360° view…",
+    "panoramaError": "The 360° view could not be loaded. Please try again later.",
+    "closeTour": "Close 360° tour"
   },
   "search": {
     "placeholder": "Search by type, location, price...",
@@ -116,7 +122,7 @@
     "intro": "At JF Propiedad Raíz (hereinafter, \"the Company\"), we are committed to protecting the privacy of personal data of our users, clients, and visitors, in accordance with Law 1581 of 2012 (General Regime for Personal Data Protection), Decree 1377 of 2013, and other applicable regulations of the Republic of Colombia.",
     "controller": {
       "title": "1. Data Controller",
-      "content": "JF Propiedad Raíz, identified with NIT 900.000.000-0, with principal domicile in Medellín, Antioquia, Colombia. Email: info@jfpropiedadraiz.com"
+      "content": "JF PROPIEDAD RAÍZ S.A.S., identified with NIT 902.076.199-5, with principal domicile in Rionegro, Antioquia, Colombia. Address: Diagonal 55 AB # 18 A-13, Urbanización El Caney, San Antonio de Pereira neighborhood, Rionegro (postal code 054040). Legal representative: Juan Fernando Fuentes Gómez. Email: info@jfpropiedadraiz.com"
     },
     "dataCollected": {
       "title": "2. Personal Data We Collect",
@@ -207,7 +213,7 @@
     },
     "contact": {
       "title": "6. Responsible Area and Contact",
-      "content": "The area responsible for data protection is Management / Direction. For inquiries, claims, or exercise of rights: info@jfpropiedadraiz.com"
+      "content": "The data controller is JF PROPIEDAD RAÍZ S.A.S., NIT 902.076.199-5, located at Diagonal 55 AB # 18 A-13, Urbanización El Caney, San Antonio de Pereira neighborhood, Rionegro, Antioquia. The area responsible for data protection is Management / Direction. For inquiries, claims, or exercise of rights: info@jfpropiedadraiz.com"
     }
   },
   "terms": {
@@ -248,7 +254,7 @@
     },
     "law": {
       "title": "7. Governing Law and Jurisdiction",
-      "content": "These Terms are governed by the laws of the Republic of Colombia. Any dispute arising from their interpretation or execution shall be submitted to the jurisdiction of the courts of Medellín, Antioquia, with express waiver of any other venue."
+      "content": "These Terms are governed by the laws of the Republic of Colombia. Any dispute arising from their interpretation or execution shall be submitted to the jurisdiction of the courts of Rionegro, Antioquia, with express waiver of any other venue."
     },
     "contact": {
       "title": "8. Contact",
@@ -410,6 +416,7 @@
     "contactLabel": "Management / Direction",
     "contactEmailPlaceholder": "info@jfpropiedadraiz.com",
     "copyright": "© {year} JF Propiedad Raíz SAS. All rights reserved.",
+    "credit": "Web development by DigitalPower",
     "legal": {
       "privacy": "Privacy Notice",
       "dataPolicy": "Data Processing Policy",
@@ -428,5 +435,50 @@
     "unavailableHint": "Please try again in a few minutes.",
     "quoteWhatsapp": "Get a quote on WhatsApp",
     "quoteMessage": "Hello, I'd like a quote for the {titulo} service."
+  },
+  "errors": {
+    "page": {
+      "title": "Something went wrong",
+      "body": "We couldn't display this page. Please try again and, if the problem persists, go back to the homepage.",
+      "retry": "Try again",
+      "home": "Go to homepage",
+      "reference": "Reference code: {code}"
+    }
+  },
+  "seo": {
+    "home": {
+      "title": "Properties for sale, rent and projects",
+      "description": "Properties for sale, rent and projects in Rionegro and Eastern Antioquia, plus engineering and construction services. JF Propiedad Raíz."
+    },
+    "sale": {
+      "description": "Houses, apartments, lots and more properties for sale in Rionegro and Eastern Antioquia. Filter by type, price and municipality."
+    },
+    "rent": {
+      "description": "Properties for rent in Rionegro and Eastern Antioquia. Filter by type, price and municipality and contact us on WhatsApp."
+    },
+    "projects": {
+      "description": "Off-plan real estate projects in Rionegro and Eastern Antioquia, with the support of JF Propiedad Raíz."
+    },
+    "contact": {
+      "description": "Talk to JF Propiedad Raíz on WhatsApp to buy, sell, rent or list your property in Eastern Antioquia."
+    },
+    "consign": {
+      "description": "List your property with JF Propiedad Raíz: fill in the form and we will contact you to publish it in our catalog."
+    },
+    "terms": {
+      "description": "Terms and conditions of use of the JF Propiedad Raíz website."
+    },
+    "privacy": {
+      "description": "JF Propiedad Raíz privacy notice: what personal data we collect, why, and how to exercise your rights."
+    },
+    "dataPolicy": {
+      "description": "JF Propiedad Raíz personal data processing policy under Colombian Law 1581 of 2012."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has moved.",
+    "home": "Go to homepage",
+    "sale": "See properties for sale"
   }
 }

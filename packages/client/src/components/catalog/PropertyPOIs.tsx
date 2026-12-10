@@ -1,4 +1,5 @@
-'use client';
+// Sin 'use client': solo pinta. En la ficha pública se renderiza en el servidor y sus íconos de
+// Phosphor llegan como SVG en el HTML, sin JS en el navegador (LCP de la ficha, AC7.2.1).
 import { useTranslations } from 'next-intl';
 import type { PuntoInteres } from '@jf/shared-types';
 import { categoriaPuntoInteres } from '@/lib/puntos-interes';

@@ -1,0 +1,10 @@
+/* Filtros en una barra sobre la grilla, a todo el ancho (antes columna lateral). */
+.catalogo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+}
+
+.resultados {
+  min-width: 0;
+}

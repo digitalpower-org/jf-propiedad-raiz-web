@@ -108,6 +108,8 @@ function toFirestoreTranslatable(input: TranslatableInputDto): Record<string, un
   const result: Record<string, unknown> = { es: input.es };
   if (input.en !== undefined) result.en = input.en;
   if (input.autoTranslate !== undefined) result.autoTranslate = input.autoTranslate;
+  // AC0.5.11: el estado «Pendiente» que decidió la traducción se guarda tal cual.
+  if (input.enPendiente !== undefined) result.enPendiente = input.enPendiente;
   return result;
 }
 
@@ -173,19 +175,22 @@ export function createFirestoreServicesRepository(db: Firestore): ServiciosRepos
         es: input.titulo.es,
         en: input.titulo.en,
         autoTranslate: input.titulo.autoTranslate,
-        enPendiente: input.titulo.autoTranslate === true && !input.titulo.en,
+        enPendiente:
+          input.titulo.enPendiente ?? (input.titulo.autoTranslate === true && !input.titulo.en),
       },
       resumen: {
         es: input.resumen.es,
         en: input.resumen.en,
         autoTranslate: input.resumen.autoTranslate,
-        enPendiente: input.resumen.autoTranslate === true && !input.resumen.en,
+        enPendiente:
+          input.resumen.enPendiente ?? (input.resumen.autoTranslate === true && !input.resumen.en),
       },
       cuerpo: {
         es: input.cuerpo.es,
         en: input.cuerpo.en,
         autoTranslate: input.cuerpo.autoTranslate,
-        enPendiente: input.cuerpo.autoTranslate === true && !input.cuerpo.en,
+        enPendiente:
+          input.cuerpo.enPendiente ?? (input.cuerpo.autoTranslate === true && !input.cuerpo.en),
       },
       orden,
       fotos: input.fotos,

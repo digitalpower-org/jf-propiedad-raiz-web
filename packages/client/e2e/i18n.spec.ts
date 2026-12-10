@@ -44,7 +44,7 @@ for (const { from, to } of LANGUAGE_SWITCH_CASES) {
     await expect(page.locator('nav')).toBeVisible();
 
     const switchLink = (await zonaNavbar(page)).getByRole('link', {
-      name: /ver en inglés|view in spanish/i,
+      name: /view in english|ver en español/i,
     });
     await expect(switchLink).toBeVisible();
     await switchLink.click();
@@ -61,7 +61,7 @@ for (const { from, to } of LANGUAGE_SWITCH_CASES) {
     await expect(page.locator('footer')).toBeVisible();
 
     const footerSwitchLink = page.locator('footer').getByRole('link', {
-      name: /ver en inglés|view in spanish/i,
+      name: /view in english|ver en español/i,
     });
     await expect(footerSwitchLink).toBeVisible();
     await footerSwitchLink.click();
@@ -78,7 +78,7 @@ for (const { from, to } of QUERY_SWITCH_CASES) {
     await expect(page.locator('nav')).toBeVisible();
 
     const switchLink = (await zonaNavbar(page)).getByRole('link', {
-      name: /ver en inglés|view in spanish/i,
+      name: /view in english|ver en español/i,
     });
     await expect(switchLink).toBeVisible();
     await switchLink.click();
@@ -95,7 +95,7 @@ for (const { from, to } of QUERY_SWITCH_CASES) {
     await expect(page.locator('footer')).toBeVisible();
 
     const footerSwitchLink = page.locator('footer').getByRole('link', {
-      name: /ver en inglés|view in spanish/i,
+      name: /view in english|ver en español/i,
     });
     await expect(footerSwitchLink).toBeVisible();
     await footerSwitchLink.click();
@@ -161,7 +161,7 @@ for (const { from, to, backend } of SLUG_SWITCH_CASES) {
       await expect(page.locator('nav').first()).toBeVisible();
 
       const switchLink = (await zonaNavbar(page)).getByRole('link', {
-        name: /ver en inglés|view in spanish/i,
+        name: /view in english|ver en español/i,
       });
       await expect(switchLink).toBeVisible();
       await switchLink.click();
@@ -182,7 +182,7 @@ for (const { from, to, backend } of SLUG_SWITCH_CASES) {
       await expect(page.locator('footer')).toBeVisible();
 
       const footerSwitchLink = page.locator('footer').getByRole('link', {
-        name: /ver en inglés|view in spanish/i,
+        name: /view in english|ver en español/i,
       });
       await expect(footerSwitchLink).toBeVisible();
       await footerSwitchLink.click();

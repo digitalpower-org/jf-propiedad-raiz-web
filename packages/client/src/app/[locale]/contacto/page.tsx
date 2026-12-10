@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { setRequestLocale } from 'next-intl/server';
 import { getTranslations } from 'next-intl/server';
 import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
@@ -10,6 +11,10 @@ import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
 type ContactoPageProps = {
   params: Promise<{ locale: string }>;
 };
+
+export function generateMetadata({ params }: ContactoPageProps) {
+  return metadatosPaginaFija(params, 'contact');
+}
 
 export default async function ContactoPage({ params }: ContactoPageProps) {
   const { locale } = await params;
@@ -71,8 +76,13 @@ export default async function ContactoPage({ params }: ContactoPageProps) {
         </div>
 
         <div className={styles.localeSwitcher}>
-          <a href={locale === 'es' ? '/en/contact' : '/es/contacto'} className={styles.localeLink}>
-            {locale === 'es' ? 'Ver en inglés' : 'View in Spanish'}
+          <a
+            href={locale === 'es' ? '/en/contact' : '/es/contacto'}
+            hrefLang={locale === 'es' ? 'en' : 'es-CO'}
+            lang={locale === 'es' ? 'en' : 'es'}
+            className={styles.localeLink}
+          >
+            {locale === 'es' ? 'View in English' : 'Ver en español'}
           </a>
         </div>
       </div>

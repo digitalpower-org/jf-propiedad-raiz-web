@@ -9,7 +9,7 @@
 import 'server-only';
 import type { PropertyCard } from '@jf/shared-types';
 import { backendUrl } from '@/server/backend-url';
-import { env } from '@/server/config/server-config';
+import { cabecerasLecturaPublica } from '@/server/cabeceras-lectura';
 
 const OPERACIONES = ['VENTA', 'ALQUILER', 'PROYECTO_SOBRE_PLANOS'] as const;
 const DESTACADAS = [true, false] as const;
@@ -38,7 +38,7 @@ export async function fetchAllPublicProperties(): Promise<PropertyCard[]> {
         if (cursor) qs.set('cursor', cursor);
 
         const res = await fetch(backendUrl(`/api/v1/properties?${qs.toString()}`), {
-          headers: { 'X-Internal-Key': env.BFF_INTERNAL_KEY, Accept: 'application/json' },
+          headers: await cabecerasLecturaPublica(),
           cache: 'no-store',
         });
         if (!res.ok) {

@@ -20,6 +20,7 @@ const querySchema = z
     cursor: z.string().optional(),
     limit: z.coerce.number().int().min(1).max(50).optional(),
   })
+  .strict()
   .refine(
     (data) =>
       data.precioMin === undefined ||

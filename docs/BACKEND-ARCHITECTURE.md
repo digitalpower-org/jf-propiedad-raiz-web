@@ -530,6 +530,8 @@ El handler puede ejecutar **defensas de transporte** (metadata HTTP, headers, IP
 | Honeypot | `sitio` (campo del body `ConsignmentInput`) | **Application (caso de uso)** | Si tiene valor → éxito sin enviar correos |
 | Consentimiento | `consent` (campo del body) | **Application (caso de uso)** | Faltante → 422 `CONSENT_REQUIRED` |
 
+Los límites vigentes de todos los guards (no solo consignaciones) están en la tabla de rate limits de §6.10.
+
 Regla general:
 
 - **Handler (Presentation):** valida headers (`X-Client-IP`, `Authorization`, etc.), ejecuta `RateLimiter.check()`, valida el cuerpo con Zod. Cualquier error derivado de metadata de transporte se lanza como `ApiError` y el middleware lo traduce al estado HTTP.
@@ -755,8 +757,9 @@ Reglas:
 - No contienen lógica de negocio.
 - Fallan con `next(new ApiError(...))`, nunca con `res.status(...)` directo.
 - La comparación de secretos usa `timingSafeEqual` (Node `crypto`) o un `SecretComparator` inyectado desde Infrastructure.
+- Los límites concretos de todos los guards de rate limit están en la tabla de rate limits al final de esta sección.
  
-**Guard de firma del webhook Resend (`deliveryWebhookGuard`):**
+**Guard de firma del webhook Resend (`svix-headers`):**
 - Se ejecuta **antes** del handler en `POST /api/v1/webhooks/resend-delivery`.
 - Recibe `req.rawBody` (bytes originales) y headers `svix-id`, `svix-timestamp`, `svix-signature`.
 - Delega al puerto `DeliveryWebhookVerifier.verify({ rawBody, headers })`.
@@ -764,10 +767,54 @@ Reglas:
 - Firma válida → adjunta evento validado (`eventId`, `eventType`, `createdAt`, `tags`) a `res.locals.resendEvent` y continúa.
 - No expone el SDK de Resend ni el payload crudo fuera del guard.
  
-**Rate limit del webhook (`rateResendWebhook`):**
+**Rate limit del webhook (`rate-webhook`):**
 - Fail-open por IP de socket (`req.ip`).
 - Una firma inválida no debe agotar una cuota compartida con otras rutas.
-- Límite generoso (p. ej. 100 req/min por IP) para absorber reintentos legítimos de Resend.
+- Límite 600 req/min por IP para absorber reintentos legítimos de Resend.
+
+**Rate limit de consignaciones (`rate-consignment`):**
+- Fail-open por IP de cliente (`x-client-ip`, `clientIpKey`).
+- La ruta no persiste en Firestore (solo envía correos); un hipo del limitador no debe bloquear envíos legítimos.
+- Límite 5 req/min por IP; el honeypot (`sitio`) es la defensa principal contra bots.
+- Tradeoff aceptado: durante una caída del limitador no hay cota de abuso; se compensa con el honeypot y los límites de Resend.
+
+**Política de modos de fallo del rate limit:**
+- Fail-open (`/health`, `/api/v1/consignments`, `/api/v1/webhooks/resend-delivery`): un fallo de infraestructura del limitador no bloquea la operación; solo el límite excedido (`RateLimitedError`) responde 429.
+- Fail-close (resto: admin, lecturas públicas, media, verify-internal-session, email-notifications): se mantiene el comportamiento actual; no forma parte de este cambio.
+
+**Tabla de rate limits por guard:**
+
+Todos los guards usan una ventana fija de 60 s. La fuente de verdad es `presentation/routes.ts`; si cambia un guard, actualiza esta tabla.
+
+| Guard | Clave | Límite | Fallo | Rutas |
+| :--- | :--- | ---: | :--- | :--- |
+| `rate-consignment` | IP del visitante (`X-Client-IP`, obligatoria) | 5/min | fail-open | `POST /api/v1/consignments` |
+| `rate-webhook` | IP de socket (`req.ip`) | 600/min | fail-open | `POST /api/v1/webhooks/resend-delivery` |
+| `rate-health` | IP de socket (`req.ip`) | 600/min | fail-open | `GET /health` |
+| `rate-verify-internal-session` | fija `internal-auth-verify` (global) | 30/min | fail-close | `POST /internal/auth/verify` |
+| `rate-email-notifications` | fija `email-notifications` (global) | 60/min | fail-close | `GET /api/v1/consignments/email-notifications` |
+| `rate-admin-write` | UID del admin | 60/min | fail-close | Escritura de propiedades, servicios y `about` (ver nota) |
+| `rate-admin-read` | UID del admin | 120/min | fail-close | `GET /api/v1/admin/properties` |
+| `rate-media-presign` | UID del admin | 60/min | fail-close | `POST /api/v1/media/presigned-url` |
+| `rate-media-confirm` | UID del admin | 60/min | fail-close | `POST /api/v1/media/confirm` |
+| `rate-public-properties-list` | ruta + IP, o `ssr:<ruta>` sin IP | 60/min | fail-close | `GET /api/v1/properties` |
+| `rate-public-featured` | ruta + IP, o `ssr:<ruta>` sin IP | 120/min | fail-close | `GET /api/v1/properties/featured` |
+| `rate-public-property-detail` | ruta + IP, o `ssr:<ruta>` sin IP | 60/min | fail-close | `GET /api/v1/properties/:idOrSlug` |
+| `rate-public-services` | ruta + IP, o `ssr:<ruta>` sin IP | 120/min | fail-close | `GET /api/v1/services` |
+| `rate-public-service-detail` | ruta + IP, o `ssr:<ruta>` sin IP | 60/min | fail-close | `GET /api/v1/services/:idOrSlug` |
+| `rate-public-about` | ruta + IP, o `ssr:<ruta>` sin IP | 60/min | fail-close | `GET /api/v1/about` |
+
+`rate-admin-write` cubre: `POST /api/v1/properties`, `PUT` y `DELETE /api/v1/properties/:idOrSlug`, `POST /api/v1/properties/:idOrSlug/activate`, `POST /api/v1/properties/:idOrSlug/hide`, `POST /api/v1/services`, `PUT` y `DELETE /api/v1/services/:idOrSlug`, `POST /api/v1/services/:idOrSlug/activate`, `POST /api/v1/services/:idOrSlug/hide`, `POST /api/v1/services/reorder` y `PUT /api/v1/about`.
+
+**Claves y mecánica:**
+
+- `clientIpKey`: usa `X-Client-IP`; `requireClientIp` exige la cabecera en consignaciones (422 si falta).
+- `socketIpKey`: usa `req.ip`. Sin `trust proxy`, detrás de un balanceador puede ser la IP del proxy (ver `DATABASE.md`).
+- `identityKey`: usa el UID de `res.locals.userIdentity` (cabecera `X-User-Id`), no la IP.
+- `fixedKey`: un solo contador global por operación, compartido por todos los llamantes.
+- `publicReadKey`: `client:<ruta>:<ip>` si llega `X-Client-IP`; si no, `ssr:<ruta>` (global por ruta, usado por el SSR).
+- El adaptador Firestore (`rate_limits`) es atómico entre instancias, guarda solo el SHA-256 de la clave y aplica TTL de 300 s; la ventana de conteo se reinicia 60 s después del primer request (ver `DATABASE.md`).
+- `fail-open` deja pasar si el limitador falla; `fail-close` responde 429. El detalle por guard está en la columna «Fallo».
 
 ### 6.11. `requestId`
 
@@ -900,7 +947,7 @@ import { buildUseCases } from './application/buildUseCases';
 import { createInfrastructure } from './infrastructure/composition';
 import { appBuilder } from './presentation/appBuilder';
 
-setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
+setGlobalOptions({ region: 'us-east4', maxInstances: 10 });
 
 const infrastructure = createInfrastructure();
 const useCases = buildUseCases(infrastructure);
