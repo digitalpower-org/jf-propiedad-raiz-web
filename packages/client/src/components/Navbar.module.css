@@ -80,8 +80,15 @@
 /* Desde 1200 px el menú cabe completo con cada enlace en una sola línea («Consignar inmueble»,
    «List Your Property»). Más angosto no cabe y los textos largos se parten en dos líneas. */
 @media (min-width: 1200px) {
+  .navbarLinks {
+    gap: var(--spacing-4);
+  }
+
   .navbarLink {
     white-space: nowrap;
+    /* Holgura para que a 1280 px el último botón no se salga aunque la fuente mida un poco más
+       (en CI se salía 8 px con 12 px de relleno). */
+    padding: var(--spacing-8) var(--spacing-10);
   }
 }
 
