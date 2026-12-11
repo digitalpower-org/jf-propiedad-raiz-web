@@ -13,9 +13,13 @@ import { negotiateLocale } from '@/i18n/negotiate';
 
 export function GET(request: NextRequest): NextResponse {
   const locale = negotiateLocale(request.headers.get('accept-language'));
-  const target = new URL(`/${locale}`, request.url);
-  target.search = request.nextUrl.search;
 
+  // Location relativa: detrás de App Hosting (Cloud Run) `request.url` trae la dirección interna
+  // del contenedor (`https://0.0.0.0:8080`), y una URL absoluta armada con ella sacaba al
+  // visitante del sitio. El navegador resuelve la relativa contra el dominio que está viendo.
   // 307: preserva el método y es temporal (el idioma depende del navegador).
-  return NextResponse.redirect(target, 307);
+  return new NextResponse(null, {
+    status: 307,
+    headers: { Location: `/${locale}${request.nextUrl.search}` },
+  });
 }
