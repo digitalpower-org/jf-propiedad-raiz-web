@@ -2,16 +2,26 @@
   background: var(--color-blanco-puro);
   border-radius: var(--radius-search);
   box-shadow: var(--shadow-search);
-  padding: var(--spacing-16);
+  padding: var(--spacing-12);
   max-width: 880px;
   margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-12);
+  /* Celular: campos en dos columnas y el botón a todo el ancho, para que el formulario completo
+     quepa en la primera pantalla. `align-items: end` alinea los selectores aunque una etiqueta
+     ocupe dos líneas. */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--spacing-10);
+}
+
+.searchForm > .searchButton {
+  grid-column: 1 / -1;
 }
 
 @media (min-width: 768px) {
   .searchForm {
+    display: flex;
+    padding: var(--spacing-16);
     flex-direction: row;
     align-items: flex-end;
     gap: var(--spacing-12);
@@ -35,15 +45,27 @@
 .searchField {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-6);
+  gap: var(--spacing-4);
+  min-width: 0;
 }
 
 .searchLabel {
-  font-size: var(--text-caption);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-grafito);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
+}
+
+@media (min-width: 768px) {
+  .searchField {
+    gap: var(--spacing-6);
+  }
+
+  .searchLabel {
+    font-size: var(--text-caption);
+    letter-spacing: 0.05em;
+  }
 }
 
 .searchButton {
@@ -77,8 +99,26 @@
   outline-offset: 2px;
 }
 
-/* Selectores nativos: mismo alto que el botón y texto de cuerpo. */
+/* Selectores nativos: mismo alto que el botón. En celular, 16 px (menos, y iOS hace zoom al
+   enfocar) y 44 px de alto, el mínimo cómodo para el dedo. */
 .searchSelect {
-  height: 48px;
-  font-size: var(--text-body);
+  height: 44px;
+  font-size: var(--text-body-sm);
+}
+
+.searchForm > .searchButton {
+  height: 44px;
+  min-height: 44px;
+}
+
+@media (min-width: 768px) {
+  .searchSelect {
+    height: 48px;
+    font-size: var(--text-body);
+  }
+
+  .searchForm > .searchButton {
+    height: 48px;
+    min-height: 48px;
+  }
 }

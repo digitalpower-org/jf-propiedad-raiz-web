@@ -30,7 +30,7 @@ const links: {
   { key: 'services', label: { es: 'Servicios', en: 'Services' } },
   { key: 'about', label: { es: 'Nosotros', en: 'About Us' } },
   { key: 'contact', label: { es: 'Contacto', en: 'Contact' } },
-  { key: 'consign', label: { es: 'Consignar', en: 'List Your Property' } },
+  { key: 'consign', label: { es: 'Consignar inmueble', en: 'List Your Property' } },
 ];
 
 export function MobileMenu({ isOpen, onClose, locale }: MobileMenuProps) {

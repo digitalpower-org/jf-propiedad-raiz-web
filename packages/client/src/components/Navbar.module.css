@@ -77,6 +77,14 @@
   transition: all 0.2s ease;
 }
 
+/* Desde 1200 px el menú cabe completo con cada enlace en una sola línea («Consignar inmueble»,
+   «List Your Property»). Más angosto no cabe y los textos largos se parten en dos líneas. */
+@media (min-width: 1200px) {
+  .navbarLink {
+    white-space: nowrap;
+  }
+}
+
 .navbarLink:hover {
   color: var(--color-verde-bosque);
   background: var(--color-bruma-verde);
