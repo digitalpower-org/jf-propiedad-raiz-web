@@ -146,7 +146,8 @@ volvería a compilar todo el monorepo con `npm run build` de la raíz.
 1. DNS a Cloudflare con el manual externo. Correo: nube gris, y el MX sigue en cPanel.
 2. Conectar `jfpropiedadraiz.com` y `www` al backend de App Hosting (Configuración → Dominios).
 3. Conectar `media.jfpropiedadraiz.com` al bucket y desactivar `r2.dev`.
-4. Quitar `NEXT_PUBLIC_NOINDEX` de `apphosting.yaml`, poner `NEXT_PUBLIC_MEDIA_BASE_URL` y
+4. Quitar `NEXT_PUBLIC_NOINDEX` de `apphosting.yaml`, poner `NEXT_PUBLIC_SITE_URL` en
+   `https://jfpropiedadraiz.com` (hoy apunta a `hosted.app`), `NEXT_PUBLIC_MEDIA_BASE_URL` y
    `R2_PUBLIC_BASE_URL` en `https://media.jfpropiedadraiz.com` y volver a desplegar. Las
    `NEXT_PUBLIC_` se fijan al compilar.
 5. CORS de R2 y _Authorized domains_ con el dominio definitivo.
