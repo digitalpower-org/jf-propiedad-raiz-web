@@ -43,7 +43,7 @@
   white-space: nowrap;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   .navbarLogoTexto {
     display: none;
   }
@@ -61,7 +61,7 @@
   align-items: center;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   .navbarLinks {
     display: flex;
   }
@@ -78,7 +78,8 @@
 }
 
 /* Desde 1200 px el menú cabe completo con cada enlace en una sola línea («Consignar inmueble»,
-   «List Your Property»). Más angosto no cabe y los textos largos se parten en dos líneas. */
+   «List Your Property»). Más angosto no cabe (a 768-1199 px se partían los textos y «View in
+   English» quedaba cortado), así que por debajo de 1200 px se usa el botón de menú (AC2.1.9). */
 @media (min-width: 1200px) {
   .navbarLinks {
     gap: var(--spacing-4);
@@ -178,7 +179,7 @@
   font-size: 24px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   .mobileMenuButton {
     display: none;
   }
@@ -188,13 +189,13 @@
   font-size: 24px;
 }
 
-/* Barra móvil: solo logo y botón de menú; idioma y WhatsApp están en MobileMenu */
+/* Por debajo de 1200 px: solo logo y botón de menú; idioma y WhatsApp están en MobileMenu */
 .navbarRight .languageSwitcher,
 .navbarRight .whatsappButton {
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   .navbarRight .languageSwitcher,
   .navbarRight .whatsappButton {
     display: inline-flex;

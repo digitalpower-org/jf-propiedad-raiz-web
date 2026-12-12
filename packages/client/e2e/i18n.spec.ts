@@ -23,10 +23,10 @@ const QUERY_SWITCH_CASES = [
   },
 ];
 
-// Bajo 768px el selector y WhatsApp están en el panel del botón de menú
+// Bajo 1200px el selector y WhatsApp están en el panel del botón de menú
 async function zonaNavbar(page: Page) {
   const nav = page.locator('nav').first();
-  if ((page.viewportSize()?.width ?? 1280) >= 768) return nav;
+  if ((page.viewportSize()?.width ?? 1280) >= 1200) return nav;
 
   const boton = nav.getByRole('button', { name: /abrir menú|open menu/i });
   await expect(async () => {
