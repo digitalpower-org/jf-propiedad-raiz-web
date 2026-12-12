@@ -33,10 +33,12 @@ env:
     availability: [BUILD, RUNTIME]
 
   # --- Públicas (se fijan al compilar) ---
-  # Canonical, hreflang, sitemap y robots. Se deja el dominio definitivo también durante la prueba
-  # en hosted.app: con NOINDEX nada se indexa y no hay que recompilar al pasar al dominio.
+  # Canonical, hreflang, sitemap, robots y URL absoluta de la imagen social (og:image). Mientras la
+  # copia de prueba vive en hosted.app va esa URL: con el dominio definitivo, og:image apuntaba al
+  # sitio viejo del cPanel, donde /og-default.jpg no existe, y los enlaces compartidos salían sin
+  # imagen. CAMBIAR a https://jfpropiedadraiz.com al pasar el dominio (junto con quitar NOINDEX).
   - variable: NEXT_PUBLIC_SITE_URL
-    value: https://jfpropiedadraiz.com
+    value: https://jf-web--jf-propiedad-raiz.us-east4.hosted.app
     availability: [BUILD, RUNTIME]
   # Copia de prueba: robots.txt bloquea todo y las páginas llevan noindex. QUITAR al publicar.
   - variable: NEXT_PUBLIC_NOINDEX
