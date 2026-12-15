@@ -23,9 +23,9 @@ export interface RestaurarPropertyCommand {
  *   4. Confirma restauración en Firestore (`properties.restore`) bajo `lease.confirmar`,
  *      moviendo `DELETED` a `HIDDEN` y eliminando `deletedAt` y `expiresAt`.
  *   5. Revalida caché `'propiedades'`.
- *   6. Si la media fue restaurada y la revalidación tuvo éxito, purga archivo
- *      (`purgarDerivadosArchivados`) bajo fase `media` del lease. Fallo de limpieza
- *      se registra y no falla la restauración confirmada.
+ *   6. Si la media fue restaurada, purga archivo (`purgarDerivadosArchivados`)
+ *      bajo fase `media` del lease. La revalidación se registra pero no condiciona
+ *      la purga; un fallo de limpieza se registra y no falla la restauración.
  * Cuando el inmueble NO está `DELETED` (ej. `ACTIVE` o `HIDDEN` con retención residual o no-op verdadero):
  *   - NO decodifica media, NO toca R2, NO revalida.
  *   - Confirma restauración bajo lease (`properties.restore`), limpiando retención residual si presente.
@@ -95,8 +95,8 @@ export class RestaurarPropertyUseCase implements UseCase<
       // Revalidar caché de propiedades
       const { ok } = await this.revalidateContent.revalidate('propiedades');
 
-      // Si media fue restaurada y revalidación exitosa, purgar archivo
-      if (hayMedia && ok) {
+      // La revalidación no condiciona la purga: el restore ya está confirmado.
+      if (hayMedia) {
         try {
           await lease.media('purga', (antesDeSolicitarR2) =>
             this.mediaStorage.purgarDerivadosArchivados({ claves, antesDeSolicitarR2 }),
