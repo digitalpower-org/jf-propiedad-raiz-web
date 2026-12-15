@@ -45,6 +45,15 @@ function derivadoParaPantalla(derivados: readonly DerivadoImagen[]): DerivadoIma
   return ordenados.filter((d) => d.ancho <= tope).at(-1) ?? ordenados[0];
 }
 
+/**
+ * Miniatura de la tarjeta: el derivado de 640 px (o el más pequeño), unos pocos KB. La panorámica
+ * completa (hasta 4096 px) sigue sin descargarse hasta pulsar «Ver en 360°» (AC7.3.7).
+ */
+function miniatura(derivados: readonly DerivadoImagen[]): DerivadoImagen | undefined {
+  const ordenados = [...derivados].sort((a, b) => a.ancho - b.ancho);
+  return ordenados.find((d) => d.ancho >= 640 && d.ancho <= 1280) ?? ordenados[0];
+}
+
 export function PanoramaViewer({ panoramas }: PanoramaViewerProps) {
   const t = useTranslations('property');
   const tituloId = useId();
@@ -132,40 +141,57 @@ export function PanoramaViewer({ panoramas }: PanoramaViewerProps) {
         {t('virtualTour')}
       </h2>
       <div className={styles.grid} role="list">
-        {/* AC7.3.7: la tarjeta no descarga la panorámica (hasta 4096 px): solo al pulsar se carga.
-            El botón siempre se ve, también en pantallas táctiles sin hover (AC7.1.9). */}
-        {panoramas.map((_panorama, index) => (
-          <div key={index} className={styles.card} role="listitem">
-            <div className={styles.thumbnailWrapper}>
-              <button
-                type="button"
-                className={styles.viewBtn}
-                onClick={(e) => {
-                  disparadorRef.current = e.currentTarget;
-                  setAbierta(index);
-                }}
-                aria-label={`${t('viewIn360')} ${index + 1}. ${t('heavyLoad')}`}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  aria-hidden="true"
+        {/* AC7.3.7: la tarjeta solo descarga una miniatura liviana; la panorámica (hasta 4096 px)
+            se carga al pulsar. El botón siempre se ve, también en pantallas táctiles sin hover
+            (AC7.1.9). */}
+        {panoramas.map((panorama, index) => {
+          const mini = miniatura(panorama.derivados);
+          return (
+            <div key={index} className={styles.card} role="listitem">
+              <div className={styles.thumbnailWrapper}>
+                {mini && (
+                  // eslint-disable-next-line @next/next/no-img-element -- derivado WebP ya optimizado
+                  <img
+                    data-testid="miniatura-360"
+                    src={urlMedia(mini.clave, 'panorama')}
+                    width={mini.ancho}
+                    height={mini.alto}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className={styles.miniatura}
+                  />
+                )}
+                <button
+                  type="button"
+                  className={styles.viewBtn}
+                  onClick={(e) => {
+                    disparadorRef.current = e.currentTarget;
+                    setAbierta(index);
+                  }}
+                  aria-label={`${t('viewIn360')} ${index + 1}. ${t('heavyLoad')}`}
                 >
-                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7" />
-                  <path d="M16 3h5v5" />
-                  <path d="M8 21V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7" />
-                  <path d="M3 10h18" />
-                </svg>
-                <span>
-                  {t('viewIn360')} {index + 1}
-                </span>
-                <span className={styles.aviso}>{t('heavyLoad')}</span>
-              </button>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7" />
+                    <path d="M16 3h5v5" />
+                    <path d="M8 21V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7" />
+                    <path d="M3 10h18" />
+                  </svg>
+                  <span>
+                    {t('viewIn360')} {index + 1}
+                  </span>
+                  <span className={styles.aviso}>{t('heavyLoad')}</span>
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {abierta !== null && (

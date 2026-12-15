@@ -40,10 +40,18 @@ describe('PanoramaViewer', () => {
     expect(cards).toHaveLength(2);
   });
 
-  it('AC7.3.7 | no descarga la panorámica hasta pulsar «Ver en 360°»', () => {
+  it('AC7.3.7 | la tarjeta solo descarga una miniatura liviana, no la panorámica', () => {
     const { container } = render(<PanoramaViewer panoramas={mockPanoramas} locale="es" />);
+    const miniaturas = screen.getAllByTestId('miniatura-360');
+    expect(miniaturas).toHaveLength(2);
+    expect(miniaturas[0]).toHaveAttribute('src', expect.stringMatching(/panorama1-1024\.webp$/));
+    expect(miniaturas[0]).toHaveAttribute('loading', 'lazy');
+    expect(container.innerHTML).not.toMatch(/panorama1-4096\.webp/);
+  });
+
+  it('sin derivados muestra el fondo de marca, sin imagen', () => {
+    const { container } = render(<PanoramaViewer panoramas={[{ derivados: [] }]} locale="es" />);
     expect(container.querySelector('img')).toBeNull();
-    expect(container.innerHTML).not.toMatch(/panorama1-\d+\.webp/);
   });
 
   it('AC7.3.7 | avisa que es una carga más pesada y el botón siempre se ve', () => {

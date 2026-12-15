@@ -38,9 +38,17 @@
 .thumbnailWrapper {
   position: relative;
   aspect-ratio: 2 / 1;
-  /* Sin imagen (AC7.3.7): fondo de marca en lugar de descargar la panorámica. */
+  /* Fondo de marca mientras carga la miniatura o si la panorámica no tiene derivados. */
   background: linear-gradient(135deg, var(--color-verde-bosque), var(--color-tinta));
   overflow: hidden;
+}
+
+.miniatura {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .viewBtn {
@@ -51,7 +59,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-6);
-  background: transparent;
+  /* Velo oscuro: el texto blanco se lee sobre cualquier foto. */
+  background: rgba(0, 0, 0, 0.35);
   color: var(--color-blanco-puro);
   font-family: inherit;
   font-size: var(--text-body);
@@ -64,7 +73,7 @@
 
 .viewBtn:hover,
 .viewBtn:focus-visible {
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.5);
 }
 
 .viewBtn svg {
