@@ -99,6 +99,33 @@
   margin-bottom: var(--spacing-24);
 }
 
+/* CTA dorado del pie (DESIGN-SYSTEM «Footer»: fondo Amarillo Sol, texto Tinta, radio 12 px). */
+.whatsappCta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  min-height: 48px;
+  padding: 0 var(--spacing-20);
+  border-radius: var(--radius-xl);
+  background: var(--color-amarillo-sol);
+  background-image: var(--gradiente-oro);
+  color: var(--color-tinta);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: filter 0.2s ease;
+}
+
+.whatsappCta:hover {
+  filter: brightness(1.05);
+}
+
+.whatsappCta:focus-visible {
+  outline: 2px solid var(--color-blanco-puro);
+  outline-offset: 2px;
+}
+
 .languageSection {
   margin-bottom: var(--spacing-24);
 }
