@@ -57,18 +57,20 @@ Cuidados:
 
 El sitio tiene versión en español (`/es`) y en inglés (`/en`). En el menú, el enlace **View in English** (o **Ver en español** en la versión en inglés) cambia de idioma en la misma página.
 
+El menú del sitio muestra Inicio, Venta, Alquiler, Proyectos, Servicios, Nosotros, Contacto y **Consignar inmueble**, que lleva a la página «Consigne su propiedad». En pantallas grandes los enlaces se ven en una fila; en el celular, la tableta y los portátiles pequeños se abren con el botón de las tres rayas, donde también están el cambio de idioma y WhatsApp.
+
 ### Páginas
 
-| Página                                  | Qué muestra                                                                                                                                                                     |
-| :-------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Inicio**                              | Foto principal con buscador (operación, tipo, ubicación y precio máximo), accesos a Venta, Alquiler y Proyectos, inmuebles **destacados**, servicios y un extracto de Nosotros. |
-| **Venta**, **Alquiler** y **Proyectos** | Listado de inmuebles activos de esa operación, con filtros y tarjetas.                                                                                                          |
-| **Ficha del inmueble**                  | Fotos, precio, características, descripción, ubicación, puntos de interés, videos, panorámicas 360° y botón de contacto por WhatsApp.                                           |
-| **Servicios**                           | Servicios activos, cada uno con su página y galería de obras.                                                                                                                   |
-| **Nosotros**                            | Historia, secciones y equipo.                                                                                                                                                   |
-| **Consigne su propiedad**               | Formulario para que un propietario ofrezca su inmueble (sección 11).                                                                                                            |
-| **Contacto**                            | Datos de contacto y WhatsApp.                                                                                                                                                   |
-| Páginas legales                         | Aviso de privacidad, política de tratamiento de datos y términos.                                                                                                               |
+| Página                                  | Qué muestra                                                                                                                                                                                                                                                                                                      |
+| :-------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Inicio**                              | Foto principal con buscador (operación, tipo, ubicación y precio máximo), accesos a Venta, Alquiler y Proyectos, inmuebles **destacados**, servicios y un extracto de Nosotros. En el celular el buscador completo se ve apenas abre la página. Si no hay destacados o servicios activos, esa franja no aparece. |
+| **Venta**, **Alquiler** y **Proyectos** | Listado de inmuebles activos de esa operación, con filtros y tarjetas.                                                                                                                                                                                                                                           |
+| **Ficha del inmueble**                  | Fotos, precio, características, descripción, ubicación, puntos de interés, videos, panorámicas 360° y botón de contacto por WhatsApp.                                                                                                                                                                            |
+| **Servicios**                           | Servicios activos, cada uno con su página y galería de obras.                                                                                                                                                                                                                                                    |
+| **Nosotros**                            | Historia, secciones y equipo.                                                                                                                                                                                                                                                                                    |
+| **Consigne su propiedad**               | Formulario para que un propietario ofrezca su inmueble (sección 11).                                                                                                                                                                                                                                             |
+| **Contacto**                            | Datos de contacto y WhatsApp.                                                                                                                                                                                                                                                                                    |
+| Páginas legales                         | Aviso de privacidad, política de tratamiento de datos y términos.                                                                                                                                                                                                                                                |
 
 ### Filtros de los listados
 
@@ -94,13 +96,19 @@ Los destacados aparecen primero y, dentro de cada grupo, los más recientes. El 
 
 ## 3. Entrar al panel
 
-1. Abra `https://jfpropiedadraiz.com/admin` (o la dirección de prueba que le compartan antes de publicar el dominio).
-2. Pulse **Continuar con Google** e ingrese con una cuenta autorizada por JF Propiedad Raíz.
+1. Abra la dirección del panel:
+   - **Mientras dura la etapa de prueba:** `https://jf-web--jf-propiedad-raiz.us-east4.hosted.app/es/admin`.
+   - **Cuando el sitio nuevo se publique en el dominio:** `https://jfpropiedadraiz.com/es/admin`.
+2. Pulse **Continuar con Google** e ingrese con una cuenta autorizada por JF Propiedad Raíz. Si el navegador bloquea la ventana de Google, permita las ventanas emergentes para ese sitio e intente de nuevo.
 3. Si aparece «Esta cuenta de Google no tiene acceso al panel», está usando otra cuenta: cierre la sesión de Google en ese navegador o use la cuenta autorizada. Para dar acceso a una cuenta nueva, pídalo al equipo técnico.
 
 En el menú del panel están **Inicio**, **Inmuebles**, **Servicios** y **Nosotros**. En el celular el menú se abre con el botón de las tres rayas. Para salir, use **Cerrar sesión**.
 
 Recomendación: active la verificación en dos pasos de su cuenta de Google y no comparta la contraseña. Quien tiene la cuenta tiene el panel.
+
+### Etapa de prueba antes de publicar
+
+Mientras se cargan los inmuebles, el sitio nuevo vive en la dirección de prueba de arriba y `jfpropiedadraiz.com` sigue mostrando el sitio anterior. La copia de prueba no aparece en Google ni en otros buscadores, así que puede cargar, corregir y ocultar inmuebles con tranquilidad. Todo lo que cargue ahí es lo que se verá en el dominio el día que se publique: no hay que volver a cargarlo.
 
 ---
 
