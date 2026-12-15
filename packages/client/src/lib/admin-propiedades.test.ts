@@ -3,11 +3,14 @@ import {
   activarInmueble,
   actualizarInmueble,
   crearInmueble,
+  diasRestantes,
   eliminarInmueble,
   listarInmueblesAdmin,
   obtenerInmuebleAdmin,
   ocultarInmueble,
+  restaurarInmueble,
 } from './admin-propiedades';
+import { ApiError } from './api-error';
 
 const { httpClient } = vi.hoisted(() => ({ httpClient: vi.fn() }));
 vi.mock('./http-client', () => ({ httpClient }));
@@ -71,6 +74,36 @@ describe('admin-propiedades (AC4.1.1)', () => {
   it('propaga el error del cliente HTTP', async () => {
     httpClient.mockRejectedValue(new Error('x'));
     await expect(listarInmueblesAdmin()).rejects.toThrow('x');
+  });
+});
+
+describe('papelera (AC1.7.10, AC1.7.11)', () => {
+  it('pide la papelera con status=deleted', async () => {
+    httpClient.mockResolvedValue({ success: true, data: { items: [], nextCursor: null } });
+    await listarInmueblesAdmin('deleted');
+    expect(httpClient).toHaveBeenCalledWith('/api/admin/properties?limit=50&status=deleted');
+  });
+
+  it('restaura con POST al BFF', async () => {
+    httpClient.mockResolvedValue({ success: true, data: {} });
+    await restaurarInmueble('p 1');
+    expect(httpClient).toHaveBeenCalledWith('/api/properties/p%201/restore', { method: 'POST' });
+  });
+
+  it('propaga el 409 del backend con su mensaje', async () => {
+    const conflicto = new ApiError({ code: 'CONFLICT', message: 'En transición', status: 409 });
+    httpClient.mockRejectedValue(conflicto);
+    await expect(restaurarInmueble('p1')).rejects.toBe(conflicto);
+  });
+
+  it('días restantes: redondea hacia arriba, 0 si venció y null sin fecha válida', () => {
+    const ahora = Date.parse('2026-12-15T12:00:00.000Z');
+    expect(diasRestantes('2026-12-16T11:00:00.000Z', ahora)).toBe(1);
+    expect(diasRestantes('2027-01-14T12:00:00.000Z', ahora)).toBe(30);
+    expect(diasRestantes('2026-12-10T00:00:00.000Z', ahora)).toBe(0);
+    expect(diasRestantes(undefined, ahora)).toBeNull();
+    expect(diasRestantes(null, ahora)).toBeNull();
+    expect(diasRestantes('no es fecha', ahora)).toBeNull();
   });
 });
 
