@@ -55,7 +55,8 @@ export async function checkFunctionsHealth(): Promise<ServiceHealth> {
         status: 'error',
         service: 'functions',
         latencyMs,
-        error: `Unexpected response: ${JSON.stringify(data)}`,
+        // El cuerpo no se devuelve: /api/health es público (AC0.1.5).
+        error: 'Respuesta inesperada',
       };
     }
 
@@ -67,6 +68,9 @@ export async function checkFunctionsHealth(): Promise<ServiceHealth> {
     };
   } catch (err) {
     clearTimeout(timeoutId);
+    if (!(err instanceof Error && err.name === 'AbortError')) {
+      console.error('[HEALTH] Functions sin respuesta:', err instanceof Error ? err.message : err);
+    }
     if (err instanceof Error && err.name === 'AbortError') {
       return {
         status: 'error',
@@ -78,7 +82,8 @@ export async function checkFunctionsHealth(): Promise<ServiceHealth> {
     return {
       status: 'error',
       service: 'functions',
-      error: err instanceof Error ? err.message : 'Unknown error',
+      // El mensaje real (puede traer host o puerto internos) solo va al log del servidor.
+      error: 'Sin respuesta',
     };
   }
 }

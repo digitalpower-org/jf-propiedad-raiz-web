@@ -6,7 +6,7 @@ import Footer from '@/components/Footer';
 import type { Locale } from '@/i18n/config';
 
 /** `/{locale}/admin` y todo lo que cuelga de él: el panel trae su propia cabecera. */
-const RUTA_ADMIN = /^\/[^/]+\/admin(\/|$)/;
+export const RUTA_ADMIN = /^\/[^/]+\/admin(\/|$)/;
 
 export default function LayoutWrapper({
   children,
