@@ -180,6 +180,10 @@ npm run test -w @jf/client
 npm run test:e2e -w @jf/client            # = playwright test (proyecto móvil por defecto)
 npm run test:e2e -w @jf/client -- --project=desktop-chromium   # escritorio, solo smoke (AC7.6.2)
 
+# Equipos Apple (Safari/WebKit): iPhone 17 Pro Max, iPad Pro 11 y Safari de Mac
+npx playwright install webkit                # una vez por equipo
+npm run test:e2e:apple -w @jf/client         # E2E_APPLE=1; fuera del CI (el CI solo instala Chromium)
+
 # Auditoría de accesibilidad integrada en E2E (@axe-core/playwright)
 # → 0 violaciones críticas; violaciones graves (WCAG 2.1 AA) también bloquean (DoD §2.7, §6)
 
@@ -195,6 +199,37 @@ npm run build -w @jf/client                # next build (incluye chequeo de tipo
 - **Datos:** seed (US6.1) idempotente contra emuladores; fixtures de imágenes sintéticas (§1.2); traductor mock; Resend mock.
 - **axe:** en cada spec E2E de página pública y panel, corre `@axe-core/playwright` sobre el documento completo → **0 `critical`/`serious`**; falla la suite si aparece una violación.
 - **Prohibido** medir rendimiento en dev-server: Lighthouse siempre sobre `npm run build && npm start` con perfil móvil (`PERFORMANCE.md` §1 y §9).
+
+### 3.2.1 Equipos Apple del cliente
+
+Juan Fernando usa iPhone, iPad y Mac. En iPhone y iPad todo navegador (Safari, Chrome, Edge) usa WebKit, así que la suite tiene tres proyectos WebKit (`iphone-webkit`, `ipad-webkit`, `mac-safari`, en `playwright.config.ts`). Corren con `npm run test:e2e:apple` y no entran al CI por defecto. Corrida del 2026-12-14: 659 pasan. Las fallas eran de las pruebas, no del sitio: el clic del selector de idioma del pie durante la hidratación ahora se reintenta, y las dos pruebas de «no aparece el skeleton» (AC2.2.9), que miden tiempos de Chromium, se omiten en WebKit.
+
+WebKit en Linux no reemplaza un equipo real. Esta lista se hace con Juan en sus equipos durante la inducción, en `hosted.app` y luego en el dominio:
+
+**iPhone (Safari)**
+
+- [ ] Inicio: el buscador completo se ve al abrir, sin desplazar; el menú de tres rayas abre y cierra.
+- [ ] `/es/admin`: «Continuar con Google» abre la ventana de Google y vuelve al panel con la sesión iniciada. Si Safari bloquea la ventana: Ajustes → Safari → desactivar «Bloquear ventanas emergentes», o permitirla para el sitio.
+- [ ] Crear un inmueble de prueba y subir 3 fotos **desde la fototeca** (formato HEIC del iPhone): suben, se ven en la grilla y quedan como JPEG.
+- [ ] Subir una foto desde **Archivos** o recibida por AirDrop: sube o muestra un mensaje claro si el formato no sirve.
+- [ ] Con datos móviles (sin wifi): al elegir más de 2 fotos aparece el aviso «Subir solo 2» / «Estoy en wifi».
+- [ ] Guardar, «Ver ficha»: galería en pantalla completa, video de YouTube y panorámica 360° (girar con el dedo).
+- [ ] Botón de WhatsApp de la ficha: abre la app de WhatsApp con el mensaje del inmueble.
+- [ ] Cerrar sesión y volver a entrar.
+
+**iPad (Safari, vertical y horizontal)**
+
+- [ ] Menú: de tres rayas en vertical y en horizontal (el menú en línea aparece desde 1200 px).
+- [ ] Panel: editar el inmueble de prueba, reordenar fotos y cambiar la portada.
+- [ ] Subir una panorámica 2:1 desde la fototeca.
+
+**Mac (Safari)**
+
+- [ ] Inicio, listados con filtros («Más filtros», precio) y ficha.
+- [ ] Panel: arrastrar varias fotos desde Finder a la zona punteada.
+- [ ] Ocultar el inmueble de prueba: desaparece del sitio sin esperar (revalidación, AC6.3.6). Luego eliminarlo.
+
+Anotar en cada punto el modelo y la versión de iOS/macOS si algo falla.
 
 ### 3.3 Qué cubre el E2E (flujos críticos por MT)
 
