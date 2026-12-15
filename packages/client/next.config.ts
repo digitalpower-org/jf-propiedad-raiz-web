@@ -27,7 +27,21 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
+    // Con una base relativa (emulador local, `/jf-media`) el navegador pide las
+    // imágenes al mismo origen y Next las reenvía a MinIO. Así cargan igual
+    // desde localhost que desde el celular en la LAN, sin fijar la IP local.
+    // En producción la base es el dominio público de R2 y no hay rewrite.
+    const mediaBase = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL ?? '').trim().replace(/\/+$/, '');
+    const mediaProxy = mediaBase.startsWith('/')
+      ? [
+          {
+            source: `${mediaBase}/:path*`,
+            destination: 'http://127.0.0.1:9000/jf-media/:path*',
+          },
+        ]
+      : [];
     return [
+      ...mediaProxy,
       { source: '/en/sale', destination: '/en/venta' },
       { source: '/en/rent', destination: '/en/alquiler' },
       { source: '/en/projects', destination: '/en/proyectos' },
