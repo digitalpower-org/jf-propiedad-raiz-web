@@ -176,12 +176,16 @@ describe('RestaurarPropertyUseCase', () => {
     expect(f.properties.releaseTransitionLock).toHaveBeenCalledWith(property.id, 'titular');
   });
 
-  it('fallo de revalidación: restore confirmado, purge omitido', async () => {
+  it('fallo de revalidación: restore confirmado, purga igualmente', async () => {
     const f = fixture(conMedia);
     f.revalidate.mockResolvedValue({ ok: false });
     await f.ejecutar();
     expect(f.properties.restore).toHaveBeenCalledWith(property.id, { lockToken: 'titular' });
-    expect(f.media.purgarDerivadosArchivados).not.toHaveBeenCalled();
+    expect(f.revalidate).toHaveBeenCalledWith('propiedades');
+    expect(f.media.purgarDerivadosArchivados).toHaveBeenCalledWith({
+      claves: { foto: ['actual.webp'], panorama: ['actual.webp'] },
+      antesDeSolicitarR2: expect.any(Function),
+    });
     expect(f.logger.info).toHaveBeenCalledWith('property_restored', {
       id: property.id,
       hayMedia: true,
