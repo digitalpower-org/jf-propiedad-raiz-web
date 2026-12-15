@@ -68,8 +68,8 @@ export class EliminarPropertyUseCase implements UseCase<
       const resultado = await lease.confirmar(() =>
         properties.softDelete(lock.id, { lockToken: lock.lockToken, fijarExpiracion: completo }),
       );
-      const { ok } = await this.revalidateContent.revalidate('propiedades');
-      if (hayMedia && completo && ok) {
+      await this.revalidateContent.revalidate('propiedades');
+      if (hayMedia && completo) {
         try {
           await lease.media('limpieza', (antesDeSolicitarR2) =>
             this.mediaStorage.limpiarOriginales({ claves, antesDeSolicitarR2 }),
