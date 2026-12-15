@@ -244,6 +244,14 @@ Comandos de verificación del futuro cambio backend: `npm test -w @jf/functions`
 
 ## 9. Handoff para el desarrollador frontend
 
+> **Estado (2026-12-15): implementado en el PR #196** (`feat/papelera-panel`), siguiendo esta sección. Diferencias con lo propuesto:
+>
+> - **Mensajes de 404/409 (§9.1, §9.4):** no se muestra el texto del servidor tal cual, porque es técnico («Lease vencido», «Token inválido», «La transición requiere conciliación») y AC5.4.11 lo prohíbe en el panel. `mensajePapelera` (`packages/client/src/lib/mensajes-panel.ts`) lo traduce: 404 → «ya no existe»; 409 con «derivado archivado» → «faltan algunas de sus fotos archivadas»; cualquier otro 409 → «tiene otra operación en curso». Como el 409 de archivos faltantes comparte el código `CONFLICT`, la distinción depende de ese texto; si cambia, conviene un código propio (p. ej. `MEDIA_ARCHIVE_INCOMPLETE`).
+> - **Sin columna «En papelera» (§9.4):** §9.3 pide no exponer `deletedAt`, así que la tabla muestra código, título, operación, días restantes y «Restaurar».
+> - **Días restantes vencidos:** se muestran como «Pendiente de borrado» (en lugar de «Pendiente de purga»), en lenguaje del admin.
+>
+> QA manual hecho con emuladores + MinIO (§9.7, pasos 1–3 y 7): eliminar JF-0001 movió sus 12 derivados a `softdeleted/`, la papelera lo mostró con 30 días y restaurar lo devolvió `HIDDEN` con sus derivados en `derivados/`. Los pasos 4–6 y 9–10 (reintentos, archivo parcial, concurrencia) están cubiertos por pruebas unitarias del panel y del backend, no a mano.
+
 **Objetivo del cambio frontend posterior:** llevar a `packages/client` la «Papelera», la restauración y el aviso de 30 días. Esta sección entrega el contrato y los casos de QA; **no implementa UI ni BFF**. El cambio frontend tampoco modifica Functions, índices, lifecycle ni scripts de infraestructura. El marcador `x-bff-exempt` del OpenAPI backend se retirará cuando se cree la ruta BFF.
 
 **Dependencia:** T10-T13 del plan `.omo/plans/property-delete-purge.md` mergeados. Si todavía no están, mockear el contrato de §9.1 y alinear nombres/tipos al integrar. No implementar una segunda API ni una purga programada en el cliente.
@@ -440,9 +448,9 @@ Con emuladores y MinIO levantados, y un admin sembrado:
 **T14 — Cierre documental y tipos: completo (solo documentación y regeneración de tipos).**
 
 - **Backend (hecho, T10–T13):** AC1.7.10 (soft delete idempotente con `deletedAt`, `expiresAt = deletedAt + 30 días` solo con archivo completo, TTL de Firestore + lifecycle de R2, `codigo` no se reasigna, purga típica en 24 h tras expirar) y AC1.7.11 (restauración backend: `DELETED` → `HIDDEN`, retira `deletedAt`/`expiresAt`, recupera derivados de `softdeleted/`).
-- **Pendiente de frontend (handoff §9):** AC4.1.1 (vista «Papelera» con días restantes y restaurar) y AC4.1.7 (aviso de 30 días en el modal de eliminación). No se marcan como implementados en `docs/TASKS.md` ni en `docs/TODOS.md`.
+- **Frontend (handoff §9): hecho en el PR #196.** AC4.1.1 (vista «Papelera» con días restantes y restaurar) y AC4.1.7 (aviso de 30 días en el modal de eliminación).
 - **No se modificó `packages/client` ni `packages/functions/src`:** el código de backend ya estaba verificado; T14 solo consolida documentación y regenera `@jf/shared-types`.
 
-**Marcador temporal `x-bff-exempt`:** el `POST /api/v1/properties/{idOrSlug}/restore` lleva `x-bff-exempt: 'El BFF se añade en el handoff frontend (AC4.1.1).'` en `docs/openapi.backend.yaml` hasta que exista la ruta BFF (`packages/client/src/app/api/properties/[idOrSlug]/restore/route.ts`). Al crear esa ruta se retira el marcador y se regeneran tipos y `gen:routes`. Ninguna ruta del BFF apunta a una operación exenta.
+**Marcador `x-bff-exempt` retirado (PR #196):** existe la ruta BFF `packages/client/src/app/api/properties/[idOrSlug]/restore/route.ts`, así que el `POST /api/v1/properties/{idOrSlug}/restore` ya no lleva el marcador; tipos y `gen:routes` regenerados.
 
 **Gate `softdeleted/` (D14):** ni el TTL de `properties.expiresAt` ni la regla lifecycle `softdeleted/` de R2 se despliegan a producción antes de verificar restore en staging y desplegar la UI de Papelera. Antes de D14 solo aplica `pending/` (`npm run r2:lifecycle -- --skip-softdeleted`); después del gate, TTL de `properties.expiresAt` (verificar con `gcloud firestore fields ttls list`) y política R2 completa (`npm run r2:lifecycle`). El backfill de legados precede al gate.
