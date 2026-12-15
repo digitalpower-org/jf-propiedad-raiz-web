@@ -4,6 +4,7 @@
     <AllowedOrigin>http://127.0.0.1:3000</AllowedOrigin>
     <AllowedOrigin>http://localhost:5002</AllowedOrigin>
     <AllowedOrigin>http://127.0.0.1:5002</AllowedOrigin>
+    <AllowedOrigin>http://192.168.0.249:5002</AllowedOrigin>
     <AllowedMethod>PUT</AllowedMethod>
     <AllowedMethod>GET</AllowedMethod>
     <AllowedMethod>HEAD</AllowedMethod>

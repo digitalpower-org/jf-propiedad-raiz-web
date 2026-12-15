@@ -2,6 +2,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  CopyObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
@@ -15,7 +16,7 @@ const { sendMock, getSignedUrlMock, r2ClientMock } = vi.hoisted(() => {
   return { sendMock, getSignedUrlMock, r2ClientMock };
 });
 
-vi.mock('./r2-client', () => ({ r2Client: r2ClientMock }));
+vi.mock('./r2-client', () => ({ r2Client: r2ClientMock, clienteDeTransicion: () => r2ClientMock }));
 vi.mock('../config/server-config', () => ({
   config: {
     r2: {
@@ -32,8 +33,10 @@ vi.mock('@aws-sdk/s3-request-presigner', () => ({
   getSignedUrl: getSignedUrlMock,
 }));
 
-import { del, getRange, head, presignPut, put } from './r2-storage';
+import { copy, del, getRange, head, presignPut, put } from './r2-storage';
 import * as storage from './r2-storage';
+import { S3ServiceException } from '@aws-sdk/client-s3';
+import { RechazoDefinitivoMedia } from '../../application/ports/media-storage';
 
 beforeEach(() => {
   sendMock.mockReset();
@@ -198,6 +201,47 @@ describe('put (4.4)', () => {
     sendMock.mockRejectedValue(new Error('put failed'));
 
     await expect(put('key', 'data', 'text/plain')).rejects.toThrow('put failed');
+  });
+});
+
+describe('copy (4.4)', () => {
+  it.each([1, 2, undefined])(
+    'solo un 403 con un intento probado es definitivo (attempts=%s)',
+    async (attempts) => {
+      const error = new S3ServiceException({
+        name: 'AccessDenied',
+        $fault: 'client',
+        $metadata: { httpStatusCode: 403, attempts },
+      });
+      sendMock.mockRejectedValue(error);
+      const copia = storage.r2Transicion.copy('origen', 'destino');
+      if (attempts === 1) await expect(copia).rejects.toBeInstanceOf(RechazoDefinitivoMedia);
+      else await expect(copia).rejects.toBe(error);
+    },
+  );
+
+  it('solicita una sola copia en el bucket configurado sin borrar el origen', async () => {
+    sendMock.mockResolvedValue({});
+
+    await copy('origen/foto-1.webp', 'destino/foto-1.webp');
+
+    expect(sendMock).toHaveBeenCalledTimes(1);
+    const command: unknown = sendMock.mock.calls[0]?.[0];
+    if (!(command instanceof CopyObjectCommand)) {
+      throw new Error('se esperaba un CopyObjectCommand');
+    }
+    expect(command.input).toEqual({
+      Bucket: 'jf-media',
+      CopySource: 'jf-media/origen/foto-1.webp',
+      Key: 'destino/foto-1.webp',
+    });
+  });
+
+  it('propaga el error original de S3', async () => {
+    const error = new Error('copy failed');
+    sendMock.mockRejectedValue(error);
+
+    await expect(copy('origen/foto-1.webp', 'destino/foto-1.webp')).rejects.toBe(error);
   });
 });
 

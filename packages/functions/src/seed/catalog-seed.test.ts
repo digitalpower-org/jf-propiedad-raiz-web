@@ -1,7 +1,9 @@
+import { Timestamp } from 'firebase-admin/firestore';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SeedCatalogResult } from './catalog-seed';
 import { seedCatalog } from './catalog-seed';
+import { catalogDocuments, withCatalogEmulator } from './catalog-seed-emulator.fixture';
 
 // ---------------------------------------------------------------------------
 // Fake de Firestore para tests (sin SDK real, sin emulador)
@@ -68,6 +70,10 @@ class FakeQuery {
 class FakeBatch {
   readonly ops: BatchOp[] = [];
   committed = false;
+
+  create(ref: { path: string }, data: unknown): void {
+    this.ops.push({ refPath: ref.path, data });
+  }
 
   set(ref: FakeDocRef, data: unknown): void {
     this.ops.push({ refPath: ref.path, data });
@@ -170,6 +176,13 @@ describe('catalog-seed (US6.1, MT2.4)', () => {
   });
 
   describe('persistencia real (dry-run=false)', () => {
+    it('propaga un fallo de commit que no sea un documento duplicado', async () => {
+      const error = Object.assign(new Error('Firestore rechazó el commit'), { code: 9 });
+      vi.spyOn(FakeBatch.prototype, 'commit').mockRejectedValueOnce(error);
+
+      await expect(seedCatalog(db, false)).rejects.toBe(error);
+    });
+
     it('escribe 20 propiedades, 3 servicios y documento Nosotros', async () => {
       const resultado = await seedCatalog(db, false);
 
@@ -330,6 +343,50 @@ describe('catalog-seed (US6.1, MT2.4)', () => {
       logSpy.mockRestore();
     });
   });
+});
+
+describe.runIf(process.env['CATALOG_SEED_EMULATOR'] === '1')('catalog-seed con emulador', () => {
+  it('no escribe ni reemplaza medios o lock si otro seed confirma primero', async () => {
+    await withCatalogEmulator(async (db) => {
+      const ref = db.doc('properties/prop-17');
+      const protegido = {
+        fotos: [{ derivados: [{ clave: 'foto-competidora.webp', ancho: 640 }] }],
+        panoramas: [{ derivados: [{ clave: 'panorama-competidora.webp', ancho: 1280 }] }],
+        transitionLockPhase: 'media',
+        transitionLockToken: 'token-competidor',
+        transitionLockExpiresAt: Timestamp.fromMillis(1),
+      };
+      const delayedBatch = db.batch();
+      const commit = delayedBatch.commit.bind(delayedBatch);
+      const batch = vi.spyOn(db, 'batch').mockReturnValueOnce(delayedBatch);
+      const delay = vi.spyOn(delayedBatch, 'commit').mockImplementationOnce(async () => {
+        expect(await seedCatalog(db, false)).toMatchObject({ changes: 24, idempotent: false });
+        await ref.update(protegido);
+        await db.doc('properties/prop-1').delete();
+        const before = await catalogDocuments(db);
+        try {
+          return await commit();
+        } finally {
+          expect((await ref.get()).data()).toMatchObject(protegido);
+          expect(
+            (await catalogDocuments(db)).map(({ ref, updateTime }) => [ref.path, updateTime]),
+          ).toEqual(before.map(({ ref, updateTime }) => [ref.path, updateTime]));
+        }
+      });
+      try {
+        expect(await seedCatalog(db, false)).toEqual({
+          changes: 0,
+          propertiesCreated: 0,
+          servicesCreated: 0,
+          aboutUpserted: false,
+          idempotent: true,
+        });
+      } finally {
+        batch.mockRestore();
+        delay.mockRestore();
+      }
+    });
+  }, 15_000);
 });
 
 describe('catalog-seed result type', () => {

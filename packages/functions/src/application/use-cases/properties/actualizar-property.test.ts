@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ActualizarPropertyInputDto } from '../../ports/properties-repository';
+import type {
+  ActualizarPropertyInputDto,
+  PropertiesRepository,
+} from '../../ports/properties-repository';
 import type { ContentResource } from '../../revalidation/revalidate-content';
 import { RevalidateContent } from '../../revalidation/revalidate-content';
 import { ActualizarPropertyUseCase } from './actualizar-property';
@@ -60,7 +63,7 @@ function makePorts() {
       listPublico: vi.fn(),
       listAdmin: vi.fn(),
       getFeatured: vi.fn(),
-      update: vi.fn(),
+      update: vi.fn<PropertiesRepository['update']>(),
       activate: vi.fn(),
       hide: vi.fn(),
       softDelete: vi.fn(),
@@ -109,7 +112,9 @@ describe('ActualizarPropertyUseCase', () => {
       input,
     });
 
-    expect(ports.properties.update).toHaveBeenCalledWith('doc-1', input, undefined);
+    expect(ports.properties.update).toHaveBeenCalledWith('doc-1', input, {
+      validateCandidate: expect.any(Function),
+    });
     expect(ports.revalidateContent.revalidate).toHaveBeenCalledWith('propiedades');
     expect(ports.logger.info).toHaveBeenCalledWith('property_updated', {
       idOrSlug: 'doc-1',
@@ -230,6 +235,13 @@ describe('ActualizarPropertyUseCase', () => {
       const ports = makePorts();
       const activo = { ...makeIncompleteProperty(), status: 'ACTIVE' as const, fotos: [foto] };
       ports.properties.findByIdOrSlug.mockResolvedValue({ property: activo, esPublico: false });
+      let stored: PropertyDto = activo;
+      ports.properties.update.mockImplementation(async (_target, patch, options) => {
+        const candidate = { ...stored, ...patch };
+        options?.validateCandidate?.(candidate);
+        stored = candidate;
+        return { property: stored };
+      });
 
       await expect(
         crear(ports).execute({ idOrSlug: 'doc-1', input: { fotos: [] } }),
@@ -237,7 +249,8 @@ describe('ActualizarPropertyUseCase', () => {
         code: 'VALIDATION_ERROR',
         details: [{ field: 'fotos', issue: 'Se requiere al menos una foto' }],
       });
-      expect(ports.properties.update).not.toHaveBeenCalled();
+      expect(stored).toBe(activo);
+      expect(ports.revalidateContent.revalidate).not.toHaveBeenCalled();
     });
 
     it('un ACTIVE que sigue completo se guarda y sigue ACTIVE', async () => {

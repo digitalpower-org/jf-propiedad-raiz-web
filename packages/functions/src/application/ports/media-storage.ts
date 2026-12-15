@@ -42,3 +42,55 @@ export interface MediaStorage {
    */
   readonly deleteDerivados: (claves: readonly string[], recurso: RecursoMedia) => Promise<void>;
 }
+
+export type ModoArchivoDerivados =
+  'nueva' | 'reintento-con-vencimiento' | 'eliminada-sin-vencimiento';
+
+export interface ArchivarDerivadosRequest {
+  readonly claves: readonly string[];
+  readonly recurso: RecursoMedia;
+  readonly modo: ModoArchivoDerivados;
+  /** Puede rechazar antes de cada operación de R2; no cancela una operación ya emitida. */
+  readonly antesDeSolicitarR2: () => void | Promise<void>;
+}
+
+export interface DerivadoFaltante {
+  readonly clave: string;
+  readonly motivo: 'ausente' | 'sin-fuente-verificable';
+}
+
+export interface ArchivarDerivadosResult {
+  readonly faltantes: readonly DerivadoFaltante[];
+}
+
+export interface MediaStorageConArchivo extends MediaStorage {
+  readonly archivarDerivados: (
+    request: ArchivarDerivadosRequest,
+  ) => Promise<ArchivarDerivadosResult>;
+  readonly limpiarOriginales: (request: DerivadosArchivadosRequest) => Promise<void>;
+}
+
+/** El adaptador solo lo emite si la solicitud fue rechazada sin efectos inciertos. */
+export class RechazoDefinitivoMedia extends Error {
+  constructor(readonly cause: Error) {
+    super(cause.message);
+  }
+}
+
+export interface ClavesMedia {
+  readonly foto: readonly string[];
+  readonly panorama: readonly string[];
+}
+
+export interface DerivadosArchivadosRequest {
+  readonly claves: ClavesMedia;
+  readonly antesDeSolicitarR2: ArchivarDerivadosRequest['antesDeSolicitarR2'];
+}
+
+export interface MediaStorageConRestauracion {
+  /** Comprueba el manifiesto completo antes de copiar. No elimina el archivo. */
+  readonly restaurarDerivados: (request: DerivadosArchivadosRequest) => Promise<void>;
+
+  /** El llamador solo puede solicitar la purga tras confirmar la restauración. */
+  readonly purgarDerivadosArchivados: (request: DerivadosArchivadosRequest) => Promise<void>;
+}

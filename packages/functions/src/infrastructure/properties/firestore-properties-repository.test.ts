@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Firestore } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { createFirestorePropertiesRepository } from './firestore-properties-repository';
 import type { CrearPropertyInputDto } from '../../application/ports/properties-repository';
 import { errorCode } from '../../domain/errors/errorCatalog';
 import { errPropertyNotFound } from '../../domain/errors/error-messages';
+import { ActualizarPropertyUseCase } from '../../application/use-cases/properties/actualizar-property';
+import { conLeaseDeTransicion } from '../../application/use-cases/properties/lease-transicion';
+import { RevalidateContent } from '../../application/revalidation/revalidate-content';
+import { TranslationService } from '../../application/translation/translation-service';
+import { NoopLogger } from '../logging/noop-logger';
 
 function makeMockDocSnapshot(data: unknown, exists = true, docId = 'doc-1') {
   return {
@@ -31,7 +37,7 @@ function hasUndefinedValues(value: unknown): boolean {
   return value === undefined;
 }
 
-function makeMockFirestore(): Firestore & {
+function makeMockFirestore(retryAtCommit?: () => void): Firestore & {
   _docs: Map<string, Record<string, unknown>>;
   _collectionQuery: ColeccionQueryMock;
 } {
@@ -60,6 +66,7 @@ function makeMockFirestore(): Firestore & {
 
   function makeDocRef(path: string) {
     return {
+      id: path.split('/').pop(),
       path,
       get: vi.fn().mockImplementation(() => {
         const existing = docs.get(path);
@@ -96,35 +103,49 @@ function makeMockFirestore(): Firestore & {
           update: (ref: { path: string }, data: unknown) => Promise<void>;
         }) => Promise<unknown>,
       ) => {
-        let escrituraRealizada = false;
-        const tx = {
-          get: vi.fn().mockImplementation((ref: { path: string }) => {
-            if (escrituraRealizada) {
-              throw new Error(
-                'Firestore transactions require all reads to be executed before all writes.',
-              );
-            }
-            const existing = docs.get(ref.path);
+        async function attempt(commit?: () => void) {
+          const writes: (() => void)[] = [];
+          const tx = {
+            get: vi.fn().mockImplementation((ref: { path: string }) => {
+              if (writes.length) {
+                throw new Error(
+                  'Firestore transactions require all reads to be executed before all writes.',
+                );
+              }
+              const existing = docs.get(ref.path);
 
-            return Promise.resolve(
-              existing
-                ? makeMockDocSnapshot(existing, true, ref.path.split('/').pop())
-                : makeMockDocSnapshot(null, false, ref.path.split('/').pop()),
-            );
-          }),
-          set: vi.fn().mockImplementation((ref: { path: string }, data: unknown) => {
-            escrituraRealizada = true;
-            docs.set(ref.path, data as Record<string, unknown>);
-            return Promise.resolve();
-          }),
-          update: vi.fn().mockImplementation((ref: { path: string }, data: unknown) => {
-            escrituraRealizada = true;
-            const current = (docs.get(ref.path) ?? {}) as Record<string, unknown>;
-            docs.set(ref.path, { ...current, ...(data as Record<string, unknown>) });
-            return Promise.resolve();
-          }),
-        };
-        return fn(tx);
+              return Promise.resolve(
+                existing
+                  ? makeMockDocSnapshot(existing, true, ref.path.split('/').pop())
+                  : makeMockDocSnapshot(null, false, ref.path.split('/').pop()),
+              );
+            }),
+            set: vi.fn().mockImplementation((ref: { path: string }, data: unknown) => {
+              writes.push(() => docs.set(ref.path, data as Record<string, unknown>));
+              return Promise.resolve();
+            }),
+            update: vi
+              .fn()
+              .mockImplementation((ref: { path: string }, data: Record<string, unknown>) => {
+                writes.push(() => {
+                  const current = { ...docs.get(ref.path) };
+                  for (const [key, value] of Object.entries(data)) {
+                    if (value instanceof FieldValue && value.isEqual(FieldValue.delete()))
+                      delete current[key];
+                    else current[key] = value;
+                  }
+                  docs.set(ref.path, current);
+                });
+                return Promise.resolve();
+              }),
+          };
+          const result = await fn(tx);
+          if (commit) commit();
+          else writes.forEach((write) => write());
+          return result;
+        }
+        if (retryAtCommit) await attempt(retryAtCommit);
+        return attempt();
       },
     ),
     _docs: docs,
@@ -420,7 +441,361 @@ describe('createFirestorePropertiesRepository', () => {
 
     await expect(repo.activate('inexistente')).rejects.toMatchObject(esperado);
     await expect(repo.hide('inexistente')).rejects.toMatchObject(esperado);
-    await expect(repo.softDelete('inexistente')).rejects.toMatchObject(esperado);
+    await expect(
+      repo.softDelete('inexistente', { lockToken: 'ajeno', fijarExpiracion: false }),
+    ).rejects.toMatchObject(esperado);
+  });
+});
+
+describe('transiciones de inmuebles', () => {
+  const id = 'prop-1';
+  const path = `properties/${id}`;
+  const slug = 'casa-jf-0001';
+  const inicio = Date.parse('2026-12-12T12:34:56.789Z');
+  const leaseMs = 600_000;
+  const version = '2026-12-01T00:00:00.000Z';
+  const conflicto = { code: errorCode.conflict };
+  const fotos = [{ derivados: [{ clave: 'foto.webp', ancho: 640 }] }];
+  const base = { status: 'HIDDEN', slug, fotos, createdAt: version, updatedAt: version };
+
+  function fixture(campos?: Record<string, unknown>) {
+    let ahora = inicio;
+    const db = makeMockFirestore();
+    db._docs.set(path, { ...base, ...campos });
+    db._collectionQuery.get.mockResolvedValue({ empty: false, docs: [{ ref: db.doc(path) }] });
+    return {
+      db,
+      repo: createFirestorePropertiesRepository(db, () => ahora),
+      doc: () => db._docs.get(path),
+      avanzar: (ms: number) => {
+        ahora += ms;
+      },
+    };
+  }
+
+  it('adquiere por slug y escribe la retención del id canónico como Timestamp a 30 días', async () => {
+    const { repo, doc } = fixture();
+    const lock = await repo.acquireTransitionLock(slug);
+    expect(lock).toMatchObject({
+      id,
+      lockExpiresAtMs: inicio + leaseMs,
+      property: { fotos, updatedAt: version },
+    });
+    expect(doc()).toMatchObject({
+      transitionLockPhase: 'acquired',
+      transitionLockExpiresAt: Timestamp.fromMillis(inicio + leaseMs),
+      updatedAt: version,
+    });
+
+    const result = await repo.softDelete(lock.id, {
+      lockToken: lock.lockToken,
+      fijarExpiracion: true,
+    });
+
+    expect(doc()).toMatchObject({
+      status: 'DELETED',
+      deletedAt: Timestamp.fromMillis(inicio),
+      expiresAt: Timestamp.fromMillis(Date.parse('2027-01-11T12:34:56.789Z')),
+      updatedAt: '2026-12-12T12:34:56.789Z',
+    });
+    expect(result.property).not.toHaveProperty('deletedAt');
+    expect(result.property).not.toHaveProperty('expiresAt');
+    expect(result.property).not.toHaveProperty('transitionLockToken');
+  });
+
+  it.each([true, false])(
+    'reintento con fijarExpiracion=%s no escribe si la retención ya coincide',
+    async (fijarExpiracion) => {
+      const { repo, doc } = fixture({
+        status: 'DELETED',
+        deletedAt: Timestamp.fromMillis(inicio - 1000),
+        ...(fijarExpiracion && { expiresAt: Timestamp.fromMillis(inicio + 1000) }),
+      });
+      const { lockToken } = await repo.acquireTransitionLock(id);
+      const antes = doc();
+
+      const { property } = await repo.softDelete(id, { lockToken, fijarExpiracion });
+
+      expect(doc()).toBe(antes);
+      expect(property.updatedAt).toBe(version);
+    },
+  );
+
+  it('un archivo parcial retira el vencimiento confirmado sin cambiar la fecha original', async () => {
+    const deletedAt = new Timestamp(1780000000, 654321000);
+    const { repo, doc } = fixture({
+      status: 'DELETED',
+      deletedAt,
+      expiresAt: Timestamp.fromMillis(inicio + 1000),
+    });
+    const { lockToken } = await repo.acquireTransitionLock(id);
+
+    await repo.softDelete(id, { lockToken, fijarExpiracion: false });
+
+    expect(doc()).not.toHaveProperty('expiresAt');
+    expect(doc()).toMatchObject({ deletedAt, updatedAt: '2026-12-12T12:34:56.789Z' });
+  });
+
+  it.each(['2026-10-01T00:00:00.000Z', new Date('2026-10-01T00:00:00.000Z')])(
+    'normaliza la fecha legada %s sin extender un plazo pasado',
+    async (deletedAt) => {
+      const { repo, doc } = fixture({ status: 'DELETED', deletedAt });
+      const { lockToken } = await repo.acquireTransitionLock(id);
+
+      await repo.softDelete(id, { lockToken, fijarExpiracion: true });
+
+      expect(doc()).toMatchObject({
+        deletedAt: Timestamp.fromMillis(Date.parse('2026-10-01')),
+        expiresAt: Timestamp.fromMillis(Date.parse('2026-10-31')),
+      });
+    },
+  );
+
+  it('reemplaza un lock acquired al vencer y el titular anterior no marca, muta ni libera', async () => {
+    const { repo, doc, avanzar } = fixture({
+      status: 'DELETED',
+      deletedAt: Timestamp.fromMillis(inicio),
+    });
+    const anterior = await repo.acquireTransitionLock(slug);
+    await expect(repo.acquireTransitionLock(id)).rejects.toMatchObject(conflicto);
+    avanzar(leaseMs);
+    const actual = await repo.acquireTransitionLock(id);
+    const antes = doc();
+
+    await expect(repo.enterTransitionMedia(id, anterior.lockToken)).rejects.toMatchObject(
+      conflicto,
+    );
+    await expect(
+      repo.softDelete(id, { lockToken: anterior.lockToken, fijarExpiracion: false }),
+    ).rejects.toMatchObject(conflicto);
+    await expect(repo.releaseTransitionLock(id, anterior.lockToken)).resolves.toBe(false);
+
+    expect(actual.lockToken).not.toBe(anterior.lockToken);
+    expect(doc()).toBe(antes);
+  });
+
+  it('mantiene ocupada media vencida aunque su titular intente mutar o liberar', async () => {
+    const { repo, doc, avanzar } = fixture();
+    const { lockToken } = await repo.acquireTransitionLock(id);
+    await repo.enterTransitionMedia(id, lockToken);
+    avanzar(leaseMs);
+
+    await expect(repo.acquireTransitionLock(id)).rejects.toMatchObject(conflicto);
+    await expect(repo.softDelete(id, { lockToken, fijarExpiracion: true })).rejects.toMatchObject(
+      conflicto,
+    );
+    await expect(repo.releaseTransitionLock(id, lockToken)).resolves.toBe(false);
+
+    expect(doc()).toMatchObject({
+      status: 'HIDDEN',
+      transitionLockToken: lockToken,
+      transitionLockPhase: 'media',
+      updatedAt: version,
+    });
+  });
+
+  it('libera un lock media vigente por token sin cambiar la versión de la propiedad', async () => {
+    const { repo, doc } = fixture();
+    const { lockToken } = await repo.acquireTransitionLock(id);
+    await repo.enterTransitionMedia(id, lockToken);
+
+    await expect(repo.releaseTransitionLock(id, lockToken)).resolves.toBe(true);
+
+    expect(doc()).toEqual(base);
+  });
+
+  it('una operación sin medios valida el token incluso si no hay TTL y el manifiesto es inválido', async () => {
+    const { repo, doc } = fixture({ panoramas: [{ derivados: [] }] });
+    const anterior = doc();
+    const lock = await repo.acquireTransitionLock(slug);
+    const bajoLock = doc();
+    const entrar = vi.spyOn(repo, 'enterTransitionMedia');
+    await conLeaseDeTransicion(
+      {
+        lock,
+        properties: repo,
+        now: () => inicio,
+        operacion: 'sin-media',
+        logger: new NoopLogger(),
+      },
+      async (lease) => {
+        await expect(
+          lease.confirmar(() => repo.retirarExpiracion(lock.id, 'ajeno')),
+        ).rejects.toMatchObject(conflicto);
+        await lease.confirmar(() => repo.retirarExpiracion(lock.id, lock.lockToken));
+        expect(doc()).toBe(bajoLock);
+      },
+    );
+    expect(entrar).not.toHaveBeenCalled();
+    expect(doc()).toEqual(anterior);
+  });
+
+  it('DELETE parcial por slug exige el token vigente y no programa TTL', async () => {
+    const { repo, doc } = fixture();
+    const { lockToken } = await repo.acquireTransitionLock(slug);
+    await expect(
+      repo.softDelete(id, { lockToken: 'ajeno', fijarExpiracion: false }),
+    ).rejects.toMatchObject(conflicto);
+    expect(doc()).toMatchObject({ status: 'HIDDEN', updatedAt: version });
+    await expect(repo.softDelete(id, { lockToken, fijarExpiracion: false })).resolves.toMatchObject(
+      {
+        property: { id, status: 'DELETED' },
+      },
+    );
+    expect(doc()).not.toHaveProperty('expiresAt');
+  });
+
+  it('no resuelve otro inmueble por slug cuando desaparece el id canónico', async () => {
+    const { db, repo } = fixture();
+    const { lockToken } = await repo.acquireTransitionLock(id);
+    db._docs.delete(path);
+    const otro = { ...base, slug: id };
+    db._docs.set('properties/otro', otro);
+    db._collectionQuery.get.mockResolvedValue({ docs: [{ ref: db.doc('properties/otro') }] });
+
+    await expect(repo.softDelete(id, { lockToken, fijarExpiracion: true })).rejects.toMatchObject({
+      code: errorCode.propertyNotFound,
+    });
+
+    expect(db._docs.get('properties/otro')).toBe(otro);
+    expect(db._docs.has(path)).toBe(false);
+  });
+
+  it.each([
+    { operation: 'activate', intervening: { transitionLockPhase: 'media' } },
+    { operation: 'hide', intervening: { status: 'DELETED' } },
+  ] as const)(
+    '$operation reevalúa la guardia cuando cambia el documento antes de confirmar',
+    async ({ operation, intervening }) => {
+      const concurrente = { ...base, ...intervening };
+      const db = makeMockFirestore(() => db._docs.set(path, concurrente));
+      db._docs.set(path, base);
+      const repo = createFirestorePropertiesRepository(db, () => inicio);
+
+      await expect(repo[operation](id)).rejects.toMatchObject(conflicto);
+
+      expect(db._docs.get(path)).toBe(concurrente);
+    },
+  );
+
+  it('relee el reloj al reintentar la mutación, aunque DELETE ya sea un no-op', async () => {
+    let ahora = inicio;
+    const db = makeMockFirestore(() => {
+      ahora += leaseMs;
+    });
+    const repo = createFirestorePropertiesRepository(db, () => ahora);
+    const inicial = {
+      ...base,
+      status: 'DELETED',
+      expiresAt: Timestamp.fromMillis(inicio + 1000),
+      transitionLockToken: 'titular',
+      transitionLockPhase: 'acquired',
+      transitionLockExpiresAt: Timestamp.fromMillis(inicio + leaseMs),
+    };
+    db._docs.set(path, inicial);
+
+    await expect(
+      repo.softDelete(id, { lockToken: 'titular', fijarExpiracion: true }),
+    ).rejects.toMatchObject(conflicto);
+
+    expect(db._docs.get(path)).toBe(inicial);
+  });
+
+  it.each([
+    { target: id, input: { fotos: [] }, status: 'HIDDEN' },
+    { target: slug, input: { panoramas: [] }, status: 'HIDDEN' },
+    { target: slug, input: { fotos: [] }, status: 'DELETED' },
+  ])(
+    'bloquea PUT de medios por $target sobre $status aunque la versión coincida',
+    async ({ target, input, status }) => {
+      const { repo, doc } = fixture({ status });
+      if (status === 'HIDDEN') await repo.acquireTransitionLock(id);
+      const antes = doc();
+
+      await expect(
+        repo.update(target, input, { expectedUpdatedAt: version }),
+      ).rejects.toMatchObject(conflicto);
+
+      expect(doc()).toBe(antes);
+    },
+  );
+
+  it('conserva OCC y permite actualizar campos sin medios bajo lock si la versión es correcta', async () => {
+    const { repo } = fixture();
+    await repo.acquireTransitionLock(id);
+    await expect(
+      repo.update(slug, { precio: 10 }, { expectedUpdatedAt: 'versión anterior' }),
+    ).rejects.toMatchObject(conflicto);
+
+    await expect(
+      repo.update(slug, { precio: 10 }, { expectedUpdatedAt: version }),
+    ).resolves.toMatchObject({ property: { id, precio: 10 } });
+  });
+
+  it.each([
+    { caso: 'bloqueado', cambio: { transitionLockPhase: 'media' }, error: conflicto },
+    {
+      caso: 'editable',
+      cambio: {},
+      error: {
+        code: errorCode.validationError,
+        details: [{ field: 'fotos', issue: 'Se requiere al menos una foto' }],
+      },
+    },
+  ])('PUT vuelve a comprobar el candidato $caso al reintentar', async ({ cambio, error }) => {
+    const inicial = {
+      ...base,
+      status: 'ACTIVE',
+      operacion: 'VENTA',
+      tipo: 'CASA',
+      titulo: { es: 'Casa' },
+      departamento: 'Antioquia',
+      municipio: 'Medellín',
+      precio: 100,
+    };
+    const concurrente = { ...inicial, fotos: [], ...cambio };
+    const db = makeMockFirestore(() => db._docs.set(path, concurrente));
+    db._docs.set(path, inicial);
+    const logger = new NoopLogger();
+    const revalidate = vi.fn();
+    const translate = vi.fn().mockResolvedValue({
+      hasErrors: false,
+      outputs: [{ fieldPath: 'titulo', translated: 'New house' }],
+    });
+    const useCase = new ActualizarPropertyUseCase(
+      createFirestorePropertiesRepository(db, () => inicio),
+      new RevalidateContent({ logger, gateway: { revalidate } }),
+      { validate: async () => undefined },
+      logger,
+      new TranslationService({ logger, translator: { translate } }),
+    );
+
+    await expect(
+      useCase.execute({
+        idOrSlug: id,
+        input: { panoramas: [], titulo: { es: 'Casa nueva' } },
+        expectedUpdatedAt: version,
+      }),
+    ).rejects.toMatchObject(error);
+    expect(db._docs.get(path)).toBe(concurrente);
+    expect(translate).toHaveBeenCalledTimes(1);
+    expect(revalidate).not.toHaveBeenCalled();
+  });
+
+  it('solo la primera activación fija fechaPublicacion, también al operar por slug', async () => {
+    const { repo, avanzar } = fixture();
+    const primera = await repo.activate(slug);
+    expect(primera).toMatchObject({
+      primeraActivacion: true,
+      fechaPublicacion: '2026-12-12T12:34:56.789Z',
+    });
+    await expect(repo.hide(slug)).resolves.toMatchObject({ property: { id, status: 'HIDDEN' } });
+    avanzar(1000);
+
+    await expect(repo.activate(id)).resolves.toMatchObject({
+      primeraActivacion: false,
+      fechaPublicacion: primera.fechaPublicacion,
+    });
   });
 });
 

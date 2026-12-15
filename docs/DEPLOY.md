@@ -106,6 +106,10 @@ firebase deploy --only functions --project prod
 10. **R2**:
     - Token _Object Read & Write_ solo sobre `jf-media`.
     - Regla de lifecycle `pending/` a 1 día.
+    - Regla de lifecycle `softdeleted/` a 31 días (30 días de retención + 1 de margen): **no**
+      aplicarla en producción antes del gate D14. Antes de D14 aplicar solo `pending/` con
+      `npm run r2:lifecycle -- --skip-softdeleted`; después del gate, `npm run r2:lifecycle`
+      (política completa: `pending/` y `softdeleted/`).
     - Agregar a CORS el dominio `…hosted.app` con `PUT` (subidas del panel) y `GET`/`HEAD` (el
       visor 360° dibuja la panorámica con WebGL y sin CORS no carga). Base: `infra/r2/cors.xml`.
     - Mientras `media.` no exista: activar `r2.dev` y usar esa URL en `R2_PUBLIC_BASE_URL` y en
@@ -117,7 +121,63 @@ firebase deploy --only functions --project prod
       La primera `api` es el nombre de la función; confirmar la URL exacta con
       `firebase functions:list`. Su secreto va en `RESEND_WEBHOOK_SECRET`.
 
-## 4. Monorepo en App Hosting (resuelto el 2026-12-10)
+## 4. Backfill de legados con archivado
+
+Para migrar inmuebles `DELETED` existentes sin `expiresAt` (legados del soft delete anterior):
+
+1. **Dry-run primero** (sin cambios):
+   ```bash
+   npm run backfill:property-expiry -- --project jf-propiedad-raiz --dry-run
+   ```
+   Muestra cuántos inmuebles son candidatos, cuántos ya tienen vencimiento y cuántos IDs no son válidos.
+
+2. **Aplicar** (requiere credenciales R2):
+   ```bash
+   R2_ENDPOINT="https://<account-id>.r2.cloudflarestorage.com" \
+   R2_BUCKET="jf-media" \
+   R2_ACCESS_KEY_ID="..." \
+   R2_SECRET_ACCESS_KEY="..." \
+   npm run backfill:property-expiry -- --project jf-propiedad-raiz --apply
+   ```
+
+El script:
+- Escanea solo `DELETED` sin `expiresAt`.
+- Adquiere un lock por inmueble (10 minutos).
+- Para cada candidato con medios:
+  - Copia los derivados de `derivados/` a `softdeleted/` (modo `eliminada-sin-vencimiento`).
+  - Si falta algún derivado o solo existe en `softdeleted/` sin fuente verificable, **no** programa vencimiento y libera el lock.
+  - Si todos los derivados se archivaron (o el inmueble no tiene medios), normaliza `deletedAt` y fija `expiresAt = deletedAt + 30 días`.
+  - Tras confirmar el vencimiento, elimina los originales de `derivados/` (mejor esfuerzo).
+- Reporta: `actualizados`, `faltantes`, `yaVigentes`, `cambiados` (restaurados durante el proceso), `ocupados` (locks) y `errores`.
+
+**Conciliación manual de locks `media` (§4.1):** un lock en fase `media` vencido no se retira automáticamente ni por antigüedad. Antes de reintentar un backfill o un DELETE sobre ese inmueble, el operador confirma que la invocación anterior terminó, resuelve cada petición R2 de resultado incierto (ninguna puede seguir modificando objetos), inspecciona el documento y ambos prefijos (`derivados/` y `softdeleted/`) para todas las claves, distingue archivos válidos, parciales, antiguos o ausentes, y solo entonces retira el bloqueo en una transacción que verifica el mismo token y fase observados. Si no se puede completar alguna comprobación, se conserva el bloqueo y se reporta. El reintento empieza con un token nuevo.
+
+**Gate D14:** ejecutar el backfill **antes** de habilitar el TTL de `properties.expiresAt` y la regla lifecycle `softdeleted/` en R2. Así los legados migrados dentro de la ventana de 30 días serán restaurables.
+
+**Despliegue del TTL y la política R2 completa (solo después del gate D14):**
+
+1. Desplegar el TTL de `properties.expiresAt`:
+   ```bash
+   firebase deploy --only firestore:indexes --project prod
+   ```
+2. Verificar que el TTL está activo:
+   ```bash
+   gcloud firestore fields ttls list --project jf-propiedad-raiz
+   ```
+   Debe aparecer `properties.expiresAt` con estado `ACTIVE` (idem `rate_limits.expiresAt` y `consignment_email_notifications.expiresAt` si se corrigieron).
+3. Aplicar la política R2 completa al bucket de producción:
+   ```bash
+   R2_ENDPOINT="https://<account-id>.r2.cloudflarestorage.com" \
+   R2_BUCKET="jf-media" \
+   R2_ACCESS_KEY_ID="..." \
+   R2_SECRET_ACCESS_KEY="..." \
+   npm run r2:lifecycle
+   ```
+   Leer la política resultante y confirmar: `pending/` a 1 día, `softdeleted/` a 31 días y ninguna expiración sobre `derivados/`.
+
+No desplegar en producción un `firestore.indexes.json` que habilite `properties.expiresAt` ni aplicar la política completa del bucket antes de D14; el backend de functions sí puede desplegarse antes.
+
+## 5. Monorepo en App Hosting (resuelto el 2026-12-10)
 
 El cliente depende del workspace `@jf/shared-types` y el único `package-lock.json` está en la raíz.
 El buildpack de App Hosting solo reconoce un monorepo si en la raíz hay `turbo.json` o `nx.json`;

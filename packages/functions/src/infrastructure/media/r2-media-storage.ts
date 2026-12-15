@@ -1,4 +1,7 @@
-import type { MediaStorage } from '../../application/ports/media-storage';
+import type {
+  MediaStorageConArchivo,
+  MediaStorageConRestauracion,
+} from '../../application/ports/media-storage';
 import type { ImageProcessor } from '../../application/ports/image-processor';
 import type { RecursoMedia } from '@jf/shared-types';
 import {
@@ -9,7 +12,6 @@ import {
   getRange as r2GetRange,
   type PresignPutResult as R2PresignPutResult,
 } from '../storage/r2-storage';
-import { NotFound, NoSuchKey } from '@aws-sdk/client-s3';
 import {
   R2_PREFIX_PENDING,
   R2_PREFIX_DERIVADOS,
@@ -19,21 +21,18 @@ import {
 } from './constants';
 import { ApiError } from '../../domain/errors/api-error';
 import { errorCode } from '../../domain/errors/errorCatalog';
+import {
+  archivarDerivados,
+  headSiExiste,
+  limpiarOriginales,
+  purgarDerivadosArchivados,
+  restaurarDerivados,
+} from './r2-media-archive';
 
-/**
- * Wrapper sobre `r2Head` que traduce errores de objeto no encontrado
- * (NotFound / NoSuchKey del SDK de AWS) a `ApiError` con código NOT_FOUND.
- * Otros errores se relanzan sin cambios.
- */
 async function headObjeto(key: string): Promise<Awaited<ReturnType<typeof r2Head>>> {
-  try {
-    return await r2Head(key);
-  } catch (error) {
-    if (error instanceof NotFound || error instanceof NoSuchKey) {
-      throw new ApiError(errorCode.notFound, 'Objeto pendiente no encontrado');
-    }
-    throw error;
-  }
+  const objeto = await headSiExiste(key);
+  if (!objeto) throw new ApiError(errorCode.notFound, 'Objeto pendiente no encontrado');
+  return objeto;
 }
 
 /**
@@ -47,7 +46,9 @@ async function headObjeto(key: string): Promise<Awaited<ReturnType<typeof r2Head
  * limpia los ya subidos y conserva el original. Elimina el original solo
  * al final si todo tuvo éxito.
  */
-export function createR2MediaStorage(imageProcessor: ImageProcessor): MediaStorage {
+export function createR2MediaStorage(
+  imageProcessor: ImageProcessor,
+): MediaStorageConArchivo & MediaStorageConRestauracion {
   async function presignPut(
     nombre: string,
     mimeType: string,
@@ -141,7 +142,15 @@ export function createR2MediaStorage(imageProcessor: ImageProcessor): MediaStora
     }
   }
 
-  return { presignPut, confirmarSubida, deleteDerivados };
+  return {
+    presignPut,
+    confirmarSubida,
+    deleteDerivados,
+    archivarDerivados,
+    limpiarOriginales,
+    restaurarDerivados,
+    purgarDerivadosArchivados,
+  };
 }
 
 /** Extrae la extensión de un nombre de archivo. */
