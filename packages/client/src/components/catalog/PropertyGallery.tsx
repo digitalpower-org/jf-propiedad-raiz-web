@@ -2,7 +2,7 @@
 // AC7.3.10: con `images.unoptimized`, next/image no emite `srcset`; el <img> nativo lleva srcset, sizes,
 // width/height, loading y decoding con los derivados WebP del backend (AC7.3.1).
 /* eslint-disable @next/next/no-img-element */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { Foto, VideoYouTube, Panorama } from '@jf/shared-types';
@@ -15,6 +15,11 @@ import { derivadoHasta, srcsetMedia, urlMedia } from '@/lib/media-url';
  * desde 768 y de 380 px desde 1024, página de 1280 como máximo). En móvil con DPR 3 el navegador
  * elige el derivado 1280 (AC7.3.3).
  */
+/** Desplazamiento mínimo del dedo, en px, para que un deslizamiento cambie de foto. */
+const UMBRAL_DESLIZAR = 40;
+
+type Direccion = 'siguiente' | 'anterior';
+
 const SIZES_PRINCIPAL =
   '(min-width: 1280px) 860px, (min-width: 1024px) calc(100vw - 440px), (min-width: 768px) calc(100vw - 360px), 100vw';
 
@@ -37,6 +42,10 @@ export function PropertyGallery({
   const [mainIndex, setMainIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenIndex, setFullscreenIndex] = useState(0);
+  // Hacia dónde entra la foto nueva: la animación la desliza desde ese lado. `null` en la primera
+  // pintura, para que la foto inicial no se anime.
+  const [direccion, setDireccion] = useState<Direccion | null>(null);
+  const toqueInicio = useRef<number | null>(null);
 
   // Una entrada por FOTO: sus derivados (320/640/1280/2048) son tamaños del mismo encuadre y van
   // juntos en el `srcset`; nunca se navegan como fotos distintas.
@@ -49,6 +58,52 @@ export function PropertyGallery({
       miniatura: derivadoHasta(foto.derivados, 320)!,
       alt: `${titulo} - ${t('gallery')} ${fotoIndex + 1}`,
     }));
+
+  const total = allImages.length;
+  const siguiente = (i: number) => (i < total - 1 ? i + 1 : 0);
+  const anterior = (i: number) => (i > 0 ? i - 1 : total - 1);
+
+  const elegirFoto = (indice: number) => {
+    if (indice === mainIndex) return;
+    setDireccion(indice > mainIndex ? 'siguiente' : 'anterior');
+    setMainIndex(indice);
+  };
+
+  const pasarPrincipal = (dir: Direccion) => {
+    setDireccion(dir);
+    setMainIndex((i) => (dir === 'siguiente' ? siguiente(i) : anterior(i)));
+  };
+
+  const pasarCompleta = useCallback(
+    (dir: Direccion) => {
+      setDireccion(dir);
+      setFullscreenIndex((i) =>
+        dir === 'siguiente' ? (i < total - 1 ? i + 1 : 0) : i > 0 ? i - 1 : total - 1,
+      );
+    },
+    [total],
+  );
+
+  // Deslizar con el dedo sobre la foto cambia a la siguiente o a la anterior (celular y tableta).
+  const alTocar = (e: React.TouchEvent) => {
+    toqueInicio.current = e.touches[0]?.clientX ?? null;
+  };
+  const alSoltar = (pasar: (dir: Direccion) => void) => (e: React.TouchEvent) => {
+    const inicio = toqueInicio.current;
+    toqueInicio.current = null;
+    const fin = e.changedTouches[0]?.clientX;
+    if (inicio === null || fin === undefined || total < 2) return;
+    const dx = fin - inicio;
+    if (Math.abs(dx) < UMBRAL_DESLIZAR) return;
+    pasar(dx < 0 ? 'siguiente' : 'anterior');
+  };
+
+  const claseEntrada =
+    direccion === 'siguiente'
+      ? styles.entraDerecha
+      : direccion === 'anterior'
+        ? styles.entraIzquierda
+        : '';
 
   const openFullscreen = () => {
     setFullscreenIndex(mainIndex);
@@ -64,13 +119,13 @@ export function PropertyGallery({
   useEffect(() => {
     if (!isFullscreen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') setFullscreenIndex((i) => (i > 0 ? i - 1 : allImages.length - 1));
-      if (e.key === 'ArrowRight') setFullscreenIndex((i) => (i < allImages.length - 1 ? i + 1 : 0));
+      if (e.key === 'ArrowLeft') pasarCompleta('anterior');
+      if (e.key === 'ArrowRight') pasarCompleta('siguiente');
       if (e.key === 'Escape') closeFullscreen();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isFullscreen, allImages.length, closeFullscreen]);
+  }, [isFullscreen, pasarCompleta, closeFullscreen]);
 
   // Sync mainIndex with fullscreenIndex - only run when both are truthy
   useEffect(() => {
@@ -119,6 +174,8 @@ export function PropertyGallery({
               role="dialog"
               aria-modal="true"
               aria-label={t('gallery')}
+              onTouchStart={alTocar}
+              onTouchEnd={alSoltar(pasarCompleta)}
             >
               <button
                 className={styles.fullscreenClose}
@@ -131,7 +188,10 @@ export function PropertyGallery({
               </button>
               <button
                 className={styles.fullscreenNav}
-                onClick={() => setFullscreenIndex((i) => (i > 0 ? i - 1 : allImages.length - 1))}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  pasarCompleta('anterior');
+                }}
                 aria-label={locale === 'es' ? 'Anterior' : 'Previous'}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -139,19 +199,23 @@ export function PropertyGallery({
                 </svg>
               </button>
               <img
+                key={fullscreenIndex}
                 src={urlMedia(allImages[fullscreenIndex]!.completa.clave)}
                 srcSet={allImages[fullscreenIndex]!.srcSet}
                 sizes="90vw"
                 width={allImages[fullscreenIndex]!.completa.ancho}
                 height={allImages[fullscreenIndex]!.completa.alto}
                 alt={allImages[fullscreenIndex]!.alt}
-                className={styles.fullscreenImage}
+                className={`${styles.fullscreenImage} ${claseEntrada}`}
                 loading="eager"
                 decoding="async"
               />
               <button
                 className={`${styles.fullscreenNav} ${styles.fullscreenNavNext}`}
-                onClick={() => setFullscreenIndex((i) => (i < allImages.length - 1 ? i + 1 : 0))}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  pasarCompleta('siguiente');
+                }}
                 aria-label={locale === 'es' ? 'Siguiente' : 'Next'}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -165,8 +229,14 @@ export function PropertyGallery({
             document.body,
           )
         ) : (
-          <div>
+          <div
+            className={styles.marco}
+            onTouchStart={alTocar}
+            onTouchEnd={alSoltar(pasarPrincipal)}
+          >
+            {/* La `key` vuelve a montar la foto al cambiar, para que se anime su entrada. */}
             <img
+              key={mainIndex}
               data-testid="galeria-principal"
               src={urlMedia(currentImage!.principal.clave)}
               srcSet={currentImage!.srcSet}
@@ -174,7 +244,7 @@ export function PropertyGallery({
               width={currentImage!.principal.ancho}
               height={currentImage!.principal.alto}
               alt={currentImage!.alt}
-              className={styles.mainImg}
+              className={`${styles.mainImg} ${claseEntrada}`}
               loading={mainIndex === 0 ? 'eager' : 'lazy'}
               fetchPriority={mainIndex === 0 ? 'high' : 'auto'}
               decoding="async"
@@ -201,7 +271,7 @@ export function PropertyGallery({
                 role="tab"
                 aria-selected={mainIndex === fotoIndex}
                 aria-label={`${t('gallery')} ${fotoIndex + 1}`}
-                onClick={() => setMainIndex(fotoIndex)}
+                onClick={() => elegirFoto(fotoIndex)}
                 className={`${styles.thumb} ${mainIndex === fotoIndex ? styles.thumbActive : ''}`}
               >
                 <img

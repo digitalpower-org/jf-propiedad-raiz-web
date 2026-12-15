@@ -24,7 +24,8 @@
 - [x] **MT0.2** `[D1+D2]` Repositorio y tooling (monorepo, lint/format, CI con 7 gates) ← MT0.1
 - [ ] **MT0.3** `[D1]` Infraestructura, cuentas y entornos (Firebase Blaze, R2, Resend, Translation, Secret Manager → .env, Scheduler eliminado, alerta presupuesto pendiente) ← MT0.1
   **Estado 2026-12-09:** proyecto `jf-propiedad-raiz` en la cuenta de Google de la empresa, plan **Blaze** activo con alerta de presupuesto (COP 40.000/mes, sin límite que pause servicios) y región **us-east4** (Firestore ya creado ahí; Functions ya en us-east4). APIs activas: Translation, Secret Manager, Cloud Build, Cloud Run, Artifact Registry, App Hosting y Eventarc. Secretos creados: `BFF_INTERNAL_KEY` y `SESSION_JWT_SECRET`; rol `roles/cloudtranslate.user` a la cuenta de servicio de cómputo (Translate v2 probado). Configuración versionada en `packages/client/apphosting.yaml` y alias `prod` (#173); pasos en `docs/DEPLOY.md`.
-  **GAP:** R2 (cuenta, token, CORS para el dominio del sitio —el visor 360° usa WebGL—, regla de `pending/` y dominio `media.`), secretos de R2 y Resend en producción, backend de App Hosting `jf-web` y primer despliegue de Functions (preparado: secretos declarados, validación perezosa, `.env.local`/`.env.prod`, región us-east4). CI usa clave falsa de Resend por diseño.
+  **Estado 2026-12-14:** R2 listo: bucket `jf-media`, token, regla de ciclo de vida de `pending/` (1 día), URL pública r2.dev y CORS con `hosted.app`, `jfpropiedadraiz.com` y `www` (preflight PUT verificado: 204 desde `hosted.app`, 403 desde otro origen). Secretos de R2 y Resend en Secret Manager. Functions desplegadas en us-east4 (2026-12-10) y backend de App Hosting `jf-web` en línea en `https://jf-web--jf-propiedad-raiz.us-east4.hosted.app` (rama `main`, `NEXT_PUBLIC_NOINDEX=1`).
+  **GAP:** dominio `media.jfpropiedadraiz.com` para R2: espera el paso del DNS a Cloudflare (nameservers en Hostinger). CI usa clave falsa de Resend por diseño.
 - [x] **MT0.4** `[D1+D2]` Andamiaje técnico: contratos y base i18n ← MT0.2
   - [x] US0.1 `[D1]` Contrato API (2 OpenAPI), `shared-types`, catálogo de errores y helper `buildWhatsAppUrl` (D35)
   - [x] US0.4 `[D2]` Internacionalización por rutas `/es` y `/en`
@@ -84,12 +85,12 @@
   - [x] US6.1 `[D1]` (catálogo) Inmuebles, servicios y Nosotros; idempotente, traductor falso
 - [x] **MT2.3** `[D2]` Catálogo público (UI) ← MT2.2, MT2.4, MT1.3, MT0.4  ← MT2.2 bloquea MT2.3 — sin backend de consulta pública, el catálogo usa mocks  ← MT2.4 (seed de catálogo) es prerequisito para datos reales — cerrado 2026-12-06: US2.2 y US7.1 cerradas
   - [x] **US2.1** `[D2]` Pestañas independientes
-  - [x] **US2.2** `[D2]` Buscador, skeletons y estados de carga — cerrado 2026-12-06: filtros de frontend de área de lote, parqueaderos y amenidades (AC2.2.1; `PropertyCard` ahora trae `areaLote`, `parqueaderos` y `amenidades`, cambio aditivo del contrato pendiente de aprobación de backend) y tarjeta de carga con `Skeleton` de Mantine sobre las clases de la tarjeta real, imagen 4:3 y mismo alto (AC2.2.8). 2026-12-09 (rama `feat/filtros-catalogo-mantine`, PR pendiente): filtros compactos con Mantine —tipo, ubicación en cascada y precio con dos extremos a la vista; el resto en «Más filtros»—, barra sobre la grilla y sin selector de operación (PERFORMANCE.md §10.4)
+  - [x] **US2.2** `[D2]` Buscador, skeletons y estados de carga — cerrado 2026-12-06: filtros de frontend de área de lote, parqueaderos y amenidades (AC2.2.1; `PropertyCard` ahora trae `areaLote`, `parqueaderos` y `amenidades`, cambio aditivo del contrato pendiente de aprobación de backend) y tarjeta de carga con `Skeleton` de Mantine sobre las clases de la tarjeta real, imagen 4:3 y mismo alto (AC2.2.8). 2026-12-09 (#174): filtros compactos con Mantine —tipo, ubicación en cascada y precio con dos extremos a la vista; el resto en «Más filtros»—, barra sobre la grilla y sin selector de operación (PERFORMANCE.md §10.4)
   - [x] **US2.3** `[D2]` Scroll infinito
-  - [x] **US2.4** `[D2]` Ficha técnica con SEO y puntos de interés — 2026-12-09 (PR pendiente): el visor 360° (AC2.4.7) no llegaba a crear Pannellum y el modal quedaba negro; corregido y probado con panorámica real en Chromium con WebGL (rama `fix/visor-panoramicas`). Videos: Shorts admitidos y miniatura `hqdefault` (rama `fix/videos-shorts-miniatura`)
+  - [x] **US2.4** `[D2]` Ficha técnica con SEO y puntos de interés — 2026-12-09 (#176): el visor 360° (AC2.4.7) no llegaba a crear Pannellum y el modal quedaba negro; corregido y probado con panorámica real en Chromium con WebGL. Videos: Shorts admitidos y miniatura `hqdefault`
   - [x] **US2.5** `[D2]` Botón de WhatsApp (usa `buildWhatsAppUrl`)
   - [x] **US2.6** `[D2]` Portada (Home)
-  - [x] **US2.7** `[D2]` SEO técnico (parte inmuebles del sitemap) — 2026-12-09 (PR pendiente): favicon vectorial, manifiesto, imagen al compartir 1200×630 (Open Graph y X) en todas las páginas e inicio con la marca primero en el título
+  - [x] **US2.7** `[D2]` SEO técnico (parte inmuebles del sitemap) — 2026-12-09: favicon vectorial, manifiesto, imagen al compartir 1200×630 (Open Graph y X) en todas las páginas e inicio con la marca primero en el título
   - [x] **US7.1** `[D2]` Interfaz Mobile First — cerrado 2026-12-06: AC7.1.1: los 14 `@media (max-width)` que quedaban en 10 hojas pasaron a `min-width` (base = celular). Verificado con capturas de estilos calculados en 13 anchos (320 a 1280 px, bordes de cada breakpoint) antes y después: sin diferencias
   - [x] **US7.3** `[D2]` Imágenes y multimedia bajo demanda
   - [x] **US7.4** `[D2]` (cliente) API y caché eficientes
@@ -120,7 +121,7 @@
   - [x] T7 Wiring y rutas (API_PATHS, routes.ts con guards, handlers, buildUseCases, composition, appBuilder)
   - [x] T8 Persistencia Firestore (repositorio, colección consignment_email_notifications, TTL, idempotencia)
   - **Tests:** unitarios (filtro tag, casos de uso, verificador), integración supertest (webhook firmado admin/client/sin tag, replay, firma inválida, consulta autorizada/sin clave, expiradas, tags en envío), mutación requerida (romper filtro tag o verificación firma → test falla)
-  - **Verificación manual:** configuración webhook en dashboard Resend (eventos, secreto, prueba de envío)
+  - **Verificación manual:** configuración webhook en dashboard Resend (eventos, secreto, prueba de envío). 2026-12-10: webhook creado en Resend apuntando a Functions de producción y `RESEND_WEBHOOK_SECRET` en Secret Manager; falta una consignación real en producción que confirme la recepción de eventos
   - [x] Consumo en BFF/cliente (2026-12-06): ruta pública `GET /api/consignments/email-notifications` (se quitó `x-bff-exempt`) y aviso en el formulario. Regla en `lib/consignment/email-monitor.ts`: `email.delivered` = éxito; `email.bounced`, `email.complained`, `email.failed`, `email.suppressed` = fallo; consulta cada 5 s y, ante fallo o 60 s sin entrega, aviso «Estamos experimentando retrasos con el correo» con «Enviar por WhatsApp». Tests unitarios, de componente y E2E con reloj simulado. Falta la verificación con un webhook real de Resend.
 
 ---
@@ -170,7 +171,7 @@
 
 - [ ] **MT6.1** `[D1+D2]` Cierre de despliegue y documentación ← MT1.5, MT2.2, MT2.3, MT3.1, MT4.1, MT4.2, MT5.1, MT0.3
   - [ ] US6.3 `[D1+D2]` (resto) README, `ADMIN-GUIDE.md`, `apphosting.yaml`, despliegue final
-    - [ ] `[D1]` Despliegue App Hosting/Functions, configuración de secretos, verificación BFF
+    - [x] `[D1]` Despliegue App Hosting/Functions, configuración de secretos, verificación BFF — 2026-12-10/12: Functions en us-east4 (`/health` 200), reglas e índices de Firestore desplegados (AC6.3.1), App Hosting `jf-web` desde `main` con `turbo.json` para el monorepo (#182), secretos con `apphosting:secrets:grantaccess`, BFF → Functions con 200 en SSR. Sigue abierto en US6.3: revalidación de Functions a la app en producción (AC6.3.6) y el paso al dominio con visto del cliente (AC6.3.7)
     - [x] `[D2]` Actualización de documentación/UI referencias necesarias — 2026-12-07: `ADMIN-GUIDE.md` en español (AC6.3.4: fotos, portada, inmuebles, servicios, Nosotros, traducción automática y «traducción pendiente»), redactado con los textos reales del panel; README con el camino de clon limpio a sitio con datos (AC6.3.2) y enlaces a la documentación. 2026-12-09: ampliado a manual completo para Juan Fernando (sitio público, campos, videos, 360°, consignación, buenas prácticas, preguntas frecuentes, glosario y uso con NotebookLM o chats de IA)
   - [ ] AC6.2.2 `[D1]` Índices = combinaciones documentadas
 - [ ] **MT6.2** `[D1+D2]` Hardening y QA final ← MT6.1 + todas las MUST/SHOULD (excluye MT5.2 y MT6.3)

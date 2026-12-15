@@ -20,6 +20,49 @@
   transition: transform 0.3s ease;
 }
 
+/* El navegador sigue desplazando la página en vertical; el deslizamiento horizontal cambia la foto. */
+.marco {
+  touch-action: pan-y;
+}
+
+/* Al cambiar de foto, la nueva entra deslizándose desde el lado hacia el que se avanza. */
+.entraDerecha {
+  animation: entraDerecha 0.35s ease-out;
+}
+
+.entraIzquierda {
+  animation: entraIzquierda 0.35s ease-out;
+}
+
+@keyframes entraDerecha {
+  from {
+    transform: translateX(24%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes entraIzquierda {
+  from {
+    transform: translateX(-24%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entraDerecha,
+  .entraIzquierda {
+    animation: none;
+  }
+}
+
 .mainImage:hover .mainImg {
   transform: scale(1.02);
 }
