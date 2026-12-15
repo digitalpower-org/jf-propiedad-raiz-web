@@ -14,6 +14,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:backend": "playwright test -c playwright.backend.config.ts",
+    "test:e2e:apple": "E2E_APPLE=1 playwright test --project=iphone-webkit --project=ipad-webkit --project=mac-safari",
     "test:e2e:auth": "E2E_AUTH=1 playwright test e2e/auth-session.spec.ts"
   },
   "dependencies": {
