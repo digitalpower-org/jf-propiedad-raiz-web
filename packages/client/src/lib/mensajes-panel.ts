@@ -15,3 +15,29 @@ export function mensajeCarga(error: unknown, habitual: string): string {
 export const MENSAJE_GUARDADO_SIN_RESPUESTA =
   'El servidor tardó demasiado en responder y no sabemos si se guardó. Lo escrito sigue aquí: ' +
   'recargue la página para ver lo guardado antes de volver a intentarlo.';
+
+/**
+ * Papelera (AC1.7.10, AC1.7.11): explica en lenguaje claro un 404 o 409 al eliminar o restaurar.
+ * Los mensajes del backend son técnicos («Lease vencido», «Token inválido»), así que no se
+ * muestran tal cual (AC5.4.11). Un 409 solo se presenta como archivos faltantes si el backend
+ * lo dijo; cualquier otro es una operación en curso.
+ */
+export function mensajePapelera(
+  error: unknown,
+  codigo: string,
+  accion: 'eliminar' | 'restaurar',
+): string {
+  if (esTiempoAgotado(error)) {
+    return `El servidor tardó demasiado en responder. Revise la lista: puede que ${codigo} ya se haya ${accion === 'eliminar' ? 'eliminado' : 'restaurado'}.`;
+  }
+  if (error instanceof ApiError && error.status === 404) {
+    return `${codigo} ya no existe: pudo haberse borrado definitivamente. La lista se actualizó.`;
+  }
+  if (error instanceof ApiError && error.status === 409) {
+    if (/derivado archivado/i.test(error.message)) {
+      return `No se pudo restaurar ${codigo}: faltan algunas de sus fotos archivadas. Avise al equipo técnico.`;
+    }
+    return `${codigo} tiene otra operación en curso. Espere unos minutos y vuelva a intentarlo.`;
+  }
+  return `No se pudo ${accion} ${codigo}. Intente de nuevo.`;
+}

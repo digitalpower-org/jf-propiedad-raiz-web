@@ -613,8 +613,30 @@ describe('InmuebleForm | eliminar (AC4.1.7)', () => {
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sí, eliminar' }),
     );
     expect(
-      await screen.findByText('No se pudo eliminar el inmueble. Intente de nuevo.'),
+      await screen.findByText(`No se pudo eliminar ${EXISTENTE.codigo}. Intente de nuevo.`),
     ).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('avisa que pasa a la papelera por 30 días (AC4.1.7)', async () => {
+    renderForm({ inmueble: EXISTENTE });
+    fireEvent.click(botonEliminar());
+    const dialogo = await screen.findByRole('dialog');
+    expect(dialogo).toHaveTextContent(/papelera/);
+    expect(dialogo).toHaveTextContent(/30 días/);
+  });
+
+  it('un 409 se explica como operación en curso, sin texto técnico ni éxito', async () => {
+    eliminarInmueble.mockRejectedValue(
+      new ApiError({ code: 'CONFLICT', message: 'Lease vencido', status: 409 }),
+    );
+    renderForm({ inmueble: EXISTENTE });
+    fireEvent.click(botonEliminar());
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sí, eliminar' }),
+    );
+    expect(await screen.findByText(/tiene otra operación en curso/)).toBeInTheDocument();
+    expect(screen.queryByText(/Lease/)).toBeNull();
     expect(push).not.toHaveBeenCalled();
   });
 });

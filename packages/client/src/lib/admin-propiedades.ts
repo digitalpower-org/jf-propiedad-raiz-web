@@ -2,12 +2,12 @@ import type { PropertyDetail } from '@jf/shared-types';
 import { ApiError } from './api-error';
 import { httpClient } from './http-client';
 
-export type EstadoInmuebleAdmin = 'ACTIVE' | 'HIDDEN';
+export type EstadoInmuebleAdmin = 'ACTIVE' | 'HIDDEN' | 'DELETED';
 export type OperacionInmueble = 'VENTA' | 'ALQUILER' | 'PROYECTO_SOBRE_PLANOS';
 
 /**
- * Ítem del listado de admin (AC4.1.1). Contrato acordado con backend para
- * `GET /api/v1/admin/properties`: sin DELETED, una sola llamada.
+ * Ítem del listado de admin (AC4.1.1). `GET /api/v1/admin/properties` con `status=all` trae
+ * activos y ocultos; con `status=deleted`, solo la papelera (AC1.7.10).
  */
 export interface InmuebleAdmin {
   readonly id: string;
@@ -18,20 +18,29 @@ export interface InmuebleAdmin {
   readonly status: EstadoInmuebleAdmin;
   readonly destacada: boolean;
   readonly updatedAt: string;
+  /** Solo en la papelera: fecha a partir de la cual puede borrarse definitivamente. */
+  readonly expiresAt?: string | null;
 }
+
+/** Qué listado pide el panel: el normal o la papelera. */
+export type ListadoAdmin = 'all' | 'deleted';
 
 const PAGINA_ADMIN = 50;
 
 /**
- * Todos los inmuebles no eliminados del panel (AC4.1.1). El backend pagina por cursor (máx. 50);
- * se sigue `nextCursor` hasta el final. Un cursor repetido corta el ciclo.
+ * Inmuebles del panel (AC4.1.1): los no eliminados (`all`) o la papelera (`deleted`). El backend
+ * pagina por cursor (máx. 50); se sigue `nextCursor` hasta el final. Un cursor repetido corta el
+ * ciclo.
  */
-export async function listarInmueblesAdmin(): Promise<readonly InmuebleAdmin[]> {
+export async function listarInmueblesAdmin(
+  estado: ListadoAdmin = 'all',
+): Promise<readonly InmuebleAdmin[]> {
   const todos: InmuebleAdmin[] = [];
   const vistos = new Set<string>();
   let cursor: string | undefined;
   do {
     const query = new URLSearchParams({ limit: String(PAGINA_ADMIN) });
+    if (estado === 'deleted') query.set('status', 'deleted');
     if (cursor) query.set('cursor', cursor);
     const res = await httpClient<{ items: readonly InmuebleAdmin[]; nextCursor?: string | null }>(
       `/api/admin/properties?${query.toString()}`,
@@ -44,7 +53,7 @@ export async function listarInmueblesAdmin(): Promise<readonly InmuebleAdmin[]> 
   return todos;
 }
 
-function accion(id: string, verbo: 'hide' | 'activate'): Promise<unknown> {
+function accion(id: string, verbo: 'hide' | 'activate' | 'restore'): Promise<unknown> {
   return httpClient(`/api/properties/${encodeURIComponent(id)}/${verbo}`, { method: 'POST' });
 }
 
@@ -54,6 +63,25 @@ export async function ocultarInmueble(id: string): Promise<void> {
 
 export async function activarInmueble(id: string): Promise<void> {
   await accion(id, 'activate');
+}
+
+/** Saca un inmueble de la papelera; vuelve oculto (AC1.7.11). */
+export async function restaurarInmueble(id: string): Promise<void> {
+  await accion(id, 'restore');
+}
+
+/**
+ * Días que le quedan en la papelera, redondeados hacia arriba. `null` si no hay fecha válida;
+ * 0 si ya venció (el backend decide si aún se puede restaurar).
+ */
+export function diasRestantes(
+  expiresAt: string | null | undefined,
+  ahora = Date.now(),
+): number | null {
+  if (!expiresAt) return null;
+  const vence = Date.parse(expiresAt);
+  if (Number.isNaN(vence)) return null;
+  return Math.max(0, Math.ceil((vence - ahora) / 86_400_000));
 }
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
@@ -98,7 +126,7 @@ export async function actualizarInmueble(
   return res.data;
 }
 
-/** «Eliminar» es un soft delete: deja de ser público y sale del panel (AC4.1.7). */
+/** «Eliminar» manda el inmueble a la papelera: deja de ser público (AC4.1.7, AC1.7.10). */
 export async function eliminarInmueble(id: string): Promise<void> {
   await httpClient(`/api/properties/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }

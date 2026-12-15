@@ -200,8 +200,8 @@ export interface paths {
          *     `PropertyDetail` restaurado. Si el inmueble no está `DELETED`, conserva el estado actual
          *     y solo limpia campos de retención residuales (200 sin R2). 404 `PROPERTY_NOT_FOUND` si
          *     el documento ya no existe; 409 `CONFLICT` si faltan archivos válidos, el lock está
-         *     ocupado o el token no es válido. Mientras el BFF no exista, esta operación no se reenvía
-         *     desde el BFF (marcador temporal `x-bff-exempt`).
+         *     ocupado o el token no es válido. El BFF la reenvía desde
+         *     `POST /api/properties/{idOrSlug}/restore`.
          */
         post: operations["restoreProperty"];
         delete?: never;

@@ -7,15 +7,20 @@ import type { InmuebleAdmin } from '@/lib/admin-propiedades';
 import { ApiError } from '@/lib/api-error';
 import { reiniciarClienteAdmin } from '@/lib/admin-query-client';
 
-const { listarInmueblesAdmin, ocultarInmueble, activarInmueble } = vi.hoisted(() => ({
-  listarInmueblesAdmin: vi.fn(),
-  ocultarInmueble: vi.fn(),
-  activarInmueble: vi.fn(),
-}));
-vi.mock('@/lib/admin-propiedades', () => ({
+const { listarInmueblesAdmin, ocultarInmueble, activarInmueble, restaurarInmueble } = vi.hoisted(
+  () => ({
+    listarInmueblesAdmin: vi.fn(),
+    ocultarInmueble: vi.fn(),
+    activarInmueble: vi.fn(),
+    restaurarInmueble: vi.fn(),
+  }),
+);
+vi.mock('@/lib/admin-propiedades', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/admin-propiedades')>()),
   listarInmueblesAdmin,
   ocultarInmueble,
   activarInmueble,
+  restaurarInmueble,
 }));
 
 beforeAll(() => {
@@ -55,6 +60,7 @@ beforeEach(() => {
   listarInmueblesAdmin.mockReset();
   ocultarInmueble.mockReset();
   activarInmueble.mockReset();
+  restaurarInmueble.mockReset();
 });
 afterEach(cleanup);
 
@@ -257,5 +263,143 @@ describe('AdminPropiedades | consultas del panel (US7.4, AC7.4.6)', () => {
     expect(screen.getByRole('link', { name: 'Nuevo inmueble' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('JF-0001')).toBeInTheDocument();
+  });
+});
+
+describe('AdminPropiedades | papelera (AC1.7.10, AC1.7.11)', () => {
+  const DIA = 86_400_000;
+  const ELIMINADO: InmuebleAdmin = {
+    ...OCULTO,
+    id: 'p9',
+    codigo: 'JF-0009',
+    titulo: { es: 'Lote en Rionegro' },
+    status: 'DELETED',
+    expiresAt: new Date(Date.now() + 12 * DIA - 60_000).toISOString(),
+  };
+  const VENCIDO: InmuebleAdmin = {
+    ...ELIMINADO,
+    id: 'p8',
+    codigo: 'JF-0008',
+    expiresAt: new Date(Date.now() - DIA).toISOString(),
+  };
+  const SIN_FECHA: InmuebleAdmin = { ...ELIMINADO, id: 'p7', codigo: 'JF-0007', expiresAt: null };
+
+  beforeEach(() => {
+    reiniciarClienteAdmin({ queries: { retry: false } });
+    listarInmueblesAdmin.mockImplementation((estado: string) =>
+      Promise.resolve(estado === 'deleted' ? [ELIMINADO, VENCIDO, SIN_FECHA] : [ACTIVO]),
+    );
+  });
+
+  const abrirPapelera = () => fireEvent.click(screen.getByRole('tab', { name: 'Papelera' }));
+
+  it('la papelera solo se pide al abrir su pestaña', async () => {
+    renderLista();
+    await screen.findByText('JF-0001');
+    expect(listarInmueblesAdmin).not.toHaveBeenCalledWith('deleted');
+    abrirPapelera();
+    await screen.findByText('JF-0009');
+    expect(listarInmueblesAdmin).toHaveBeenCalledWith('deleted');
+  });
+
+  it('muestra días restantes como texto; vencido y sin fecha también', async () => {
+    renderLista();
+    abrirPapelera();
+    expect(
+      within(await screen.findByText('JF-0009').then(() => fila('JF-0009'))).getByText('12 días'),
+    ).toBeInTheDocument();
+    expect(within(fila('JF-0008')).getByText('Pendiente de borrado')).toBeInTheDocument();
+    expect(within(fila('JF-0007')).getByText('—')).toBeInTheDocument();
+  });
+
+  it('en la papelera no hay activar ni ocultar, solo restaurar', async () => {
+    renderLista();
+    abrirPapelera();
+    await screen.findByText('JF-0009');
+    const f = fila('JF-0009');
+    expect(within(f).queryByRole('button', { name: /activar|ocultar/i })).toBeNull();
+    expect(within(f).getByRole('button', { name: 'Restaurar JF-0009' })).toBeInTheDocument();
+  });
+
+  it('restaurar pide confirmación, llama al BFF y vuelve a pedir las listas', async () => {
+    restaurarInmueble.mockResolvedValue(undefined);
+    renderLista();
+    abrirPapelera();
+    await screen.findByText('JF-0009');
+    const pedidasAntes = listarInmueblesAdmin.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurar JF-0009' }));
+    const dialogo = await screen.findByRole('dialog');
+    expect(dialogo).toHaveTextContent('oculto');
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Sí, restaurar' }));
+    await waitFor(() => expect(restaurarInmueble).toHaveBeenCalledWith('p9'));
+    expect(await screen.findByText(/JF-0009 se restauró/)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(listarInmueblesAdmin.mock.calls.length).toBeGreaterThan(pedidasAntes),
+    );
+  });
+
+  it('un 409 por bloqueo no se presenta como fotos faltantes', async () => {
+    restaurarInmueble.mockRejectedValue(
+      new ApiError({
+        code: 'CONFLICT',
+        message: 'El inmueble tiene una transición en curso',
+        status: 409,
+      }),
+    );
+    renderLista();
+    abrirPapelera();
+    await screen.findByText('JF-0009');
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurar JF-0009' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sí, restaurar' }),
+    );
+    expect(await screen.findByText(/tiene otra operación en curso/)).toBeInTheDocument();
+    expect(screen.queryByText(/fotos archivadas/)).toBeNull();
+  });
+
+  it('un 409 por archivos faltantes lo explica sin texto técnico', async () => {
+    restaurarInmueble.mockRejectedValue(
+      new ApiError({
+        code: 'CONFLICT',
+        message: 'Falta un derivado archivado para restaurar',
+        status: 409,
+      }),
+    );
+    renderLista();
+    abrirPapelera();
+    await screen.findByText('JF-0009');
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurar JF-0009' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sí, restaurar' }),
+    );
+    expect(await screen.findByText(/faltan algunas de sus fotos archivadas/)).toBeInTheDocument();
+    expect(screen.queryByText(/derivado/)).toBeNull();
+  });
+
+  it('un 404 avisa y vuelve a pedir la papelera', async () => {
+    restaurarInmueble.mockRejectedValue(
+      new ApiError({ code: 'PROPERTY_NOT_FOUND', message: 'Propiedad no encontrada', status: 404 }),
+    );
+    renderLista();
+    abrirPapelera();
+    await screen.findByText('JF-0009');
+    const pedidasAntes = listarInmueblesAdmin.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurar JF-0009' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sí, restaurar' }),
+    );
+    expect(await screen.findByText(/JF-0009 ya no existe/)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(listarInmueblesAdmin.mock.calls.length).toBeGreaterThan(pedidasAntes),
+    );
+  });
+
+  it('papelera vacía', async () => {
+    listarInmueblesAdmin.mockImplementation((estado: string) =>
+      Promise.resolve(estado === 'deleted' ? [] : [ACTIVO]),
+    );
+    renderLista();
+    abrirPapelera();
+    expect(await screen.findByText('La papelera está vacía.')).toBeInTheDocument();
   });
 });
