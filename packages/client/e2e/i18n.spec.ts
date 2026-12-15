@@ -2,7 +2,7 @@
  * US0.4 - E2E: cambio de idioma entre es y en
  * Playwright - verificación de que el selector de idioma navega a la ruta equivalente
  */
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { test, expect } from './helpers/client-ip';
 
 const LANGUAGE_SWITCH_CASES = [
@@ -23,10 +23,19 @@ const QUERY_SWITCH_CASES = [
   },
 ];
 
-// Bajo 768px el selector y WhatsApp están en el panel del botón de menú
+// En WebKit un clic justo durante la hidratación a veces no navega: se reintenta, como en la navbar.
+// Una persona no alcanza a pulsar tan rápido.
+async function clicHastaNavegar(page: Page, enlace: Locator, destino: string) {
+  await expect(async () => {
+    if (!page.url().endsWith(destino)) await enlace.click({ timeout: 2000 });
+    await expect(page).toHaveURL(destino, { timeout: 2000 });
+  }).toPass({ timeout: 10000 });
+}
+
+// Bajo 1200px el selector y WhatsApp están en el panel del botón de menú
 async function zonaNavbar(page: Page) {
   const nav = page.locator('nav').first();
-  if ((page.viewportSize()?.width ?? 1280) >= 768) return nav;
+  if ((page.viewportSize()?.width ?? 1280) >= 1200) return nav;
 
   const boton = nav.getByRole('button', { name: /abrir menú|open menu/i });
   await expect(async () => {
@@ -64,9 +73,7 @@ for (const { from, to } of LANGUAGE_SWITCH_CASES) {
       name: /view in english|ver en español/i,
     });
     await expect(footerSwitchLink).toBeVisible();
-    await footerSwitchLink.click();
-
-    await expect(page).toHaveURL(to);
+    await clicHastaNavegar(page, footerSwitchLink, to);
   });
 }
 
@@ -98,9 +105,7 @@ for (const { from, to } of QUERY_SWITCH_CASES) {
       name: /view in english|ver en español/i,
     });
     await expect(footerSwitchLink).toBeVisible();
-    await footerSwitchLink.click();
-
-    await expect(page).toHaveURL(to);
+    await clicHastaNavegar(page, footerSwitchLink, to);
   });
 }
 
@@ -185,9 +190,7 @@ for (const { from, to, backend } of SLUG_SWITCH_CASES) {
         name: /view in english|ver en español/i,
       });
       await expect(footerSwitchLink).toBeVisible();
-      await footerSwitchLink.click();
-
-      await expect(page).toHaveURL(to);
+      await clicHastaNavegar(page, footerSwitchLink, to);
     },
   );
 }

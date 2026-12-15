@@ -375,12 +375,12 @@
   - AC2.1.1 **Dado** el menú principal **Entonces** hay accesos a Venta, Alquiler, Proyectos y Servicios, y un selector de idioma. `[agente]`  
   - AC2.1.2 **Dado** que navego en *Venta* con filtros y cambio a *Alquiler* **Entonces** los filtros y parámetros se resetean por completo. `[agente]`  
   - AC2.1.3 **Dado** un inmueble **Entonces** aparece solo en la pestaña de su `operacion`. `[agente]`  
-  - AC2.1.4 **Dado** un ancho menor a 768 px (375 px de referencia) **Entonces** los accesos no se muestran en línea sino detrás de un botón de menú con nombre accesible «Abrir menú» (en inglés, «Open menu»), y el logo permanece visible. `[agente]`  
+  - AC2.1.4 **Dado** un ancho menor a 1200 px (375 px de referencia) **Entonces** los accesos no se muestran en línea sino detrás de un botón de menú con nombre accesible «Abrir menú» (en inglés, «Open menu»), y el logo permanece visible. `[agente]`  
   - AC2.1.5 **Dado** el botón de menú **Cuando** lo toco **Entonces** se despliega un panel con los mismos accesos que en escritorio, cada uno con un área táctil de al menos 44 × 44 px. `[agente]`  
   - AC2.1.6 **Dado** el panel abierto **Entonces** se cierra al navegar a un acceso, con su botón de cerrar, con la tecla Escape y al tocar fuera. `[agente]`  
   - AC2.1.7 **Dado** el panel abierto **Entonces** el botón indica `aria-expanded="true"`, el foco queda dentro del panel, la página de fondo no se desplaza y, al cerrar, el foco vuelve al botón. `[agente]`  
   - AC2.1.8 **Dado** cualquier página pública (portada, listados, ficha, servicios, nosotros, contacto y consigne) con anchos de 320, 375 y 414 px **Entonces** no hay desplazamiento horizontal y el header no se desborda. `[agente]`  
-  - AC2.1.9 **Dado** un ancho de 768 px o más **Entonces** los accesos se muestran en línea y no aparece el botón de menú. `[agente]`
+  - AC2.1.9 **Dado** un ancho de 1200 px o más **Entonces** los accesos se muestran en línea y no aparece el botón de menú; entre 768 y 1199 px se usa el botón de menú y el header no se desborda (el menú completo no cabe a esos anchos). `[agente]`
 
 ### US2.2 — Buscador con Filtros, Skeletons y Estados de Carga
 
@@ -762,7 +762,7 @@
   - AC7.3.4 **Dado** una página con varias imágenes **Entonces** solo la imagen principal de la portada lleva `priority`; el resto usa `loading="lazy"` y `decoding="async"`. `[agente]`  
   - AC7.3.5 **Dado** cualquier `<img>` **Entonces** declara `width`/`height` o `aspect-ratio` explícito para que el CLS sea cero (AC2.2.8). `[agente]`  
   - AC7.3.6 **Dado** una ficha en móvil **Entonces** descarga la primera foto y las miniaturas visibles de la tira; el resto de fotos se descarga al deslizar la galería, no antes. `[agente]`  
-  - AC7.3.7 **Dado** un inmueble con video o recorrido 360° **Entonces** no se descarga nada hasta que el usuario toca su miniatura (video, AC2.4.6) o pulsa «Ver en 360°» (AC2.4.7), y en móvil la acción indica que es una carga más pesada. `[agente]`  
+  - AC7.3.7 **Dado** un inmueble con video o recorrido 360° **Entonces** no se descarga el video ni la panorámica completa hasta que el usuario toca su miniatura (video, AC2.4.6) o pulsa «Ver en 360°» (AC2.4.7); la tarjeta del 360° solo carga una miniatura liviana (derivado de 640 px), y en móvil la acción indica que es una carga más pesada. `[agente]`  
   - AC7.3.8 **Dado** un navegador con `Save-Data` activo **Entonces** el cliente pide directamente el derivado inmediatamente menor disponible y no precarga imágenes fuera de viewport (mejora progresiva, sin romper la experiencia). `[agente]`  
   - AC7.3.9 **Dado** la calidad de compresión de los derivados **Entonces** está documentada en `./PERFORMANCE.md` (rango inicial 75–80) y el derivado 640 usado en tarjetas pesa en promedio ≤ 60 KB (ajusta US1.9). `[agente]`  
   - AC7.3.10 **\[Debe NOT\]** No hay peticiones a `/_next/image`; `next/image` solo se usa con un loader propio que sirve desde R2 (o `images.unoptimized` global); cualquier `<img>` nativo que sustituya a `next/image` DEBE llevar `srcset`, `sizes`, `width`/`height`, `loading` y `decoding`; no hay GIF animados ni video de fondo en la portada. `[agente]`

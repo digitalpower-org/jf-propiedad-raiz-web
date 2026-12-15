@@ -61,7 +61,7 @@ test('AC2.1.2 | Cambio de pestaña resetea filtros y parámetros', async ({ page
   await expect(page).toHaveURL(/venta\?page=2&tipo=CASA/);
 
   // En mobile, el enlace está dentro del menú hamburguesa, así que primero abrimos el menú
-  const isMobile = page.viewportSize()?.width && page.viewportSize()!.width < 768;
+  const isMobile = page.viewportSize()?.width && page.viewportSize()!.width < 1200;
   if (isMobile) {
     const menuButton = page.locator('nav').getByRole('button', { name: /abrir menú|open menu/i });
     await expect(menuButton).toBeVisible();
