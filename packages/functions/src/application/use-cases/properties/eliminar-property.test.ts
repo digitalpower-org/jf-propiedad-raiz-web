@@ -267,11 +267,15 @@ describe('EliminarPropertyUseCase', () => {
     expect(f.properties.releaseTransitionLock).toHaveBeenCalledWith(property.id, 'titular');
   });
 
-  it('no limpia si el gateway devuelve ok:false; el commit sigue siendo exitoso', async () => {
+  it('fallo de revalidación: el commit sigue siendo exitoso y limpia originales', async () => {
     const f = fixture(conMedia);
     f.revalidate.mockResolvedValue({ ok: false });
     await expect(f.ejecutar()).resolves.toBe(resultado);
-    expect(f.media.limpiarOriginales).not.toHaveBeenCalled();
+    expect(f.revalidate).toHaveBeenCalledWith('propiedades');
+    expect(f.media.limpiarOriginales).toHaveBeenCalledWith({
+      claves: { foto: ['actual.webp'], panorama: ['actual.webp'] },
+      antesDeSolicitarR2: expect.any(Function),
+    });
     expect(f.properties.releaseTransitionLock).toHaveBeenCalledTimes(1);
   });
 });
