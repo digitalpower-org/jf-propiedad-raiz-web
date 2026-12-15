@@ -180,8 +180,10 @@ describe('specs del repositorio', () => {
 
   it('cada exención tiene motivo', () => {
     // email-notifications dejó de estar exenta: ya tiene ruta BFF (nota de monitoreo de US3.2).
+    // restore es temporal: el BFF se añade en el handoff frontend (AC4.1.1).
     expect([...catalogo.exempt.keys()].sort()).toEqual([
       'GET /health',
+      'POST /api/v1/properties/{idOrSlug}/restore',
       'POST /api/v1/webhooks/resend-delivery',
     ]);
   });

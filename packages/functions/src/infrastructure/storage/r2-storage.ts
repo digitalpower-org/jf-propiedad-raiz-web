@@ -3,15 +3,18 @@
 // eso es US1.8/1.9 (MT2.1).
 
 import {
+  CopyObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
   S3Client,
+  S3ServiceException,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { PutObjectCommandInput } from '@aws-sdk/client-s3';
-import { r2Client } from './r2-client';
+import { clienteDeTransicion, r2Client } from './r2-client';
+import { RechazoDefinitivoMedia } from '../../application/ports/media-storage';
 import { config } from '../config/server-config';
 import type { ServerConfig } from '../config/server-config';
 
@@ -74,9 +77,8 @@ export async function presignPut(
 /**
  * Obtiene metadatos de un objeto (HEAD).
  */
-export async function head(key: string): Promise<HeadObjectResult> {
+export async function head(key: string, client = r2Client): Promise<HeadObjectResult> {
   const cfg = requireR2Config();
-  const client = requireR2Client();
   const command = new HeadObjectCommand({
     Bucket: cfg.bucket,
     Key: key,
@@ -133,12 +135,23 @@ export async function put(
   await client.send(command);
 }
 
+export async function copy(sourceKey: string, destKey: string, client = r2Client): Promise<void> {
+  const { bucket } = requireR2Config();
+  const command = new CopyObjectCommand({
+    Bucket: bucket,
+    // Las claves actuales solo usan segmentos seguros en una URL.
+    CopySource: `${bucket}/${sourceKey}`,
+    Key: destKey,
+  });
+
+  await client.send(command);
+}
+
 /**
  * Elimina un objeto de R2 (DELETE).
  */
-export async function del(key: string): Promise<void> {
+export async function del(key: string, client = r2Client): Promise<void> {
   const cfg = requireR2Config();
-  const client = requireR2Client();
   const command = new DeleteObjectCommand({
     Bucket: cfg.bucket,
     Key: key,
@@ -148,3 +161,25 @@ export async function del(key: string): Promise<void> {
 }
 
 export { del as delete };
+
+async function solicitudDeTransicion<T>(enviar: (client: S3Client) => Promise<T>): Promise<T> {
+  try {
+    return await enviar(clienteDeTransicion());
+  } catch (error) {
+    if (
+      error instanceof S3ServiceException &&
+      error.$metadata.attempts === 1 &&
+      (error.$metadata.httpStatusCode === 403 || error.$metadata.httpStatusCode === 412)
+    ) {
+      throw new RechazoDefinitivoMedia(error);
+    }
+    throw error;
+  }
+}
+
+export const r2Transicion = {
+  head: (key: string) => solicitudDeTransicion((client) => head(key, client)),
+  copy: (source: string, dest: string) =>
+    solicitudDeTransicion((client) => copy(source, dest, client)),
+  del: (key: string) => solicitudDeTransicion((client) => del(key, client)),
+};

@@ -85,8 +85,7 @@ function makeTranslator(overrides: Partial<Translator> = {}): Translator {
 
 function makeMediaStorage() {
   return {
-    presignPut: vi.fn(),
-    confirmarSubida: vi.fn(),
+    ...makePorts().mediaStorage,
     deleteDerivados: vi.fn().mockResolvedValue(undefined),
   };
 }

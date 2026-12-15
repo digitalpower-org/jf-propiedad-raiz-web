@@ -16,6 +16,7 @@ export const API_PATHS = {
   property: '/api/v1/properties/:idOrSlug' satisfies ExpressPath,
   activateProperty: '/api/v1/properties/:idOrSlug/activate' satisfies ExpressPath,
   hideProperty: '/api/v1/properties/:idOrSlug/hide' satisfies ExpressPath,
+  restoreProperty: '/api/v1/properties/:idOrSlug/restore' satisfies ExpressPath,
   presignedMediaUrl: '/api/v1/media/presigned-url' satisfies ExpressPath,
   confirmMedia: '/api/v1/media/confirm' satisfies ExpressPath,
   consignments: '/api/v1/consignments' satisfies ExpressPath,

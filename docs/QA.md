@@ -130,9 +130,9 @@ npm run lint -w @jf/functions
 | `presentation/` | mapeo de errores al catálogo, validación 422, `X-Internal-Key` 401, `X-User-Role` 403 | unitario/integración |
 | integración (emuladores) | CRUD + consulta pública con índices, cursor `{createdAt,id}` (AC1.10.2), rate-limit (US3.4; límites por guard en `BACKEND-ARCHITECTURE.md` §6.10), tarea «Nuevo» idempotente (AC1.11.3) | integración |
 | contrato | requests contra `openapi.backend.yaml` y `openapi.bff.yaml` (tipos generados en `@jf/shared-types`) | integración |
- 
+
 **Nuevas suites para webhook de entrega y consulta de notificaciones (T1–T8 del plan Resend):**
- 
+
 | Suite | Cubre | Tipo |
 |---|---|---|
 | `application/use-cases/consignments/registrar-notificacion-resend.test.ts` | Filtro por tag `admin` vs `client`/sin tag; persistencia solo admin; idempotencia por `svix-id`; no deriva estado | unitario (puertos falsos) |
@@ -142,11 +142,25 @@ npm run lint -w @jf/functions
 | `presentation/handlers/consignments/resend-delivery-webhook.test.ts` | Guard de firma: 401 inválida, 200 válida; rate limit fail-open; raw body capturado | integración (supertest) |
 | `presentation/handlers/consignments/get-email-notifications.test.ts` | `X-Internal-Key` 401; query `requestId` 422; 200 con lista (vacía o con datos); sin PII | integración (supertest) |
 | `presentation/routes.test.ts` | 25 rutas declaradas; orden exacto de guards: webhook sin `guardInternal` + `svix-headers` + `rate-webhook`; consulta con `guardInternal` | integración (supertest) |
- 
+
+**Nuevas suites para retención y restauración de inmuebles (plan de purga, T10–T13):**
+
+| Suite | Cubre | Tipo |
+|---|---|---|
+| `infrastructure/properties/firestore-properties-repository.test.ts` | `softDelete` y `restore` con lock: 409 por token ajeno/vencido, idempotencia sin escritura, `expiresAt = deletedAt + 30 días` solo con archivo completo, retirada de `expiresAt` al restaurar, `activate`/`hide` 409 sobre `DELETED` o lock ocupado, resolución por slug y 404 | integración (emulador Firestore) |
+| `application/use-cases/properties/eliminar-property.test.ts` | Orden lock → archivo → `softDelete` → revalidación; lista vacía sin R2; foto archivada y panorama ausente → sin `expiresAt` ni limpieza; fallo de copia sin mutación; contención con PUT de medios (409) | unitario (puertos falsos) |
+| `application/use-cases/properties/restaurar-property.test.ts` | `DELETED` → `HIDDEN` sin retención; 409 por archivo faltante sin cambiar estado; 404 documento inexistente; no-op sobre `ACTIVE`/`HIDDEN`; 409 por lock ocupado/vencido; revalidación solo en restore efectivo | unitario (puertos falsos) |
+| `infrastructure/media/r2-media-storage.test.ts` | `archivarDerivados` por modo (nuevo/reintento/legado), `faltantes` con motivo, `restaurarDerivados` y `purgarDerivadosArchivados` idempotente, ausencia confirmada vs error de E/S | unitario (SDK mockeado) |
+| `infrastructure/storage/r2-storage.test.ts` | `copy` con `CopySource`/`Key` correctos y propagación de errores | unitario (SDK mockeado) |
+| `application/buildUseCases.test.ts` | `EliminarPropertyUseCase` y `RestaurarPropertyUseCase` reciben `mediaStorage` | unitario |
+| `presentation/handlers/properties/restore-property.test.ts` | `POST .../restore`: 200, 404, 409 por lock/archivos faltantes | integración (supertest) |
+
 **Mutación requerida (verificación de efectividad de tests):**
 - Romper el filtro de tag `admin` en `registrar-notificacion-resend.ts` → al menos un test debe fallar.
 - Romper la verificación de firma en `resend-webhook-verifier.ts` → al menos un test debe fallar.
+- Romper la comprobación de `expiresAt` en `softDelete` (archivo parcial) → al menos un test de `firestore-properties-repository.test.ts` debe fallar.
 - Restaurar y confirmar green.
+
 
 ### 2.4 Cobertura de operaciones del contrato por MT
 

@@ -61,11 +61,16 @@ function makePropertiesRepository(
   overrides: Partial<ReturnType<typeof makePorts>['properties']> = {},
 ) {
   return {
+    ...makePorts().properties,
+    acquireTransitionLock: vi.fn().mockImplementation(async () => ({
+      id: validPropertyDto.id,
+      property: validPropertyDto,
+      lockToken: 'fixture',
+      lockExpiresAtMs: Date.now() + 600_000,
+    })),
+    releaseTransitionLock: vi.fn().mockResolvedValue(true),
     create: vi.fn().mockResolvedValue({ property: { ...validPropertyDto, status: 'HIDDEN' } }),
     findByIdOrSlug: vi.fn().mockResolvedValue({ property: completePropertyDto }),
-    listPublico: vi.fn(),
-    listAdmin: vi.fn(),
-    getFeatured: vi.fn(),
     update: vi.fn().mockResolvedValue({
       property: {
         ...validPropertyDto,

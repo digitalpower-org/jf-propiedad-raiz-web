@@ -107,16 +107,26 @@ export interface paths {
          *     (US0.5) y se dispara la revalidación (US0.3). Guardar no cambia el `status`: un inmueble
          *     `HIDDEN` sigue `HIDDEN` y uno `ACTIVE` sigue `ACTIVE`; si es `ACTIVE` y el resultado queda
          *     incompleto responde 422 `VALIDATION_ERROR` con los campos faltantes (AC1.7.3, AC4.1.6).
-         *     Activar es una acción aparte (`POST .../activate`). Devuelve el `PropertyDetail` resultante.
+         *     Cuando el cuerpo incluye `fotos` o `panoramas` (incluso una lista vacía), el backend
+         *     comprueba dentro de la transacción de edición que el estado no sea `DELETED` y que el
+         *     bloqueo de transición no esté ocupado; de lo contrario responde 409 `CONFLICT` sin
+         *     escribir (AC1.7.8). Activar es una acción aparte (`POST .../activate`). Devuelve el
+         *     `PropertyDetail` resultante.
          */
         put: operations["updateProperty"];
         post?: never;
         /**
          * Eliminar un inmueble (soft delete)
          * @description Mueve el inmueble a la papelera: `status = DELETED` y `deletedAt` con la fecha actual
-         *     (US1.7, AC4.1.7). Pasados 30 días, la purga programada lo borra físicamente junto con
-         *     sus objetos en R2 (AC1.7.10). El inmueble deja de ser público y se dispara la revalidación
-         *     (US0.3). Devuelve el `PropertyDetail` resultante.
+         *     (US1.7, AC4.1.7). Con archivo de medios completo, fija `expiresAt = deletedAt + 30 días`;
+         *     con archivo parcial, deja `DELETED` sin `expiresAt` y no limpia nada. La eliminación es
+         *     idempotente: reintentar sobre un `DELETED` con archivo completo no renueva `deletedAt`,
+         *     `expiresAt` ni `updatedAt`, y no borra objetos de R2. Pasados 30 días, el TTL de Firestore
+         *     purga el documento (típicamente en 24 h tras expirar) y el lifecycle de R2 elimina las
+         *     copias de `softdeleted/` a los 31 días de cada copia (AC1.7.10). El `codigo` nunca se
+         *     reasigna. Se dispara la revalidación (US0.3). Devuelve el `PropertyDetail` resultante.
+         *     Lock ocupado o token no válido: 409 `CONFLICT`; con `media` vencida, reintentar solo tras
+         *     la conciliación manual (§4.1 del plan de purga).
          */
         delete: operations["deleteProperty"];
         options?: never;
@@ -140,6 +150,8 @@ export interface paths {
          *     algo responde 422 `VALIDATION_ERROR` con los campos faltantes (AC1.7.3); `precio`
          *     debe ser entero > 0 (AC1.7.4). La primera activación fija `fechaPublicacion`
          *     (AC1.7.5) y dispara la revalidación (US0.3). Devuelve el `PropertyDetail` activado.
+         *     Responde 409 `CONFLICT` si el inmueble está `DELETED` o el bloqueo de transición está
+         *     ocupado (AC1.7.8).
          */
         post: operations["activateProperty"];
         delete?: never;
@@ -161,9 +173,37 @@ export interface paths {
          * Ocultar un inmueble (ACTIVE → HIDDEN)
          * @description Oculta un inmueble (`ACTIVE` → `HIDDEN`). No cambia `fechaPublicacion` (AC1.7.5);
          *     el inmueble deja de ser público y se revalida (US0.3). Devuelve el `PropertyDetail`
-         *     oculto.
+         *     oculto. Responde 409 `CONFLICT` si el inmueble está `DELETED` o el bloqueo de transición
+         *     está ocupado (AC1.7.8).
          */
         post: operations["hideProperty"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{idOrSlug}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restaurar un inmueble desde la papelera (DELETED → HIDDEN)
+         * @description Restaura un inmueble desde la papelera (`DELETED` → `HIDDEN`). Recupera los derivados
+         *     de `softdeleted/` y pasa el inmueble a `HIDDEN`, borrando `deletedAt` y `expiresAt`;
+         *     se conserva `codigo`, `fechaPublicacion` y las fotos. Se revalida (US0.3). Devuelve el
+         *     `PropertyDetail` restaurado. Si el inmueble no está `DELETED`, conserva el estado actual
+         *     y solo limpia campos de retención residuales (200 sin R2). 404 `PROPERTY_NOT_FOUND` si
+         *     el documento ya no existe; 409 `CONFLICT` si faltan archivos válidos, el lock está
+         *     ocupado o el token no es válido. Mientras el BFF no exista, esta operación no se reenvía
+         *     desde el BFF (marcador temporal `x-bff-exempt`).
+         */
+        post: operations["restoreProperty"];
         delete?: never;
         options?: never;
         head?: never;
@@ -180,11 +220,12 @@ export interface paths {
         /**
          * Listado de inmuebles para administración con filtros combinables
          * @description Endpoint administrativo (requiere sesión de admin). Devuelve inmuebles `ACTIVE` y
-         *     `HIDDEN` (nunca `DELETED`), ordenados por `createdAt` descendente con desempate por
-         *     `id` y paginados por cursor `{ createdAt, id }`. A diferencia del listado público,
-         *     los tres filtros (`status`, `operacion`, `destacada`) son opcionales y combinables;
-         *     al aplicarse como `in`, la consulta reutiliza el índice compuesto de la colección
-         *     sin exigir índices nuevos.
+         *     `HIDDEN` por defecto; con `status=deleted` devuelve solo `DELETED` (vista «Papelera`),
+         *     y con `status=all` devuelve `ACTIVE` y `HIDDEN` (excluye `DELETED`). Ordenados por
+         *     `createdAt` descendente con desempate por `id` y paginados por cursor `{ createdAt, id }`.
+         *     A diferencia del listado público, los tres filtros (`status`, `operacion`, `destacada`)
+         *     son opcionales y combinables; al aplicarse como `in`, la consulta reutiliza el índice
+         *     compuesto de la colección sin exigir índices nuevos.
          */
         get: operations["listAdminProperties"];
         put?: never;
@@ -688,12 +729,7 @@ export interface components {
             /** @description Cursor `{ createdAt, id }` de la siguiente página; `null` al final (AC1.10.2). */
             nextCursor: string | null;
         };
-        /**
-         * @description Estados visibles en administración (excluye `DELETED`, AC1.7.6/1.7.7).
-         * @enum {string}
-         */
-        EstadoVisiblePropiedad: "ACTIVE" | "HIDDEN";
-        /** @description Fila del listado administrativo: proyección ligera ordenada por `createdAt`. */
+        /** @description Fila del listado administrativo: proyección ligera ordenada por `createdAt`. Incluye `expiresAt` cuando el inmueble tiene expiración de papelera fijada. */
         AdminPropertyListItem: {
             id: string;
             /** @description Código secuencial `JF-XXXX` (D6, AC2.2.11). */
@@ -704,12 +740,17 @@ export interface components {
                 en?: string;
             };
             operacion: components["schemas"]["Operacion"];
-            status: components["schemas"]["EstadoVisiblePropiedad"];
+            status: components["schemas"]["EstadoPropiedad"];
             destacada: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /**
+             * Format: date-time
+             * @description Fecha de expiración de la papelera (soft delete); `null` si no aplica.
+             */
+            expiresAt?: string | null;
         };
         /** @description Página del listado administrativo: `{ items, nextCursor }`. */
         AdminPropertyListData: {
@@ -1411,7 +1452,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Soft delete confirmado; devuelve el `PropertyDetail` resultante. */
+            /** @description Soft delete confirmado (también en eliminación parcial reportada); devuelve el `PropertyDetail` resultante. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1426,6 +1467,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             405: components["responses"]["MethodNotAllowed"];
+            409: components["responses"]["Conflict"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
         };
@@ -1463,6 +1505,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             405: components["responses"]["MethodNotAllowed"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
@@ -1501,6 +1544,45 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             405: components["responses"]["MethodNotAllowed"];
+            409: components["responses"]["Conflict"];
+            429: components["responses"]["RateLimited"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    restoreProperty: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UID de la sesión del BFF, propagado al backend (AC1.3.2). El BFF siempre lo sobrescribe con su propia sesión (AC1.3.5). */
+                "X-User-Id": components["parameters"]["XUserId"];
+                /** @description Rol de la sesión; el backend autoriza las rutas de administrador con este valor (AC1.3.3, D27). Ausente en una ruta de escritura → 401 (AC0.2.4). */
+                "X-User-Role": components["parameters"]["XUserRole"];
+                /** @description Email de la sesión del BFF (AC1.3.2). Obligatorio en rutas de administración; el guard rechaza identidad parcial o inválida con 401. */
+                "X-User-Email": components["parameters"]["XUserEmail"];
+            };
+            path: {
+                idOrSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Inmueble restaurado; devuelve el `PropertyDetail` resultante. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["PropertyDetail"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
+            409: components["responses"]["Conflict"];
             429: components["responses"]["RateLimited"];
             500: components["responses"]["InternalError"];
         };
@@ -1508,8 +1590,8 @@ export interface operations {
     listAdminProperties: {
         parameters: {
             query?: {
-                /** @description Estado visible: `active`, `hidden` o `all` (ambos). `DELETED` nunca se devuelve. */
-                status?: "active" | "hidden" | "all";
+                /** @description Estado del inmueble: `active`, `hidden`, `deleted` o `all`. `deleted` devuelve solo `DELETED` (vista «Papelera`); `all` devuelve `ACTIVE` y `HIDDEN` y excluye `DELETED`. */
+                status?: "active" | "hidden" | "deleted" | "all";
                 /** @description Una o varias operaciones (parámetro repetido o separado por comas). Si se omite, se devuelven las tres. */
                 operacion?: components["schemas"]["Operacion"][];
                 /** @description Filtra por `destacada`; si se omite, se devuelven destacadas y no destacadas. */

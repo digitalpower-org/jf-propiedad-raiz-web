@@ -1,5 +1,5 @@
 // R2 client (4.3)
-// Un único S3Client centralizado para todo el backend. Evita que cada
+// Configuración centralizada de clientes para todo el backend. Evita que cada
 // endpoint configure el SDK de forma distinta y controla que el SDK no
 // firme x-amz-checksum-crc32 dentro de la URL presignada (R2 puede
 // rechazarlo; Silo lo toleraba).
@@ -12,7 +12,7 @@ import { S3Client } from '@aws-sdk/client-s3';
 
 import { config } from '../config/server-config';
 
-export const r2Client = new S3Client({
+const opciones = {
   region: config.r2.region,
   endpoint: config.r2.endpoint,
   forcePathStyle: true,
@@ -22,4 +22,12 @@ export const r2Client = new S3Client({
   },
   requestChecksumCalculation: 'WHEN_REQUIRED',
   responseChecksumValidation: 'WHEN_REQUIRED',
-});
+} as const;
+
+export const r2Client = new S3Client(opciones);
+let clienteTransicion: S3Client | undefined;
+
+// Un reintento interno podría enviar otra escritura sin guardia o tapar una respuesta perdida.
+export function clienteDeTransicion(): S3Client {
+  return (clienteTransicion ??= new S3Client({ ...opciones, maxAttempts: 1 }));
+}

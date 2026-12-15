@@ -5,8 +5,8 @@ import type { EmailSender } from './email-sender';
 import type { IdentityVerifier } from './identity-verifier';
 import type { ImageProcessor } from './image-processor';
 import type { Logger } from './logger';
-import type { MediaStorage } from './media-storage';
-import type { PropertiesRepository } from './properties-repository';
+import type { MediaStorageConArchivo, MediaStorageConRestauracion } from './media-storage';
+import type { PropertiesRepository, PropertyTransitionRepository } from './properties-repository';
 import type { RateLimiter } from './rate-limiter';
 import type { RevalidationGateway } from './revalidation-gateway';
 import type { SecretComparator } from './secret-comparator';
@@ -22,7 +22,11 @@ export type { EmailSender } from './email-sender';
 export type { IdentityVerifier, VerifiedToken } from './identity-verifier';
 export type { ImageProcessor } from './image-processor';
 export type { Logger } from './logger';
-export type { MediaStorage } from './media-storage';
+export type {
+  MediaStorage,
+  MediaStorageConArchivo,
+  MediaStorageConRestauracion,
+} from './media-storage';
 export type { PropertiesRepository } from './properties-repository';
 export type { RateLimiter } from './rate-limiter';
 export type {
@@ -51,10 +55,10 @@ export interface ApplicationPorts {
   readonly identityVerifier: IdentityVerifier;
   readonly authorizedUsers: AuthorizedUsersRepository;
   readonly secretComparator: SecretComparator;
-  readonly properties: PropertiesRepository;
+  readonly properties: PropertiesRepository & PropertyTransitionRepository;
   readonly services: ServiciosRepository;
   readonly about: AboutRepository;
-  readonly mediaStorage: MediaStorage;
+  readonly mediaStorage: MediaStorageConArchivo & MediaStorageConRestauracion;
   readonly imageProcessor: ImageProcessor;
   readonly emailSender: EmailSender;
   readonly consignmentEmailNotificationRepository: ConsignmentEmailNotificationRepository;

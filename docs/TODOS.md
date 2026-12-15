@@ -128,7 +128,7 @@
 ## OLA 4 — CMS y gestión
 
 - [ ] **MT4.1** `[D1+D2]` CMS de inmuebles y media ← MT2.1, MT1.4, MT1.3, MT1.2, MT2.3
-  - [ ] US4.1 `[D1+D2]` CRUD de inmuebles — auditado 2026-12-07: falta la vista «Papelera» con restaurar (AC4.1.1) y el aviso de purga a 30 días al eliminar (AC4.1.7); ambos esperan la papelera del backend (AC1.7.10, AC1.7.11)
+  - [ ] US4.1 `[D1+D2]` CRUD de inmuebles — auditado 2026-12-07: backend (AC1.7.10, AC1.7.11) completo; falta la vista «Papelera» con restaurar (AC4.1.1) y el aviso de purga a 30 días al eliminar (AC4.1.7), pendientes de frontend (handoff en docs/DELETE-PROPERTY-PURGE.md §9).
     - [x] `[D1]` BFF/Functions CRUD (`/api/properties`, dominio, validación, transiciones) — evidencia `edff459` + tests integración
     - [x] `[D2]` UI panel `/admin/propiedades`: listado (#132), editor (#133), eliminar, validación por campo (AC4.1.12), puntos de interés (#145), vistas previas de tarjeta y ficha (AC4.1.9, #148). Traducción por campo (AC4.1.4): indicador, interruptor por campo y global, y «Reintentar traducción».
   - [ ] US4.2 `[D1+D2]` Uploader de fotos con reordenamiento y portada — auditado 2026-12-07: falta borrar de R2 los derivados de una foto quitada al guardar (AC4.2.7, backend). La reducción a 2048 px en el navegador (AC4.2.9) ya está

@@ -1,10 +1,8 @@
 import { z } from 'zod';
 
 import type { ListarAdminPropertiesUseCase } from '../../../application/use-cases/properties/listar-admin-properties';
-import type {
-  EstadoVisiblePropiedad,
-  FiltrosListadoAdmin,
-} from '../../../application/ports/properties-repository';
+import type { EstadoPropiedad } from '@jf/shared-types';
+import type { FiltrosListadoAdmin } from '../../../application/ports/properties-repository';
 import { OPERACIONES } from '../../../domain/value-objects/operacion';
 import { writeSuccess } from '../../protocol';
 import type { AsyncHandler } from '../types';
@@ -26,7 +24,7 @@ const operacionQuerySchema = z.preprocess(
 );
 
 const querySchema = z.object({
-  status: z.enum(['active', 'hidden', 'all']).default('all'),
+  status: z.enum(['active', 'hidden', 'deleted', 'all']).default('all'),
   operacion: operacionQuerySchema,
   destacada: z
     .enum(['true', 'false'])
@@ -37,8 +35,12 @@ const querySchema = z.object({
 });
 
 function buildFiltrosAdmin(raw: z.infer<typeof querySchema>): FiltrosListadoAdmin {
-  const status: readonly EstadoVisiblePropiedad[] =
-    raw.status === 'all' ? ['ACTIVE', 'HIDDEN'] : [raw.status === 'active' ? 'ACTIVE' : 'HIDDEN'];
+  const status: readonly EstadoPropiedad[] =
+    raw.status === 'all'
+      ? ['ACTIVE', 'HIDDEN']
+      : raw.status === 'deleted'
+        ? ['DELETED']
+        : [raw.status === 'active' ? 'ACTIVE' : 'HIDDEN'];
   const operacion = raw.operacion ?? [...OPERACIONES];
   const destacada = raw.destacada === undefined ? [true, false] : [raw.destacada];
 

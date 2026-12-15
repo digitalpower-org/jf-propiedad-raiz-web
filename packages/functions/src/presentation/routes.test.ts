@@ -47,6 +47,11 @@ const expectedGuards: Record<string, readonly string[]> = {
     'require-user-identity',
     'rate-admin-write',
   ],
+  [`post:${API_PATHS.restoreProperty}`]: [
+    'guard-internal',
+    'require-user-identity',
+    'rate-admin-write',
+  ],
   [`get:${API_PATHS.adminProperties}`]: [
     'guard-internal',
     'require-user-identity',
@@ -127,7 +132,7 @@ describe('apiRouter', () => {
     expect(paths.length).toBeGreaterThan(0);
   });
 
-  it('registra el número y orden de guards por nombre en las 26 rutas', () => {
+  it('registra el número y orden de guards por nombre en las 27 rutas', () => {
     const router = apiRouter(useCases, deps);
 
     const actual: Record<string, string[]> = {};
@@ -146,7 +151,7 @@ describe('apiRouter', () => {
     for (const [key, expected] of Object.entries(expectedGuards)) {
       expect(actual[key], `ruta ${key}`).toEqual(expected);
     }
-    // Ninguna ruta de más ni de menos: exactamente las 26 esperadas.
+    // Ninguna ruta de más ni de menos: exactamente las 27 esperadas.
     expect(Object.keys(actual).sort()).toEqual(Object.keys(expectedGuards).sort());
   });
 });

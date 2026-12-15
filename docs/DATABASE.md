@@ -130,7 +130,7 @@ Colección técnica para persistir notificaciones de entrega de correo de Resend
  
 ## 9. Colección `properties`
 
-Un documento por inmueble. El listado público exige siempre `status = ACTIVE` más la `operacion` de la pestaña (D9); el admin ve `HIDDEN` solo por su API y `DELETED` solo en la vista «Papelera» del panel (AC1.7.6, AC1.7.7, AC4.1.1). Un `DELETED` con `deletedAt` de más de 30 días se purga físicamente junto con sus objetos en R2 (AC1.7.10). Los tres estados se crean y se retiran sin estado de disponibilidad (vendido o alquilado) y sin `DRAFT`: un inmueble nuevo nace en `HIDDEN` y se valida al activar (D7, supuesto 2, AC1.7.9).
+Un documento por inmueble. El listado público exige siempre `status = ACTIVE` más la `operacion` de la pestaña (D9); el admin ve `HIDDEN` solo por su API y `DELETED` solo en la vista «Papelera» del panel (AC1.7.6, AC1.7.7, AC4.1.1). Un `DELETED` con `expiresAt` vencido es elegible para purga por TTL de Firestore (borrado del documento, típicamente en 24 h tras vencer) y sus copias en R2 se eliminan por lifecycle sobre `softdeleted/` a los 31 días de cada copia (AC1.7.10). No hay purga diaria ni programada. Los tres estados se crean y se retiran sin estado de disponibilidad (vendido o alquilado) y sin `DRAFT`: un inmueble nuevo nace en `HIDDEN` y se valida al activar (D7, supuesto 2, AC1.7.9).
 
 ### Campos
 
@@ -168,7 +168,17 @@ Un documento por inmueble. El listado público exige siempre `status = ACTIVE` m
 | `fechaPublicacion` | marca de tiempo | Solo lectura. Se fija en la primera activación; ocultar y reactivar no la cambia (AC1.7.5). Ordena las destacadas de portada (AC1.10.6). |
 | `createdAt` | marca de tiempo | Registrada al crear (AC1.7.1). Orden del listado (descendente) y componente del cursor (D17). |
 | `updatedAt` | marca de tiempo | Solo lectura. Concurrencia optimista (AC1.7.8). |
-| `deletedAt` | marca de tiempo, opcional | Solo lectura. Se fija al eliminar (papelera) y se borra al restaurar; la purga diaria borra los `DELETED` con `deletedAt` de más de 30 días (AC1.7.10, AC1.7.11). |
+| `deletedAt` | marca de tiempo, opcional | Solo lectura. Fecha de la eliminación vigente, no de su último reintento. Se fija al eliminar y se borra al restaurar; el borrado físico depende de `expiresAt` (TTL) y del lifecycle de R2 sobre `softdeleted/` (31 días por copia), no de una purga diaria (AC1.7.10, AC1.7.11). |
+| `expiresAt` | `Timestamp`, opcional | Solo escritura del sistema. `deletedAt + 30 días` cuando el archivo de medios está completo; ausente si el archivo es parcial o tras restaurar. El TTL de Firestore lo usa para purgar el documento (típicamente en 24 h tras vencer); no hay TTL sobre archivos parciales ni sobre `derivados/` (AC1.7.10). |
+
+### 9.1 Campos internos de retención y bloqueo (no expuestos al DTO)
+
+`deletedAt` y `expiresAt` son los únicos campos de retención visibles en el modelo. Además, cada mutación de papelera usa un **lease de aplicación de 10 minutos** almacenado en campos internos del documento (`transitionLockToken`, `transitionLockExpiresAt`, `transitionLockPhase`):
+
+- **Lease (10 minutos):** concesión de la aplicación para serializar DELETE, restore, activate/hide y el backfill sobre un mismo inmueble. No es un TTL de Firestore: su vencimiento no borra el documento ni programa su purga. Un lease vencido en fase `media` sigue ocupado hasta conciliación manual (§4.1 del plan de purga).
+- **TTL del documento (`expiresAt`):** el único campo que programa la purga física del documento en Firestore. Se declara con `fieldOverrides` + `"ttl": true` en `firestore.indexes.json` sobre `properties.expiresAt`. El emulador de Firestore no lo ejecuta.
+
+**Dos relojes independientes:** el TTL de Firestore suele borrar el documento dentro de las 24 h posteriores al vencimiento de `expiresAt` (no es un plazo máximo), mientras que el lifecycle de R2 elimina cada copia de `softdeleted/` a los 31 días de su escritura (30 días de retención + 1 día de margen operativo). R2 no espera a Firestore: el margen de un día no garantiza que los archivos existan mientras el documento siga en papelera, y la restauración deja de ser posible una vez que el TTL borra el documento.
 
 ### Enumeraciones
 

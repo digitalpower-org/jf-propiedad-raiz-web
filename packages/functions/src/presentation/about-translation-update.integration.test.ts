@@ -4,7 +4,6 @@ import request from 'supertest';
 import { INTERNAL_KEY, setup, verifiedIdentity, makePorts } from './testing/appBuilderTestHarness';
 import { API_PATHS } from './paths';
 import type { AboutDto } from '../application/ports/about-repository';
-import type { MediaStorage } from '../application/ports/media-storage';
 import type { Translator } from '../application/ports/translator';
 import type { RevalidationGateway } from '../application/ports/revalidation-gateway';
 
@@ -81,10 +80,9 @@ function makeTranslator(overrides: Partial<Translator> = {}): Translator {
   };
 }
 
-function makeMediaStorage(): MediaStorage {
+function makeMediaStorage() {
   return {
-    presignPut: vi.fn(),
-    confirmarSubida: vi.fn(),
+    ...makePorts().mediaStorage,
     deleteDerivados: vi.fn().mockResolvedValue(undefined),
   };
 }

@@ -9,6 +9,7 @@ export const MSG_PROPERTY_UPDATED = 'Inmueble actualizado';
 export const MSG_PROPERTY_DELETED = 'Inmueble eliminado';
 export const MSG_PROPERTY_ACTIVATED = 'Inmueble activado';
 export const MSG_PROPERTY_HIDDEN = 'Inmueble oculto';
+export const MSG_PROPERTY_RESTORED = 'Inmueble restaurado';
 export const MSG_PROPERTY_OBTAINED = 'Inmueble obtenido';
 export const MSG_MEDIA_PRESIGNED = 'URL presignada generada';
 export const MSG_MEDIA_CONFIRMED = 'Subida confirmada y derivados generados';

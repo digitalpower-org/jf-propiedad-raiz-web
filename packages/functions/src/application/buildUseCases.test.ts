@@ -16,6 +16,7 @@ import { OcultarServiceUseCase } from './use-cases/services/ocultar-services';
 import { ReordenarServiceUseCase } from './use-cases/services/reordenar-services';
 import { ObtenerServiceUseCase } from './use-cases/services/obtener-services';
 import { ListarServicesUseCase } from './use-cases/services/listar-services';
+import { RestaurarPropertyUseCase } from './use-cases/properties/restaurar-property';
 
 const aboutSeed: AboutDto = {
   titulo: { es: 'Nosotros' },
@@ -47,7 +48,12 @@ function makePorts(): ApplicationPorts {
       update: vi.fn(),
       activate: vi.fn(),
       hide: vi.fn(),
+      acquireTransitionLock: vi.fn(),
+      enterTransitionMedia: vi.fn(),
+      retirarExpiracion: vi.fn(),
+      releaseTransitionLock: vi.fn(),
       softDelete: vi.fn(),
+      restore: vi.fn(),
     },
     services: {
       crear: vi.fn(),
@@ -67,6 +73,10 @@ function makePorts(): ApplicationPorts {
       presignPut: vi.fn(),
       confirmarSubida: vi.fn(),
       deleteDerivados: vi.fn(),
+      archivarDerivados: vi.fn(),
+      limpiarOriginales: vi.fn(),
+      restaurarDerivados: vi.fn(),
+      purgarDerivadosArchivados: vi.fn(),
     },
     imageProcessor: {
       validarImagen: vi.fn(),
@@ -86,6 +96,41 @@ function makePorts(): ApplicationPorts {
 }
 
 describe('buildUseCases', () => {
+  it('DELETE usa el archivo inyectado y no confirma ante un resultado incierto', async () => {
+    const ports = makePorts();
+    vi.mocked(ports.properties.acquireTransitionLock).mockResolvedValue({
+      id: 'p1',
+      lockToken: 'token',
+      lockExpiresAtMs: Date.now() + 600_000,
+      property: {
+        id: 'p1',
+        slug: 'casa',
+        codigo: 'JF-0001',
+        status: 'HIDDEN',
+        operacion: 'VENTA',
+        tipo: 'CASA',
+        titulo: { es: 'Casa' },
+        precio: 100,
+        municipio: 'Medellín',
+        departamento: 'Antioquia',
+        destacada: false,
+        createdAt: aboutSeed.updatedAt,
+        updatedAt: aboutSeed.updatedAt,
+        fotos: [{ derivados: [{ clave: 'f.webp', ancho: 640, alto: 480 }] }],
+      },
+    });
+    const incierto = new Error('respuesta perdida');
+    vi.mocked(ports.mediaStorage.archivarDerivados).mockRejectedValue(incierto);
+    const casos = buildUseCases(ports, {
+      consignmentToEmail: 'test@example.com',
+      aboutSeed,
+      consignmentNotificationTtlSeconds: 86400,
+    });
+    await expect(casos.eliminarProperty.execute({ idOrSlug: 'casa' })).rejects.toBe(incierto);
+    expect(ports.properties.softDelete).not.toHaveBeenCalled();
+    expect(ports.properties.releaseTransitionLock).not.toHaveBeenCalled();
+  });
+
   it('construye los casos de uso con los puertos inyectados', () => {
     const useCases = buildUseCases(makePorts(), {
       consignmentToEmail: 'test@example.com',
@@ -104,6 +149,7 @@ describe('buildUseCases', () => {
     expect(useCases.ocultarService).toBeInstanceOf(OcultarServiceUseCase);
     expect(useCases.reordenarService).toBeInstanceOf(ReordenarServiceUseCase);
     expect(useCases.obtenerService).toBeInstanceOf(ObtenerServiceUseCase);
+    expect(useCases.restaurarProperty).toBeInstanceOf(RestaurarPropertyUseCase);
     expect(useCases.registrarNotificacionResend).toBeDefined();
     expect(useCases.deliveryWebhookVerifier).toBeDefined();
   });

@@ -8,6 +8,7 @@ import { ActivarPropertyUseCase } from './use-cases/properties/activar-property'
 import { ActualizarPropertyUseCase } from './use-cases/properties/actualizar-property';
 import { CrearPropertyUseCase } from './use-cases/properties/crear-property';
 import { EliminarPropertyUseCase } from './use-cases/properties/eliminar-property';
+import { RestaurarPropertyUseCase } from './use-cases/properties/restaurar-property';
 import { ListarFeaturedPropertiesUseCase } from './use-cases/properties/listar-featured-properties';
 import { ListarPropertiesUseCase } from './use-cases/properties/listar-properties';
 import { ListarAdminPropertiesUseCase } from './use-cases/properties/listar-admin-properties';
@@ -37,6 +38,7 @@ export interface UseCases {
   readonly crearProperty: CrearPropertyUseCase;
   readonly actualizarProperty: ActualizarPropertyUseCase;
   readonly eliminarProperty: EliminarPropertyUseCase;
+  readonly restaurarProperty: RestaurarPropertyUseCase;
   readonly activarProperty: ActivarPropertyUseCase;
   readonly ocultarProperty: OcultarPropertyUseCase;
   readonly listarProperties: ListarPropertiesUseCase;
@@ -106,6 +108,13 @@ export function buildUseCases(
     eliminarProperty: new EliminarPropertyUseCase(
       ports.properties,
       revalidateContent,
+      ports.mediaStorage,
+      ports.logger,
+    ),
+    restaurarProperty: new RestaurarPropertyUseCase(
+      ports.properties,
+      revalidateContent,
+      ports.mediaStorage,
       ports.logger,
     ),
     activarProperty: new ActivarPropertyUseCase(ports.properties, revalidateContent, ports.logger),

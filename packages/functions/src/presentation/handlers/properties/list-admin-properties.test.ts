@@ -129,4 +129,38 @@ describe('makeListAdminPropertiesHandler', () => {
     expect(next).toHaveBeenCalledWith(expect.any(Error));
     expect(res.status).not.toHaveBeenCalled();
   });
+
+  it('status=deleted filtra solo DELETED', async () => {
+    const useCase = { execute: vi.fn() } as unknown as ListarAdminPropertiesUseCase;
+    (useCase.execute as ReturnType<typeof vi.fn>).mockResolvedValue({
+      items: [],
+      nextCursor: undefined,
+    });
+    const handler = makeListAdminPropertiesHandler(useCase);
+    const res = makeRes();
+    const req = makeReq({ status: 'deleted' });
+
+    await (handler as AsyncHandler)(req, res, next);
+
+    expect(useCase.execute).toHaveBeenCalledWith(expect.objectContaining({ status: ['DELETED'] }));
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('status=all no incluye DELETED', async () => {
+    const useCase = { execute: vi.fn() } as unknown as ListarAdminPropertiesUseCase;
+    (useCase.execute as ReturnType<typeof vi.fn>).mockResolvedValue({
+      items: [],
+      nextCursor: undefined,
+    });
+    const handler = makeListAdminPropertiesHandler(useCase);
+    const res = makeRes();
+    const req = makeReq({ status: 'all' });
+
+    await (handler as AsyncHandler)(req, res, next);
+
+    expect(useCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ status: ['ACTIVE', 'HIDDEN'] }),
+    );
+    expect(next).not.toHaveBeenCalled();
+  });
 });

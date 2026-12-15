@@ -12,7 +12,7 @@
  * Los datos provienen de `catalog-data.ts` (fuente única de verdad).
  */
 
-import { EstadoPropiedad } from '@jf/shared-types';
+import type { EstadoPropiedad } from '@jf/shared-types';
 
 import {
   propiedadesCatalogo,
@@ -40,6 +40,7 @@ interface FirestoreLike {
   };
   doc(path: string): { path: string; set(data: unknown): void };
   batch(): {
+    create(ref: { path: string }, data: unknown): void;
     set(ref: { path?: string; set(data: unknown): void }, data: unknown): void;
     commit(): Promise<unknown>;
   };
@@ -56,6 +57,10 @@ export interface SeedCatalogResult {
   readonly idempotent: boolean;
 }
 
+/** Versión fija del documento Nosotros sembrado. */
+const ACTUALIZADO_NOSOTROS_SEED = '2026-12-04T00:00:00.000Z';
+const GRPC_ALREADY_EXISTS = 6;
+
 /**
  * Siembra el catálogo de datos de ejemplo en Firestore.
  * Idempotente: si ya existen propiedades, no hace cambios (0 cambios).
@@ -64,15 +69,19 @@ export interface SeedCatalogResult {
  * @param dryRun - Si true, solo reporta qué haría sin persistir.
  * @returns Resultado del seed con conteo de cambios.
  */
-/** Versión fija del documento Nosotros sembrado. */
-const ACTUALIZADO_NOSOTROS_SEED = '2026-12-04T00:00:00.000Z';
-
 export async function seedCatalog(
   db: FirestoreLike,
   dryRun: boolean = true,
 ): Promise<SeedCatalogResult> {
   const propiedades = db.collection('properties');
   const servicios = db.collection('services');
+  const sinCambios: SeedCatalogResult = {
+    propertiesCreated: 0,
+    servicesCreated: 0,
+    aboutUpserted: false,
+    changes: 0,
+    idempotent: true,
+  };
 
   // Idempotencia (AC6.1.1): si ya existen propiedades, no hay cambios.
   const existenteSnap = await propiedades.limit(1).get();
@@ -82,13 +91,7 @@ export async function seedCatalog(
     if (!dryRun) {
       console.log('Seed de catálogo: ya existen propiedades en Firestore. 0 cambios.');
     }
-    return {
-      propertiesCreated: 0,
-      servicesCreated: 0,
-      aboutUpserted: false,
-      changes: 0,
-      idempotent: true,
-    };
+    return sinCambios;
   }
 
   if (dryRun) {
@@ -149,7 +152,7 @@ export async function seedCatalog(
     if (prop.proyecto !== undefined) data.proyecto = prop.proyecto;
 
     const id = `prop-${idx + 1}`;
-    batch.set(propiedades.doc(id), data);
+    batch.create(propiedades.doc(id), data);
   });
 
   // 2) Servicios
@@ -172,12 +175,18 @@ export async function seedCatalog(
   // (AC4.5.5) y el seed sigue siendo idempotente.
   batch.set(db.doc('pages/nosotros'), { ...aboutCatalogo, updatedAt: ACTUALIZADO_NOSOTROS_SEED });
 
-  if (!dryRun) {
+  try {
     await batch.commit();
-    console.log(
-      `Seed de catálogo completado: ${propiedadesCatalogo.length} propiedades, ${serviciosCatalogo.length} servicios, documento Nosotros.`,
-    );
+  } catch (error) {
+    if (!(error instanceof Error && 'code' in error && error.code === GRPC_ALREADY_EXISTS)) {
+      throw error;
+    }
+    // Si otro inicializador creó una propiedad, Firestore rechazó todo el lote.
+    return sinCambios;
   }
+  console.log(
+    `Seed de catálogo completado: ${propiedadesCatalogo.length} propiedades, ${serviciosCatalogo.length} servicios, documento Nosotros.`,
+  );
 
   return {
     propertiesCreated: propiedadesCatalogo.length,
