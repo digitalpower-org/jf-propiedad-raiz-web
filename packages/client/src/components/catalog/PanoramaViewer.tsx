@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import type { Panorama, DerivadoImagen } from '@jf/shared-types';
 // Estilos del visor (lienzo, controles, pantalla completa). Sin ellos Pannellum no se ve bien.
 import 'pannellum/build/pannellum.css';
+import media from './MediaSeccion.module.css';
 import styles from './PanoramaViewer.module.css';
 import { urlMedia } from '@/lib/media-url';
 
@@ -52,6 +53,17 @@ function derivadoParaPantalla(derivados: readonly DerivadoImagen[]): DerivadoIma
 function miniatura(derivados: readonly DerivadoImagen[]): DerivadoImagen | undefined {
   const ordenados = [...derivados].sort((a, b) => a.ancho - b.ancho);
   return ordenados.find((d) => d.ancho >= 640 && d.ancho <= 1280) ?? ordenados[0];
+}
+
+function IconoTour() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7" />
+      <path d="M16 3h5v5" />
+      <path d="M8 21V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7" />
+      <path d="M3 10h18" />
+    </svg>
+  );
 }
 
 export function PanoramaViewer({ panoramas }: PanoramaViewerProps) {
@@ -136,19 +148,26 @@ export function PanoramaViewer({ panoramas }: PanoramaViewerProps) {
   if (!panoramas || panoramas.length === 0) return null;
 
   return (
-    <section className={styles.section} aria-labelledby={tituloId}>
-      <h2 id={tituloId} className={styles.title}>
+    <section className={media.section} aria-labelledby={tituloId}>
+      <h2 id={tituloId} className={media.title}>
+        <span className={media.icono} aria-hidden="true">
+          <IconoTour />
+        </span>
         {t('virtualTour')}
       </h2>
-      <div className={styles.grid} role="list">
+      <div className={media.grid} role="list">
         {/* AC7.3.7: la tarjeta solo descarga una miniatura liviana; la panorámica (hasta 4096 px)
             se carga al pulsar. El botón siempre se ve, también en pantallas táctiles sin hover
             (AC7.1.9). */}
         {panoramas.map((panorama, index) => {
           const mini = miniatura(panorama.derivados);
           return (
-            <div key={index} className={styles.card} role="listitem">
+            <div key={index} className={media.card} role="listitem">
               <div className={styles.thumbnailWrapper}>
+                {/* Oro metálico como «Destacado»: el único oro de la pantalla. */}
+                <span className={styles.insignia} aria-hidden="true">
+                  360°
+                </span>
                 {mini && (
                   // eslint-disable-next-line @next/next/no-img-element -- derivado WebP ya optimizado
                   <img
@@ -171,19 +190,8 @@ export function PanoramaViewer({ panoramas }: PanoramaViewerProps) {
                   }}
                   aria-label={`${t('viewIn360')} ${index + 1}. ${t('heavyLoad')}`}
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7" />
-                    <path d="M16 3h5v5" />
-                    <path d="M8 21V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7" />
-                    <path d="M3 10h18" />
-                  </svg>
-                  <span>
+                  <span className={styles.pildora}>
+                    <IconoTour />
                     {t('viewIn360')} {index + 1}
                   </span>
                   <span className={styles.aviso}>{t('heavyLoad')}</span>

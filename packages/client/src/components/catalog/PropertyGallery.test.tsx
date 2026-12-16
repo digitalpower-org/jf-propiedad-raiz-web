@@ -72,7 +72,7 @@ describe('PropertyGallery', () => {
         locale="es"
       />,
     );
-    const buttons = screen.getAllByRole('button', { name: /Videos 1/i });
+    const buttons = screen.getAllByRole('button', { name: /Video 1/i });
     expect(buttons.length).toBeGreaterThan(0);
   });
 

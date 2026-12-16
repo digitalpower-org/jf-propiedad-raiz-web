@@ -1,47 +1,47 @@
 'use client';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { VideoYouTube } from '@jf/shared-types';
+import { extractYouTubeId } from '@/lib/youtube';
+import media from './MediaSeccion.module.css';
 import styles from './VideoFacade.module.css';
-
-function extractYouTubeId(url: string): string | null {
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([^&\n?#]+)/,
-    /youtube\.com\/v\/([^&\n?#]+)/,
-  ];
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match?.[1]) return match[1];
-  }
-  return null;
-}
 
 interface VideoFacadeProps {
   readonly videos: readonly VideoYouTube[];
   readonly locale: 'es' | 'en';
+  /** Título de cada video en YouTube (mismo orden); `null` o ausente → «Video N». */
+  readonly titulos?: readonly (string | null)[] | undefined;
 }
 
-export function VideoFacade({ videos, locale }: VideoFacadeProps) {
+export function VideoFacade({ videos, locale, titulos }: VideoFacadeProps) {
   const t = useTranslations('property');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const tituloId = useId();
 
   if (!videos || videos.length === 0) return null;
 
+  const tituloDe = (index: number) => titulos?.[index] ?? t('videoN', { n: index + 1 });
+
   return (
-    <section className={styles.section} aria-labelledby={styles.titleId}>
-      <h2 id={styles.titleId} className={styles.title}>
+    <section className={media.section} aria-labelledby={tituloId}>
+      <h2 id={tituloId} className={media.title}>
+        <span className={media.icono} aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </span>
         {t('videos')}
       </h2>
-      <div className={styles.grid} role="list">
+      <div className={media.grid} role="list">
         {videos.map((videoUrl, index) => {
           const videoId = extractYouTubeId(videoUrl);
           // hqdefault (480×360) existe en todos los videos; maxresdefault solo en los subidos en HD
           // y, si falta, YouTube devuelve un cuadro gris.
           const thumbnailUrl = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : '';
-          const titulo = `${t('videos')} ${index + 1}`;
+          const titulo = tituloDe(index);
 
           return (
-            <div key={index} className={styles.card} role="listitem">
+            <div key={index} className={media.card} role="listitem">
               {videoId && (
                 <div className={styles.thumbnailWrapper}>
                   <img
@@ -57,9 +57,11 @@ export function VideoFacade({ videos, locale }: VideoFacadeProps) {
                     onClick={() => setOpenIndex(index)}
                     aria-label={`${titulo}`}
                   >
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
+                    <span className={styles.playCirculo} aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    </span>
                   </button>
                 </div>
               )}
@@ -95,7 +97,7 @@ export function VideoFacade({ videos, locale }: VideoFacadeProps) {
                 if (!videoId) return null;
                 return (
                   <iframe
-                    title={`${t('videos')} ${openIndex + 1}`}
+                    title={tituloDe(openIndex)}
                     src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen

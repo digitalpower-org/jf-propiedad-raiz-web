@@ -14,6 +14,8 @@ import styles from './FichaInmueble.module.css';
 interface FichaInmuebleProps {
   readonly property: PropertyDetail;
   readonly locale: 'es' | 'en';
+  /** Títulos de los videos en YouTube; solo la página pública los consulta. */
+  readonly titulosVideos?: readonly (string | null)[];
   /** Al final del artículo (p. ej. el cambio de idioma de la ficha pública). */
   readonly children?: ReactNode;
 }
@@ -23,7 +25,7 @@ interface FichaInmuebleProps {
  * interés, videos, panorámicas y datos del proyecto. Lo usan la página pública y la vista previa
  * del editor (AC4.1.9), que así muestra exactamente lo mismo.
  */
-export function FichaInmueble({ property, locale, children }: FichaInmuebleProps) {
+export function FichaInmueble({ property, locale, titulosVideos, children }: FichaInmuebleProps) {
   const t = useTranslations('property');
 
   const titulo = property.titulo[locale] ?? property.titulo.es ?? '';
@@ -80,7 +82,7 @@ export function FichaInmueble({ property, locale, children }: FichaInmuebleProps
       )}
 
       <PropertyPOIs puntosInteres={puntosInteres} locale={locale} />
-      <VideoFacade videos={videos} locale={locale} />
+      <VideoFacade videos={videos} locale={locale} titulos={titulosVideos} />
       <PanoramaViewer panoramas={panoramas} locale={locale} />
 
       {property.operacion === 'PROYECTO_SOBRE_PLANOS' && property.proyecto && (
