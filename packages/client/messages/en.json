@@ -408,15 +408,15 @@
   "footer": {
     "navigation": "Navigation",
     "contact": "Contact",
-    "whatsapp": "WhatsApp",
     "whatsappMessage": "Hello, I'm interested in a property. Could you provide more information?",
     "whatsappText": "Write to us on WhatsApp",
     "whatsappCta": "Let's talk on WhatsApp",
     "language": "Language",
     "companyName": "JF Propiedad Raíz",
     "companySubtitle": "Properties in the Aburrá Valley and surrounding areas",
-    "contactLabel": "Management / Direction",
-    "contactEmailPlaceholder": "info@jfpropiedadraiz.com",
+    "email": "info@jfpropiedadraiz.com",
+    "location": "San Antonio de Pereira, Rionegro (Antioquia)",
+    "social": "Social media",
     "copyright": "© {year} JF Propiedad Raíz SAS. All rights reserved.",
     "credit": "Web development by DigitalPower",
     "legal": {

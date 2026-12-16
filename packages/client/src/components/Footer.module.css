@@ -29,7 +29,8 @@
 
 @media (min-width: 1024px) {
   .footerGrid {
-    grid-template-columns: repeat(4, 1fr);
+    /* Contacto lleva correo, ubicación y el CTA: necesita más ancho que Idioma. */
+    grid-template-columns: 1fr 1fr 1.5fr auto;
   }
 }
 
@@ -89,14 +90,86 @@
   margin-bottom: var(--spacing-24);
 }
 
-.contactText {
-  font-size: var(--text-body);
-  color: var(--color-blanco-puro);
-  margin: var(--spacing-8) 0;
+.contactList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--spacing-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-12);
 }
 
-.whatsappSection {
-  margin-bottom: var(--spacing-24);
+.contactItem {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--spacing-8);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: var(--text-body);
+  text-decoration: none;
+  overflow-wrap: break-word;
+  transition: color 0.2s ease;
+}
+
+.contactItem svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+
+.ubicacion {
+  margin: var(--spacing-16) 0 0;
+  font-size: var(--text-body-sm);
+}
+
+a.contactItem:hover {
+  color: var(--color-oro-claro);
+}
+
+/* CTA + redes: el bloque toma el ancho del CTA y las redes se reparten en él. */
+.acciones {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+/* Redes: iconos de línea blancos en círculo translúcido; objetivo táctil de 44 px. */
+.redes {
+  list-style: none;
+  padding: 0;
+  margin: var(--spacing-20) 0 0;
+  display: flex;
+  justify-content: space-around;
+  gap: var(--spacing-12);
+}
+
+.red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: var(--color-blanco-puro);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.red svg {
+  width: 22px;
+  height: 22px;
+}
+
+.red:hover {
+  color: var(--color-oro-claro);
+  border-color: var(--color-oro-claro);
+}
+
+.red:focus-visible,
+.contactItem:focus-visible {
+  outline: 2px solid var(--color-blanco-puro);
+  outline-offset: 2px;
 }
 
 /* CTA dorado del pie (DESIGN-SYSTEM «Footer»: fondo Amarillo Sol, texto Tinta, radio 12 px). */
@@ -114,6 +187,7 @@
   font-weight: var(--font-weight-medium);
   text-decoration: none;
   box-shadow: var(--shadow-sm);
+  white-space: nowrap;
   transition: filter 0.2s ease;
 }
 
