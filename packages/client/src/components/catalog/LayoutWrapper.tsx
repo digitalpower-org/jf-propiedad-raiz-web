@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import NavbarClient from '@/components/catalog/NavbarClient';
 import Footer from '@/components/Footer';
+import WhatsAppFlotante from '@/components/WhatsAppFlotante';
 import type { Locale } from '@/i18n/config';
 
 /** `/{locale}/admin` y todo lo que cuelga de él: el panel trae su propia cabecera. */
@@ -22,6 +23,7 @@ export default function LayoutWrapper({
       <NavbarClient locale={locale} />
       {children}
       <Footer locale={locale} />
+      <WhatsAppFlotante />
     </>
   );
 }

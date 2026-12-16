@@ -44,8 +44,9 @@ export default function Footer({ locale }: { readonly locale: Locale }) {
     e.currentTarget.href = url;
   };
 
+  // `data-pie-sitio`: WhatsAppFlotante se aparta cuando el pie está a la vista.
   return (
-    <footer className={styles.footer}>
+    <footer className={styles.footer} data-pie-sitio>
       <div className={styles.container}>
         <div className={styles.footerGrid}>
           <div className={styles.logoSection}>
@@ -81,14 +82,13 @@ export default function Footer({ locale }: { readonly locale: Locale }) {
                   number: whatsappNumber,
                   message: t('footer.whatsappMessage'),
                 })}
-                className={styles.whatsappLink}
+                className={styles.whatsappCta}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={t('footer.whatsapp')}
                 onClick={handleWhatsAppClick}
               >
-                <WhatsappLogoIcon className={styles.whatsappIcon} size="1em" aria-hidden="true" />
-                {t('footer.whatsapp')}
+                <WhatsappLogoIcon size={20} weight="fill" aria-hidden="true" />
+                {t('footer.whatsappCta')}
               </a>
             )}
           </div>
