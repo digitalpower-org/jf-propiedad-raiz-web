@@ -1,0 +1,49 @@
+/* Botón fijo de WhatsApp: círculo de 48 px solo con el ícono, en esmeralda metálico como la
+   insignia «Nuevo» de las tarjetas. El nombre accesible va en aria-label. */
+.boton {
+  position: fixed;
+  right: calc(var(--spacing-16) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--spacing-16) + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-verde-bosque);
+  background-image: var(--gradiente-esmeralda-brillo);
+  color: var(--color-blanco-puro);
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 25%),
+    var(--shadow-sm);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.boton:focus-visible {
+  outline: 2px solid var(--color-amarillo-sol);
+  outline-offset: 2px;
+}
+
+/* Con el pie a la vista se aparta: el pie tiene su propio botón dorado. */
+.boton[data-oculto] {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+/* Desde 1200 px el WhatsApp está en la barra de navegación (Navbar). */
+@media (min-width: 1200px) {
+  .boton {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton {
+    transition: none;
+  }
+}
