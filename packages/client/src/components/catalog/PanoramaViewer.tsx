@@ -55,6 +55,34 @@ function miniatura(derivados: readonly DerivadoImagen[]): DerivadoImagen | undef
   return ordenados.find((d) => d.ancho >= 640 && d.ancho <= 1280) ?? ordenados[0];
 }
 
+/** Imagen genérica de marca (ya la usa el home) si la miniatura falta o no carga. */
+const MINIATURA_GENERICA = { src: '/images/hero-default-480.webp', ancho: 480, alto: 320 };
+
+function MiniaturaTour({ mini }: { readonly mini: DerivadoImagen | undefined }) {
+  const [fallo, setFallo] = useState(false);
+  const generica = fallo || !mini;
+  // Si la imagen falló antes de hidratar, React no ve el `error`: se revisa al montar.
+  const revisar = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth === 0) setFallo(true);
+  }, []);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- derivado WebP ya optimizado
+    <img
+      ref={generica ? undefined : revisar}
+      data-testid="miniatura-360"
+      data-generica={generica || undefined}
+      src={generica ? MINIATURA_GENERICA.src : urlMedia(mini.clave, 'panorama')}
+      width={generica ? MINIATURA_GENERICA.ancho : mini.ancho}
+      height={generica ? MINIATURA_GENERICA.alto : mini.alto}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={generica ? undefined : () => setFallo(true)}
+      className={generica ? `${styles.miniatura} ${styles.generica}` : styles.miniatura}
+    />
+  );
+}
+
 /**
  * Icono «Panorama» de Phosphor (peso regular, MIT) en línea: importar el componente sumaría
  * ~1,8 KB gz a la ficha, que va justa de presupuesto de JS.
@@ -169,19 +197,7 @@ export function PanoramaViewer({ panoramas }: PanoramaViewerProps) {
                 <span className={styles.insignia} aria-hidden="true">
                   360°
                 </span>
-                {mini && (
-                  // eslint-disable-next-line @next/next/no-img-element -- derivado WebP ya optimizado
-                  <img
-                    data-testid="miniatura-360"
-                    src={urlMedia(mini.clave, 'panorama')}
-                    width={mini.ancho}
-                    height={mini.alto}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className={styles.miniatura}
-                  />
-                )}
+                <MiniaturaTour mini={mini} />
                 <button
                   type="button"
                   className={styles.viewBtn}
