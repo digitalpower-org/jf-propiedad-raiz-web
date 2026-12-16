@@ -121,17 +121,25 @@ describe('health — lógica pura', () => {
       const result = await health.checkFunctionsHealth();
 
       expect(result.status).toBe('error');
-      expect(result.error).toContain('Unexpected response');
+      // /api/health es público: el cuerpo de Functions no se devuelve (AC0.1.5).
+      expect(result.error).toBe('Respuesta inesperada');
+      expect(result.error).not.toContain('degraded');
     });
 
     it('resuelve error con network error', async () => {
-      const mockFetch = vi.fn().mockRejectedValue(new Error('ECONNREFUSED'));
+      const mockFetch = vi.fn().mockRejectedValue(new Error('connect ECONNREFUSED 10.0.0.5:5001'));
       vi.stubGlobal('fetch', mockFetch);
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const result = await health.checkFunctionsHealth();
 
+      // El host interno solo va al log del servidor, nunca a la respuesta.
       expect(result.status).toBe('error');
-      expect(result.error).toBe('ECONNREFUSED');
+      expect(result.error).toBe('Sin respuesta');
+      expect(log).toHaveBeenCalledWith(
+        '[HEALTH] Functions sin respuesta:',
+        'connect ECONNREFUSED 10.0.0.5:5001',
+      );
     });
 
     it('resuelve error con timeout (AbortError)', async () => {

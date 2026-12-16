@@ -8,6 +8,7 @@
  * `X-User-*`, `cookie` ni `authorization` de la petición entrante.
  */
 
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { type NextRequest, NextResponse } from 'next/server';
 import type { ErrorCode } from '@jf/shared-types';
 
@@ -21,6 +22,21 @@ export interface BffContext {
   readonly route: BffRoute;
   readonly internalKey: string;
   readonly claims: SessionClaims | null;
+}
+
+/**
+ * Tiempo máximo de espera al backend: el mismo `timeoutSeconds` de Functions (120 s), para no
+ * cortar una operación que el backend sigue haciendo (borrado con archivo en R2, confirmación de
+ * subidas). El navegador corta antes por su cuenta (AC7.4.10).
+ */
+export const BACKEND_TIMEOUT_MS = 120_000;
+
+/** Compara en tiempo constante; los hash igualan las longitudes para no revelar la de la clave. */
+function claveValida(recibida: string | null): boolean {
+  if (!recibida) return false;
+  const a = createHash('sha256').update(recibida).digest();
+  const b = createHash('sha256').update(env.BFF_INTERNAL_KEY).digest();
+  return timingSafeEqual(a, b);
 }
 
 export function envelope<T>(data: T, status = 200, message = 'OK'): NextResponse {
@@ -73,17 +89,24 @@ export function bffRoute<Ctx = unknown>(
     }
 
     if (match.route.auth === 'internal') {
-      const incomingKey = request.headers.get('x-internal-key');
-      if (!incomingKey || incomingKey !== env.BFF_INTERNAL_KEY) {
+      if (!claveValida(request.headers.get('x-internal-key'))) {
         return errorEnvelope('UNAUTHORIZED', 'Clave interna inválida o ausente.', 401);
       }
     }
 
-    const response = await handler(
-      request,
-      { route: match.route, internalKey: env.BFF_INTERNAL_KEY, claims },
-      routeCtx,
-    );
+    // Una excepción no prevista nunca llega a Next (que respondería su 500 en texto plano): sale
+    // con el sobre estándar y requestId; el detalle solo va al log del servidor (AC0.1.1).
+    let response: NextResponse;
+    try {
+      response = await handler(
+        request,
+        { route: match.route, internalKey: env.BFF_INTERNAL_KEY, claims },
+        routeCtx,
+      );
+    } catch (error) {
+      console.error(`[BFF_UNCAUGHT] ${request.method} ${request.nextUrl.pathname}`, error);
+      return errorEnvelope('INTERNAL', 'Ocurrió un error inesperado.', 500);
+    }
 
     if (match.route.auth === 'session') {
       response.headers.set('Cache-Control', 'no-store');
@@ -141,13 +164,26 @@ export async function delegateToBackend(
     init.body = await request.arrayBuffer();
   }
 
-  const upstream = await fetch(url, init);
-
-  if (upstream.status === 204) {
-    return new NextResponse(null, { status: 204 });
+  // Sin respuesta del backend (caído, red o tiempo agotado): error estándar con requestId en vez
+  // del 500 genérico de Next, para que el panel muestre un mensaje claro (AC0.1.1, AC5.4.11).
+  let upstream: Response;
+  let text: string;
+  try {
+    upstream = await fetch(url, { ...init, signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS) });
+    if (upstream.status === 204) {
+      return new NextResponse(null, { status: 204 });
+    }
+    text = await upstream.text();
+  } catch (error) {
+    const agotado = error instanceof Error && error.name === 'TimeoutError';
+    console.error(
+      `[BFF_UPSTREAM] ${request.method} ${path} ${agotado ? 'timeout' : 'sin respuesta'}`,
+    );
+    return agotado
+      ? errorEnvelope('INTERNAL', 'El servidor tardó demasiado en responder.', 504)
+      : errorEnvelope('INTERNAL', 'No se pudo contactar el servidor.', 502);
   }
 
-  const text = await upstream.text();
   let payload: unknown;
   try {
     payload = JSON.parse(text);

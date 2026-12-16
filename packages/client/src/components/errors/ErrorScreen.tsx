@@ -1,3 +1,4 @@
+import { LogoSinMenu } from './LogoSinMenu';
 import styles from './ErrorScreen.module.css';
 
 export interface ErrorScreenProps {
@@ -9,6 +10,8 @@ export interface ErrorScreenProps {
   /** «Código de referencia» discreto (AC5.4.5); nunca el mensaje ni el stack (AC5.4.11). */
   readonly reference?: string | undefined;
   readonly onRetry: () => void;
+  /** Logo siempre (sin layout: `global-error`); por omisión solo donde no hay menú (panel). */
+  readonly logo?: 'siempre' | 'sin-menu';
 }
 
 /** AC5.4.8: pantalla de error de render con botón para volver a cargar. */
@@ -20,10 +23,12 @@ export function ErrorScreen({
   homeHref,
   reference,
   onRetry,
+  logo = 'sin-menu',
 }: ErrorScreenProps) {
   return (
     <div className={styles.page} role="alert">
       <div className={styles.content}>
+        <LogoSinMenu siempre={logo === 'siempre'} />
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.body}>{body}</p>
         <div className={styles.actions}>

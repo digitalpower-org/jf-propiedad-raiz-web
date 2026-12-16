@@ -161,7 +161,71 @@ describe('MT1.1 — Política internal (AC1.3.6)', () => {
         {},
       );
       expect(responseOk.status).toBe(200);
+
+      // Clave de otra longitud o con un carácter distinto → 401 (comparación en tiempo constante)
+      for (const clave of ['corta', `${INTERNAL_KEY.slice(0, -1)}?`, `${INTERNAL_KEY}x`]) {
+        const rechazada = await handler(
+          request(route.path, { method: route.method, headers: { 'x-internal-key': clave } }),
+          {},
+        );
+        expect(rechazada.status).toBe(401);
+      }
     }
+  });
+});
+
+describe('Excepción no prevista en un handler', () => {
+  it('responde 500 con el sobre estándar, sin el mensaje interno', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { bffRoute } = await load();
+    const ruta = ROUTES.find(
+      (r) => r.auth === 'public' && r.method === 'GET' && !r.path.includes('{'),
+    )!;
+    const handler = bffRoute(async () => {
+      throw new Error('detalle interno 10.0.0.5');
+    });
+    const response = await handler(request(ruta.path), {});
+    expect(response.status).toBe(500);
+    const body = await response.json();
+    expect(body.data.code).toBe('INTERNAL');
+    expect(JSON.stringify(body)).not.toContain('10.0.0.5');
+    expect(log).toHaveBeenCalled();
+  });
+});
+
+describe('Backend sin respuesta: error estándar en vez del 500 de Next', () => {
+  const ruta = delegableRoutes.find((r) => r.auth === 'public' && r.method === 'GET')!;
+
+  async function llamar(fetchMock: ReturnType<typeof vi.fn>) {
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { bffRoute, delegateToBackend } = await load();
+    const handler = bffRoute(async (req, ctx) => delegateToBackend(req, ctx, { idOrSlug: 'x' }));
+    const ruta_ = ruta.path.replace(/\{(\w+)\}/g, 'x');
+    return handler(request(ruta_, { method: 'GET' }), {});
+  }
+
+  it('responde 502 con el sobre estándar si el backend no contesta', async () => {
+    const response = await llamar(vi.fn().mockRejectedValue(new TypeError('fetch failed')));
+    expect(response.status).toBe(502);
+    const body = await response.json();
+    expect(body.success).toBe(false);
+    expect(body.data.code).toBe('INTERNAL');
+    expect(body.data.requestId).toEqual(expect.any(String));
+    expect(body.message).not.toContain('fetch failed');
+  });
+
+  it('responde 504 si se agota el tiempo', async () => {
+    const agotado = new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    const response = await llamar(vi.fn().mockRejectedValue(agotado));
+    expect(response.status).toBe(504);
+    expect((await response.json()).data.code).toBe('INTERNAL');
+  });
+
+  it('pasa una señal de tiempo máximo al fetch', async () => {
+    const fetchMock = vi.fn(upstreamFactory());
+    await llamar(fetchMock);
+    expect(fetchMock.mock.calls[0]![1]!.signal).toBeInstanceOf(AbortSignal);
   });
 });
 

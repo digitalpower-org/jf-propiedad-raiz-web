@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { cabecerasDeLaCopia } from './src/lib/indexacion';
+import { cabecerasDeSeguridad } from './src/lib/cabeceras-seguridad';
 
 const nextConfig: NextConfig = {
   // AC7.3.10: Prohibido /_next/image; usar loader propio a R2 o images.unoptimized
@@ -13,9 +14,10 @@ const nextConfig: NextConfig = {
   env: {
     NEW_FLAG_DAYS: process.env.NEW_FLAG_DAYS ?? '',
   },
-  // Copia de prueba (NEXT_PUBLIC_NOINDEX): `X-Robots-Tag: noindex` en todas las respuestas.
+  // Cabeceras de seguridad (MT6.2) y, en la copia de prueba (NEXT_PUBLIC_NOINDEX),
+  // `X-Robots-Tag: noindex` en todas las respuestas.
   async headers() {
-    return cabecerasDeLaCopia();
+    return [...cabecerasDeSeguridad(), ...cabecerasDeLaCopia()];
   },
   // Rewrites para rutas traducidas: las carpetas físicas están en español
   // (venta, alquiler, etc.) pero las URLs en inglés usan los segmentos
@@ -42,6 +44,14 @@ const nextConfig: NextConfig = {
       : [];
     return [
       ...mediaProxy,
+      // Rutas sin idioma válido (`/xyz/abc`, `/fr/venta`): caen en `[locale]` y Next mostraría su
+      // 404 por defecto. Se mandan a una ruta inexistente en español, que responde 404 con la
+      // página propia (`[locale]/not-found.tsx`, con menú y pie). No toca `/api` (lo cierra el
+      // proxy), `/_next` ni archivos con extensión (públicos o generados).
+      {
+        source: '/:primero((?!(?:es|en|api|_next)(?:/|$))[^/.]+)/:resto*',
+        destination: '/es/pagina-no-encontrada',
+      },
       { source: '/en/sale', destination: '/en/venta' },
       { source: '/en/rent', destination: '/en/alquiler' },
       { source: '/en/projects', destination: '/en/proyectos' },
