@@ -8,16 +8,13 @@ vi.mock('next/navigation', () => ({ usePathname: () => pathname.value }));
 vi.mock('@/components/catalog/NavbarClient', () => ({
   default: () => <nav data-testid="navbar-publica" />,
 }));
-vi.mock('@/components/Footer', () => ({
-  default: () => <footer data-testid="pie-publico" />,
-}));
 
 afterEach(cleanup);
 
 function renderEn(ruta: string) {
   pathname.value = ruta;
   render(
-    <LayoutWrapper locale="es">
+    <LayoutWrapper locale="es" pie={<footer data-testid="pie-publico" />}>
       <main>contenido</main>
     </LayoutWrapper>,
   );

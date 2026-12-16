@@ -1,5 +1,3 @@
-'use client';
-
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/config';
@@ -40,18 +38,11 @@ const LEGAL_LINKS: { readonly key: string; readonly labelKey: string }[] = [
   { key: 'terms', labelKey: 'footer.legal.terms' },
 ];
 
+// Componente de servidor: el pie (iconos incluidos) no suma JS en ninguna página. El único
+// trozo interactivo, LanguageSwitcher, es su propio componente de cliente.
 export default function Footer({ locale }: { readonly locale: Locale }) {
   const t = useTranslations();
   const whatsappNumber = getWhatsAppNumber();
-
-  const handleWhatsAppClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!whatsappNumber) return;
-    const url = buildWhatsAppUrl({
-      number: whatsappNumber,
-      message: t('footer.whatsappMessage'),
-    });
-    e.currentTarget.href = url;
-  };
 
   // `data-pie-sitio`: WhatsAppFlotante se aparta cuando el pie está a la vista.
   return (
@@ -111,7 +102,6 @@ export default function Footer({ locale }: { readonly locale: Locale }) {
                   className={styles.whatsappCta}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={handleWhatsAppClick}
                 >
                   <WhatsappLogoIcon size={20} weight="fill" aria-hidden="true" />
                   {t('footer.whatsappCta')}

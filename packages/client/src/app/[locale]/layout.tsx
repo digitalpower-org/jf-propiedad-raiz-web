@@ -10,6 +10,7 @@ import { loadMessages, mensajesDelCliente } from '@/i18n/messages';
 import { robotsDeLaCopia } from '@/lib/indexacion';
 import { imagenesOpenGraph } from '@/lib/imagen-social';
 import { SITE_NAME, getBaseUrl } from '@/lib/property-seo';
+import Footer from '@/components/Footer';
 import LayoutWrapper from '@/components/catalog/LayoutWrapper';
 import { BarraProgreso } from '@/components/BarraProgreso';
 
@@ -86,7 +87,9 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="America/Bogota">
           {/* AC7.2.1: sin Mantine global; el panel lo trae en admin/layout.tsx y los filtros del catálogo en FiltrosMantine. */}
           <BarraProgreso />
-          <LayoutWrapper locale={locale}>{children}</LayoutWrapper>
+          <LayoutWrapper locale={locale} pie={<Footer locale={locale} />}>
+            {children}
+          </LayoutWrapper>
         </NextIntlClientProvider>
       </body>
     </html>
