@@ -5,9 +5,7 @@ import NavbarClient from '@/components/catalog/NavbarClient';
 import Footer from '@/components/Footer';
 import WhatsAppFlotante from '@/components/WhatsAppFlotante';
 import type { Locale } from '@/i18n/config';
-
-/** `/{locale}/admin` y todo lo que cuelga de él: el panel trae su propia cabecera. */
-export const RUTA_ADMIN = /^\/[^/]+\/admin(\/|$)/;
+import { RUTA_ADMIN } from '@/lib/ruta-admin';
 
 export default function LayoutWrapper({
   children,
