@@ -58,6 +58,7 @@ export function PropertyStickySidebar({ property, locale }: PropertyStickySideba
   const formattedPrice = priceFormatter(locale, property.precio);
   const isRent = property.operacion === 'ALQUILER';
 
+  // Administración y predial no van aquí: ya están en las características de la ficha.
   return (
     <aside ref={barRef} className={styles.sidebar} aria-label={t('contactAgent')}>
       <div className={styles.priceBlock}>
@@ -66,12 +67,6 @@ export function PropertyStickySidebar({ property, locale }: PropertyStickySideba
           <span className={styles.price}>{formattedPrice}</span>
           {isRent && <span className={styles.period}>{locale === 'es' ? '/ mes' : '/ month'}</span>}
         </div>
-        {property.administracion !== undefined && (
-          <p className={styles.adminFee}>
-            {t('adminFee')}: {priceFormatter(locale, property.administracion)}
-            {isRent ? (locale === 'es' ? '/ mes' : '/ month') : ''}
-          </p>
-        )}
       </div>
 
       <div className={styles.actions}>
@@ -91,12 +86,6 @@ export function PropertyStickySidebar({ property, locale }: PropertyStickySideba
           </a>
         )}
       </div>
-
-      {property.predial !== undefined && (
-        <p className={styles.predial}>
-          {t('propertyTax')}: {priceFormatter(locale, property.predial)}
-        </p>
-      )}
     </aside>
   );
 }
