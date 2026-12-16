@@ -23,7 +23,7 @@ describe('VideoFacade', () => {
 
   it('renderiza thumbnails con imagen de YouTube', () => {
     render(<VideoFacade videos={mockVideos} locale="es" />);
-    const images = screen.getAllByAltText(/Videos \d+/);
+    const images = screen.getAllByAltText(/Video \d+/);
     expect(images).toHaveLength(4);
     // hqdefault existe en todos los videos (maxresdefault solo en los HD).
     images.forEach((img) => {
@@ -40,15 +40,15 @@ describe('VideoFacade', () => {
 
   it('abre modal al hacer click en play', () => {
     render(<VideoFacade videos={mockVideos} locale="es" />);
-    const playButtons = screen.getAllByRole('button', { name: /Videos \d+/ });
+    const playButtons = screen.getAllByRole('button', { name: /Video \d+/ });
     fireEvent.click(playButtons[0]);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByTitle('Videos 1')).toBeInTheDocument();
+    expect(screen.getByTitle('Video 1')).toBeInTheDocument();
   });
 
   it('cierra modal al hacer click en cerrar', () => {
     render(<VideoFacade videos={mockVideos} locale="es" />);
-    const playButtons = screen.getAllByRole('button', { name: /Videos \d+/ });
+    const playButtons = screen.getAllByRole('button', { name: /Video \d+/ });
     fireEvent.click(playButtons[0]);
     fireEvent.click(screen.getByLabelText(/cerrar video|close video/i));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -56,7 +56,7 @@ describe('VideoFacade', () => {
 
   it('cierra modal al hacer click en overlay', () => {
     render(<VideoFacade videos={mockVideos} locale="es" />);
-    const playButtons = screen.getAllByRole('button', { name: /Videos \d+/ });
+    const playButtons = screen.getAllByRole('button', { name: /Video \d+/ });
     fireEvent.click(playButtons[0]);
     fireEvent.click(screen.getByRole('dialog'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -70,5 +70,17 @@ describe('VideoFacade', () => {
   it('usa inglés cuando locale es en', () => {
     render(<VideoFacade videos={mockVideos} locale="en" />);
     expect(screen.getByText('Videos')).toBeInTheDocument();
+  });
+
+  it('usa el título de YouTube cuando lo hay y «Video N» cuando no', () => {
+    render(
+      <VideoFacade
+        videos={mockVideos.slice(0, 2)}
+        locale="es"
+        titulos={['Recorrido por la casa', null]}
+      />,
+    );
+    expect(screen.getByRole('heading', { name: 'Recorrido por la casa' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Video 2' })).toBeInTheDocument();
   });
 });
