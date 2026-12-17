@@ -84,7 +84,7 @@
   font-family: var(--font-editorial);
   font-size: var(--text-subheading);
   line-height: 1.2;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-editorial);
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-8);
@@ -120,7 +120,7 @@
 }
 
 .loadMoreButton {
-  min-height: 44px;
+  min-height: var(--alto-control);
   padding: var(--spacing-10) var(--spacing-24);
   border: 1px solid transparent;
   border-radius: var(--radius-lg);
@@ -148,7 +148,7 @@
 .loadMorePrimary:focus-visible {
   outline: none;
   box-shadow:
-    0 0 0 2px var(--color-marfil-elegante),
+    0 0 0 2px var(--color-crema),
     0 0 0 4px var(--color-verde-bosque);
 }
 
@@ -179,7 +179,7 @@
 .loadMoreRetry:focus-visible {
   outline: none;
   box-shadow:
-    0 0 0 2px var(--color-marfil-elegante),
+    0 0 0 2px var(--color-crema),
     0 0 0 4px var(--color-error);
 }
 
@@ -216,7 +216,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: var(--alto-control);
   padding: var(--spacing-10) var(--spacing-24);
   border-radius: var(--radius-lg);
   background-color: var(--color-verde-bosque);
@@ -231,7 +231,7 @@
 .emptyWhatsapp:focus-visible {
   outline: none;
   box-shadow:
-    0 0 0 2px var(--color-marfil-elegante),
+    0 0 0 2px var(--color-crema),
     0 0 0 4px var(--color-verde-bosque);
 }
 

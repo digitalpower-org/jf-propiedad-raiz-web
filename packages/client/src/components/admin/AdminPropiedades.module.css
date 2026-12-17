@@ -54,7 +54,7 @@
 
 .tabla td[data-label]::before {
   content: attr(data-label);
-  font-size: 11px;
+  font-size: var(--text-meta);
   text-transform: uppercase;
   letter-spacing: var(--tracking-meta);
   align-self: center;

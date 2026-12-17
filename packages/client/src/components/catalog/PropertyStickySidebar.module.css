@@ -68,7 +68,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-8);
-  min-height: 44px;
+  min-height: var(--alto-control);
   padding: var(--spacing-10) var(--spacing-16);
   /* El verde de WhatsApp con texto blanco no llega a 4,5:1; se usa el de la marca. */
   background: var(--color-verde-bosque);
@@ -164,7 +164,7 @@
   .whatsappBtn {
     width: 100%;
     gap: var(--spacing-10);
-    min-height: 48px;
+    min-height: var(--alto-control);
     padding: var(--spacing-12) var(--spacing-24);
   }
 

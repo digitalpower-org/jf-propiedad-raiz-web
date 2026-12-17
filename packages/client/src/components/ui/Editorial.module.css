@@ -1,0 +1,70 @@
+/*
+ * Títulos editoriales compartidos (docs/DESIGN-SYSTEM.md §«Componentes»). Se usan con
+ * `composes: … from '…/ui/Editorial.module.css'` para no copiar el estilo en cada página.
+ */
+
+/* Título de página (h1): Cinzel 32 → 48 px con una línea dorada fina de 48 px debajo. */
+.tituloPagina {
+  font-family: var(--font-editorial);
+  font-size: var(--text-titulo);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-editorial);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-tinta);
+  margin: 0 0 var(--spacing-12);
+  text-wrap: balance;
+}
+
+.tituloPagina::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin-top: var(--spacing-16);
+  background: var(--color-oro-profundo);
+}
+
+@media (min-width: 768px) {
+  .tituloPagina {
+    font-size: var(--text-heading);
+    line-height: 1.1;
+  }
+}
+
+/* Variante centrada (pantallas sueltas como error y 404): texto y línea dorada al centro. */
+.tituloPaginaCentrado {
+  composes: tituloPagina;
+  text-align: center;
+}
+
+.tituloPaginaCentrado::after {
+  margin-inline: auto;
+}
+
+/* Título de sección (h2): Cinzel 30 → 36 px. Sin márgenes ni alineación: los pone cada módulo
+   (con `composes`, el orden entre archivos no está garantizado y no se deben pisar propiedades). */
+.tituloSeccion {
+  font-family: var(--font-editorial);
+  font-size: var(--text-subheading);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-editorial);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-tinta);
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .tituloSeccion {
+    font-size: var(--text-heading-sm);
+  }
+}
+
+/* Título de bloque (h3) de tarjeta o apartado: Cinzel 23 px. Sin márgenes, como el anterior. */
+.tituloBloque {
+  font-family: var(--font-editorial);
+  font-size: var(--text-body-lg);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-editorial);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-tinta);
+}

@@ -5,12 +5,7 @@
 }
 
 .title {
-  font-family: var(--font-editorial);
-  font-size: var(--text-subheading);
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  font-weight: var(--font-weight-regular);
-  color: var(--color-tinta);
+  composes: tituloSeccion from '../ui/Editorial.module.css';
   margin-bottom: var(--spacing-24);
 }
 
