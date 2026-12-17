@@ -21,14 +21,14 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   variable: '--font-regola',
 });
 
-// Serif editorial de títulos y precios: un solo peso (un archivo latino). Sin precarga: no compite
-// con la imagen del hero ni con el CSS por la red; el título se pinta primero con la serif de
-// respaldo (métricas ajustadas, sin salto) y cambia a Cinzel al llegar el archivo.
+// Serif editorial de títulos y precios: un solo peso (un archivo latino, ~15 KB), precargado para
+// que los títulos se vean en Cinzel desde el primer pintado. Cuesta ~0,15 s de LCP en el perfil
+// móvil simulado de Lighthouse; por eso el presupuesto de LCP de las rutas internas es 3 s
+// (lighthouserc.json, docs/PERFORMANCE.md).
 const cinzel = Cinzel({
   weight: '400',
   subsets: ['latin'],
   display: 'swap',
-  preload: false,
   variable: '--font-cinzel',
 });
 
