@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // Gate 7 (sin backend): /api/properties se simula en el navegador.
-// Tarjeta de inmueble: badge «Nuevo» anclado a su tarjeta (sin depender del hover) y título a
-// 18 px, hasta 2 líneas y con la altura de dos líneas reservada para alinear las tarjetas.
+// Tarjeta de inmueble (estética editorial): sin insignia «Nuevo»; «Destacada» rectangular anclada
+// a su tarjeta (sin depender del hover). Título a 18 px, hasta 2 líneas y con la altura de dos
+// líneas reservada para alinear las tarjetas.
 
 const API = '**/api/properties**';
 
@@ -19,7 +20,7 @@ const card = (n: number, titulo: string, createdAt: string) => ({
   precio: 300000000 + n,
   departamento: 'Antioquia',
   municipio: 'Medellín',
-  destacada: true,
+  destacada: n === 1,
   createdAt,
 });
 
@@ -35,7 +36,10 @@ async function abrir(page: Page) {
   await page.route(API, async (route) => {
     const destacada = new URL(route.request().url()).searchParams.get('destacada') === 'true';
     await route.fulfill({
-      json: { success: true, data: { items: destacada ? items : [], nextCursor: null } },
+      json: {
+        success: true,
+        data: { items: items.filter((i) => i.destacada === destacada), nextCursor: null },
+      },
     });
   });
   await page.goto('/es/venta', { waitUntil: 'networkidle' });
@@ -44,13 +48,25 @@ async function abrir(page: Page) {
 
 const tarjetas = (page: Page) => page.locator('article:has(a[href*="/propiedad/"])');
 const titulo = (tarjeta: Locator) => tarjeta.locator('h3[class*="title"]');
-const insignia = (tarjeta: Locator) => tarjeta.locator('[class*="newBadge"]');
+const insignia = (tarjeta: Locator) => tarjeta.locator('[class*="featuredBadge"]');
 
-test.describe('tarjeta de inmueble | badge «Nuevo» y título', () => {
-  test('el badge «Nuevo» queda dentro de su tarjeta, sin hover', async ({ page }) => {
+test.describe('tarjeta de inmueble | insignias y título', () => {
+  test('ninguna tarjeta lleva la insignia «Nuevo», aunque el inmueble sea reciente', async ({
+    page,
+  }) => {
+    await abrir(page);
+    await expect(tarjetas(page).nth(0)).toBeVisible();
+    await expect(page.locator('main [class*="newBadge"]')).toHaveCount(0);
+    await expect(page.locator('main').getByText('Nuevo', { exact: true })).toHaveCount(0);
+  });
+
+  test('la insignia «Destacada» queda dentro de su tarjeta, sin hover y recta', async ({
+    page,
+  }) => {
     await abrir(page);
     const tarjeta = tarjetas(page).nth(0);
     await expect(insignia(tarjeta)).toBeVisible();
+    expect(await insignia(tarjeta).evaluate((el) => getComputedStyle(el).borderRadius)).toBe('0px');
     const t = await tarjeta.boundingBox();
     const b = await insignia(tarjeta).boundingBox();
     expect(t).not.toBeNull();
@@ -93,7 +109,7 @@ test.describe('tarjeta de inmueble | badge «Nuevo» y título', () => {
     expect(Math.abs((largo?.height ?? 0) - (corto?.height ?? 1))).toBeLessThanOrEqual(1);
   });
 
-  test('control: solo la tarjeta nueva lleva el badge', async ({ page }) => {
+  test('control: solo la tarjeta destacada lleva la insignia', async ({ page }) => {
     await abrir(page);
     await expect(insignia(tarjetas(page).nth(0))).toHaveCount(1);
     await expect(insignia(tarjetas(page).nth(1))).toHaveCount(0);
