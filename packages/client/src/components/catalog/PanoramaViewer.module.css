@@ -32,8 +32,10 @@
   background: rgba(0, 0, 0, 0.25);
   color: var(--color-blanco-puro);
   font-family: inherit;
-  font-size: var(--text-body);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   border: none;
   cursor: pointer;
   padding: var(--spacing-12);
@@ -86,7 +88,7 @@
   color: var(--color-tinta);
   font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-meta-compacto);
   padding: var(--spacing-2) var(--spacing-8);
   border-radius: var(--radius-pills);
 }
@@ -128,7 +130,7 @@
   height: 100vh;
   height: 100dvh; /* sin la barra del navegador móvil */
   max-height: 100dvh;
-  background: #000;
+  background: var(--color-negro);
   border-radius: 0;
   overflow: hidden;
   animation: slideUp 0.3s ease;

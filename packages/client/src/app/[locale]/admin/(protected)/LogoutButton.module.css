@@ -11,7 +11,7 @@
   font: inherit;
   font-size: var(--text-caption-sm);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-meta-compacto);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -36,5 +36,5 @@
   background: var(--color-blanco-puro);
   color: var(--color-error);
   box-shadow: var(--shadow-subtle);
-  font-size: 14px;
+  font-size: var(--text-caption);
 }

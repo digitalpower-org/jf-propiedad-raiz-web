@@ -15,23 +15,7 @@
 }
 
 .title {
-  font-family: var(--font-editorial);
-  font-size: 28px;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  font-weight: var(--font-weight-regular);
-  margin: 0 0 var(--spacing-12);
-  text-wrap: balance;
-}
-
-/* Línea dorada fina bajo el título, como en el resto del sitio. */
-.title::after {
-  content: '';
-  display: block;
-  width: 48px;
-  height: 1px;
-  margin: var(--spacing-16) auto 0;
-  background: var(--color-oro-profundo);
+  composes: tituloPaginaCentrado from '../ui/Editorial.module.css';
 }
 
 .body {
@@ -53,7 +37,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: var(--alto-control);
   padding: var(--spacing-12) var(--spacing-24);
   border: 1px solid var(--color-verde-bosque);
   border-radius: var(--radius-buttons);
@@ -92,7 +76,7 @@
 /* Referencia del error: dato técnico en mayúsculas pequeñas y espaciadas. */
 .reference {
   margin: var(--spacing-32) 0 0;
-  font-size: 11px;
+  font-size: var(--text-meta);
   text-transform: uppercase;
   letter-spacing: var(--tracking-meta);
   color: var(--color-grafito);
@@ -102,10 +86,6 @@
   .actions {
     flex-direction: row;
     justify-content: center;
-  }
-
-  .title {
-    font-size: var(--text-subheading);
   }
 }
 

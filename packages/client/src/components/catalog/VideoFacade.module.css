@@ -109,7 +109,7 @@
   width: 100%;
   max-width: 100%;
   aspect-ratio: 16 / 9;
-  background: #000;
+  background: var(--color-negro);
   border-radius: 0;
   overflow: hidden;
   animation: slideUp 0.3s ease;

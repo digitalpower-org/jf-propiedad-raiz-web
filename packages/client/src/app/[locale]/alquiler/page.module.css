@@ -1,6 +1,6 @@
 .page {
   min-height: 100vh;
-  background: var(--color-marfil-elegante);
+  background: var(--color-crema);
 }
 
 .content {
@@ -13,25 +13,8 @@
   margin-bottom: var(--spacing-32);
 }
 
-/* Título editorial en Cinzel con una línea dorada fina debajo (como «VENTA» en la ficha). */
 .title {
-  font-family: var(--font-editorial);
-  font-size: 32px;
-  line-height: 1.15;
-  letter-spacing: 0.02em;
-  font-weight: var(--font-weight-regular);
-  color: var(--color-tinta);
-  margin: 0 0 var(--spacing-12);
-  text-wrap: balance;
-}
-
-.title::after {
-  content: '';
-  display: block;
-  width: 48px;
-  height: 1px;
-  margin-top: var(--spacing-16);
-  background: var(--color-oro-profundo);
+  composes: tituloPagina from '../../../components/ui/Editorial.module.css';
 }
 
 .subtitle {
@@ -43,11 +26,6 @@
 @media (min-width: 768px) {
   .content {
     padding: var(--spacing-48) var(--spacing-24) var(--spacing-32);
-  }
-
-  .title {
-    font-size: var(--text-heading);
-    line-height: 1.1;
   }
 }
 

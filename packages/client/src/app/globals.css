@@ -7,6 +7,8 @@
   --color-amarillo-sol: #f2cf76;
   --color-oro-claro: #f8e2a2;
   --color-oro-profundo: #935a0c;
+  /* Oro medio del logo (tono central de --gradiente-oro): barra de progreso y acentos planos. */
+  --color-oro-medio: #d3a247;
 
   /* Brillo metálico del logo: solo fondos decorativos (insignias, footer), nunca texto. */
   --gradiente-oro: linear-gradient(
@@ -28,6 +30,11 @@
     #023c1b 100%
   );
 
+  /* Velo del hero: oscuro con un toque verde para leer el título sobre la foto o el video. */
+  --velo-hero:
+    radial-gradient(ellipse at center, rgb(0 0 0 / 15%) 0%, rgb(0 0 0 / 45%) 100%),
+    linear-gradient(180deg, rgb(2 30 16 / 35%) 0%, rgb(2 30 16 / 55%) 55%, rgb(2 30 16 / 80%) 100%);
+
   /* Lujo editorial: crema de fondo y líneas finas en vez de cajas y bordes gruesos. */
   --color-crema: #f9f8f6;
   --color-linea: #e5e0d8;
@@ -35,7 +42,8 @@
   /* Colors - Neutrals & Surfaces */
   --color-tinta: #111611;
   --color-blanco-puro: #ffffff;
-  --color-marfil-elegante: #f9f8f6;
+  /* Fondo de los visores a pantalla completa (galería, video y 360°). */
+  --color-negro: #000000;
   --color-piedra-clara: #ddddd1;
   --color-arena-suave: #efefe6;
   --color-bruma-verde: #e4f1e9;
@@ -57,6 +65,18 @@
   --font-editorial: var(--font-cinzel, 'Cinzel'), Georgia, 'Times New Roman', serif;
   /* Metadatos, botones, etiquetas y navegación: mayúsculas con espaciado amplio. */
   --tracking-meta: 0.15em;
+  /* Mayúsculas donde el espacio es corto (menú de escritorio, botones del navbar, panel). */
+  --tracking-meta-compacto: 0.08em;
+  /* Cinzel: espaciado leve en todo texto editorial (títulos, precios, nombres). */
+  --tracking-editorial: 0.02em;
+  /* Etiquetas de campos, fechas y rótulos pequeños en mayúsculas. */
+  --text-meta: 11px;
+  /* Título de página (h1) en celular; desde 768 px usa --text-heading. */
+  --text-titulo: 32px;
+  /* Título del hero de la portada desde 641 px (en celular usa --text-titulo). */
+  --text-hero: 56px;
+  /* Alto mínimo de botones, enlaces con forma de botón y campos (área táctil ≥ 44 px). */
+  --alto-control: 44px;
 
   /* Typography - Scale */
   --text-caption-sm: 12px;

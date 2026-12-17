@@ -26,11 +26,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-10);
+  font-family: var(--font-editorial);
   font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   text-decoration: none;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-editorial);
 }
 
 .navbarLogoImagen {
@@ -41,6 +42,14 @@
 
 .navbarLogoTexto {
   white-space: nowrap;
+}
+
+/* Cinzel es más ancha que Plus Jakarta: en 320–374 px el nombre baja un paso para que el header no
+   desborde (AC2.1.8). */
+@media (max-width: 374px) {
+  .navbarLogo {
+    font-size: var(--text-caption);
+  }
 }
 
 @media (min-width: 1200px) {
@@ -106,12 +115,12 @@
     /* Mayúsculas: el menú completo (página de 1280 px como máximo) solo cabe con relleno y
        espaciado cortos; con 0,15 em el botón de WhatsApp se salía 28 px. */
     padding: var(--spacing-8) var(--spacing-6);
-    letter-spacing: 0.08em;
+    letter-spacing: var(--tracking-meta-compacto);
   }
 
   .navbarLink::after {
     left: var(--spacing-6);
-    right: calc(var(--spacing-6) + 0.08em);
+    right: calc(var(--spacing-6) + var(--tracking-meta-compacto));
   }
 
   .navbarRight {
@@ -147,17 +156,18 @@
   border: 1px solid var(--color-verde-bosque);
   border-radius: var(--radius-buttons);
   line-height: 1;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
   white-space: nowrap;
 }
 
 .languageSwitcher:hover {
   background: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
-}
-
-.languageIcon {
-  font-size: var(--text-body-sm);
 }
 
 .whatsappButton {
@@ -240,7 +250,7 @@
 @media (min-width: 1200px) {
   .languageSwitcher,
   .whatsappButton {
-    letter-spacing: 0.08em;
+    letter-spacing: var(--tracking-meta-compacto);
     padding-inline: var(--spacing-12);
   }
 }

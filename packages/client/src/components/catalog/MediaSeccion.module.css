@@ -10,16 +10,11 @@
 }
 
 .title {
+  composes: tituloSeccion from '../ui/Editorial.module.css';
   display: flex;
   align-items: center;
   gap: var(--spacing-12);
   margin: 0 0 var(--spacing-24);
-  font-family: var(--font-editorial);
-  font-size: var(--text-subheading);
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  font-weight: var(--font-weight-regular);
-  color: var(--color-tinta);
 }
 
 /* Ícono del título: trazo dorado fino, sin círculo. */

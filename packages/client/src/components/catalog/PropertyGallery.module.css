@@ -82,7 +82,12 @@
   border: none;
   cursor: pointer;
   backdrop-filter: blur(4px);
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .fullscreenBtn svg {
@@ -118,7 +123,12 @@
   cursor: pointer;
   padding: 0;
   background: none;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .thumb:hover {
@@ -165,7 +175,12 @@
   border: none;
   cursor: pointer;
   backdrop-filter: blur(4px);
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .mediaIndicator:hover {
@@ -182,7 +197,7 @@
 .fullscreenOverlay {
   position: fixed;
   inset: 0;
-  background: #000;
+  background: var(--color-negro);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -205,7 +220,12 @@
   border: none;
   cursor: pointer;
   backdrop-filter: blur(4px);
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
   z-index: 1010;
 }
 
@@ -234,7 +254,12 @@
   border: none;
   cursor: pointer;
   backdrop-filter: blur(4px);
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
   z-index: 1010;
 }
 

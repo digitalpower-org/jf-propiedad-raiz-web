@@ -15,7 +15,7 @@
   color: var(--color-tinta);
   text-decoration: none;
   font-family: var(--font-editorial);
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-editorial);
   white-space: nowrap;
 }
 

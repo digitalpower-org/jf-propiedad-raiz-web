@@ -18,7 +18,7 @@
 
 .zonaActiva {
   border-color: var(--color-verde-bosque);
-  background: rgba(6, 116, 62, 0.06);
+  background: color-mix(in srgb, var(--color-verde-bosque) 6%, transparent);
 }
 
 .pendiente {
