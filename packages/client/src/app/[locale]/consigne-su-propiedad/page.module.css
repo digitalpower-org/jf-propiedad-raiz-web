@@ -23,32 +23,8 @@
   margin-bottom: var(--spacing-24);
 }
 
-/* Título editorial en Cinzel con una línea dorada fina debajo. */
 .title {
-  font-family: var(--font-editorial);
-  font-size: 32px;
-  line-height: 1.15;
-  letter-spacing: 0.02em;
-  font-weight: var(--font-weight-regular);
-  color: var(--color-tinta);
-  margin: 0 0 var(--spacing-12);
-  text-wrap: balance;
-}
-
-.title::after {
-  content: '';
-  display: block;
-  width: 48px;
-  height: 1px;
-  margin-top: var(--spacing-16);
-  background: var(--color-oro-profundo);
-}
-
-@media (min-width: 768px) {
-  .title {
-    font-size: var(--text-heading);
-    line-height: 1.1;
-  }
+  composes: tituloPagina from '../../../components/ui/Editorial.module.css';
 }
 
 .subtitle {
@@ -77,8 +53,14 @@
   align-items: center;
   gap: var(--spacing-8);
   color: var(--color-verde-bosque);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
-  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
+  /* Enlace de texto editorial: subrayado fino y separado, como «Contactar agente». */
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
 }
 
 .contactLink:hover {

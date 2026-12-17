@@ -17,16 +17,16 @@ html:root {
 /* Insignias rectangulares (estado del inmueble, papelera), como «Nuevo» y «Destacada». */
 .mantine-Badge-root {
   --badge-radius: 0;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-meta-compacto);
 }
 
 .mantine-Title-root {
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-editorial);
 }
 
 /* Encabezados de tabla y pestañas: mayúsculas pequeñas con espaciado amplio. */
 .mantine-Table-th {
-  font-size: 11px;
+  font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
   text-transform: uppercase;
   letter-spacing: var(--tracking-meta);
@@ -36,7 +36,7 @@ html:root {
 .mantine-Tabs-tabLabel {
   font-size: var(--text-caption-sm);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-meta-compacto);
 }
 
 /* Pestaña activa con la línea dorada del menú del sitio en vez del verde de Mantine. */
@@ -48,5 +48,5 @@ html:root {
 .mantine-Modal-title {
   font-family: var(--font-editorial);
   font-size: var(--text-body-lg);
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-editorial);
 }

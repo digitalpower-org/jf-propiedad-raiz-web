@@ -73,6 +73,9 @@ function makePorts() {
       validate: vi.fn().mockResolvedValue(undefined),
     },
     translationService: new TranslationService({ translator, logger: new NoopLogger() }),
+    mediaStorage: {
+      deleteDerivados: vi.fn().mockResolvedValue(undefined),
+    },
     logger: {
       debug: vi.fn(),
       info: vi.fn(),
@@ -105,6 +108,7 @@ describe('ActualizarPropertyUseCase', () => {
       ports.videoValidator,
       ports.logger,
       ports.translationService,
+      ports.mediaStorage,
     );
 
     await useCase.execute({
@@ -135,6 +139,7 @@ describe('ActualizarPropertyUseCase', () => {
       ports.videoValidator,
       ports.logger,
       ports.translationService,
+      ports.mediaStorage,
     );
 
     await expect(
@@ -165,6 +170,7 @@ describe('ActualizarPropertyUseCase', () => {
       ports.videoValidator,
       ports.logger,
       ports.translationService,
+      ports.mediaStorage,
     );
 
     await useCase.execute({
@@ -193,6 +199,7 @@ describe('ActualizarPropertyUseCase', () => {
       ports.videoValidator,
       ports.logger,
       ports.translationService,
+      ports.mediaStorage,
     );
 
     await expect(
@@ -217,6 +224,7 @@ describe('ActualizarPropertyUseCase', () => {
         ports.videoValidator,
         ports.logger,
         ports.translationService,
+        ports.mediaStorage,
       );
 
     it('un HIDDEN completo sigue HIDDEN: guardar no lo activa', async () => {
@@ -263,6 +271,131 @@ describe('ActualizarPropertyUseCase', () => {
 
       expect(resultado.property.status).toBe('ACTIVE');
       expect(ports.properties.update).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('purga de derivados en R2 (AC4.2.7)', () => {
+    const imagen = (...claves: string[]) => ({
+      derivados: claves.map((clave) => ({ clave, ancho: 640, alto: 640 })),
+    });
+    const crear = (ports: ReturnType<typeof makePorts>) =>
+      new ActualizarPropertyUseCase(
+        ports.properties,
+        ports.revalidateContent,
+        ports.videoValidator,
+        ports.logger,
+        ports.translationService,
+        ports.mediaStorage,
+      );
+
+    it('borra los derivados de fotos y panorámicas quitadas tras guardar', async () => {
+      const ports = makePorts();
+      const anterior = {
+        ...makeIncompleteProperty(),
+        fotos: [imagen('foto-1-640.webp', 'foto-1-1920.webp'), imagen('foto-2-640.webp')],
+        panoramas: [imagen('pano-1.webp'), imagen('pano-2.webp')],
+      };
+      const actualizada = {
+        ...makeIncompleteProperty(),
+        fotos: [imagen('foto-2-640.webp')],
+        panoramas: [imagen('pano-2.webp')],
+      };
+      ports.properties.findByIdOrSlug.mockResolvedValue({ property: anterior, esPublico: false });
+      ports.properties.update.mockResolvedValue({ property: actualizada });
+
+      await crear(ports).execute({
+        idOrSlug: 'doc-1',
+        input: { fotos: actualizada.fotos, panoramas: actualizada.panoramas },
+      });
+
+      expect(ports.mediaStorage.deleteDerivados.mock.calls).toEqual([
+        [['foto-1-640.webp', 'foto-1-1920.webp'], 'foto'],
+        [['pano-1.webp'], 'panorama'],
+      ]);
+      const borrado = ports.mediaStorage.deleteDerivados.mock.invocationCallOrder;
+      expect(ports.properties.update.mock.invocationCallOrder[0]).toBeLessThan(borrado[0]!);
+      expect(borrado[borrado.length - 1]!).toBeLessThan(
+        ports.revalidateContent.revalidate.mock.invocationCallOrder[0]!,
+      );
+    });
+
+    it('al vaciar fotos y panorámicas borra todos sus derivados', async () => {
+      const ports = makePorts();
+      const anterior = {
+        ...makeIncompleteProperty(),
+        fotos: [imagen('foto-1.webp')],
+        panoramas: [imagen('pano-1.webp')],
+      };
+      const actualizada = { ...makeIncompleteProperty(), fotos: [], panoramas: [] };
+      ports.properties.findByIdOrSlug.mockResolvedValue({ property: anterior, esPublico: false });
+      ports.properties.update.mockResolvedValue({ property: actualizada });
+
+      await crear(ports).execute({ idOrSlug: 'doc-1', input: { fotos: [], panoramas: [] } });
+
+      expect(ports.mediaStorage.deleteDerivados.mock.calls).toEqual([
+        [['foto-1.webp'], 'foto'],
+        [['pano-1.webp'], 'panorama'],
+      ]);
+    });
+
+    it('no borra derivados cuando las claves se conservan o solo cambian de orden', async () => {
+      const ports = makePorts();
+      const fotoA = imagen('a-640.webp');
+      const fotoB = imagen('b-640.webp');
+      const pano = imagen('pano.webp');
+      const anterior = {
+        ...makeIncompleteProperty(),
+        fotos: [fotoA, fotoB],
+        panoramas: [pano],
+      };
+      const actualizada = { ...anterior, fotos: [fotoB, fotoA] };
+      ports.properties.findByIdOrSlug.mockResolvedValue({ property: anterior, esPublico: false });
+      ports.properties.update.mockResolvedValue({ property: actualizada });
+
+      await crear(ports).execute({ idOrSlug: 'doc-1', input: { fotos: [fotoB, fotoA] } });
+
+      expect(ports.mediaStorage.deleteDerivados).not.toHaveBeenCalled();
+    });
+
+    it('no borra derivados si la actualización falla', async () => {
+      const ports = makePorts();
+      const anterior = {
+        ...makeIncompleteProperty(),
+        fotos: [imagen('foto-1.webp')],
+      };
+      ports.properties.findByIdOrSlug.mockResolvedValue({ property: anterior, esPublico: false });
+      ports.properties.update.mockRejectedValue(new Error('error_actualizando'));
+
+      await expect(
+        crear(ports).execute({ idOrSlug: 'doc-1', input: { fotos: [] } }),
+      ).rejects.toThrow('error_actualizando');
+
+      expect(ports.mediaStorage.deleteDerivados).not.toHaveBeenCalled();
+      expect(ports.revalidateContent.revalidate).not.toHaveBeenCalled();
+    });
+
+    it('registra el fallo de limpieza sin impedir la actualización ni la revalidación', async () => {
+      const ports = makePorts();
+      const anterior = {
+        ...makeIncompleteProperty(),
+        fotos: [imagen('foto-1.webp')],
+      };
+      const actualizada = { ...makeIncompleteProperty(), fotos: [] };
+      ports.properties.findByIdOrSlug.mockResolvedValue({ property: anterior, esPublico: false });
+      ports.properties.update.mockResolvedValue({ property: actualizada });
+      const fallo = new Error('R2 no disponible');
+      ports.mediaStorage.deleteDerivados.mockRejectedValue(fallo);
+
+      await expect(
+        crear(ports).execute({ idOrSlug: 'doc-1', input: { fotos: [] } }),
+      ).resolves.toMatchObject({ property: actualizada });
+
+      expect(ports.logger.error).toHaveBeenCalledWith(
+        'property_update_media_cleanup_failed',
+        fallo,
+        { id: 'doc-1', recurso: 'foto', claves: ['foto-1.webp'] },
+      );
+      expect(ports.revalidateContent.revalidate).toHaveBeenCalledWith('propiedades');
     });
   });
 });

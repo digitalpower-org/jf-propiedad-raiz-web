@@ -1,5 +1,5 @@
 .page {
-  background: var(--color-marfil-elegante);
+  background: var(--color-crema);
   color: var(--color-tinta);
   font-family: var(--font-regola);
   font-variant-numeric: lining-nums tabular-nums;
@@ -71,9 +71,7 @@
   inset: 0;
   z-index: 1;
   /* Velo oscuro con un toque verde para que el título en serif se lea sobre la foto o el video. */
-  background:
-    radial-gradient(ellipse at center, rgb(0 0 0 / 15%) 0%, rgb(0 0 0 / 45%) 100%),
-    linear-gradient(180deg, rgb(2 30 16 / 35%) 0%, rgb(2 30 16 / 55%) 55%, rgb(2 30 16 / 80%) 100%);
+  background: var(--velo-hero);
 }
 
 .heroContent {
@@ -89,9 +87,9 @@
 .heroTitle {
   /* Celular: título más corto de alto para que el buscador completo quepa en la primera pantalla. */
   font-family: var(--font-editorial);
-  font-size: 32px;
+  font-size: var(--text-titulo);
   line-height: 1.15;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-editorial);
   text-shadow: 0 2px 24px rgb(0 0 0 / 35%);
   font-weight: var(--font-weight-regular);
   margin: 0 0 var(--spacing-8);
@@ -101,9 +99,9 @@
 @media (min-width: 641px) {
   .heroTitle {
     margin-bottom: var(--spacing-18);
-    font-size: 56px;
+    font-size: var(--text-hero);
     line-height: 1.08;
-    letter-spacing: 0.02em;
+    letter-spacing: var(--tracking-editorial);
   }
 
   .heroContent {
@@ -161,7 +159,12 @@
   text-decoration: none;
   -webkit-backdrop-filter: blur(8px); /* Safari */
   backdrop-filter: blur(8px);
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 /* Celular: los tres accesos en una sola fila, repartidos a partes iguales. */
@@ -177,8 +180,8 @@
     justify-content: center;
     gap: var(--spacing-4);
     padding: var(--spacing-10) var(--spacing-4);
-    font-size: 11px;
-    letter-spacing: 0.1em;
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-meta-compacto);
     white-space: nowrap;
   }
 }
@@ -233,12 +236,7 @@
 }
 
 .sectionTitle {
-  font-family: var(--font-editorial);
-  font-size: var(--text-heading-sm);
-  line-height: 1.15;
-  letter-spacing: 0.02em;
-  font-weight: var(--font-weight-regular);
-  color: var(--color-tinta);
+  composes: tituloSeccion from '../../components/ui/Editorial.module.css';
   margin: 0 0 var(--spacing-8);
 }
 
@@ -293,95 +291,6 @@
   }
 }
 
-.featuredCard {
-  background: var(--color-arena-suave);
-  border-radius: var(--radius-cards);
-  overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: var(--shadow-subtle);
-  transition:
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.featuredCard:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.featuredImage {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  background: var(--color-piedra-clara);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-}
-
-.featuredBadge {
-  position: absolute;
-  top: var(--spacing-4);
-  left: var(--spacing-4);
-  background: var(--color-amarillo-sol);
-  background-image: var(--gradiente-oro);
-  color: var(--color-tinta);
-  text-transform: uppercase;
-  font-size: var(--text-caption-sm);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.05em;
-  padding: var(--spacing-4) var(--spacing-8);
-  border-radius: var(--radius-pills);
-  z-index: 2;
-}
-
-.featuredTitle {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-tinta);
-  margin: var(--spacing-16) 0 var(--spacing-8);
-  line-clamp: 1;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-}
-
-.featuredPrice {
-  font-size: var(--text-body-lg);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-verde-bosque);
-  margin: 0 0 var(--spacing-12);
-}
-
-.featuredSpecs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-8);
-  margin-bottom: var(--spacing-12);
-}
-
-.featuredSpecs span {
-  font-size: var(--text-caption);
-  color: var(--color-grafito);
-}
-
-.featuredLink {
-  display: block;
-  width: 100%;
-  text-align: center;
-  padding: var(--spacing-12) var(--spacing-24);
-  background: var(--color-verde-bosque);
-  color: var(--color-blanco-puro);
-  font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-buttons);
-  text-decoration: none;
-  transition: background 0.2s ease;
-}
-
-.featuredLink:hover {
-  background: var(--color-verde-profundo);
-}
-
 .sectionFooter {
   text-align: center;
   margin-top: var(--spacing-24);
@@ -397,7 +306,12 @@
   text-transform: uppercase;
   letter-spacing: var(--tracking-meta);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .sectionLink:hover {
@@ -448,12 +362,7 @@
 }
 
 .serviceTitle {
-  font-family: var(--font-editorial);
-  font-size: var(--text-body-lg);
-  line-height: 1.25;
-  letter-spacing: 0.02em;
-  font-weight: var(--font-weight-regular);
-  color: var(--color-tinta);
+  composes: tituloBloque from '../../components/ui/Editorial.module.css';
   margin: 0 0 var(--spacing-8);
 }
 
@@ -503,12 +412,7 @@
 }
 
 .aboutTitle {
-  font-family: var(--font-editorial);
-  font-size: var(--text-heading-sm);
-  line-height: 1.15;
-  letter-spacing: 0.02em;
-  font-weight: var(--font-weight-regular);
-  color: var(--color-tinta);
+  composes: tituloSeccion from '../../components/ui/Editorial.module.css';
   margin: 0 0 var(--spacing-16);
 }
 
@@ -553,7 +457,7 @@
   gap: var(--spacing-32);
   flex-wrap: wrap;
   filter: grayscale(100%);
-  transition: all 0.3s ease;
+  transition: filter 0.3s ease;
 }
 
 .partnersGrid:hover {
@@ -564,9 +468,10 @@
 .partnerLogo {
   max-height: 60px;
   max-width: 180px;
-  font-family: system-ui;
-  font-size: 18px;
-  font-weight: 600;
+  font-family: var(--font-editorial);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--tracking-editorial);
   color: var(--color-grafito);
   text-align: center;
   line-height: 60px;

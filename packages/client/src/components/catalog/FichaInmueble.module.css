@@ -1,5 +1,5 @@
 .page {
-  background: var(--color-marfil-elegante);
+  background: var(--color-crema);
   color: var(--color-tinta);
   font-family: var(--font-regola);
   font-variant-numeric: lining-nums tabular-nums;
@@ -102,9 +102,9 @@
 
 .title {
   font-family: var(--font-editorial);
-  font-size: 32px;
+  font-size: var(--text-titulo);
   line-height: 1.15;
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-editorial);
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-8);
@@ -181,12 +181,7 @@
 }
 
 .sectionTitle {
-  font-family: var(--font-editorial);
-  font-size: var(--text-subheading);
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  font-weight: var(--font-weight-regular);
-  color: var(--color-tinta);
+  composes: tituloSeccion from '../ui/Editorial.module.css';
   margin: 0 0 var(--spacing-24);
 }
 

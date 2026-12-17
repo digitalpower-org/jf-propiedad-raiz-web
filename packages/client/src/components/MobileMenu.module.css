@@ -32,7 +32,7 @@
 .drawerTitle {
   font-family: var(--font-editorial);
   font-size: var(--text-body);
-  letter-spacing: 0.02em;
+  letter-spacing: var(--tracking-editorial);
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0;
@@ -150,10 +150,15 @@
   border: 1px solid var(--color-verde-bosque);
   border-radius: var(--radius-buttons);
   line-height: 1;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.2s ease;
   white-space: nowrap;
   width: 100%;
-  min-height: 48px;
+  min-height: var(--alto-control);
 }
 
 .languageSwitcher:hover {
@@ -175,7 +180,7 @@
   text-decoration: none;
   padding: var(--spacing-14) var(--spacing-24);
   border-radius: var(--radius-pills);
-  min-height: 48px;
+  min-height: var(--alto-control);
   transition: background 0.2s ease;
   width: 100%;
   justify-content: center;
