@@ -11,17 +11,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-16);
-  padding: var(--spacing-24);
-  background: var(--color-arena-suave);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: var(--radius-cards);
+  /* Sección editorial: sin caja de color, una línea fina arriba y aire. */
+  padding: var(--spacing-24) 0 0;
+  border-top: 1px solid var(--color-linea);
 }
 
 .sectionTitle {
   margin: 0;
+  font-family: var(--font-editorial);
   font-size: var(--text-body-lg);
-  line-height: var(--leading-body-lg);
-  letter-spacing: var(--tracking-body-lg);
+  line-height: 1.3;
+  letter-spacing: 0.02em;
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
 }
@@ -51,18 +51,21 @@
 
 .form .label {
   display: block;
-  color: var(--color-tinta);
-  font-size: var(--text-caption);
+  color: var(--color-grafito);
+  font-size: 11px;
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   margin-bottom: var(--spacing-8);
 }
 
 .form .input {
   min-height: 48px;
   padding: 15px;
-  background: rgba(0, 0, 0, 0.03);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 12px;
+  /* Como los campos del sitio (Campos.module.css): blanco, línea fina y ángulos rectos. */
+  background: var(--color-blanco-puro);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radius-inputs);
   color: var(--color-tinta);
   font-size: var(--text-body-sm);
   line-height: 1.25;
@@ -196,10 +199,12 @@
   padding: 0 var(--spacing-24);
   background: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   text-decoration: none;
-  border-radius: 24px;
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-buttons);
 }
 
 .whatsapp:hover {
@@ -212,8 +217,10 @@
   background: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   border: 0;
   border-radius: var(--radius-buttons);
   cursor: pointer;
@@ -233,15 +240,17 @@
 .success {
   padding: var(--spacing-32) var(--spacing-24);
   background: var(--color-bruma-verde);
-  border: 1px solid rgba(6, 116, 62, 0.25);
+  border: none;
+  border-left: 2px solid var(--color-verde-bosque);
   border-radius: var(--radius-cards);
 }
 
 .successTitle {
   margin: 0 0 var(--spacing-12);
+  font-family: var(--font-editorial);
   font-size: var(--text-subheading);
-  line-height: var(--leading-subheading);
-  letter-spacing: var(--tracking-subheading);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
 }

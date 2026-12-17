@@ -1,9 +1,11 @@
 .shell {
-  background: var(--color-marfil-elegante);
+  background: var(--color-crema);
 }
 
+/* Cabecera como la del sitio: crema con una línea fina abajo. */
 .header {
-  background: var(--color-blanco-puro);
+  background: var(--color-crema);
+  border-bottom-color: var(--color-linea);
 }
 
 .marca {
@@ -12,7 +14,8 @@
   gap: var(--spacing-8);
   color: var(--color-tinta);
   text-decoration: none;
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-editorial);
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
