@@ -153,7 +153,7 @@
 }
 
 html.fuente-editorial {
-  --font-editorial: var(--font-cinzel), Georgia, 'Times New Roman', serif;
+  --font-editorial: var(--font-cinzel, 'Cinzel'), Georgia, 'Times New Roman', serif;
 }
 
 html[data-mantine-color-scheme='light'] {
