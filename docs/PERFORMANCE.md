@@ -240,6 +240,19 @@ Costo medido en local (Lighthouse móvil `simulate`): el título de la ficha y d
 
 **Listados con el título en Cinzel (2026-12-17, #209 → #210):** los títulos de venta, alquiler y proyectos pasaron a Cinzel. En el gate 8 del #210 el LCP simulado del `<h1>` salió bimodal: ~1,8 s cuando el título pinta después de que termina el JS y 3,0–3,96 s cuando pinta antes (el mismo efecto de arriba, más marcado porque los listados cargan más JS). `/es/proyectos` no tuvo ninguna corrida rápida en tres (3,32 / 3,65 / 3,84 s). **Umbral del gate de listados: 3,2 → 4,0 s**, el mismo del inicio. El objetivo de §2 no cambia.
 
+### 10.6 Filtros del listado después de hidratar (2026-12-17)
+
+En el modelo simulado de Lighthouse, el `<h1>` del listado (que se pinta en el primer cuadro) cuenta como terminado cuando baja todo el JS que la página pidió antes de ese cuadro. Los listados pedían ~110 KB más que una página interna, casi todo Mantine de los filtros (§10.4).
+
+Cambio: `CatalogClient` carga `Filters` con `next/dynamic` (`ssr: false`). Mientras llega, una reserva con las mismas líneas y el mismo alto que la barra cerrada evita que la grilla salte: 349 px bajo 641 px, 235 px hasta 1024 px y 172 px desde 1025 px. Para que ese alto no dependa del ancho ni del idioma, en el celular «Limpiar» y «Buscar» van siempre en su propia fila. `e2e/catalog-filtros-diferidos.spec.ts` mide el CLS de la carga en esos cortes.
+
+| Ruta | JS inicial | CSS | LCP simulado (3 corridas, local) | CLS |
+| :---- | :---- | :---- | :---- | :---- |
+| Listados antes | 313,5 KB | 23 KB | 3,26–3,63 s | 0,0004 |
+| Listados ahora | 228,7 KB | 13,9 KB | 2,57–3,10 s | 0,0004 |
+
+**Umbral del gate:** JS de listados 320 → **235 KB** (`scripts/perf-ci.sh`). El LCP de listados sigue en 4,0 s (§10.5) hasta medirlo en CI: el mejor de tres local quedó en 2,57–3,01 s. Se probó además sacar del cliente el proveedor de next-intl con un traductor propio: ahorraba ~11 KB por página y el LCP mejoraba solo ~0,05–0,1 s. Se descartó para conservar un solo sistema de traducción (decisión de Diego, 2026-12-17); lo que queda hasta 2,5 s es sobre todo el runtime de React y Next (~150 KB).
+
 ---
 
 ## 11. Referencias

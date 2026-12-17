@@ -105,6 +105,13 @@
   display: flex;
   gap: var(--spacing-8);
   margin-inline-start: auto;
+  /* En el celular, «Limpiar» y «Buscar» siempre en su propia fila y a todo el ancho: la barra
+     mide lo mismo en cualquier ancho e idioma, y la reserva de CatalogClient coincide con ella. */
+  flex-basis: 100%;
+}
+
+.botones > * {
+  flex: 1;
 }
 
 .chevron,
@@ -133,6 +140,14 @@
 @media (min-width: 641px) {
   .container {
     padding: var(--spacing-24) 0;
+  }
+
+  .botones {
+    flex-basis: auto;
+  }
+
+  .botones > * {
+    flex: none;
   }
 
   .basicos,
