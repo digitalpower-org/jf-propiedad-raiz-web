@@ -768,6 +768,7 @@ describe('transiciones de inmuebles', () => {
       { validate: async () => undefined },
       logger,
       new TranslationService({ logger, translator: { translate } }),
+      { deleteDerivados: vi.fn() },
     );
 
     await expect(
