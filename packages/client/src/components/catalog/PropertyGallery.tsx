@@ -297,7 +297,7 @@ export function PropertyGallery({
               <button
                 key={i}
                 className={styles.mediaIndicator}
-                aria-label={`${t('videos')} ${i + 1}`}
+                aria-label={t('videoN', { n: i + 1 })}
               >
                 <svg viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8 5v14l11-7z" />

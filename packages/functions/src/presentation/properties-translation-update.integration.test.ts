@@ -48,17 +48,11 @@ function makePropertiesRepository(
   overrides: Partial<ReturnType<typeof makePorts>['properties']> = {},
 ) {
   return {
-    create: vi.fn(),
+    ...makePorts().properties,
     findByIdOrSlug: vi.fn().mockResolvedValue({ property: existingProperty }),
-    listPublico: vi.fn(),
-    listAdmin: vi.fn(),
-    getFeatured: vi.fn(),
     update: vi.fn().mockResolvedValue({
       property: { ...existingProperty, updatedAt: '2024-01-15T11:00:00.000Z' },
     }),
-    activate: vi.fn(),
-    hide: vi.fn(),
-    softDelete: vi.fn(),
     ...overrides,
   };
 }

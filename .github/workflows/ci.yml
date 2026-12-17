@@ -31,7 +31,7 @@
 #      con autenticación GCP (recomendado: google-github-actions/auth + Workload
 #      Identity Federation) y firebase-tools.
 #    - Comando sugerido:
-#        npx -y firebase-tools@latest deploy --only firestore:indexes \
+#        npx -y firebase-tools@15 deploy --only firestore:indexes \
 #          --project=<PROJECT_ID> --non-interactive
 #    - Esto aplica los índices/fieldOverrides declarados (p. ej. exenciones
 #      single-field para expiresAt en rate_limits y consignment_email_notifications).
@@ -175,6 +175,8 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      # firebase-tools va fijado en la 15: la 16 (2026-12-16) exige Java 25. Subir de versión
+      # mayor en un PR propio, cambiando también este paso de Java.
       - name: Java 21 (emulador de Firestore)
         uses: actions/setup-java@v4
         with:
@@ -204,7 +206,7 @@ jobs:
       # sobre las rutas públicas con el catálogo de ejemplo (docs/PERFORMANCE.md §8).
       - name: 'Gate 8/8 · E2E con backend y rendimiento (emuladores + seed)'
         run: >-
-          npx -y firebase-tools@latest emulators:exec
+          npx -y firebase-tools@15 emulators:exec
           --project=jf-propiedad-raiz
           --only auth,firestore,functions
           "npm run seed:catalog && npm run test:e2e:backend && npm run perf:ci"

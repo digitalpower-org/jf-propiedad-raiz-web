@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { defaultLocale, isLocale } from '@/i18n/config';
 import { getRoute } from '@/i18n/routes';
 
+import { LogoSinMenu } from '@/components/errors/LogoSinMenu';
 import styles from './not-found.tsx.module.css';
 
 /**
@@ -17,6 +18,7 @@ export default async function NotFoundPage() {
   return (
     <div className={styles.page}>
       <div className={styles.content}>
+        <LogoSinMenu />
         <p className={styles.code}>404</p>
         <h1 className={styles.title}>{t('title')}</h1>
         <p className={styles.subtitle}>{t('text')}</p>

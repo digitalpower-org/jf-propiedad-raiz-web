@@ -8,6 +8,7 @@ import { makeUpdatePropertyHandler } from './properties/update-property';
 import { makeDeletePropertyHandler } from './properties/delete-property';
 import { makeActivatePropertyHandler } from './properties/activate-property';
 import { makeHidePropertyHandler } from './properties/hide-property';
+import { makeRestorePropertyHandler } from './properties/restore-property';
 import { makeListPropertiesHandler } from './properties/list-properties';
 import { makeListAdminPropertiesHandler } from './properties/list-admin-properties';
 import { makeObtenerPropertyHandler } from './properties/get-property';
@@ -37,6 +38,7 @@ export interface Handlers {
   readonly deleteProperty: AsyncHandler;
   readonly activateProperty: AsyncHandler;
   readonly hideProperty: AsyncHandler;
+  readonly restoreProperty: AsyncHandler;
   readonly listProperties: AsyncHandler;
   readonly listAdminProperties: AsyncHandler;
   readonly obtenerProperty: AsyncHandler;
@@ -67,6 +69,7 @@ export function buildHandlers(useCases: UseCases): Handlers {
     deleteProperty: makeDeletePropertyHandler(useCases.eliminarProperty),
     activateProperty: makeActivatePropertyHandler(useCases.activarProperty),
     hideProperty: makeHidePropertyHandler(useCases.ocultarProperty),
+    restoreProperty: makeRestorePropertyHandler(useCases.restaurarProperty),
     listProperties: makeListPropertiesHandler(useCases.listarProperties),
     listAdminProperties: makeListAdminPropertiesHandler(useCases.listarAdminProperties),
     obtenerProperty: makeObtenerPropertyHandler(useCases.obtenerProperty),

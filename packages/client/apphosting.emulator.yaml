@@ -11,5 +11,8 @@ env:
   # activan el noindex (lib/indexacion.ts), así que en local el sitio se indexa.
   - variable: NEXT_PUBLIC_NOINDEX
     value: '0'
+  # Base relativa: el navegador pide las imágenes al mismo origen y Next las
+  # reenvía a MinIO (rewrite de next.config.ts). Así funcionan igual desde
+  # localhost que desde el celular en la LAN, sin fijar la IP de la laptop.
   - variable: NEXT_PUBLIC_MEDIA_BASE_URL
-    value: http://127.0.0.1:9000/jf-media
+    value: /jf-media

@@ -59,7 +59,12 @@ export function makePorts(overrides: Partial<ApplicationPorts> = {}) {
       update: vi.fn(),
       activate: vi.fn(),
       hide: vi.fn(),
+      acquireTransitionLock: vi.fn(),
+      enterTransitionMedia: vi.fn(),
+      retirarExpiracion: vi.fn(),
+      releaseTransitionLock: vi.fn(),
       softDelete: vi.fn(),
+      restore: vi.fn(),
     },
     services: {
       crear: vi.fn(),
@@ -79,6 +84,10 @@ export function makePorts(overrides: Partial<ApplicationPorts> = {}) {
       presignPut: vi.fn(),
       confirmarSubida: vi.fn(),
       deleteDerivados: vi.fn(),
+      archivarDerivados: vi.fn(),
+      limpiarOriginales: vi.fn(),
+      restaurarDerivados: vi.fn(),
+      purgarDerivadosArchivados: vi.fn(),
     },
     imageProcessor: {
       validarImagen: vi.fn(),

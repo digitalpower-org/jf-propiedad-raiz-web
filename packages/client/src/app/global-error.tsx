@@ -22,6 +22,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
           homeHref="/"
           reference={digest ? `Código de referencia / Reference code: ${digest}` : undefined}
           onRetry={retry}
+          logo="siempre"
         />
       </body>
     </html>

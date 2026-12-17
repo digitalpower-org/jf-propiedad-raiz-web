@@ -238,6 +238,12 @@ export function apiRouter(useCases: UseCases, deps: ApiDeps): Router {
       handler: handlers.hideProperty,
     },
     {
+      method: 'post',
+      path: API_PATHS.restoreProperty,
+      guards: [guardInternal, requireUserIdentityGuard, rateAdminWrite],
+      handler: handlers.restoreProperty,
+    },
+    {
       method: 'get',
       path: API_PATHS.adminProperties,
       guards: [guardInternal, requireUserIdentityGuard, rateAdminRead],

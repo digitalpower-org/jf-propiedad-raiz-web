@@ -1,30 +1,32 @@
 import type { Firestore } from 'firebase-admin/firestore';
+import { Timestamp } from 'firebase-admin/firestore';
 import { z } from 'zod';
 
 import type { PropertiesRepository } from '../../application/ports/properties-repository';
 import type {
-  ActivarPropertyResult,
   AdminPropertyListItemDto,
   CrearPropertyResult,
-  EliminarPropertyResult,
-  EstadoVisiblePropiedad,
   FiltrosListadoAdmin,
   FiltrosListadoPublico,
   ListadoAdminResult,
   ListadoPublicoResult,
   ObtenerPropertyResult,
-  OcultarPropertyResult,
+  PropertyTransitionRepository,
   PropertyCardDto,
   PropertyDto,
+  PropertyUpdateOptions,
   ActualizarPropertyInputDto,
   CrearPropertyInputDto,
   TranslatableInputDto,
 } from '../../application/ports/properties-repository';
 import type { EstadoPropiedad, PuntoInteres, Translatable } from '@jf/shared-types';
 
-import { errPropertyNotFound } from '../../domain/errors/error-messages';
 import { errorCode } from '../../domain/errors/errorCatalog';
 import { ApiError } from '../../domain/errors/api-error';
+import {
+  createFirestorePropertyTransitions,
+  exigirPropiedadEditable,
+} from './firestore-property-transitions';
 
 const CODIGOS_SECUENCIALES = 'counters';
 const DOC_CODIGO_PROPIEDAD = 'property';
@@ -206,8 +208,16 @@ function extraerPortada(fotos?: unknown[]): PropertyCardDto['portada'] {
  * No importa Domain: devuelve DTOs planos. Application se encarga de
  * convertirlos a entidades si necesita reglas de dominio.
  */
-export function createFirestorePropertiesRepository(db: Firestore): PropertiesRepository {
+export function createFirestorePropertiesRepository(
+  db: Firestore,
+  now: () => number = Date.now,
+): PropertiesRepository & PropertyTransitionRepository {
   const propiedades = db.collection('properties');
+  const { resolverDocRef, transact, ...transitions } = createFirestorePropertyTransitions(
+    db,
+    documentoAPropertyDto,
+    now,
+  );
 
   async function generarCodigoSecuencial(): Promise<string> {
     const contadorRef = db.doc(`${CODIGOS_SECUENCIALES}/${DOC_CODIGO_PROPIEDAD}`);
@@ -552,7 +562,11 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
           en: (data.titulo as { en?: string })?.en,
         },
         operacion: data.operacion as import('@jf/shared-types').Operacion,
-        status: data.status as EstadoVisiblePropiedad,
+        status: data.status as EstadoPropiedad,
+        ...(data.status === 'DELETED' &&
+          data.expiresAt instanceof Timestamp && {
+            expiresAt: data.expiresAt.toDate().toISOString(),
+          }),
         destacada: !!data.destacada,
         createdAt: data.createdAt ? toISO(data.createdAt) : '',
         updatedAt: data.updatedAt ? toISO(data.updatedAt) : '',
@@ -612,60 +626,25 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
   async function update(
     idOrSlug: string,
     input: ActualizarPropertyInputDto,
-    expectedUpdatedAt?: string,
+    { expectedUpdatedAt, validateCandidate }: PropertyUpdateOptions = {},
   ): Promise<{ property: PropertyDto }> {
-    const docRef = db.doc(`properties/${idOrSlug}`);
+    const docRef = await resolverDocRef(idOrSlug);
 
-    return await db.runTransaction(async (tx) => {
-      const snap = await tx.get(docRef);
-      let targetRef = docRef;
-      let datosPrevios = snap.exists ? snap.data() : undefined;
-
-      if (!snap.exists) {
-        const porSlugSnap = await propiedades.where('slug', '==', idOrSlug).limit(1).get();
-        if (porSlugSnap.empty) {
-          throw new ApiError(errorCode.propertyNotFound, errPropertyNotFound(idOrSlug));
-        }
-        targetRef = porSlugSnap.docs[0].ref;
-        const slugSnap = await tx.get(targetRef);
-        if (!slugSnap.exists) {
-          throw new ApiError(errorCode.propertyNotFound, errPropertyNotFound(idOrSlug));
-        }
-        datosPrevios = slugSnap.data();
-        // Verificar OCC con el documento resuelto por slug
-        if (expectedUpdatedAt !== undefined) {
-          const storedUpdatedAt = datosPrevios?.updatedAt;
-          const storedISO = storedUpdatedAt ? toISO(storedUpdatedAt) : undefined;
-          if (storedISO !== expectedUpdatedAt) {
-            throw new ApiError(
-              errorCode.conflict,
-              'El inmueble ha sido modificado por otro usuario. Recarga e inténtalo de nuevo.',
-            );
-          }
-        }
-      } else {
-        // Verificar OCC con el documento por ID
-        if (expectedUpdatedAt !== undefined) {
-          const storedUpdatedAt = snap.data()?.updatedAt;
-          const storedISO = storedUpdatedAt ? toISO(storedUpdatedAt) : undefined;
-          if (storedISO !== expectedUpdatedAt) {
-            throw new ApiError(
-              errorCode.conflict,
-              'El inmueble ha sido modificado por otro usuario. Recarga e inténtalo de nuevo.',
-            );
-          }
+    return transact(docRef, ({ tx, ref, data, ahora }) => {
+      if (expectedUpdatedAt !== undefined) {
+        const storedISO = data.updatedAt ? toISO(data.updatedAt) : undefined;
+        if (storedISO !== expectedUpdatedAt) {
+          throw new ApiError(
+            errorCode.conflict,
+            'El inmueble ha sido modificado por otro usuario. Recarga e inténtalo de nuevo.',
+          );
         }
       }
+      if (input.fotos !== undefined || input.panoramas !== undefined) {
+        exigirPropiedadEditable(data, ahora);
+      }
 
-      validarMedios({
-        fotos: input.fotos,
-        videos: input.videos,
-        panoramas: input.panoramas,
-      });
-
-      const ahora = new Date().toISOString();
-
-      const actualizaciones: Record<string, unknown> = { updatedAt: ahora };
+      const actualizaciones: Record<string, unknown> = { updatedAt: new Date(ahora).toISOString() };
 
       if (input.operacion !== undefined) actualizaciones.operacion = input.operacion;
       if (input.tipo !== undefined) actualizaciones.tipo = input.tipo;
@@ -708,101 +687,14 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
         };
       }
 
-      tx.update(targetRef, actualizaciones);
-
-      const datosActualizados = { ...(datosPrevios ?? {}), ...actualizaciones };
       const property = documentoAPropertyDto({
-        id: targetRef.id,
-        data: () => datosActualizados,
+        id: ref.id,
+        data: () => ({ ...data, ...actualizaciones }),
       });
-
+      validateCandidate?.(property);
+      validarMedios({ fotos: input.fotos, videos: input.videos, panoramas: input.panoramas });
+      tx.update(ref, actualizaciones);
       return { property };
-    });
-  }
-
-  async function activate(idOrSlug: string): Promise<ActivarPropertyResult> {
-    // Resolver referencia (por id o por slug)
-    const snap = await db.doc(`properties/${idOrSlug}`).get();
-    let docRef = db.doc(`properties/${idOrSlug}`);
-
-    if (!snap.exists) {
-      const porSlugSnap = await propiedades.where('slug', '==', idOrSlug).limit(1).get();
-      if (porSlugSnap.empty) {
-        throw new ApiError(errorCode.propertyNotFound, errPropertyNotFound(idOrSlug));
-      }
-      docRef = porSlugSnap.docs[0].ref;
-    }
-
-    const currentSnap = await docRef.get();
-    const currentProperty = currentSnap.data() as Record<string, unknown> | undefined;
-    const currentStatus = currentProperty?.status as EstadoPropiedad | undefined;
-    const hasFechaPublicacion = currentProperty?.fechaPublicacion !== undefined;
-
-    const ahora = new Date().toISOString();
-    const updates: Record<string, unknown> = {
-      status: 'ACTIVE',
-      updatedAt: ahora,
-    };
-
-    // Solo fijar fechaPublicacion si es la primera activación (venía de HIDDEN y no tiene fechaPublicacion)
-    if (currentStatus === 'HIDDEN' && !hasFechaPublicacion) {
-      updates.fechaPublicacion = ahora;
-    }
-
-    await docRef.update(updates);
-
-    const updatedSnap = await docRef.get();
-    const property = documentoAPropertyDto(updatedSnap);
-
-    return {
-      property,
-      primeraActivacion: !hasFechaPublicacion && currentStatus === 'HIDDEN',
-      fechaPublicacion: property.fechaPublicacion ?? ahora,
-    };
-  }
-
-  async function hide(idOrSlug: string): Promise<OcultarPropertyResult> {
-    await cambiarEstado(idOrSlug, 'HIDDEN');
-
-    const snap = await db.doc(`properties/${idOrSlug}`).get();
-    if (!snap.exists) {
-      throw new ApiError(errorCode.propertyNotFound, errPropertyNotFound(idOrSlug));
-    }
-
-    const property = documentoAPropertyDto(snap);
-
-    return { property };
-  }
-
-  async function softDelete(idOrSlug: string): Promise<EliminarPropertyResult> {
-    await cambiarEstado(idOrSlug, 'DELETED');
-
-    const snap = await db.doc(`properties/${idOrSlug}`).get();
-    if (!snap.exists) {
-      throw new ApiError(errorCode.propertyNotFound, errPropertyNotFound(idOrSlug));
-    }
-
-    const property = documentoAPropertyDto(snap);
-
-    return { property };
-  }
-
-  async function cambiarEstado(idOrSlug: string, estado: EstadoPropiedad): Promise<void> {
-    // Resolver referencia (por id o por slug)
-    const snap = await db.doc(`properties/${idOrSlug}`).get();
-    let docRef = db.doc(`properties/${idOrSlug}`);
-
-    if (!snap.exists) {
-      const porSlugSnap = await propiedades.where('slug', '==', idOrSlug).limit(1).get();
-      if (porSlugSnap.empty) {
-        throw new ApiError(errorCode.propertyNotFound, errPropertyNotFound(idOrSlug));
-      }
-      docRef = porSlugSnap.docs[0].ref;
-    }
-
-    await docRef.update({
-      status: estado,
-      updatedAt: new Date().toISOString(),
     });
   }
 
@@ -813,9 +705,7 @@ export function createFirestorePropertiesRepository(db: Firestore): PropertiesRe
     listAdmin,
     getFeatured,
     update,
-    activate,
-    hide,
-    softDelete,
+    ...transitions,
   };
 }
 

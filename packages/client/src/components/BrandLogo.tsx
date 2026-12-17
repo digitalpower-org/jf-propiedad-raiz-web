@@ -1,9 +1,6 @@
 import Image from 'next/image';
 
-// WebP de 10 KB en lugar del PNG original de 36 KB (se descarga en todas las páginas, AC7.2.1).
-const LOGO_SRC = '/images/logo-jfpr.webp';
-const LOGO_ANCHO = 203;
-const LOGO_ALTO = 120;
+import { LOGO_ALTO, LOGO_ANCHO, LOGO_SRC } from '@/lib/logo';
 
 interface BrandLogoProps {
   readonly className?: string | undefined;

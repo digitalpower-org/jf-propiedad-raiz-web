@@ -49,7 +49,11 @@ import {
   eliminarInmueble,
 } from '@/lib/admin-propiedades';
 import { ApiError } from '@/lib/api-error';
-import { MENSAJE_GUARDADO_SIN_RESPUESTA, esTiempoAgotado } from '@/lib/mensajes-panel';
+import {
+  MENSAJE_GUARDADO_SIN_RESPUESTA,
+  esTiempoAgotado,
+  mensajePapelera,
+} from '@/lib/mensajes-panel';
 import { invalidarPanel } from '@/lib/admin-query-client';
 import { ArrowLeftIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react/ssr';
 import { FotosEditor } from '@/components/admin/FotosEditor';
@@ -142,8 +146,10 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
       await eliminarInmueble(inmueble.id);
       void invalidarPanel({ soloInactivas: true });
       router.push(`/${locale}/admin/propiedades`);
-    } catch {
-      setErrorEliminar('No se pudo eliminar el inmueble. Intente de nuevo.');
+    } catch (e) {
+      // 404/409: otra operación o un borrado definitivo; el listado se vuelve a pedir.
+      setErrorEliminar(mensajePapelera(e, inmueble.codigo, 'eliminar'));
+      void invalidarPanel({ soloInactivas: true });
       setEliminando(false);
     }
   };
@@ -761,7 +767,9 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
           centered
         >
           <Text size="sm" mb="md">
-            El inmueble {inmueble.codigo} dejará de aparecer en el sitio y en el panel.
+            El inmueble {inmueble.codigo} dejará de aparecer en el sitio y pasará a la papelera.
+            Allí se guarda 30 días y se puede restaurar; después se borra definitivamente con sus
+            fotos.
           </Text>
           {errorEliminar && (
             <Alert color="red" variant="light" mb="md">

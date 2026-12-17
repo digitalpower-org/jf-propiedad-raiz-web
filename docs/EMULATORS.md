@@ -57,11 +57,17 @@ npm run r2:init    # bucket + CORS + lifecycle + lectura anónima
 | Endpoint | `http://127.0.0.1:9000` |
 | Consola | `http://127.0.0.1:9001` (`minioadmin` / `minioadmin`) |
 | CORS | `infra/r2/cors.xml` (orígenes 3000 y 5002) |
-| Lifecycle | `pending/` expira a 1 día (AC1.9.16) |
+| Lifecycle | `pending/` expira a 1 día y `softdeleted/` expira a 31 días (30 días de retención + 1 de margen). `r2-init.sh` aplica ambas reglas de forma idempotente (AC1.9.16) |
 | Lectura pública | `mc anonymous set download` (emula el dominio público de R2) |
-| URL pública en el cliente | `NEXT_PUBLIC_MEDIA_BASE_URL=http://127.0.0.1:9000/jf-media` en `packages/client/.env.local` (las imágenes salen de `<base>/derivados/<foto\|panorama>/<clave>`) |
+| URL pública en el cliente | `NEXT_PUBLIC_MEDIA_BASE_URL=/jf-media` en `packages/client/apphosting.emulator.yaml` y `packages/client/.env.local` (las imágenes salen de `<base>/derivados/<foto\|panorama>/<clave>`; el rewrite de Next las reenvía a MinIO para que funcionen también desde el celular) |
 
 Verificación: `mc cors get local/jf-media` y `mc ilm rule ls local/jf-media`.
+
+> **TTL de Firestore:** el TTL sobre `properties.expiresAt` (y sobre `rate_limits.expiresAt` /
+> `consignment_email_notifications.expiresAt`) **no se ejecuta en el emulador de Firestore**.
+> Solo se declara en `firestore.indexes.json` con `"ttl": true` y se activa en producción tras
+> el gate D14 (`docs/DEPLOY.md` §4). En local no se espera la purga por tiempo; los tests de
+> retención cubren la escritura de `expiresAt` y el comportamiento idempotente del DELETE.
 
 ### ⚠️ Riesgos de fidelidad R2 (Fase 4)
 

@@ -38,16 +38,10 @@ describe('PropertyStickySidebar', () => {
     expect(whatsappBtn).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
-  it('renderiza administración si existe', () => {
+  it('no repite administración ni predial (ya están en las características)', () => {
     render(<PropertyStickySidebar property={mockProperty} locale="es" />);
-    expect(screen.getByText(/Administración/)).toBeInTheDocument();
-    expect(screen.getByText(/\$ 450.000/)).toBeInTheDocument();
-  });
-
-  it('renderiza predial si existe', () => {
-    render(<PropertyStickySidebar property={mockProperty} locale="es" />);
-    expect(screen.getByText(/Predial/)).toBeInTheDocument();
-    expect(screen.getByText(/\$ 2\.500\.000/)).toBeInTheDocument();
+    expect(screen.queryByText(/Administración/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Predial/)).not.toBeInTheDocument();
   });
 
   it('usa inglés cuando locale es en', () => {
@@ -62,18 +56,6 @@ describe('PropertyStickySidebar', () => {
     render(<PropertyStickySidebar property={rentalProperty} locale="es" />);
     expect(screen.getByText(/\$ 4.500.000/)).toBeInTheDocument();
     expect(screen.getByText('/ mes')).toBeInTheDocument();
-  });
-
-  it('omite administración si no existe', () => {
-    const propertyNoAdmin = { ...mockProperty, administracion: undefined };
-    render(<PropertyStickySidebar property={propertyNoAdmin} locale="es" />);
-    expect(screen.queryByText(/Administración/)).not.toBeInTheDocument();
-  });
-
-  it('omite predial si no existe', () => {
-    const propertyNoPredial = { ...mockProperty, predial: undefined };
-    render(<PropertyStickySidebar property={propertyNoPredial} locale="es" />);
-    expect(screen.queryByText(/Predial/)).not.toBeInTheDocument();
   });
 });
 

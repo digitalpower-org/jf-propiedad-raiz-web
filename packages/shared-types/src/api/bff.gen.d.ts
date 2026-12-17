@@ -217,10 +217,12 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Listado de inmuebles del panel (ACTIVE y HIDDEN, nunca DELETED)
+         * Listado de inmuebles del panel (ACTIVE y HIDDEN; DELETED solo con status=deleted)
          * @description US4.1 / AC4.1.1. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía a
          *     `GET /api/v1/admin/properties`. Por defecto devuelve activos y ocultos, ordenados por
          *     `createdAt` descendente y paginados por cursor; el panel sigue `nextCursor` hasta el final.
+         *     `status=deleted` devuelve solo la papelera (AC1.7.10), con `expiresAt` cuando hay
+         *     vencimiento; `status=all` nunca incluye `DELETED`.
          */
         get: operations["listAdminProperties"];
         put?: never;
@@ -250,6 +252,32 @@ export interface paths {
         get: operations["getAdminProperty"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/properties/{idOrSlug}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador o slug del recurso. El BFF lo reenvía **sin transformar** a la ruta interna equivalente; un valor inexistente → 404 (`PROPERTY_NOT_FOUND` o `SERVICE_NOT_FOUND`). */
+                idOrSlug: components["parameters"]["IdOrSlug"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restaurar un inmueble desde la papelera (DELETED → HIDDEN)
+         * @description AC1.7.11. Ruta **con sesión**: el BFF exige cookie válida (AC1.3.1) y reenvía a
+         *     `POST /api/v1/properties/{idOrSlug}/restore`. Devuelve el `PropertyDetail` restaurado
+         *     (`HIDDEN`); si ya no estaba `DELETED`, conserva su estado. 409 si otra operación tiene el
+         *     bloqueo o faltan archivos archivados; 404 si el documento ya no existe.
+         */
+        post: operations["restoreProperty"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1548,7 +1576,7 @@ export interface operations {
     listAdminProperties: {
         parameters: {
             query?: {
-                status?: "active" | "hidden" | "all";
+                status?: "active" | "hidden" | "deleted" | "all";
                 /** @description Una o varias operaciones separadas por coma. */
                 operacion?: string;
                 destacada?: "true" | "false";
@@ -1580,12 +1608,17 @@ export interface operations {
                                 /** @enum {string} */
                                 operacion: "VENTA" | "ALQUILER" | "PROYECTO_SOBRE_PLANOS";
                                 /** @enum {string} */
-                                status: "ACTIVE" | "HIDDEN";
+                                status: "ACTIVE" | "HIDDEN" | "DELETED";
                                 destacada: boolean;
                                 /** Format: date-time */
                                 createdAt: string;
                                 /** Format: date-time */
                                 updatedAt: string;
+                                /**
+                                 * Format: date-time
+                                 * @description Solo en la papelera, si hay vencimiento.
+                                 */
+                                expiresAt?: string;
                             }[];
                             nextCursor?: string | null;
                         };
@@ -1622,6 +1655,37 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    restoreProperty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador o slug del recurso. El BFF lo reenvía **sin transformar** a la ruta interna equivalente; un valor inexistente → 404 (`PROPERTY_NOT_FOUND` o `SERVICE_NOT_FOUND`). */
+                idOrSlug: components["parameters"]["IdOrSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Inmueble restaurado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["PropertyDetail"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
+            409: components["responses"]["Conflict"];
+            500: components["responses"]["InternalError"];
         };
     };
     hideProperty: {

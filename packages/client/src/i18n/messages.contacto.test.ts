@@ -7,7 +7,7 @@ describe.each([
   ['en', en],
 ])('correos de contacto (%s)', (_idioma, mensajes) => {
   it('el pie muestra el correo real', () => {
-    expect(mensajes.footer.contactEmailPlaceholder).toBe('info@jfpropiedadraiz.com');
+    expect(mensajes.footer.email).toBe('info@jfpropiedadraiz.com');
   });
 
   it('no nombra buzones del dominio que no existen', () => {

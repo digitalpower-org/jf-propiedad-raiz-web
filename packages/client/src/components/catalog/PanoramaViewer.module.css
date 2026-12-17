@@ -1,40 +1,4 @@
-.section {
-  margin-top: var(--spacing-24);
-  padding-top: var(--spacing-24);
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-.title {
-  font-size: var(--text-subheading);
-  line-height: var(--leading-subheading);
-  letter-spacing: var(--tracking-subheading);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-tinta);
-  margin-bottom: var(--spacing-16);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--spacing-16);
-}
-
-.card {
-  background: var(--color-blanco-puro);
-  border-radius: var(--radius-cards);
-  overflow: hidden;
-  box-shadow: var(--shadow-subtle);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  transition:
-    box-shadow 0.3s ease,
-    transform 0.3s ease;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
+/* Sección, título, grilla y tarjeta: MediaSeccion.module.css (compartido con los videos). */
 .thumbnailWrapper {
   position: relative;
   aspect-ratio: 2 / 1;
@@ -51,6 +15,11 @@
   object-fit: cover;
 }
 
+/* Imagen genérica: más apagada para que no pase por foto del inmueble. */
+.generica {
+  filter: saturate(0.7) brightness(0.65);
+}
+
 .viewBtn {
   position: absolute;
   inset: 0;
@@ -60,7 +29,7 @@
   justify-content: center;
   gap: var(--spacing-6);
   /* Velo oscuro: el texto blanco se lee sobre cualquier foto. */
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.25);
   color: var(--color-blanco-puro);
   font-family: inherit;
   font-size: var(--text-body);
@@ -71,18 +40,60 @@
   transition: background 0.2s ease;
 }
 
-.viewBtn:hover,
-.viewBtn:focus-visible {
-  background: rgba(0, 0, 0, 0.5);
+.viewBtn:hover {
+  background: rgba(0, 0, 0, 0.4);
 }
 
-.viewBtn svg {
-  width: 32px;
-  height: 32px;
+.viewBtn:focus-visible {
+  background: rgba(0, 0, 0, 0.4);
+  outline: 3px solid var(--color-amarillo-sol);
+  outline-offset: -3px;
+}
+
+/* Llamado a la acción en esmeralda metálico, como la insignia «Nuevo». */
+.pildora {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  padding: var(--spacing-10) var(--spacing-18);
+  border-radius: var(--radius-pills);
+  background: var(--color-verde-bosque);
+  background-image: var(--gradiente-esmeralda-brillo);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 25%),
+    var(--shadow-sm);
+  transition: transform 0.2s ease;
+}
+
+.viewBtn:hover .pildora {
+  transform: scale(1.04);
+}
+
+.pildora svg {
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
 }
 
+.insignia {
+  position: absolute;
+  top: var(--spacing-12);
+  left: var(--spacing-12);
+  z-index: 1;
+  pointer-events: none;
+  background: var(--color-amarillo-sol);
+  background-image: var(--gradiente-oro);
+  color: var(--color-tinta);
+  font-size: var(--text-caption-sm);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.05em;
+  padding: var(--spacing-2) var(--spacing-8);
+  border-radius: var(--radius-pills);
+}
+
 .aviso {
+  /* Se lee también sobre zonas claras de la foto. */
+  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
   font-size: var(--text-body-sm);
   font-weight: var(--font-weight-regular);
   opacity: 0.85;

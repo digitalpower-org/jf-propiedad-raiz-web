@@ -23,11 +23,11 @@ export interface ActualizarPropertyCommand {
 
 /**
  * Un inmueble `ACTIVE` no puede quedar incompleto al guardar (AC4.1.6, AC1.7.3). El repositorio
- * fusiona el input parcial sobre el documento, así que se valida esa fusión antes de escribir.
+ * entrega la fusión de ese intento después de comprobar la versión y el bloqueo.
  */
-function asegurarQueSigueCompleto(existing: PropertyDto, input: ActualizarPropertyInputDto): void {
-  if (existing.status !== 'ACTIVE') return;
-  const completeness = validatePropertyCompleteness({ ...existing, ...input });
+function asegurarQueSigueCompleto(property: PropertyDto): undefined {
+  if (property.status !== 'ACTIVE') return;
+  const completeness = validatePropertyCompleteness(property);
   if (!completeness.isComplete) {
     throw new ApiError(
       errorCode.validationError,
@@ -67,21 +67,20 @@ export class ActualizarPropertyUseCase implements UseCase<
     let translatedInput = command.input;
     const encontrado = await this.properties.findByIdOrSlug(command.idOrSlug, false, true);
     if (encontrado) {
-      const existing: PropertyDto = encontrado.property;
-      asegurarQueSigueCompleto(existing, command.input);
       translatedInput = await translatePropertyFields(
         command.input,
-        existing,
+        encontrado.property,
         { translationService: this.translationService, logger: this.logger },
         command.requestId,
       );
     }
 
-    const resultado = await this.properties.update(
-      command.idOrSlug,
-      translatedInput as ActualizarPropertyInputDto,
-      command.expectedUpdatedAt,
-    );
+    const resultado = await this.properties.update(command.idOrSlug, translatedInput, {
+      ...(command.expectedUpdatedAt !== undefined && {
+        expectedUpdatedAt: command.expectedUpdatedAt,
+      }),
+      validateCandidate: asegurarQueSigueCompleto,
+    });
 
     await this.revalidateContent.revalidate('propiedades');
 

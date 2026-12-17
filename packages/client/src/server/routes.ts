@@ -66,6 +66,12 @@ export const ROUTES = [
   },
   {
     method: 'POST',
+    path: '/api/properties/{idOrSlug}/restore',
+    auth: 'session',
+    internalPath: '/api/v1/properties/{idOrSlug}/restore',
+  },
+  {
+    method: 'POST',
     path: '/api/properties/{idOrSlug}/hide',
     auth: 'session',
     internalPath: '/api/v1/properties/{idOrSlug}/hide',

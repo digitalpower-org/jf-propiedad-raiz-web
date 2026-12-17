@@ -4,6 +4,7 @@ import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { getRoute } from '@/i18n/routes';
 import { isLocale } from '@/i18n/config';
 import { fetchPropertyDetailServer } from '@/server/property-detail';
+import { obtenerTitulosVideos } from '@/server/titulos-videos';
 import { getOperacionLabel } from '@/components/catalog/property-card-utils';
 import { buildPropertyJsonLd, buildPropertyMetadata, getBaseUrl } from '@/lib/property-seo';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -56,6 +57,9 @@ export default async function PropiedadDetailPage({ params }: PropiedadDetailPag
   const titulo = property.titulo[locale] ?? property.titulo.es ?? '';
 
   const jsonLd = buildPropertyJsonLd({ property, locale, slug, baseUrl });
+  const titulosVideos = await obtenerTitulosVideos(
+    (property.videos ?? []).filter((v): v is string => v !== undefined),
+  );
 
   return (
     <main className={styles.page}>
@@ -75,7 +79,7 @@ export default async function PropiedadDetailPage({ params }: PropiedadDetailPag
           </ol>
         </nav>
 
-        <FichaInmueble property={property} locale={locale}>
+        <FichaInmueble property={property} locale={locale} titulosVideos={titulosVideos}>
           <nav className={styles.langSwitcher} aria-label="Cambiar idioma">
             <a
               href={getRoute('property', locale === 'es' ? 'en' : 'es', { slug })}

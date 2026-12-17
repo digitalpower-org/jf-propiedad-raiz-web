@@ -2,18 +2,22 @@
 
 import { usePathname } from 'next/navigation';
 import NavbarClient from '@/components/catalog/NavbarClient';
-import Footer from '@/components/Footer';
+import WhatsAppFlotante from '@/components/WhatsAppFlotante';
 import type { Locale } from '@/i18n/config';
+import { RUTA_ADMIN } from '@/lib/ruta-admin';
 
-/** `/{locale}/admin` y todo lo que cuelga de él: el panel trae su propia cabecera. */
-const RUTA_ADMIN = /^\/[^/]+\/admin(\/|$)/;
-
+/**
+ * `pie` llega ya renderizado desde el layout (componente de servidor): importarlo aquí lo
+ * metería en el JS de cliente de todas las páginas.
+ */
 export default function LayoutWrapper({
   children,
   locale,
+  pie,
 }: {
   children: React.ReactNode;
   locale: Locale;
+  pie: React.ReactNode;
 }) {
   const pathname = usePathname() ?? '';
   if (RUTA_ADMIN.test(pathname)) return <>{children}</>;
@@ -21,7 +25,8 @@ export default function LayoutWrapper({
     <>
       <NavbarClient locale={locale} />
       {children}
-      <Footer locale={locale} />
+      {pie}
+      <WhatsAppFlotante />
     </>
   );
 }

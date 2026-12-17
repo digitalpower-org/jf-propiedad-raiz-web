@@ -33,6 +33,11 @@ describe('urlMedia', () => {
     vi.stubEnv('NEXT_PUBLIC_MEDIA_BASE_URL', '');
     expect(urlMedia('abc-320.webp')).toBe('/derivados/foto/abc-320.webp');
   });
+
+  it('admite una base relativa para servirse por el proxy del mismo origen', () => {
+    vi.stubEnv('NEXT_PUBLIC_MEDIA_BASE_URL', '/jf-media');
+    expect(urlMedia('abc-640.webp')).toBe('/jf-media/derivados/foto/abc-640.webp');
+  });
 });
 
 // AC7.3.1: toda imagen pública declara `srcset` con los derivados 320, 640, 1280 y 2048.

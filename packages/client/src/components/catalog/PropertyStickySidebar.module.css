@@ -1,7 +1,7 @@
 /*
  * Móvil primero: barra fija compacta de una sola fila (precio a la izquierda, WhatsApp a la
- * derecha) que ocupa ~80 px. Administración y predial ya están en las características de la
- * ficha, así que aquí solo aparecen en escritorio. Desde 1025 px es la tarjeta lateral sticky.
+ * derecha) que ocupa ~80 px. Desde 1025 px es la tarjeta lateral sticky. Administración y
+ * predial no se repiten aquí: ya están en las características de la ficha.
  */
 .sidebar {
   position: fixed;
@@ -56,11 +56,6 @@
   font-size: var(--text-body-sm);
   color: var(--color-grafito);
   font-variant-numeric: tabular-nums lining-nums;
-}
-
-.adminFee,
-.predial {
-  display: none;
 }
 
 .actions {
@@ -156,13 +151,6 @@
     font-size: var(--text-body);
   }
 
-  .adminFee {
-    display: block;
-    font-size: var(--text-body-sm);
-    color: var(--color-grafito);
-    margin: 0;
-  }
-
   .actions {
     display: flex;
     flex-direction: column;
@@ -181,15 +169,5 @@
 
   .labelCorto {
     display: none;
-  }
-
-  .predial {
-    display: block;
-    margin-top: var(--spacing-16);
-    padding-top: var(--spacing-16);
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-    font-size: var(--text-body-sm);
-    color: var(--color-grafito);
-    text-align: center;
   }
 }

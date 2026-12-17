@@ -180,6 +180,7 @@ describe('specs del repositorio', () => {
 
   it('cada exención tiene motivo', () => {
     // email-notifications dejó de estar exenta: ya tiene ruta BFF (nota de monitoreo de US3.2).
+    // restore tampoco: la papelera del panel ya tiene su ruta BFF (AC1.7.11).
     expect([...catalogo.exempt.keys()].sort()).toEqual([
       'GET /health',
       'POST /api/v1/webhooks/resend-delivery',

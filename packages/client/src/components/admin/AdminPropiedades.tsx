@@ -3,15 +3,28 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query';
-import { Alert, Badge, Button, Group, Loader, Table, Text, Title } from '@mantine/core';
+import {
+  Alert,
+  Badge,
+  Button,
+  Group,
+  Loader,
+  Modal,
+  Table,
+  Tabs,
+  Text,
+  Title,
+} from '@mantine/core';
 import {
   activarInmueble,
+  diasRestantes,
   listarInmueblesAdmin,
   ocultarInmueble,
+  restaurarInmueble,
   type InmuebleAdmin,
   type OperacionInmueble,
 } from '@/lib/admin-propiedades';
-import { mensajeCarga } from '@/lib/mensajes-panel';
+import { mensajeCarga, mensajePapelera } from '@/lib/mensajes-panel';
 import { clienteAdmin, invalidarPanel } from '@/lib/admin-query-client';
 import { ApiError } from '@/lib/api-error';
 import styles from './AdminPropiedades.module.css';
@@ -23,7 +36,8 @@ const OPERACION: Record<OperacionInmueble, string> = {
   PROYECTO_SOBRE_PLANOS: 'Proyecto',
 };
 
-const CLAVE = ['admin', 'inmuebles'] as const;
+const CLAVE = ['admin', 'inmuebles', 'all'] as const;
+const CLAVE_PAPELERA = ['admin', 'inmuebles', 'deleted'] as const;
 
 /** Nombre en español de cada dato obligatorio para activar (AC1.7.3). */
 const CAMPOS: Record<string, string> = {
@@ -60,7 +74,7 @@ function mensajeAccionFallida(error: unknown, inmueble: InmuebleAdmin): string {
 }
 
 function ListaInmuebles({ locale }: { readonly locale: string }) {
-  const lista = useQuery({ queryKey: CLAVE, queryFn: listarInmueblesAdmin });
+  const lista = useQuery({ queryKey: CLAVE, queryFn: () => listarInmueblesAdmin('all') });
   const enLinea = useEnLinea(); // AC7.5.6
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
@@ -75,16 +89,7 @@ function ListaInmuebles({ locale }: { readonly locale: string }) {
   const items = lista.data ?? [];
 
   return (
-    <div className={styles.contenido}>
-      <Group justify="space-between" align="center" mb="md" gap="sm">
-        <Title order={1} className={styles.titulo}>
-          Inmuebles
-        </Title>
-        <Button component={Link} href={`/${locale}/admin/propiedades/nueva`}>
-          Nuevo inmueble
-        </Button>
-      </Group>
-
+    <>
       {lista.isPending && (
         <Group gap="sm" py="lg">
           <Loader size="sm" />
@@ -170,16 +175,204 @@ function ListaInmuebles({ locale }: { readonly locale: string }) {
           </Table.Tbody>
         </Table>
       )}
+    </>
+  );
+}
+
+/** Texto de los días que le quedan en la papelera; el color nunca es la única pista. */
+function textoDias(expiresAt: string | null | undefined): string {
+  const dias = diasRestantes(expiresAt);
+  if (dias === null) return '—';
+  if (dias === 0) return 'Pendiente de borrado';
+  return dias === 1 ? '1 día' : `${dias} días`;
+}
+
+/**
+ * Papelera (AC1.7.10, AC1.7.11): inmuebles eliminados con los días que les quedan y «Restaurar».
+ * Solo se pide al abrir la pestaña. El backend decide si se puede restaurar; la fecha es
+ * orientativa.
+ */
+function Papelera() {
+  const lista = useQuery({
+    queryKey: CLAVE_PAPELERA,
+    queryFn: () => listarInmueblesAdmin('deleted'),
+  });
+  const enLinea = useEnLinea();
+  const [confirmar, setConfirmar] = useState<InmuebleAdmin | null>(null);
+  const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+
+  const restaurar = useMutation({
+    mutationFn: (inmueble: InmuebleAdmin) => restaurarInmueble(inmueble.id),
+    onMutate: () => setAviso(null),
+    onSuccess: (_datos, inmueble) => {
+      setAviso({
+        tipo: 'ok',
+        texto: `${inmueble.codigo} se restauró. Está en «Inmuebles» como oculto; actívelo cuando quiera publicarlo.`,
+      });
+    },
+    onError: (error, inmueble) =>
+      setAviso({ tipo: 'error', texto: mensajePapelera(error, inmueble.codigo, 'restaurar') }),
+    // Con éxito o con 404/409, las dos pestañas quedan viejas: se vuelven a pedir.
+    onSettled: () => {
+      setConfirmar(null);
+      void invalidarPanel();
+    },
+  });
+  const items = lista.data ?? [];
+
+  return (
+    <>
+      <Text size="sm" c="dimmed" mb="md">
+        Los inmuebles eliminados se guardan aquí 30 días. Después se borran definitivamente con sus
+        fotos.
+      </Text>
+
+      {aviso && (
+        <Alert
+          color={aviso.tipo === 'ok' ? 'myGreen' : 'red'}
+          variant="light"
+          role={aviso.tipo === 'ok' ? 'status' : 'alert'}
+          mb="md"
+        >
+          {aviso.texto}
+        </Alert>
+      )}
+
+      {lista.isPending && (
+        <Group gap="sm" py="lg">
+          <Loader size="sm" />
+          <Text>Cargando papelera…</Text>
+        </Group>
+      )}
+
+      {lista.isError && (
+        <Alert color="red" variant="light" role="alert" title="Error">
+          <Text size="sm" mb="sm">
+            {mensajeCarga(lista.error, 'No se pudo cargar la papelera.')}
+          </Text>
+          <Button size="xs" variant="default" onClick={() => void lista.refetch()}>
+            Reintentar
+          </Button>
+        </Alert>
+      )}
+
+      {lista.isSuccess && items.length === 0 && (
+        <Text c="dimmed" py="lg">
+          La papelera está vacía.
+        </Text>
+      )}
+
+      {lista.isSuccess && items.length > 0 && (
+        <Table className={styles.tabla} verticalSpacing="sm" highlightOnHover>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>Código</Table.Th>
+              <Table.Th>Título</Table.Th>
+              <Table.Th>Operación</Table.Th>
+              <Table.Th>Días restantes</Table.Th>
+              <Table.Th>
+                <span className={styles.soloLectores}>Acciones</span>
+              </Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {items.map((inmueble) => (
+              <Table.Tr key={inmueble.id}>
+                <Table.Td data-label="Código" className={styles.codigo}>
+                  {inmueble.codigo}
+                </Table.Td>
+                <Table.Td data-label="Título">{inmueble.titulo.es}</Table.Td>
+                <Table.Td data-label="Operación">{OPERACION[inmueble.operacion]}</Table.Td>
+                <Table.Td data-label="Días restantes">{textoDias(inmueble.expiresAt)}</Table.Td>
+                <Table.Td className={styles.acciones}>
+                  <Button
+                    size="xs"
+                    variant="light"
+                    aria-label={`Restaurar ${inmueble.codigo}`}
+                    loading={restaurar.isPending && restaurar.variables?.id === inmueble.id}
+                    disabled={restaurar.isPending || !enLinea}
+                    onClick={() => setConfirmar(inmueble)}
+                  >
+                    Restaurar
+                  </Button>
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      )}
+
+      <Modal
+        opened={confirmar !== null}
+        onClose={() => !restaurar.isPending && setConfirmar(null)}
+        closeOnClickOutside={!restaurar.isPending}
+        closeOnEscape={!restaurar.isPending}
+        title={confirmar ? `¿Restaurar ${confirmar.codigo}?` : ''}
+        centered
+      >
+        <Text size="sm" mb="md">
+          {confirmar?.titulo.es} volverá al panel como oculto, con sus fotos. No se publica hasta
+          que lo active.
+        </Text>
+        <Group justify="flex-end" gap="sm">
+          <Button
+            variant="default"
+            disabled={restaurar.isPending}
+            onClick={() => setConfirmar(null)}
+          >
+            Cancelar
+          </Button>
+          <Button
+            loading={restaurar.isPending}
+            disabled={!enLinea}
+            onClick={() => confirmar && restaurar.mutate(confirmar)}
+          >
+            Sí, restaurar
+          </Button>
+        </Group>
+      </Modal>
+    </>
+  );
+}
+
+function Secciones({ locale }: { readonly locale: string }) {
+  const [pestana, setPestana] = useState<string | null>('inmuebles');
+  return (
+    <div className={styles.contenido}>
+      <Group justify="space-between" align="center" mb="md" gap="sm">
+        <Title order={1} className={styles.titulo}>
+          Inmuebles
+        </Title>
+        <Button component={Link} href={`/${locale}/admin/propiedades/nueva`}>
+          Nuevo inmueble
+        </Button>
+      </Group>
+      {/* Sin `keepMounted`: la papelera solo se pide al abrir su pestaña. */}
+      <Tabs value={pestana} onChange={setPestana} keepMounted={false}>
+        <Tabs.List mb="md">
+          <Tabs.Tab value="inmuebles">Inmuebles</Tabs.Tab>
+          <Tabs.Tab value="papelera">Papelera</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="inmuebles">
+          <ListaInmuebles locale={locale} />
+        </Tabs.Panel>
+        <Tabs.Panel value="papelera">
+          <Papelera />
+        </Tabs.Panel>
+      </Tabs>
     </div>
   );
 }
 
-/** Listado de inmuebles del panel (AC4.1.1): código, título, operación, estado; ocultar/activar. */
+/**
+ * Listado de inmuebles del panel (AC4.1.1): código, título, operación, estado; ocultar/activar.
+ * La pestaña «Papelera» lista los eliminados y permite restaurarlos (AC1.7.10, AC1.7.11).
+ */
 export function AdminPropiedades({ locale }: { readonly locale: string }) {
   // Sin reintentos automáticos: el error se muestra enseguida con «Reintentar».
   return (
     <QueryClientProvider client={clienteAdmin()}>
-      <ListaInmuebles locale={locale} />
+      <Secciones locale={locale} />
     </QueryClientProvider>
   );
 }

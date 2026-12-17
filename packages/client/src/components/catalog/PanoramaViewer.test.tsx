@@ -49,9 +49,25 @@ describe('PanoramaViewer', () => {
     expect(container.innerHTML).not.toMatch(/panorama1-4096\.webp/);
   });
 
-  it('sin derivados muestra el fondo de marca, sin imagen', () => {
-    const { container } = render(<PanoramaViewer panoramas={[{ derivados: [] }]} locale="es" />);
-    expect(container.querySelector('img')).toBeNull();
+  it('sin derivados muestra la imagen genérica', () => {
+    render(<PanoramaViewer panoramas={[{ derivados: [] }]} locale="es" />);
+    const img = screen.getByTestId('miniatura-360');
+    expect(img).toHaveAttribute('src', '/images/hero-default-480.webp');
+    expect(img).toHaveAttribute('data-generica', 'true');
+  });
+
+  it('si la miniatura no carga, cambia a la imagen genérica', () => {
+    render(<PanoramaViewer panoramas={mockPanoramas} locale="es" />);
+    const [primera] = screen.getAllByTestId('miniatura-360');
+    fireEvent.error(primera!);
+    expect(screen.getAllByTestId('miniatura-360')[0]).toHaveAttribute(
+      'src',
+      '/images/hero-default-480.webp',
+    );
+    expect(screen.getAllByTestId('miniatura-360')[1]).toHaveAttribute(
+      'src',
+      expect.stringMatching(/panorama1-1024\.webp$/),
+    );
   });
 
   it('AC7.3.7 | avisa que es una carga más pesada y el botón siempre se ve', () => {

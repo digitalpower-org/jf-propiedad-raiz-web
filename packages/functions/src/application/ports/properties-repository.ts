@@ -59,7 +59,6 @@ export interface ListadoPublicoResult {
   readonly nextCursor: string | undefined;
 }
 
-/** Estados visibles en el listado administrativo (nunca `DELETED`). */
 export type EstadoVisiblePropiedad = Extract<EstadoPropiedad, 'ACTIVE' | 'HIDDEN'>;
 
 /**
@@ -68,7 +67,7 @@ export type EstadoVisiblePropiedad = Extract<EstadoPropiedad, 'ACTIVE' | 'HIDDEN
  * `status, operacion, destacada, createdAt, __name__` sin exigir índices nuevos.
  */
 export interface FiltrosListadoAdmin {
-  readonly status: readonly EstadoVisiblePropiedad[];
+  readonly status: readonly EstadoPropiedad[];
   readonly operacion: readonly Operacion[];
   readonly destacada: readonly boolean[];
   readonly cursor?: string;
@@ -82,10 +81,11 @@ export interface AdminPropertyListItemDto {
   readonly slug: string;
   readonly titulo: { readonly es: string; readonly en?: string };
   readonly operacion: Operacion;
-  readonly status: EstadoVisiblePropiedad;
+  readonly status: EstadoPropiedad;
   readonly destacada: boolean;
   readonly createdAt: string;
   readonly updatedAt: string;
+  readonly expiresAt?: string;
 }
 
 /** Resultado paginado del listado administrativo. */
@@ -231,6 +231,12 @@ export interface ActualizarPropertyResult {
   readonly property: PropertyDto;
 }
 
+export interface PropertyUpdateOptions {
+  readonly expectedUpdatedAt?: string;
+  /** Verifica la fusión de cada intento después de las guardias y antes de escribir, sin E/S. */
+  readonly validateCandidate?: (property: PropertyDto) => undefined;
+}
+
 /** Resultado de activar un inmueble. */
 export interface ActivarPropertyResult {
   readonly property: PropertyDto;
@@ -248,6 +254,37 @@ export interface EliminarPropertyResult {
   readonly property: PropertyDto;
 }
 
+export interface RestaurarPropertyResult {
+  readonly property: PropertyDto;
+}
+
+export interface PropertyTransitionLock {
+  readonly id: string;
+  readonly lockToken: string;
+  readonly lockExpiresAtMs: number;
+  readonly property: PropertyDto;
+  readonly expiresAt?: string;
+}
+
+export interface SoftDeleteOptions {
+  readonly lockToken: string;
+  readonly fijarExpiracion: boolean;
+}
+
+/** Capacidad interna de transición; después de adquirir, usar solo el id canónico devuelto. */
+export interface PropertyTransitionRepository {
+  readonly acquireTransitionLock: (idOrSlug: string) => Promise<PropertyTransitionLock>;
+  readonly enterTransitionMedia: (id: string, lockToken: string) => Promise<void>;
+  readonly retirarExpiracion: (id: string, lockToken: string) => Promise<void>;
+  /** Devuelve false si el token no es titular o si la fase media venció y requiere conciliación. */
+  readonly releaseTransitionLock: (id: string, lockToken: string) => Promise<boolean>;
+  readonly softDelete: (id: string, options: SoftDeleteOptions) => Promise<EliminarPropertyResult>;
+  readonly restore: (
+    id: string,
+    options: { readonly lockToken: string },
+  ) => Promise<RestaurarPropertyResult>;
+}
+
 /** Puerto de persistencia de inmuebles. Implementado por Firestore. */
 export interface PropertiesRepository {
   readonly create: (input: CrearPropertyInputDto) => Promise<CrearPropertyResult>;
@@ -262,9 +299,8 @@ export interface PropertiesRepository {
   readonly update: (
     idOrSlug: string,
     input: ActualizarPropertyInputDto,
-    expectedUpdatedAt?: string,
+    options?: PropertyUpdateOptions,
   ) => Promise<ActualizarPropertyResult>;
   readonly activate: (idOrSlug: string) => Promise<ActivarPropertyResult>;
   readonly hide: (idOrSlug: string) => Promise<OcultarPropertyResult>;
-  readonly softDelete: (idOrSlug: string) => Promise<EliminarPropertyResult>;
 }

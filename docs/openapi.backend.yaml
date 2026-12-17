@@ -320,7 +320,11 @@ paths:
         (US0.5) y se dispara la revalidación (US0.3). Guardar no cambia el `status`: un inmueble
         `HIDDEN` sigue `HIDDEN` y uno `ACTIVE` sigue `ACTIVE`; si es `ACTIVE` y el resultado queda
         incompleto responde 422 `VALIDATION_ERROR` con los campos faltantes (AC1.7.3, AC4.1.6).
-        Activar es una acción aparte (`POST .../activate`). Devuelve el `PropertyDetail` resultante.
+        Cuando el cuerpo incluye `fotos` o `panoramas` (incluso una lista vacía), el backend
+        comprueba dentro de la transacción de edición que el estado no sea `DELETED` y que el
+        bloqueo de transición no esté ocupado; de lo contrario responde 409 `CONFLICT` sin
+        escribir (AC1.7.8). Activar es una acción aparte (`POST .../activate`). Devuelve el
+        `PropertyDetail` resultante.
       parameters:
         - name: idOrSlug
           in: path
@@ -375,9 +379,15 @@ paths:
       summary: Eliminar un inmueble (soft delete)
       description: |
         Mueve el inmueble a la papelera: `status = DELETED` y `deletedAt` con la fecha actual
-        (US1.7, AC4.1.7). Pasados 30 días, la purga programada lo borra físicamente junto con
-        sus objetos en R2 (AC1.7.10). El inmueble deja de ser público y se dispara la revalidación
-        (US0.3). Devuelve el `PropertyDetail` resultante.
+        (US1.7, AC4.1.7). Con archivo de medios completo, fija `expiresAt = deletedAt + 30 días`;
+        con archivo parcial, deja `DELETED` sin `expiresAt` y no limpia nada. La eliminación es
+        idempotente: reintentar sobre un `DELETED` con archivo completo no renueva `deletedAt`,
+        `expiresAt` ni `updatedAt`, y no borra objetos de R2. Pasados 30 días, el TTL de Firestore
+        purga el documento (típicamente en 24 h tras expirar) y el lifecycle de R2 elimina las
+        copias de `softdeleted/` a los 31 días de cada copia (AC1.7.10). El `codigo` nunca se
+        reasigna. Se dispara la revalidación (US0.3). Devuelve el `PropertyDetail` resultante.
+        Lock ocupado o token no válido: 409 `CONFLICT`; con `media` vencida, reintentar solo tras
+        la conciliación manual (§4.1 del plan de purga).
       parameters:
         - name: idOrSlug
           in: path
@@ -389,7 +399,7 @@ paths:
         - $ref: '#/components/parameters/XUserEmail'
       responses:
         '200':
-          description: 'Soft delete confirmado; devuelve el `PropertyDetail` resultante.'
+          description: 'Soft delete confirmado (también en eliminación parcial reportada); devuelve el `PropertyDetail` resultante.'
           content:
             application/json:
               schema:
@@ -408,6 +418,8 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
         '405':
@@ -423,6 +435,8 @@ paths:
         algo responde 422 `VALIDATION_ERROR` con los campos faltantes (AC1.7.3); `precio`
         debe ser entero > 0 (AC1.7.4). La primera activación fija `fechaPublicacion`
         (AC1.7.5) y dispara la revalidación (US0.3). Devuelve el `PropertyDetail` activado.
+        Responde 409 `CONFLICT` si el inmueble está `DELETED` o el bloqueo de transición está
+        ocupado (AC1.7.8).
       parameters:
         - name: idOrSlug
           in: path
@@ -451,6 +465,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
         '500':
@@ -467,7 +483,8 @@ paths:
       description: |
         Oculta un inmueble (`ACTIVE` → `HIDDEN`). No cambia `fechaPublicacion` (AC1.7.5);
         el inmueble deja de ser público y se revalida (US0.3). Devuelve el `PropertyDetail`
-        oculto.
+        oculto. Responde 409 `CONFLICT` si el inmueble está `DELETED` o el bloqueo de transición
+        está ocupado (AC1.7.8).
       parameters:
         - name: idOrSlug
           in: path
@@ -496,6 +513,58 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+  /api/v1/properties/{idOrSlug}/restore:
+    post:
+      tags: [properties]
+      operationId: restoreProperty
+      summary: Restaurar un inmueble desde la papelera (DELETED → HIDDEN)
+      description: |
+        Restaura un inmueble desde la papelera (`DELETED` → `HIDDEN`). Recupera los derivados
+        de `softdeleted/` y pasa el inmueble a `HIDDEN`, borrando `deletedAt` y `expiresAt`;
+        se conserva `codigo`, `fechaPublicacion` y las fotos. Se revalida (US0.3). Devuelve el
+        `PropertyDetail` restaurado. Si el inmueble no está `DELETED`, conserva el estado actual
+        y solo limpia campos de retención residuales (200 sin R2). 404 `PROPERTY_NOT_FOUND` si
+        el documento ya no existe; 409 `CONFLICT` si faltan archivos válidos, el lock está
+        ocupado o el token no es válido. El BFF la reenvía desde
+        `POST /api/properties/{idOrSlug}/restore`.
+      parameters:
+        - name: idOrSlug
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+        - $ref: '#/components/parameters/XUserEmail'
+      responses:
+        '200':
+          description: 'Inmueble restaurado; devuelve el `PropertyDetail` resultante.'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PropertyDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalError'
         '429':
@@ -509,20 +578,21 @@ paths:
       summary: Listado de inmuebles para administración con filtros combinables
       description: |
         Endpoint administrativo (requiere sesión de admin). Devuelve inmuebles `ACTIVE` y
-        `HIDDEN` (nunca `DELETED`), ordenados por `createdAt` descendente con desempate por
-        `id` y paginados por cursor `{ createdAt, id }`. A diferencia del listado público,
-        los tres filtros (`status`, `operacion`, `destacada`) son opcionales y combinables;
-        al aplicarse como `in`, la consulta reutiliza el índice compuesto de la colección
-        sin exigir índices nuevos.
+        `HIDDEN` por defecto; con `status=deleted` devuelve solo `DELETED` (vista «Papelera`),
+        y con `status=all` devuelve `ACTIVE` y `HIDDEN` (excluye `DELETED`). Ordenados por
+        `createdAt` descendente con desempate por `id` y paginados por cursor `{ createdAt, id }`.
+        A diferencia del listado público, los tres filtros (`status`, `operacion`, `destacada`)
+        son opcionales y combinables; al aplicarse como `in`, la consulta reutiliza el índice
+        compuesto de la colección sin exigir índices nuevos.
       parameters:
         - name: status
           in: query
           required: false
           schema:
             type: string
-            enum: [active, hidden, all]
+            enum: [active, hidden, deleted, all]
             default: all
-          description: 'Estado visible: `active`, `hidden` o `all` (ambos). `DELETED` nunca se devuelve.'
+          description: 'Estado del inmueble: `active`, `hidden`, `deleted` o `all`. `deleted` devuelve solo `DELETED` (vista «Papelera`); `all` devuelve `ACTIVE` y `HIDDEN` y excluye `DELETED`.'
         - name: operacion
           in: query
           required: false
@@ -1788,13 +1858,9 @@ components:
           type: string
           nullable: true
           description: 'Cursor `{ createdAt, id }` de la siguiente página; `null` al final (AC1.10.2).'
-    EstadoVisiblePropiedad:
-      type: string
-      description: 'Estados visibles en administración (excluye `DELETED`, AC1.7.6/1.7.7).'
-      enum: [ACTIVE, HIDDEN]
     AdminPropertyListItem:
       type: object
-      description: 'Fila del listado administrativo: proyección ligera ordenada por `createdAt`.'
+      description: 'Fila del listado administrativo: proyección ligera ordenada por `createdAt`. Incluye `expiresAt` cuando el inmueble tiene expiración de papelera fijada.'
       required: [id, codigo, slug, titulo, operacion, status, destacada, createdAt, updatedAt]
       properties:
         id:
@@ -1815,7 +1881,7 @@ components:
         operacion:
           $ref: '#/components/schemas/Operacion'
         status:
-          $ref: '#/components/schemas/EstadoVisiblePropiedad'
+          $ref: '#/components/schemas/EstadoPropiedad'
         destacada:
           type: boolean
         createdAt:
@@ -1824,6 +1890,11 @@ components:
         updatedAt:
           type: string
           format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Fecha de expiración de la papelera (soft delete); `null` si no aplica.'
     AdminPropertyListData:
       type: object
       description: 'Página del listado administrativo: `{ items, nextCursor }`.'

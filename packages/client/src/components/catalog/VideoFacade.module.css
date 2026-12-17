@@ -1,40 +1,4 @@
-.section {
-  margin-top: var(--spacing-24);
-  padding-top: var(--spacing-24);
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-.title {
-  font-size: var(--text-subheading);
-  line-height: var(--leading-subheading);
-  letter-spacing: var(--tracking-subheading);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-tinta);
-  margin-bottom: var(--spacing-16);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--spacing-16);
-}
-
-.card {
-  background: var(--color-blanco-puro);
-  border-radius: var(--radius-cards);
-  overflow: hidden;
-  box-shadow: var(--shadow-subtle);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  transition:
-    box-shadow 0.3s ease,
-    transform 0.3s ease;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
+/* Sección, título, grilla y tarjeta: MediaSeccion.module.css (compartido con el tour 360°). */
 .thumbnailWrapper {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -49,43 +13,69 @@
   transition: transform 0.3s ease;
 }
 
-.card:hover .thumbnail {
+.thumbnailWrapper:hover .thumbnail {
   transform: scale(1.02);
 }
 
+/* El botón de reproducir siempre se ve (también en táctil, sin hover): círculo en esmeralda
+   metálico como la insignia «Nuevo», sobre un velo leve que no apaga la miniatura. */
 .playBtn {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.12);
   color: var(--color-blanco-puro);
   border: none;
   cursor: pointer;
-  opacity: 0;
-  transition:
-    opacity 0.2s ease,
-    background 0.2s ease;
-}
-
-.card:hover .playBtn,
-.playBtn:focus {
-  opacity: 1;
+  transition: background 0.2s ease;
 }
 
 .playBtn:hover {
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.3);
 }
 
-.playBtn svg {
-  width: 48px;
-  height: 48px;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+.playBtn:focus-visible {
+  outline: 3px solid var(--color-amarillo-sol);
+  outline-offset: -3px;
+}
+
+.playCirculo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-verde-bosque);
+  background-image: var(--gradiente-esmeralda-brillo);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 25%),
+    var(--shadow-sm);
+  transition: transform 0.2s ease;
+}
+
+.playBtn:hover .playCirculo {
+  transform: scale(1.06);
+}
+
+.playCirculo svg {
+  width: 30px;
+  height: 30px;
+  /* El triángulo se ve centrado si se corre un poco a la derecha. */
+  margin-left: 3px;
 }
 
 .videoTitle {
-  padding: var(--spacing-12) var(--spacing-16);
+  /* Los títulos de YouTube pueden ser largos: dos líneas como máximo. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  /* Margen y no padding: con padding la tercera línea asomaría bajo el recorte. */
+  margin: var(--spacing-12) var(--spacing-16);
   font-size: var(--text-body);
   line-height: var(--leading-body);
   font-weight: var(--font-weight-regular);
@@ -187,10 +177,5 @@
 
   .iframe {
     border-radius: var(--radius-cards);
-  }
-
-  .playBtn svg {
-    width: 64px;
-    height: 64px;
   }
 }

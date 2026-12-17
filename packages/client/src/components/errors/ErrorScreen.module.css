@@ -84,3 +84,11 @@
     letter-spacing: var(--tracking-heading-lg);
   }
 }
+
+/* Logo de la marca en páginas de error sin menú (global-error y panel). */
+.logo {
+  display: block;
+  height: 72px;
+  width: auto;
+  margin: 0 auto var(--spacing-24);
+}

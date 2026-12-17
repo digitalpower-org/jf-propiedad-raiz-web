@@ -1,0 +1,16 @@
+{
+  "Rules": [
+    {
+      "ID": "expire-pending",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "pending/" },
+      "Expiration": { "Days": 1 }
+    },
+    {
+      "ID": "expire-softdeleted",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "softdeleted/" },
+      "Expiration": { "Days": 31 }
+    }
+  ]
+}
