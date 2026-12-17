@@ -52,6 +52,26 @@
   font-size: 48px;
 }
 
+/* «Nuevo»: rectángulo esmeralda metálico arriba a la izquierda, para distinguirlo de «Destacada»
+   (oro); texto blanco ≥4,7:1. */
+.newBadge {
+  position: absolute;
+  /* La insignia está sobre la foto: el clic pasa a la foto, que abre la ficha. */
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  background: var(--color-verde-bosque);
+  background-image: var(--gradiente-esmeralda-brillo);
+  color: var(--color-blanco-puro);
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-meta);
+  padding: var(--spacing-6) var(--spacing-12);
+  border-radius: 0;
+}
+
 /* «Destacada»: rectángulo de oro metálico, mayúsculas con espaciado amplio. */
 .featuredBadge {
   position: absolute;

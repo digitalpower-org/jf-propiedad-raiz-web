@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { PropertyCard } from '@jf/shared-types';
+import { isNewProperty } from '@/lib/property';
 import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
 import {
   formatPrice,
@@ -41,6 +42,7 @@ export function PropertyCardComponent({
   sizes = SIZES_TARJETA_CATALOGO,
 }: PropertyCardProps) {
   const t = useTranslations('property');
+  const isNew = isNewProperty(property.createdAt);
 
   const derivadosPortada = property.portada ?? [];
   // Respaldo de 640 para navegadores sin `srcset`; el resto lo elige el navegador con `sizes`.
@@ -64,6 +66,8 @@ export function PropertyCardComponent({
 
   return (
     <article className={styles.card}>
+      {isNew && <div className={styles.newBadge}>{t('newBadge')}</div>}
+
       <div className={styles.imageContainer}>
         {/* La foto también abre la ficha. Fuera del orden de tabulación: el teclado ya llega con
             «Ver detalle» y así no hay dos paradas al mismo destino. */}
