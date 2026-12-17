@@ -12,6 +12,8 @@ import { PropertyCardComponent, SIZES_TARJETA_DESTACADAS } from '@/components/ca
 import { fetchFeaturedPropertiesServer } from '@/server/featured-properties';
 import { fetchServicesPreviewServer, type ServicePreview } from '@/server/services-preview';
 import { fetchAboutExtractServer } from '@/server/about-extract';
+import { HeroVideo } from '@/components/home/HeroVideo';
+import { VIDEO_HERO } from '@/lib/hero';
 
 import styles from './page.module.css';
 import { HouseLineIcon, BuildingsIcon, CraneTowerIcon } from '@phosphor-icons/react/ssr';
@@ -78,6 +80,7 @@ export default async function HomePage({ params }: HomePageProps) {
               loading="eager"
               fetchPriority="high"
             />
+            {VIDEO_HERO && <HeroVideo src={VIDEO_HERO} />}
             <div className={styles.heroOverlay} />
           </div>
           <div className={styles.heroContent}>

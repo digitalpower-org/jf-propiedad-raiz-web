@@ -2,8 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 150;
-  background: var(--color-blanco-puro);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  background: var(--color-crema);
+  border-bottom: 1px solid var(--color-linea);
 }
 
 .navbarContainer {
@@ -68,13 +68,29 @@
 }
 
 .navbarLink {
-  font-size: var(--text-body-sm);
-  font-weight: var(--font-weight-medium);
+  position: relative;
+  font-size: var(--text-caption-sm);
+  font-weight: var(--font-weight-regular);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   color: var(--color-grafito);
   text-decoration: none;
   padding: var(--spacing-8) var(--spacing-12);
-  border-radius: var(--radius-buttons);
-  transition: all 0.2s ease;
+  transition: color 0.2s ease;
+}
+
+/* Indicador fino en vez de caja: línea dorada bajo el enlace activo o con el cursor encima. */
+.navbarLink::after {
+  content: '';
+  position: absolute;
+  left: var(--spacing-10);
+  right: calc(var(--spacing-10) + var(--tracking-meta));
+  bottom: 2px;
+  height: 1px;
+  background: var(--color-oro-profundo);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Desde 1200 px el menú cabe completo con cada enlace en una sola línea («Consignar inmueble»,
@@ -87,20 +103,34 @@
 
   .navbarLink {
     white-space: nowrap;
-    /* Holgura para que a 1280 px el último botón no se salga aunque la fuente mida un poco más
-       (en CI se salía 8 px con 12 px de relleno). */
-    padding: var(--spacing-8) var(--spacing-10);
+    /* Mayúsculas: el menú completo (página de 1280 px como máximo) solo cabe con relleno y
+       espaciado cortos; con 0,15 em el botón de WhatsApp se salía 28 px. */
+    padding: var(--spacing-8) var(--spacing-6);
+    letter-spacing: 0.08em;
+  }
+
+  .navbarLink::after {
+    left: var(--spacing-6);
+    right: calc(var(--spacing-6) + 0.08em);
+  }
+
+  .navbarRight {
+    gap: var(--spacing-10);
   }
 }
 
 .navbarLink:hover {
   color: var(--color-verde-bosque);
-  background: var(--color-bruma-verde);
+}
+
+.navbarLink:hover::after,
+.navbarLinkActive::after {
+  transform: scaleX(1);
 }
 
 .navbarLinkActive {
   color: var(--color-verde-bosque);
-  background: var(--color-bruma-verde);
+  font-weight: var(--font-weight-medium);
 }
 
 .languageSwitcher {
@@ -108,10 +138,12 @@
   align-items: center;
   gap: var(--spacing-8);
   color: var(--color-verde-bosque);
-  font-size: var(--text-body-sm);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   text-decoration: none;
-  padding: var(--spacing-10) var(--spacing-16);
+  padding: var(--spacing-10) var(--spacing-14);
   border: 1px solid var(--color-verde-bosque);
   border-radius: var(--radius-buttons);
   line-height: 1;
@@ -134,12 +166,14 @@
   gap: var(--spacing-10);
   background: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
-  font-size: var(--text-body-sm);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   text-decoration: none;
-  padding: var(--spacing-14) var(--spacing-24);
-  border-radius: var(--radius-pills);
-  min-height: 48px;
+  padding: var(--spacing-10) var(--spacing-18);
+  border-radius: 0;
+  min-height: 40px;
   transition: background 0.2s ease;
 }
 
@@ -199,5 +233,14 @@
   .navbarRight .languageSwitcher,
   .navbarRight .whatsappButton {
     display: inline-flex;
+  }
+}
+
+/* Botones de la derecha: espaciado más corto para que el menú quepa. */
+@media (min-width: 1200px) {
+  .languageSwitcher,
+  .whatsappButton {
+    letter-spacing: 0.08em;
+    padding-inline: var(--spacing-12);
   }
 }

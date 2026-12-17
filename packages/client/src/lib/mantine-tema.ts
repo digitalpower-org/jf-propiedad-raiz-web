@@ -8,8 +8,8 @@ const VERDE_JF = [
   '#72c096',
   '#48ad78',
   '#1f9a5c',
-  '#06743e',
-  '#035028',
+  '#0e5435',
+  '#0a4029',
   '#023c1b',
   '#013014',
 ] as const;
@@ -24,7 +24,7 @@ export const temaAdmin = createTheme({
 
 /**
  * Tema de los filtros del catálogo: el del panel con los radios del sitio
- * (`--radius-inputs` y `--radius-buttons`, 12 px).
+ * (`--radius-inputs` y `--radius-buttons`, ángulos rectos).
  */
 export const temaPublico = createTheme({
   ...temaAdmin,
