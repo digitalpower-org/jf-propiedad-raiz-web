@@ -10,7 +10,7 @@
   align-items: center;
   gap: var(--spacing-8);
   padding: var(--spacing-24) var(--spacing-16);
-  border: 2px dashed rgba(0, 0, 0, 0.18);
+  border: 1px dashed var(--color-piedra);
   border-radius: var(--radius-cards);
   color: var(--color-grafito);
   background: var(--color-blanco-puro);

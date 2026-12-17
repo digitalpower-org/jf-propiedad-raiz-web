@@ -4,20 +4,41 @@
   align-items: center;
   justify-content: center;
   padding: var(--spacing-16);
-  background: var(--color-marfil-elegante);
+  background: var(--color-crema);
 }
 
-.tarjeta {
+/* Tarjeta editorial: sin sombra, línea fina y aire; `.pagina` gana a la sombra del Paper. */
+.pagina .tarjeta {
   width: 100%;
   max-width: 420px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--spacing-16);
+  border-color: var(--color-linea);
+  box-shadow: none;
+  padding: var(--spacing-48) var(--spacing-32);
+}
+
+/* Línea dorada fina bajo el título, como en las páginas públicas. */
+.tarjeta h1::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin: var(--spacing-16) auto 0;
+  background: var(--color-oro-profundo);
 }
 
 .logo {
   align-self: center;
   width: auto;
   height: 72px;
+}
+
+/* Botón de Google rectangular con texto en mayúsculas espaciadas. */
+.tarjeta :global(.mantine-Button-label) {
+  font-size: var(--text-caption-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
 }

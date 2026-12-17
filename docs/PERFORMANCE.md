@@ -185,7 +185,7 @@ Accesibilidad 100, SEO 100, buenas prácticas 100, CLS 0 y peso total ≤ 576 KB
 | Presupuesto | Objetivo (§2, §3) | Umbral del gate | Motivo |
 | :---- | :---- | :---- | :---- |
 | JS inicial | ≤ 200 KB | listados ≤ 235 KB, inicio ≤ 205 KB, ficha ≤ 215 KB, consignación ≤ 215 KB, legales ≤ 205 KB (ajustado en §10.2) | React 19 + el runtime de Next 16 suman ~152 KB comprimidos y el layout con `NextIntlClientProvider` (mensajes y formatjs) otros ~25 KB: una página sin formularios ya pesa ~199 KB. |
-| LCP | ≤ 2,5 s | inicio ≤ 4,0 s; listados, ficha y páginas internas ≤ 3,2 s (§10.5) | En el modelo simulado de Lighthouse, la imagen de portada (inicio) y el título (listados) esperan a que baje el JS de la primera carga; en la ficha y las páginas internas el título espera además a Cinzel (§10.5). |
+| LCP | ≤ 2,5 s | inicio y listados ≤ 4,0 s; ficha y páginas internas ≤ 3,2 s (§10.5) | En el modelo simulado de Lighthouse, la imagen de portada (inicio) y el título (listados) esperan a que baje el JS de la primera carga; en la ficha y las páginas internas el título espera además a Cinzel (§10.5). |
 
 **Cómo llegar al objetivo:** hecho el primer paso (§10.2). Lo que queda para bajar de 200 KB en los listados es sacar del cliente el proveedor de next-intl (pasar los textos ya traducidos como props desde el servidor) y cargar el panel de filtros solo cuando se abre en el celular. Al lograrlo, los umbrales del gate vuelven a los de §2 y §3.
 
@@ -237,6 +237,8 @@ Decisión de diseño (estética «lujo silencioso editorial»): títulos, precio
 Costo medido en local (Lighthouse móvil `simulate`): el título de la ficha y de las páginas internas sube ~0,15 s (ficha 2,42 → ~2,57 s; Nosotros ~2,42 s, con corridas de ~2,87 s; consignación y legales ~2,27 s). En una visita real es la descarga de un archivo de 15 KB, que con `display: swap` no oculta el texto.
 
 **Umbral del gate:** LCP de la ficha y de las páginas internas (servicios, Nosotros, consignación, contacto, legales) 2,5 → **3,2 s**, el mismo de los listados (`lighthouserc.json`). El objetivo de §2 (≤ 2,5 s, AC7.2.1) no cambia; el umbral vuelve a 2,5 s si se deja de usar una fuente web en los títulos o el LCP simulado baja por otra vía (§10.3: ISR en la ficha).
+
+**Listados con el título en Cinzel (2026-12-17, #209 → #210):** los títulos de venta, alquiler y proyectos pasaron a Cinzel. En el gate 8 del #210 el LCP simulado del `<h1>` salió bimodal: ~1,8 s cuando el título pinta después de que termina el JS y 3,0–3,96 s cuando pinta antes (el mismo efecto de arriba, más marcado porque los listados cargan más JS). `/es/proyectos` no tuvo ninguna corrida rápida en tres (3,32 / 3,65 / 3,84 s). **Umbral del gate de listados: 3,2 → 4,0 s**, el mismo del inicio. El objetivo de §2 no cambia.
 
 ---
 
