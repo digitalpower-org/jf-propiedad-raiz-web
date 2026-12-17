@@ -175,6 +175,8 @@ El script:
    ```
    Leer la política resultante y confirmar: `pending/` a 1 día, `softdeleted/` a 31 días y ninguna expiración sobre `derivados/`.
 
+   El script **reemplaza todas** las reglas del bucket por las de `infra/r2/lifecycle.json` (que no incluye la «Default Multipart Abort Rule» de Cloudflare) y necesita un token R2 con permiso «Admin Read & Write»: el de Functions es de objetos y responde `Access Denied`. Alternativa usada en producción el 2026-12-17: crear cada regla desde el panel (R2 → `jf-media` → Settings → Object lifecycle rules), sin tocar las demás.
+
 No desplegar en producción un `firestore.indexes.json` que habilite `properties.expiresAt` ni aplicar la política completa del bucket antes de D14; el backend de functions sí puede desplegarse antes.
 
 ## 5. Monorepo en App Hosting (resuelto el 2026-12-10)
