@@ -1,15 +1,15 @@
 /*
  * Controles nativos de las páginas públicas (AC7.2.1: sin Mantine fuera del panel y de los filtros del catálogo).
- * Siguen DESIGN-SYSTEM «Text Input Field» y «Primary Button»: fondo gris 3 %, borde 10 %,
- * radio de inputs, foco verde bosque. Alto mínimo de 44 px para el área tocable (US7.1).
+ * Siguen DESIGN-SYSTEM «Text Input Field» y «Primary Button»: fondo blanco, línea fina
+ * (--color-linea), ángulos rectos, foco verde bosque. Alto mínimo de 44 px para el área tocable (US7.1).
  */
 
 .campo {
   width: 100%;
   min-height: 44px;
   padding: var(--spacing-10) var(--spacing-12);
-  background: rgba(0, 0, 0, 0.03);
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: var(--color-blanco-puro);
+  border: 1px solid var(--color-linea);
   border-radius: var(--radius-inputs);
   color: var(--color-tinta);
   font-size: var(--text-body-sm);
@@ -24,7 +24,7 @@
 .campo:focus {
   outline: none;
   border-color: var(--color-verde-bosque);
-  box-shadow: 0 0 0 2px rgba(6, 116, 62, 0.25);
+  box-shadow: 0 0 0 1px var(--color-verde-bosque);
 }
 
 .campo[aria-invalid='true'] {
@@ -67,8 +67,10 @@
   border-radius: var(--radius-buttons);
   background: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
-  font-size: var(--text-body-sm);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -109,7 +111,7 @@
   background: rgba(0, 0, 0, 0.05);
 }
 
-/* Chip: casilla nativa oculta visualmente dentro de una etiqueta con forma de píldora. */
+/* Chip: casilla nativa oculta visualmente dentro de una etiqueta rectangular. */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -123,7 +125,7 @@
   gap: var(--spacing-6);
   min-height: 44px;
   padding: 0 var(--spacing-16);
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--color-linea);
   border-radius: var(--radius-pills);
   background: var(--color-blanco-puro);
   color: var(--color-tinta);

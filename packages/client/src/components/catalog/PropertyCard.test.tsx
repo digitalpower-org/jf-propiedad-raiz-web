@@ -39,49 +39,27 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe('AC1.11.1 | la tarjeta muestra «Nuevo» si es reciente', () => {
-  it('con un inmueble de 9 días muestra la insignia en español', () => {
-    render(<PropertyCardComponent property={makeProperty(daysAgo(9))} locale="es" />);
-    expect(screen.getByText('Nuevo')).toBeInTheDocument();
+describe('insignias sobre la foto (estética editorial)', () => {
+  it('un inmueble reciente ya no lleva la insignia «Nuevo»', () => {
+    render(<PropertyCardComponent property={makeProperty(daysAgo(2))} locale="es" />);
+    expect(screen.queryByText(es.property.newBadge)).not.toBeInTheDocument();
   });
 
-  it('en inglés muestra «New»', () => {
+  it('en inglés tampoco muestra «New»', () => {
     setLocale('en');
-    render(<PropertyCardComponent property={makeProperty(daysAgo(9))} locale="en" />);
-    expect(screen.getByText('New')).toBeInTheDocument();
-  });
-});
-
-describe('AC1.11.2 | con 30 días o más no se muestra', () => {
-  it('con exactamente 30 días no muestra la insignia', () => {
-    render(<PropertyCardComponent property={makeProperty(daysAgo(30))} locale="es" />);
-    expect(screen.queryByText('Nuevo')).not.toBeInTheDocument();
+    render(<PropertyCardComponent property={makeProperty(daysAgo(2))} locale="en" />);
+    expect(screen.queryByText(en.property.newBadge)).not.toBeInTheDocument();
   });
 
-  it('con 45 días no muestra la insignia', () => {
-    render(<PropertyCardComponent property={makeProperty(daysAgo(45))} locale="es" />);
-    expect(screen.queryByText('Nuevo')).not.toBeInTheDocument();
-  });
-});
-
-describe('AC1.11.3 | NEW_FLAG_DAYS configura el cálculo en la tarjeta', () => {
-  it('con NEW_FLAG_DAYS=7 un inmueble de 9 días ya no es nuevo', () => {
-    vi.stubEnv('NEW_FLAG_DAYS', '7');
-    render(<PropertyCardComponent property={makeProperty(daysAgo(9))} locale="es" />);
-    expect(screen.queryByText('Nuevo')).not.toBeInTheDocument();
-  });
-
-  it('con NEW_FLAG_DAYS=60 un inmueble de 45 días sigue siendo nuevo', () => {
-    vi.stubEnv('NEW_FLAG_DAYS', '60');
-    render(<PropertyCardComponent property={makeProperty(daysAgo(45))} locale="es" />);
-    expect(screen.getByText('Nuevo')).toBeInTheDocument();
-  });
-});
-
-describe('textos de la insignia', () => {
-  it('es.json y en.json traen property.newBadge', () => {
-    expect(es.property.newBadge).toBe('Nuevo');
-    expect(en.property.newBadge).toBe('New');
+  it('una destacada conserva solo la insignia «Destacada»', () => {
+    render(
+      <PropertyCardComponent
+        property={{ ...makeProperty(daysAgo(2)), destacada: true }}
+        locale="es"
+      />,
+    );
+    expect(screen.getByText('Destacada')).toBeInTheDocument();
+    expect(screen.queryByText(es.property.newBadge)).not.toBeInTheDocument();
   });
 });
 

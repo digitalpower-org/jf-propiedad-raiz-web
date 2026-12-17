@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Cinzel, Plus_Jakarta_Sans } from 'next/font/google';
 import '../globals.css';
 import { isLocale, locales, type Locale } from '@/i18n/config';
 import { loadMessages, mensajesDelCliente } from '@/i18n/messages';
@@ -19,6 +19,17 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-regola',
+});
+
+// Serif editorial de títulos y precios: un solo peso (un archivo latino). Sin precarga: no compite
+// con la imagen del hero ni con el CSS por la red; el título se pinta primero con la serif de
+// respaldo (métricas ajustadas, sin salto) y cambia a Cinzel al llegar el archivo.
+const cinzel = Cinzel({
+  weight: '400',
+  subsets: ['latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-cinzel',
 });
 
 type LocaleLayoutProps = {
@@ -77,7 +88,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   return (
     <html
       lang={locale === 'es' ? 'es-CO' : 'en'}
-      className={plusJakartaSans.className}
+      className={`${plusJakartaSans.className} ${cinzel.variable}`}
       suppressHydrationWarning
     >
       <head>

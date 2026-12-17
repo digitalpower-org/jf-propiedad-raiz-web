@@ -70,12 +70,10 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.4) 50%,
-    rgba(0, 0, 0, 0.7) 100%
-  );
+  /* Velo oscuro con un toque verde para que el título en serif se lea sobre la foto o el video. */
+  background:
+    radial-gradient(ellipse at center, rgb(0 0 0 / 15%) 0%, rgb(0 0 0 / 45%) 100%),
+    linear-gradient(180deg, rgb(2 30 16 / 35%) 0%, rgb(2 30 16 / 55%) 55%, rgb(2 30 16 / 80%) 100%);
 }
 
 .heroContent {
@@ -90,9 +88,11 @@
 
 .heroTitle {
   /* Celular: título más corto de alto para que el buscador completo quepa en la primera pantalla. */
-  font-size: var(--text-heading-sm);
-  line-height: var(--leading-heading-sm);
-  letter-spacing: var(--tracking-heading-sm);
+  font-family: var(--font-editorial);
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 35%);
   font-weight: var(--font-weight-regular);
   margin: 0 0 var(--spacing-8);
   color: var(--color-blanco-puro);
@@ -101,9 +101,9 @@
 @media (min-width: 641px) {
   .heroTitle {
     margin-bottom: var(--spacing-18);
-    font-size: var(--text-heading-lg);
-    line-height: var(--leading-heading-lg);
-    letter-spacing: var(--tracking-heading-lg);
+    font-size: 56px;
+    line-height: 1.08;
+    letter-spacing: 0.02em;
   }
 
   .heroContent {
@@ -150,12 +150,14 @@
   align-items: center;
   gap: var(--spacing-8);
   padding: var(--spacing-12) var(--spacing-24);
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: var(--radius-pills);
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 0;
   color: var(--color-blanco-puro);
-  font-size: var(--text-body);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   text-decoration: none;
   -webkit-backdrop-filter: blur(8px); /* Safari */
   backdrop-filter: blur(8px);
@@ -174,8 +176,9 @@
     min-width: 0;
     justify-content: center;
     gap: var(--spacing-4);
-    padding: var(--spacing-10) var(--spacing-8);
-    font-size: var(--text-caption);
+    padding: var(--spacing-10) var(--spacing-4);
+    font-size: 11px;
+    letter-spacing: 0.1em;
     white-space: nowrap;
   }
 }
@@ -188,9 +191,8 @@
 }
 
 .quickLink:hover {
-  background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(255, 255, 255, 0.5);
-  transform: translateY(-2px);
+  background: rgb(255 255 255 / 18%);
+  border-color: var(--color-oro-claro);
 }
 
 .quickLinkIcon {
@@ -231,9 +233,10 @@
 }
 
 .sectionTitle {
-  font-size: var(--text-heading);
-  line-height: var(--leading-heading);
-  letter-spacing: var(--tracking-heading);
+  font-family: var(--font-editorial);
+  font-size: var(--text-heading-sm);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-8);
@@ -250,7 +253,32 @@
 .featuredGrid {
   display: grid;
   grid-template-columns: repeat(1, 1fr);
-  gap: var(--spacing-16);
+  gap: var(--spacing-32) var(--spacing-24);
+}
+
+/* Entrada al hacer scroll: cada tarjeta sube 24 px con un fundido mientras entra en pantalla.
+   Solo CSS (scroll-driven animations: Chrome, Edge y Safari 26+); donde no existe, o con «reducir
+   movimiento», las tarjetas se ven quietas desde el inicio. Sin JS: no suma al presupuesto. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .featuredGrid > * {
+      animation: entrada-destacada linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes entrada-destacada {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (min-width: 768px) {
@@ -364,8 +392,10 @@
   align-items: center;
   gap: var(--spacing-8);
   color: var(--color-verde-bosque);
-  font-size: var(--text-body);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   text-decoration: none;
   transition: all 0.2s ease;
 }
@@ -385,9 +415,9 @@
 
 /* SERVICIOS PREVIEW */
 .servicesPreview {
-  background: var(--color-piedra-clara);
-  border-radius: var(--radius-specialtycards);
-  padding: var(--spacing-36);
+  border-top: 1px solid var(--color-linea);
+  border-bottom: 1px solid var(--color-linea);
+  padding: var(--spacing-48) 0;
 }
 
 .servicesGrid {
@@ -413,26 +443,15 @@
 }
 
 .serviceCard {
-  background: var(--color-blanco-puro);
-  border-radius: var(--radius-cards);
   padding: var(--spacing-24);
-  box-shadow: var(--shadow-subtle);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  transition:
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
   text-align: center;
 }
 
-.serviceCard:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-4px);
-}
-
 .serviceTitle {
-  font-size: var(--text-subheading);
-  line-height: var(--leading-subheading);
-  letter-spacing: var(--tracking-subheading);
+  font-family: var(--font-editorial);
+  font-size: var(--text-body-lg);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-8);
@@ -450,8 +469,10 @@
   align-items: center;
   gap: var(--spacing-6);
   color: var(--color-verde-bosque);
-  font-size: var(--text-body-sm);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   text-decoration: none;
   transition: gap 0.2s ease;
 }
@@ -482,9 +503,10 @@
 }
 
 .aboutTitle {
-  font-size: var(--text-heading);
-  line-height: var(--leading-heading);
-  letter-spacing: var(--tracking-heading);
+  font-family: var(--font-editorial);
+  font-size: var(--text-heading-sm);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-16);
@@ -506,9 +528,11 @@
   padding: var(--spacing-12) var(--spacing-24);
   background: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
-  border-radius: var(--radius-buttons);
-  font-size: var(--text-body);
+  border-radius: 0;
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   text-decoration: none;
   transition: background 0.2s ease;
 }
