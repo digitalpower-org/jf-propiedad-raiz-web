@@ -104,6 +104,7 @@ export function buildUseCases(
       ports.videoValidator,
       ports.logger,
       translationService,
+      ports.mediaStorage,
     ),
     eliminarProperty: new EliminarPropertyUseCase(
       ports.properties,
