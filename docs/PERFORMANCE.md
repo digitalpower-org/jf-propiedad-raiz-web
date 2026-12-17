@@ -251,7 +251,7 @@ Cambio: `CatalogClient` carga `Filters` con `next/dynamic` (`ssr: false`). Mient
 | Listados antes | 313,5 KB | 23 KB | 3,26–3,63 s | 0,0004 |
 | Listados ahora | 228,7 KB | 13,9 KB | 2,57–3,10 s | 0,0004 |
 
-**Umbral del gate:** JS de listados 320 → **235 KB** (`scripts/perf-ci.sh`). El LCP de listados sigue en 4,0 s (§10.5) hasta medirlo en CI: el mejor de tres local quedó en 2,57–3,01 s. El siguiente paso hacia 2,5 s es sacar del cliente el proveedor de next-intl (~25 KB en todas las páginas, §10.1).
+**Umbral del gate:** JS de listados 320 → **235 KB** (`scripts/perf-ci.sh`). El LCP de listados sigue en 4,0 s (§10.5) hasta medirlo en CI: el mejor de tres local quedó en 2,57–3,01 s. Se probó además sacar del cliente el proveedor de next-intl con un traductor propio: ahorraba ~11 KB por página y el LCP mejoraba solo ~0,05–0,1 s. Se descartó para conservar un solo sistema de traducción (decisión de Diego, 2026-12-17); lo que queda hasta 2,5 s es sobre todo el runtime de React y Next (~150 KB).
 
 ---
 
