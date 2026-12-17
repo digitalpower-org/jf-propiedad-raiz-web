@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 // Mantine (JS y CSS) solo se carga en el panel; las páginas públicas usan controles nativos.
 import '@mantine/core/styles.css';
+// Estética editorial del sitio sobre Mantine (ángulos rectos, Cinzel); después de sus estilos.
+import './admin-editorial.css';
 import { AuthProvider } from '../AuthProvider';
 import { AdminMantine } from './AdminMantine';
 

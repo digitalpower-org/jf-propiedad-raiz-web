@@ -1,5 +1,5 @@
 .page {
-  background: var(--color-marfil-elegante);
+  background: var(--color-crema);
 }
 
 .content {
@@ -10,8 +10,11 @@
 
 .backLink {
   display: inline-block;
-  margin-bottom: var(--spacing-16);
-  color: var(--color-verde-profundo);
+  margin-bottom: var(--spacing-24);
+  font-size: var(--text-caption-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
+  color: var(--color-verde-bosque);
   text-decoration: none;
 }
 
@@ -24,12 +27,24 @@
 }
 
 .title {
+  font-family: var(--font-editorial);
   font-size: var(--text-subheading);
   line-height: 1.15;
+  letter-spacing: 0.02em;
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-12);
   overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.title::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin-top: var(--spacing-16);
+  background: var(--color-oro-profundo);
 }
 
 .subtitle {
@@ -66,8 +81,10 @@
   /* El verde de WhatsApp con texto blanco no llega a 4,5:1; se usa el de la marca. */
   background: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
-  font-size: var(--text-body);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   border-radius: var(--radius-buttons);
   text-decoration: none;
   transition: background 0.2s ease;

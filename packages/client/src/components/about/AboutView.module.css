@@ -11,7 +11,7 @@
 
 .page {
   min-height: 100vh;
-  background: var(--color-marfil-elegante);
+  background: var(--color-crema);
   color: var(--color-tinta);
   font-family: var(--font-regola);
   font-variant-numeric: lining-nums tabular-nums;
@@ -55,28 +55,39 @@
   margin: 0 auto;
 }
 
+/* Título editorial en Cinzel con una línea dorada fina centrada debajo. */
 .title {
-  font-size: var(--text-heading);
-  line-height: var(--leading-heading);
-  letter-spacing: var(--tracking-heading);
+  font-family: var(--font-editorial);
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-16);
   text-wrap: balance;
 }
 
+.title::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin: var(--spacing-16) auto 0;
+  background: var(--color-oro-profundo);
+}
+
 @media (min-width: 641px) {
   .title {
-    font-size: var(--text-heading-lg);
-    line-height: var(--leading-heading-lg);
-    letter-spacing: var(--tracking-heading-lg);
+    font-size: var(--text-heading);
+    line-height: 1.1;
   }
 }
 
 .lastUpdated {
-  font-size: var(--text-caption);
+  justify-content: center;
+  font-size: 11px;
   line-height: var(--leading-caption);
-  letter-spacing: var(--tracking-caption);
+  letter-spacing: var(--tracking-meta);
   color: var(--color-grafito);
   text-transform: uppercase;
   margin: 0;
@@ -100,11 +111,9 @@
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0;
-  padding: var(--spacing-32);
-  background: var(--color-piedra-clara);
-  border-radius: var(--radius-specialtycards);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: var(--shadow-subtle);
+  /* Entradilla editorial: sin caja, con una línea dorada fina a la izquierda. */
+  padding: var(--spacing-8) 0 var(--spacing-8) var(--spacing-24);
+  border-left: 2px solid var(--color-oro-profundo);
 }
 
 @media (min-width: 768px) {
@@ -116,7 +125,7 @@
     font-size: var(--text-subheading);
     line-height: var(--leading-subheading);
     letter-spacing: var(--tracking-subheading);
-    padding: var(--spacing-48);
+    padding: var(--spacing-8) 0 var(--spacing-8) var(--spacing-32);
   }
 }
 
@@ -126,17 +135,18 @@
 
 .contentSection {
   margin-bottom: var(--spacing-48);
+  padding-top: var(--spacing-32);
+  border-top: 1px solid var(--color-linea);
 }
 
 .sectionTitle {
-  font-size: var(--text-subheading);
-  line-height: var(--leading-subheading);
-  letter-spacing: var(--tracking-subheading);
+  font-family: var(--font-editorial);
+  font-size: var(--text-body-lg);
+  line-height: 1.3;
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-16);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
 }
 
 .sectionBody {
@@ -166,9 +176,10 @@
 }
 
 .teamTitle {
-  font-size: var(--text-heading);
-  line-height: var(--leading-heading);
-  letter-spacing: var(--tracking-heading);
+  font-family: var(--font-editorial);
+  font-size: var(--text-subheading);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-32);
@@ -181,7 +192,7 @@
   }
 
   .teamTitle {
-    font-size: var(--text-heading-lg);
+    font-size: var(--text-heading);
     margin-bottom: var(--spacing-48);
   }
 }
@@ -204,23 +215,13 @@
   }
 }
 
+/* Tarjeta del equipo como la de inmueble: sin caja ni sombra, una línea fina abajo. */
 .teamCard {
-  background: var(--color-blanco-puro);
-  border-radius: var(--radius-cards);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: var(--shadow-subtle);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+  border-bottom: 1px solid var(--color-linea);
   height: 100%;
-}
-
-.teamCard:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
 }
 
 .memberPhoto {
@@ -239,11 +240,11 @@
 }
 
 .teamCard:hover .memberPhotoImg {
-  transform: scale(1.05);
+  transform: scale(1.03);
 }
 
 .memberContent {
-  padding: var(--spacing-24);
+  padding: var(--spacing-24) 0;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-8);
@@ -253,20 +254,22 @@
 }
 
 .memberName {
-  font-size: var(--text-heading-sm);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-editorial);
+  font-size: var(--text-body-lg);
+  line-height: 1.3;
+  font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
 }
 
 .memberRole {
-  font-size: var(--text-caption);
+  font-size: 11px;
   font-weight: var(--font-weight-medium);
   color: var(--color-verde-bosque);
   margin: 0;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-meta);
 }
 
 .memberDesc {
@@ -301,10 +304,13 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: #e9ecef;
-  color: #495057;
+  background: var(--color-arena-suave);
+  color: var(--color-verde-bosque);
+  border: 1px solid var(--color-oro-profundo);
+  font-family: var(--font-editorial);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.04em;
 }
 
 .vacio {
@@ -314,8 +320,10 @@
 
 .vacioTitulo {
   margin: 0 0 0.75rem;
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-family: var(--font-editorial);
+  font-size: var(--text-body-lg);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.02em;
 }
 
 /* AC5.6.1: foto del integrante, mismo tamaño y forma que el avatar con iniciales. */

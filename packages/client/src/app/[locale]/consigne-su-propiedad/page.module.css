@@ -1,6 +1,6 @@
 .page {
   min-height: 100vh;
-  background: var(--color-marfil-elegante);
+  background: var(--color-crema);
 }
 
 .content {
@@ -14,7 +14,7 @@
 
 @media (min-width: 768px) {
   .content {
-    padding: var(--spacing-32) var(--spacing-24);
+    padding: var(--spacing-48) var(--spacing-24) var(--spacing-32);
     gap: var(--spacing-54);
   }
 }
@@ -23,13 +23,32 @@
   margin-bottom: var(--spacing-24);
 }
 
+/* Título editorial en Cinzel con una línea dorada fina debajo. */
 .title {
-  font-size: var(--text-heading-lg);
-  line-height: var(--leading-heading-lg);
-  letter-spacing: var(--tracking-heading-lg);
+  font-family: var(--font-editorial);
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-12);
+  text-wrap: balance;
+}
+
+.title::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin-top: var(--spacing-16);
+  background: var(--color-oro-profundo);
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: var(--text-heading);
+    line-height: 1.1;
+  }
 }
 
 .subtitle {
@@ -48,11 +67,9 @@
   line-height: var(--leading-body-lg);
   color: var(--color-tinta);
   margin: 0;
-  padding: var(--spacing-24);
-  background: var(--color-arena-suave);
-  border-radius: var(--radius-cards);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: var(--shadow-subtle);
+  /* Entradilla editorial: sin caja, con una línea dorada fina a la izquierda. */
+  padding: var(--spacing-4) 0 var(--spacing-4) var(--spacing-24);
+  border-left: 2px solid var(--color-oro-profundo);
 }
 
 .contactLink {

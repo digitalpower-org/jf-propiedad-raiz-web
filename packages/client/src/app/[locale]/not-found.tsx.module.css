@@ -1,6 +1,6 @@
 .page {
   min-height: 60vh;
-  background: var(--color-marfil-elegante);
+  background: var(--color-crema);
   color: var(--color-tinta);
   display: flex;
   align-items: center;
@@ -13,29 +13,51 @@
   max-width: 36rem;
 }
 
+/* «404» en Cinzel con oro metálico: número editorial, no un rótulo de sistema. */
 .code {
-  font-size: var(--text-display);
-  line-height: var(--leading-display);
-  letter-spacing: var(--tracking-display);
-  color: var(--color-verde-bosque);
-  margin: 0 0 var(--spacing-8);
+  font-family: var(--font-editorial);
+  font-size: 88px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--color-oro-profundo);
+  margin: 0 0 var(--spacing-24);
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .code {
+    background: var(--gradiente-oro);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Línea dorada fina entre el número y el título (en el título: el texto del número va recortado). */
+.title::before {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin: 0 auto var(--spacing-24);
+  background: var(--color-oro-profundo);
 }
 
 .title {
-  font-size: var(--text-heading-lg);
-  line-height: var(--leading-heading-lg);
-  letter-spacing: var(--tracking-heading-lg);
+  font-family: var(--font-editorial);
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
   font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-12);
+  text-wrap: balance;
 }
 
 .subtitle {
-  font-size: var(--text-body-lg);
-  line-height: var(--leading-body-lg);
-  letter-spacing: var(--tracking-body-lg);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--color-grafito);
-  margin: 0 0 var(--spacing-24);
+  margin: 0 0 var(--spacing-32);
 }
 
 .links {
@@ -49,12 +71,19 @@
 .homeLink {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
+  justify-content: center;
+  min-height: 44px;
   padding: var(--spacing-12) var(--spacing-24);
+  border: 1px solid var(--color-verde-bosque);
   border-radius: var(--radius-buttons);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   text-decoration: none;
-  transition: background 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .primaryLink {
@@ -64,18 +93,29 @@
 
 .primaryLink:hover {
   background: var(--color-verde-profundo);
+  border-color: var(--color-verde-profundo);
 }
 
 .homeLink {
+  background: transparent;
   color: var(--color-verde-bosque);
 }
 
 .homeLink:hover {
-  background: var(--color-bruma-verde);
+  background: var(--color-verde-bosque);
+  color: var(--color-blanco-puro);
 }
 
 @media (min-width: 768px) {
   .content {
     padding: var(--spacing-72) var(--spacing-32);
+  }
+
+  .code {
+    font-size: 120px;
+  }
+
+  .title {
+    font-size: var(--text-subheading);
   }
 }
