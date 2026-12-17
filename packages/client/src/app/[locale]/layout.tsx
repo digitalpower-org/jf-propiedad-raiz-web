@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
@@ -43,6 +43,17 @@ export function generateStaticParams(): { locale: string }[] {
 
 /** Un idioma no soportado (`/fr/...`) responde 404 (AC0.4.2). */
 export const dynamicParams = false;
+
+/**
+ * AC7.1.2: ancho del dispositivo sin bloquear el zoom. `interactive-widget=resizes-content` hace
+ * que el teclado del móvil encoja el layout en vez de taparlo (Chrome y Safari). Next.js genera la
+ * única etiqueta `<meta name="viewport">`; no se escribe otra a mano.
+ */
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  interactiveWidget: 'resizes-content',
+};
 
 export async function generateMetadata({ params }: LocaleLayoutProps): Promise<Metadata> {
   const { locale } = await params;
@@ -91,9 +102,6 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       className={`${plusJakartaSans.className} ${cinzel.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="America/Bogota">
           {/* AC7.2.1: sin Mantine global; el panel lo trae en admin/layout.tsx y los filtros del catálogo en FiltrosMantine. */}

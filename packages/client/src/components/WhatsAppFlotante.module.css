@@ -35,6 +35,13 @@
   pointer-events: none;
 }
 
+/* Con el teclado abierto (`interactive-widget=resizes-content`) el botón subiría hasta quedar sobre
+   el campo que se está escribiendo: se aparta mientras un campo tenga el foco. */
+:global(body):has(:is(input, textarea, select, [contenteditable]):focus) .boton {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Desde 1200 px el WhatsApp está en la barra de navegación (Navbar). */
 @media (min-width: 1200px) {
   .boton {
