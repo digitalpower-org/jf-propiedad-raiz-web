@@ -1,0 +1,52 @@
+/*
+ * Panel /admin con la estética del sitio (lujo silencioso editorial, docs/DESIGN-SYSTEM.md):
+ * ángulos rectos, títulos en Cinzel y metadatos en mayúsculas espaciadas. Solo variables y clases
+ * estáticas de Mantine; se importa después de '@mantine/core/styles.css' para ganarle en orden.
+ * `html:root` gana a las variables que MantineProvider inyecta en `:root`.
+ */
+html:root {
+  --mantine-radius-default: 0;
+  --mantine-radius-xs: 0;
+  --mantine-radius-sm: 0;
+  --mantine-radius-md: 0;
+  --mantine-radius-lg: 0;
+  --mantine-font-family-headings: var(--font-editorial);
+  --mantine-heading-font-weight: 400;
+}
+
+/* Insignias rectangulares (estado del inmueble, papelera), como «Nuevo» y «Destacada». */
+.mantine-Badge-root {
+  --badge-radius: 0;
+  letter-spacing: 0.08em;
+}
+
+.mantine-Title-root {
+  letter-spacing: 0.02em;
+}
+
+/* Encabezados de tabla y pestañas: mayúsculas pequeñas con espaciado amplio. */
+.mantine-Table-th {
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
+  color: var(--color-grafito);
+}
+
+.mantine-Tabs-tabLabel {
+  font-size: var(--text-caption-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Pestaña activa con la línea dorada del menú del sitio en vez del verde de Mantine. */
+.mantine-Tabs-tab[data-active] {
+  --tabs-color: var(--color-oro-profundo);
+  color: var(--color-verde-bosque);
+}
+
+.mantine-Modal-title {
+  font-family: var(--font-editorial);
+  font-size: var(--text-body-lg);
+  letter-spacing: 0.02em;
+}

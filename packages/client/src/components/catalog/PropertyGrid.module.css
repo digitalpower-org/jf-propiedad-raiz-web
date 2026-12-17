@@ -1,7 +1,8 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(1, 1fr);
-  gap: var(--spacing-16);
+  /* Más aire entre tarjetas: sin bordes ni sombras, el espacio es el que separa. */
+  gap: var(--spacing-32) var(--spacing-24);
   margin-bottom: var(--spacing-24);
 }
 
@@ -26,7 +27,7 @@
 .skeletonGrid {
   display: grid;
   grid-template-columns: repeat(1, 1fr);
-  gap: var(--spacing-16);
+  gap: var(--spacing-32) var(--spacing-24);
 }
 
 @media (min-width: 768px) {
@@ -74,14 +75,17 @@
 .emptyIcon {
   width: 64px;
   height: 64px;
-  color: var(--color-piedra);
+  color: var(--color-oro-profundo);
   margin-bottom: var(--spacing-16);
 }
 
 .errorTitle,
 .emptyTitle {
-  font-size: var(--text-heading-sm);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-editorial);
+  font-size: var(--text-subheading);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-8);
 }
@@ -120,8 +124,10 @@
   padding: var(--spacing-10) var(--spacing-24);
   border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  font-size: var(--text-body-sm);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   cursor: pointer;
   transition:
     background-color 150ms ease,
@@ -129,12 +135,14 @@
 }
 
 .loadMorePrimary {
-  background-color: var(--color-piedra-clara);
+  background-color: transparent;
+  border-color: var(--color-tinta);
   color: var(--color-tinta);
 }
 
 .loadMorePrimary:hover {
-  background-color: var(--color-ceniza);
+  background-color: var(--color-tinta);
+  color: var(--color-crema);
 }
 
 .loadMorePrimary:focus-visible {
@@ -178,12 +186,17 @@
 .endOfList {
   text-align: center;
   padding: var(--spacing-24) 0;
+  font-size: var(--text-caption-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   color: var(--color-grafito);
 }
 
 .resultCount {
-  margin: 0 0 var(--spacing-16);
-  font-size: var(--text-body-sm);
+  margin: 0 0 var(--spacing-24);
+  font-size: var(--text-caption-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   color: var(--color-grafito);
 }
 
@@ -208,8 +221,10 @@
   border-radius: var(--radius-lg);
   background-color: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
-  font-size: var(--text-body-sm);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   text-decoration: none;
 }
 

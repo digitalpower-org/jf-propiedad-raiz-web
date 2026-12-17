@@ -4,18 +4,21 @@
   gap: var(--spacing-6);
   min-height: 40px;
   padding: var(--spacing-8) var(--spacing-12);
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--color-tinta);
   border-radius: var(--radius-buttons);
-  background: var(--color-blanco-puro);
+  background: transparent;
   color: var(--color-tinta);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-caption-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .boton:hover:not(:disabled) {
-  background: rgba(0, 0, 0, 0.04);
+  background: var(--color-tinta);
+  color: var(--color-crema);
 }
 
 .boton:disabled {
