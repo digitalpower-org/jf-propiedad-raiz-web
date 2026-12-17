@@ -53,11 +53,13 @@
     'Plus Jakarta Sans', 'Manrope', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', Roboto, sans-serif;
 
-  /* Serif editorial para títulos, precios y encabezados. Hasta el evento `load` se usa la serif de
-     respaldo con las métricas de Cinzel (sin salto de tamaño); después, Cinzel (clase
-     `fuente-editorial` en <html>, la pone LayoutWrapper). Así el archivo de la fuente no entra en
-     el camino crítico de FCP y LCP (Gate 8: +150 ms en la ficha si se pide al pintar). */
-  --font-editorial: 'Cinzel Fallback', Georgia, 'Times New Roman', serif;
+  /* Serif editorial para títulos, precios y encabezados. Hasta el evento `load` los títulos usan la
+     fuente del cuerpo (Plus Jakarta Sans, precargada); después, Cinzel (clase `fuente-editorial` en
+     <html>, la pone LayoutWrapper). Así el archivo de Cinzel no entra en el camino crítico de FCP y
+     LCP (Gate 8: +150 ms en la ficha si se pide al pintar). No usar aquí una fuente local como
+     'Cinzel Fallback': el h1 pinta antes de que termine el JS y Lighthouse (simulate) cae en un modo
+     de LCP ~2,7 s en 1 de cada 3 corridas (medido en /en/about-us: 4/12 frente a 0/12). */
+  --font-editorial: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', sans-serif;
   /* Metadatos, botones, etiquetas y navegación: mayúsculas con espaciado amplio. */
   --tracking-meta: 0.15em;
 
