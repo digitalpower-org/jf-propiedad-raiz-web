@@ -60,6 +60,8 @@ test.describe('tarjeta de inmueble | badge «Nuevo» y título', () => {
     expect(b.y).toBeGreaterThanOrEqual(t.y - 1);
     expect(b.x + b.width).toBeLessThanOrEqual(t.x + t.width + 1);
     expect(b.y + b.height).toBeLessThanOrEqual(t.y + t.height + 1);
+    // Estética editorial: insignia rectangular.
+    expect(await insignia(tarjeta).evaluate((el) => getComputedStyle(el).borderRadius)).toBe('0px');
   });
 
   test('el título se muestra a 18 px', async ({ page }) => {

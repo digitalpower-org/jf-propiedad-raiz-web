@@ -163,7 +163,7 @@ Una MT está **Done** cuando:
 | Seguridad | grep de secretos + revisión BFF/backend | sin secretos; validación de identidad y autorización en el backend |
 | i18n | grep JSX / paridad es-en | sin texto hardcodeado |
 | Accesibilidad | axe (front) | sin violaciones críticas |
-| Rendimiento móvil | Lighthouse (perfil de `./PERFORMANCE.md`) | ≥ 85 · LCP ≤ 2,5 s · CLS ≤ 0,1 · TBT ≤ 300 ms (AC7.2.1) |
+| Rendimiento móvil | Lighthouse (perfil de `./PERFORMANCE.md`) | ≥ 85 · LCP ≤ 2,5 s · CLS ≤ 0,1 · TBT ≤ 300 ms (AC7.2.1; umbrales vigentes del gate en `./PERFORMANCE.md` §10.1) |
 | Presupuesto de bundles | análisis de bundles (script de MT0.4) | JS inicial ≤ 200 KB · página ≤ 1 MB · ficha ≤ 1,5 MB (AC7.2.2/AC7.2.3) |
 | Mobile First | Playwright proyecto táctil por defecto (375 × 667) | toda la suite e2e corre en móvil (AC7.6.1) |
 
