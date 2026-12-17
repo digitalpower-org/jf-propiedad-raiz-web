@@ -39,15 +39,18 @@ test.describe('ficha pública', () => {
   });
 
   test(
-    'el nombre de cada característica solo aparece al señalarla',
+    'las características se leen como ficha técnica, con su nombre visible',
     { tag: '@backend' },
     async ({ page }) => {
       await page.goto(FICHA);
       const item = page.locator('main [data-spec="dormitorios"]');
       const nombre = item.locator('dt');
-      expect((await nombre.boundingBox())!.width).toBeLessThanOrEqual(1);
-      await item.focus();
+      // Sin tooltip: el nombre se ve siempre, a la izquierda del valor y en la misma fila.
       expect((await nombre.boundingBox())!.width).toBeGreaterThan(40);
+      const cajaNombre = (await nombre.boundingBox())!;
+      const cajaValor = (await item.locator('dd').boundingBox())!;
+      expect(cajaNombre.x).toBeLessThan(cajaValor.x);
+      expect(Math.abs(cajaNombre.y - cajaValor.y)).toBeLessThan(cajaValor.height);
       const ancho = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(ancho).toBeLessThanOrEqual(375);
     },

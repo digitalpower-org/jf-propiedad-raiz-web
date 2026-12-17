@@ -46,8 +46,10 @@
 }
 
 .logoText {
-  font-size: var(--text-heading-sm);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-editorial);
+  font-size: var(--text-subheading);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.02em;
   color: var(--color-blanco-puro);
   margin: 0 0 var(--spacing-8);
 }
@@ -60,10 +62,12 @@
 }
 
 .sectionTitle {
-  font-size: var(--text-heading-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-blanco-puro);
-  margin: 0 0 var(--spacing-16);
+  font-family: var(--font-editorial);
+  font-size: var(--text-body-lg);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.04em;
+  color: var(--color-oro-claro);
+  margin: 0 0 var(--spacing-20);
 }
 
 .linkList {
@@ -132,7 +136,7 @@ a.contactItem:hover {
   flex-direction: column;
 }
 
-/* Redes: iconos de línea blancos en círculo translúcido; objetivo táctil de 44 px. */
+/* Redes: iconos de línea blancos en cuadro de borde fino; objetivo táctil de 44 px. */
 .redes {
   list-style: none;
   padding: 0;
@@ -148,7 +152,7 @@ a.contactItem:hover {
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  border-radius: 0;
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: var(--color-blanco-puro);
   transition:
@@ -172,19 +176,21 @@ a.contactItem:hover {
   outline-offset: 2px;
 }
 
-/* CTA dorado del pie (DESIGN-SYSTEM «Footer»: fondo Amarillo Sol, texto Tinta, radio 12 px). */
+/* CTA dorado del pie (DESIGN-SYSTEM «Footer»: oro metálico, texto Tinta, ángulos rectos). */
 .whatsappCta {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-8);
   min-height: 48px;
   padding: 0 var(--spacing-20);
-  border-radius: var(--radius-xl);
+  border-radius: 0;
   background: var(--color-amarillo-sol);
   background-image: var(--gradiente-oro);
   color: var(--color-tinta);
-  font-size: var(--text-body);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   text-decoration: none;
   box-shadow: var(--shadow-sm);
   white-space: nowrap;
@@ -222,7 +228,9 @@ a.contactItem:hover {
   align-items: center;
   gap: var(--spacing-16);
   padding-top: var(--spacing-32);
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  /* Línea muy sutil antes de la barra legal. */
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  letter-spacing: 0.08em;
 }
 
 .copyright {
@@ -243,7 +251,9 @@ a.contactItem:hover {
 
 .legalLinks {
   display: flex;
-  gap: var(--spacing-16);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-8) var(--spacing-20);
 }
 
 .legalLink {

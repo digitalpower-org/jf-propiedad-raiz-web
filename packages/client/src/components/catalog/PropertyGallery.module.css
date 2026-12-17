@@ -73,7 +73,7 @@
   right: var(--spacing-12);
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: 0;
   background: rgba(0, 0, 0, 0.5);
   color: var(--color-blanco-puro);
   display: flex;
@@ -156,7 +156,7 @@
 .mediaIndicator {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: 0;
   background: rgba(0, 0, 0, 0.5);
   color: var(--color-blanco-puro);
   display: flex;
@@ -196,7 +196,7 @@
   right: var(--spacing-24);
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  border-radius: 0;
   background: rgba(0, 0, 0, 0.5);
   color: var(--color-blanco-puro);
   display: flex;
@@ -225,7 +225,7 @@
   transform: translateY(-50%);
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  border-radius: 0;
   background: rgba(0, 0, 0, 0.5);
   color: var(--color-blanco-puro);
   display: flex;
@@ -310,7 +310,7 @@
 
 .thumbnails::-webkit-scrollbar-thumb {
   background: var(--color-verde-bosque);
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 @media (min-width: 641px) {

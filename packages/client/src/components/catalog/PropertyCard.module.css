@@ -1,41 +1,13 @@
+/* Lujo editorial: sin borde exterior ni sombra; fondo crema, ángulos rectos y una sola línea
+   inferior fina. */
 .card {
-  background: var(--color-blanco-puro);
-  border-radius: var(--radius-cards);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: var(--shadow-subtle);
+  background: var(--color-crema);
+  border-bottom: 1px solid var(--color-linea);
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 100%;
-  transition:
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.newBadge {
-  position: absolute;
-  /* La insignia está sobre la foto: el clic pasa a la foto, que abre la ficha. */
-  pointer-events: none;
-  top: var(--spacing-3);
-  left: var(--spacing-3);
-  z-index: 2;
-  /* «Nuevo» en esmeralda metálico para distinguirla de «Destacada» (oro); texto blanco ≥4.7:1. */
-  background: var(--color-verde-bosque);
-  background-image: var(--gradiente-esmeralda-brillo);
-  color: var(--color-blanco-puro);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%);
-  text-transform: uppercase;
-  font-size: var(--text-caption-sm);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.05em;
-  padding: var(--spacing-2) var(--spacing-6);
-  border-radius: var(--radius-pills);
 }
 
 .imageContainer {
@@ -59,11 +31,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card:hover .image {
-  transform: scale(1.05);
+  transform: scale(1.03);
 }
 
 .imagePlaceholder {
@@ -80,25 +52,46 @@
   font-size: 48px;
 }
 
+/* «Nuevo»: rectángulo esmeralda metálico arriba a la izquierda, para distinguirlo de «Destacada»
+   (oro); texto blanco ≥4,7:1. */
+.newBadge {
+  position: absolute;
+  /* La insignia está sobre la foto: el clic pasa a la foto, que abre la ficha. */
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  background: var(--color-verde-bosque);
+  background-image: var(--gradiente-esmeralda-brillo);
+  color: var(--color-blanco-puro);
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-meta);
+  padding: var(--spacing-6) var(--spacing-12);
+  border-radius: 0;
+}
+
+/* «Destacada»: rectángulo de oro metálico, mayúsculas con espaciado amplio. */
 .featuredBadge {
   position: absolute;
   /* La insignia está sobre la foto: el clic pasa a la foto, que abre la ficha. */
   pointer-events: none;
-  top: var(--spacing-3);
-  right: var(--spacing-3);
+  top: 0;
+  right: 0;
   background: var(--color-amarillo-sol);
   background-image: var(--gradiente-oro);
   color: var(--color-tinta);
   text-transform: uppercase;
-  font-size: var(--text-caption-sm);
+  font-size: 11px;
   font-weight: var(--font-weight-medium);
-  letter-spacing: 0.05em;
-  padding: var(--spacing-2) var(--spacing-6);
-  border-radius: var(--radius-pills);
+  letter-spacing: var(--tracking-meta);
+  padding: var(--spacing-6) var(--spacing-12);
+  border-radius: 0;
 }
 
 .content {
-  padding: var(--spacing-16);
+  padding: var(--spacing-20) var(--spacing-4) var(--spacing-24);
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -108,30 +101,33 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-2);
-  margin-bottom: var(--spacing-2);
+  gap: var(--spacing-8);
+  margin-bottom: var(--spacing-8);
+}
+
+.operationTag,
+.code {
+  font-size: var(--text-caption-sm);
+  font-weight: var(--font-weight-regular);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
+  color: var(--color-grafito);
 }
 
 .operationTag {
-  font-size: var(--text-caption);
+  color: var(--color-verde-bosque);
   font-weight: var(--font-weight-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-grafito);
-}
-
-.code {
-  font-size: var(--text-caption-sm);
-  color: var(--color-grafito);
 }
 
 .title {
+  font-family: var(--font-editorial);
   font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   color: var(--color-tinta);
   margin: 0 0 var(--spacing-8);
-  line-height: 1.2;
-  min-height: 2.4em;
+  /* Dos líneas de 18 px caben en 46 px (e2e catalog-tarjeta): 1,25 × 18 × 2 = 45 px. */
+  line-height: 1.25;
+  min-height: 2.5em;
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -140,33 +136,38 @@
 }
 
 .price {
+  font-family: var(--font-editorial);
   font-size: var(--text-body-lg);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   color: var(--color-verde-bosque);
-  margin: 0 0 var(--spacing-12);
+  margin: 0 0 var(--spacing-16);
   font-variant-numeric: tabular-nums lining-nums;
 }
 
 .actions {
   margin-top: auto;
-  padding-top: var(--spacing-12);
-  border-top: 1px solid var(--color-piedra-clara);
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-8);
+  align-items: stretch;
+  gap: var(--spacing-12);
 }
 
+/* Botones rectos, más bajos y en mayúsculas espaciadas (44 px: área táctil mínima en iOS). */
 .detailsLink {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  text-align: center;
-  padding: var(--spacing-14) var(--spacing-24);
+  min-height: 44px;
+  padding: var(--spacing-10) var(--spacing-20);
   background: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-buttons);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
+  border-radius: 0;
   text-decoration: none;
-  min-height: 48px;
   transition: background 0.2s ease;
 }
 
@@ -174,28 +175,32 @@
   background: var(--color-verde-profundo);
 }
 
+/* Secundario: enlace de texto con línea fina para no competir con «Ver detalle». */
 .whatsappLink {
-  display: flex;
+  align-self: center;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--spacing-8);
-  width: 100%;
-  padding: var(--spacing-14) var(--spacing-24);
-  background: var(--color-blanco-puro);
+  min-height: 44px;
+  padding: 0 var(--spacing-4);
+  background: none;
   color: var(--color-verde-bosque);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-buttons);
-  text-decoration: none;
-  border: 1px solid var(--color-verde-bosque);
-  min-height: 48px;
-  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--color-linea);
+  transition: text-decoration-color 0.2s ease;
 }
 
 .whatsappLink:hover {
-  background: var(--color-verde-bosque);
-  color: var(--color-blanco-puro);
+  text-decoration-color: currentColor;
 }
 
 .whatsappIcon {
-  font-size: var(--text-body);
+  font-size: var(--text-body-sm);
 }

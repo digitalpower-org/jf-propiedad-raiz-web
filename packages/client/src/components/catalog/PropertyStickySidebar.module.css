@@ -14,9 +14,9 @@
   gap: var(--spacing-12);
   padding: var(--spacing-10) var(--spacing-16);
   padding-bottom: calc(var(--spacing-10) + env(safe-area-inset-bottom, 0px));
-  background: var(--color-blanco-puro);
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+  background: var(--color-crema);
+  border-top: 1px solid var(--color-linea);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.06);
   /* El tamaño del precio y la etiqueta del botón dependen del ancho de la barra, no de la
      ventana: en la vista previa del editor la barra mide lo que el marco (AC4.1.9). */
   container: barra-contacto / inline-size;
@@ -33,7 +33,7 @@
   font-weight: var(--font-weight-medium);
   color: var(--color-verde-bosque);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-meta);
 }
 
 .priceRow {
@@ -44,9 +44,10 @@
 }
 
 .price {
+  font-family: var(--font-editorial);
   font-size: var(--text-body);
   line-height: 1.2;
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-regular);
   color: var(--color-verde-bosque);
   font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
@@ -67,14 +68,16 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-8);
-  min-height: 48px;
+  min-height: 44px;
   padding: var(--spacing-10) var(--spacing-16);
   /* El verde de WhatsApp con texto blanco no llega a 4,5:1; se usa el de la marca. */
   background: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
-  font-size: var(--text-body);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
-  border-radius: var(--radius-buttons);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
+  border-radius: 0;
   text-decoration: none;
   white-space: nowrap;
   transition: background 0.2s ease;
@@ -118,22 +121,23 @@
     display: block;
     max-height: calc(100vh - var(--spacing-24));
     overflow-y: auto;
-    padding: var(--spacing-16);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: var(--radius-cards);
-    box-shadow: var(--shadow-subtle);
+    padding: var(--spacing-24);
+    background: var(--color-blanco-puro);
+    border: 1px solid var(--color-linea);
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .priceBlock {
-    margin-bottom: var(--spacing-16);
-    padding-bottom: var(--spacing-16);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    margin-bottom: var(--spacing-20);
+    padding-bottom: var(--spacing-20);
+    border-bottom: 1px solid var(--color-linea);
   }
 
   .operationTag {
     display: inline-block;
-    font-size: var(--text-caption);
-    margin-bottom: var(--spacing-8);
+    font-size: var(--text-caption-sm);
+    margin-bottom: var(--spacing-12);
   }
 
   .priceRow {
@@ -142,8 +146,8 @@
   }
 
   .price {
-    font-size: var(--text-heading-sm);
-    line-height: var(--leading-heading-sm);
+    font-size: var(--text-subheading);
+    line-height: 1.2;
     font-weight: var(--font-weight-regular);
   }
 
@@ -160,7 +164,8 @@
   .whatsappBtn {
     width: 100%;
     gap: var(--spacing-10);
-    padding: var(--spacing-14) var(--spacing-24);
+    min-height: 48px;
+    padding: var(--spacing-12) var(--spacing-24);
   }
 
   .labelLargo {

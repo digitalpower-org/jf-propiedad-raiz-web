@@ -1,6 +1,8 @@
 :root {
   /* Colors - Brand (logo metálico: esmeralda y oro) */
-  --color-verde-bosque: #06743e;
+  /* Verde de botones y enlaces: un punto más profundo y sobrio que el del logo (British Racing Green).
+     El esmeralda metálico del logo sigue en los gradientes. */
+  --color-verde-bosque: #0e5435;
   --color-verde-hoja: #0a9353;
   --color-amarillo-sol: #f2cf76;
   --color-oro-claro: #f8e2a2;
@@ -26,10 +28,14 @@
     #023c1b 100%
   );
 
+  /* Lujo editorial: crema de fondo y líneas finas en vez de cajas y bordes gruesos. */
+  --color-crema: #f9f8f6;
+  --color-linea: #e5e0d8;
+
   /* Colors - Neutrals & Surfaces */
   --color-tinta: #111611;
   --color-blanco-puro: #ffffff;
-  --color-marfil-elegante: #fbfbf6;
+  --color-marfil-elegante: #f9f8f6;
   --color-piedra-clara: #ddddd1;
   --color-arena-suave: #efefe6;
   --color-bruma-verde: #e4f1e9;
@@ -46,6 +52,11 @@
   --font-regola:
     'Plus Jakarta Sans', 'Manrope', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', Roboto, sans-serif;
+
+  /* Serif editorial para títulos, precios y encabezados (Cinzel, `next/font`, precargada). */
+  --font-editorial: var(--font-cinzel, 'Cinzel'), Georgia, 'Times New Roman', serif;
+  /* Metadatos, botones, etiquetas y navegación: mayúsculas con espaciado amplio. */
+  --tracking-meta: 0.15em;
 
   /* Typography - Scale */
   --text-caption-sm: 12px;
@@ -112,21 +123,21 @@
   --section-gap: 120px;
   --section-gap-mobile: 64px;
 
-  /* Border Radius */
+  /* Border Radius: ángulos rectos (lujo editorial). Solo --radius-sm conserva 2 px. */
   --radius-sm: 2px;
-  --radius-md: 6px;
-  --radius-lg: 9px;
-  --radius-xl: 12px;
-  --radius-2xl: 18px;
-  --radius-3xl: 24px;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
 
   /* Named Radii */
-  --radius-cards: 12px;
-  --radius-pills: 24px;
-  --radius-inputs: 12px;
-  --radius-buttons: 12px;
-  --radius-specialtycards: 18px;
-  --radius-search: 18px;
+  --radius-cards: 0;
+  --radius-pills: 0;
+  --radius-inputs: 0;
+  --radius-buttons: 0;
+  --radius-specialtycards: 0;
+  --radius-search: 0;
 
   /* Shadows */
   --shadow-subtle: rgba(0, 0, 0, 0.12) 0px 0.5px 2px 0px;
@@ -162,7 +173,7 @@ body {
   display: flex;
   flex-direction: column;
   color: var(--color-tinta);
-  background: var(--color-marfil-elegante);
+  background: var(--color-crema);
   font-family: var(--font-regola), 'Plus Jakarta Sans', sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
   -webkit-font-smoothing: antialiased;

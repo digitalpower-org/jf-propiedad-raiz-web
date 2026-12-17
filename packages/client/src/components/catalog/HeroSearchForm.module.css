@@ -1,10 +1,12 @@
+/* Barra arquitectónica: esquinas rectas, campos sin caja y divisiones verticales finas. */
 .searchForm {
   background: var(--color-blanco-puro);
-  border-radius: var(--radius-search);
-  box-shadow: var(--shadow-search);
+  border-radius: 0;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 18%);
   padding: var(--spacing-12);
-  max-width: 880px;
+  max-width: 920px;
   margin: 0 auto;
+  text-align: left;
   /* Celular: campos en dos columnas y el botón a todo el ancho, para que el formulario completo
      quepa en la primera pantalla. `align-items: end` alinea los selectores aunque una etiqueta
      ocupe dos líneas. */
@@ -18,30 +20,6 @@
   grid-column: 1 / -1;
 }
 
-@media (min-width: 768px) {
-  .searchForm {
-    display: flex;
-    padding: var(--spacing-16);
-    flex-direction: row;
-    align-items: flex-end;
-    gap: var(--spacing-12);
-  }
-
-  /* Campos del mismo ancho, pero nunca más angostos que su etiqueta en una línea. */
-  .searchField {
-    flex: 1 1 0;
-    min-width: min-content;
-  }
-
-  .searchLabel {
-    white-space: nowrap;
-  }
-
-  .searchField + .searchField {
-    margin-left: 0;
-  }
-}
-
 .searchField {
   display: flex;
   flex-direction: column;
@@ -50,40 +28,37 @@
 }
 
 .searchLabel {
-  font-size: var(--text-caption-sm);
+  font-size: 11px;
   font-weight: var(--font-weight-medium);
   color: var(--color-grafito);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-meta);
 }
 
-@media (min-width: 768px) {
-  .searchField {
-    gap: var(--spacing-6);
-  }
-
-  .searchLabel {
-    font-size: var(--text-caption);
-    letter-spacing: 0.05em;
-  }
+/* Selectores nativos. En celular, 16 px (menos, y iOS hace zoom al enfocar) y 44 px de alto, el
+   mínimo cómodo para el dedo. */
+.searchField .searchSelect {
+  height: 44px;
+  font-size: var(--text-body-sm);
+  border-radius: 0;
 }
 
 .searchButton {
   background: var(--color-verde-bosque);
   color: var(--color-blanco-puro);
-  border-radius: var(--radius-buttons);
+  border-radius: 0;
   font-family: var(--font-regola);
-  font-size: var(--text-body);
+  font-size: var(--text-caption-sm);
   font-weight: var(--font-weight-medium);
-  /* Alto fijo con el texto centrado en flex: con relleno vertical e interlineado de cuerpo
-     (14 + 28 + 14 px) el texto no cabía en 48 px y bajaba. */
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
-  padding: 0 var(--spacing-24);
-  height: 48px;
-  min-height: 48px;
+  padding: 0 var(--spacing-32);
+  height: 44px;
+  min-height: 44px;
   border: none;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -95,30 +70,51 @@
 }
 
 .searchButton:focus-visible {
-  outline: 2px solid var(--color-verde-bosque);
+  outline: 2px solid var(--color-oro-profundo);
   outline-offset: 2px;
 }
 
-/* Selectores nativos: mismo alto que el botón. En celular, 16 px (menos, y iOS hace zoom al
-   enfocar) y 44 px de alto, el mínimo cómodo para el dedo. */
-.searchSelect {
-  height: 44px;
-  font-size: var(--text-body-sm);
-}
-
-.searchForm > .searchButton {
-  height: 44px;
-  min-height: 44px;
-}
-
 @media (min-width: 768px) {
-  .searchSelect {
-    height: 48px;
-    font-size: var(--text-body);
+  .searchForm {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    padding: 0;
+    gap: 0;
+  }
+
+  /* Campos del mismo ancho, pero nunca más angostos que su etiqueta en una línea. */
+  .searchField {
+    flex: 1 1 0;
+    min-width: min-content;
+    gap: var(--spacing-2);
+    padding: var(--spacing-14) var(--spacing-18) var(--spacing-10);
+  }
+
+  .searchField + .searchField {
+    border-left: 1px solid var(--color-linea);
+  }
+
+  .searchLabel {
+    white-space: nowrap;
+  }
+
+  /* Dentro de la barra el campo no lleva caja propia: solo la división vertical. */
+  .searchField .searchSelect {
+    height: 36px;
+    font-size: var(--text-body-sm);
+    padding-left: 0;
+    border: none;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .searchField:focus-within {
+    box-shadow: inset 0 -2px 0 var(--color-verde-bosque);
   }
 
   .searchForm > .searchButton {
-    height: 48px;
-    min-height: 48px;
+    height: auto;
+    min-height: 72px;
   }
 }
