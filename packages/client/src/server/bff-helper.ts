@@ -17,6 +17,7 @@ import { env } from '@/server/config/server-config';
 import { matchRoute } from '@/server/match-route';
 import type { BffRoute } from '@/server/routes';
 import { extractSessionFromCookie, type SessionClaims } from '@/server/session/jwt';
+import { registrarFormaXff } from '@/server/diagnostico-xff';
 
 export interface BffContext {
   readonly route: BffRoute;
@@ -137,6 +138,7 @@ export async function delegateToBackend(
   const contentType = request.headers.get('content-type');
   if (contentType) headers.set('Content-Type', contentType);
 
+  registrarFormaXff(request.headers, 'bff');
   // X-Client-IP: IP del solicitante, para que el backend limite abusos (p. ej. consignación).
   // Sale de las cabeceras del proxy; un X-Client-IP enviado por el cliente nunca se reenvía.
   // GCLB añade `CLIENT_IP,LOAD_BALANCER_IP` al final de x-forwarded-for; los valores
