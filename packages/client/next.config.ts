@@ -2,6 +2,7 @@ import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { cabecerasDeLaCopia } from './src/lib/indexacion';
 import { cabecerasDeSeguridad } from './src/lib/cabeceras-seguridad';
+import { cabecerasDeCacheEstatica } from './src/lib/cache-estaticos';
 
 const nextConfig: NextConfig = {
   // AC7.3.10: Prohibido /_next/image; usar loader propio a R2 o images.unoptimized
@@ -15,9 +16,9 @@ const nextConfig: NextConfig = {
     NEW_FLAG_DAYS: process.env.NEW_FLAG_DAYS ?? '',
   },
   // Cabeceras de seguridad (MT6.2) y, en la copia de prueba (NEXT_PUBLIC_NOINDEX),
-  // `X-Robots-Tag: noindex` en todas las respuestas.
+  // `X-Robots-Tag: noindex` en todas las respuestas, y caché larga de `public/` (cache-estaticos.ts).
   async headers() {
-    return [...cabecerasDeSeguridad(), ...cabecerasDeLaCopia()];
+    return [...cabecerasDeSeguridad(), ...cabecerasDeLaCopia(), ...cabecerasDeCacheEstatica()];
   },
   // Rewrites para rutas traducidas: las carpetas físicas están en español
   // (venta, alquiler, etc.) pero las URLs en inglés usan los segmentos
