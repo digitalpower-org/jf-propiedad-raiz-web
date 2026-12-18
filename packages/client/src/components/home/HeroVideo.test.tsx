@@ -2,11 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { HeroVideo } from './HeroVideo';
 
-function simularMovimientoReducido(reducido: boolean) {
+function simularMovimientoReducido(reducido: boolean, ancho = 1280) {
   vi.stubGlobal(
     'matchMedia',
     vi.fn((consulta: string) => ({
-      matches: reducido && consulta.includes('reduce'),
+      matches: consulta.includes('min-width: 641px')
+        ? ancho >= 641
+        : reducido && consulta.includes('reduce'),
       media: consulta,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -36,6 +38,12 @@ describe('HeroVideo', () => {
 
   it('con «reducir movimiento» no carga el video', () => {
     simularMovimientoReducido(true);
+    const { container } = render(<HeroVideo src="/videos/hero.mp4" />);
+    expect(container.querySelector('video')).toBeNull();
+  });
+
+  it('en el celular (menos de 641 px) no carga el video: queda la imagen del hero', () => {
+    simularMovimientoReducido(false, 412);
     const { container } = render(<HeroVideo src="/videos/hero.mp4" />);
     expect(container.querySelector('video')).toBeNull();
   });
