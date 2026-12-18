@@ -243,8 +243,10 @@ describe('X-Client-IP — IP del solicitante hacia el backend', () => {
     return new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
   }
 
-  it('toma la IP real del penúltimo valor aunque el cliente falsifique el prefijo', async () => {
-    const h = await delegate({ 'x-forwarded-for': '1.2.3.4, 203.0.113.7, 10.0.0.1' });
+  it('toma la IP real (antes de los dos saltos de Google) aunque el cliente falsifique el prefijo', async () => {
+    const h = await delegate({
+      'x-forwarded-for': '1.2.3.4, 203.0.113.7, 35.219.200.5, 192.178.13.9',
+    });
     expect(h.get('x-client-ip')).toBe('203.0.113.7');
   });
 
