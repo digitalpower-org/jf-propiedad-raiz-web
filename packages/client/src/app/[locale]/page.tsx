@@ -71,12 +71,12 @@ export default async function HomePage({ params }: HomePageProps) {
             {/* LCP del inicio: versión de 480/800 px para el celular y prioridad alta (AC7.2.1, AC7.3.10). */}
             <img
               className={styles.heroImage}
-              src="/images/hero-default-800.webp"
-              srcSet="/images/hero-default-480.webp 480w, /images/hero-default-800.webp 800w, /images/hero-default.webp 1264w"
+              src="/images/hero-800.webp"
+              srcSet="/images/hero-480.webp 480w, /images/hero-800.webp 800w, /images/hero-1280.webp 1280w"
               sizes="100vw"
-              alt="Inmueble en el Valle de Aburrá"
-              width="1264"
-              height="843"
+              alt="Vista aérea de Rionegro, Antioquia"
+              width="1280"
+              height="582"
               loading="eager"
               fetchPriority="high"
             />
