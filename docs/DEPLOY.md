@@ -179,6 +179,8 @@ El script:
 
 No desplegar en producción un `firestore.indexes.json` que habilite `properties.expiresAt` ni aplicar la política completa del bucket antes de D14; el backend de functions sí puede desplegarse antes.
 
+**Estado del gate D14 (2026-12-18): cumplido.** Restore completo verificado en staging y UI de Papelera verificada en producción; el backfill en producción (`npm run backfill:property-expiry -- --project jf-propiedad-raiz --dry-run`) devolvió `escaneados: 0`, `candidatos: 0`, `idsInvalidos: []` y `errores: 0` (no requirió `--apply`); el TTL está `ACTIVE` en `properties.expiresAt`, `rate_limits.expiresAt` y `consignment_email_notifications.expiresAt`; y las reglas lifecycle de R2 están activas: `pending/` a 1 día y `softdeleted/` a 31 días, sin expiración sobre `derivados/` (evidencia: `docs/evidencia-r2-lifecycle.png`). Las reglas se crearon desde el panel de Cloudflare; el token de Functions no tiene permiso de lifecycle.
+
 ## 5. Monorepo en App Hosting (resuelto el 2026-12-10)
 
 El cliente depende del workspace `@jf/shared-types` y el único `package-lock.json` está en la raíz.
