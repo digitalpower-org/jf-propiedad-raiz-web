@@ -60,9 +60,11 @@ afterEach(() => {
 });
 
 describe('clientIpFromHeaders', () => {
-  it('toma la IP real del penúltimo valor aunque el cliente falsifique el prefijo', async () => {
+  it('toma la IP real (tercer valor desde el final) aunque el cliente falsifique el prefijo', async () => {
     const { clientIpFromHeaders } = await cargar();
-    const cabeceras = new Headers({ 'x-forwarded-for': `1.2.3.4, ${IP}, 10.0.0.1` });
+    const cabeceras = new Headers({
+      'x-forwarded-for': `1.2.3.4, ${IP}, 35.219.200.5, 192.178.13.9`,
+    });
     expect(clientIpFromHeaders(cabeceras)).toBe(IP);
   });
 
