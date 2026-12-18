@@ -20,7 +20,7 @@ import type { ApiResponse } from '@/lib/http-client';
 import { PAGE_SIZE, getNextPropertiesPageParam, propertiesQueryKey } from '@/lib/properties-query';
 import { backendUrl } from '@/server/backend-url';
 import { env } from '@/server/config/server-config';
-import { registrarFormaXff } from '@/server/diagnostico-xff';
+import { ipDelVisitante } from '@/server/ip-visitante';
 
 /** Más allá de este tiempo la página sale sin hidratar en lugar de quedarse esperando al backend. */
 const TIMEOUT_MS = 2500;
@@ -37,18 +37,7 @@ interface PrefetchInput {
  * `X-Client-IP` enviado por el cliente nunca se usa.
  */
 export function clientIpFromHeaders(headers: Headers): string | undefined {
-  registrarFormaXff(headers, 'ssr');
-  const valoresXff = headers
-    .get('x-forwarded-for')
-    ?.split(',')
-    .map((valor) => valor.trim())
-    .filter(Boolean);
-
-  return (
-    (valoresXff && valoresXff.length >= 2 ? valoresXff.at(-2) : valoresXff?.[0]) ||
-    headers.get('x-real-ip')?.trim() ||
-    undefined
-  );
+  return ipDelVisitante(headers);
 }
 
 async function fetchPage(
