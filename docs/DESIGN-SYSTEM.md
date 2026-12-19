@@ -153,7 +153,7 @@ Fondo blanco, borde `1px var(--color-linea)`, ángulos rectos, `min-height: var(
 
 ### 5.4 Hero de la portada
 
-Foto (o video, `VIDEO_HERO` en `src/lib/hero.ts`) a sangre completa con `--velo-hero`. Título Cinzel blanco (`--text-titulo` → `--text-hero`), subtítulo, accesos rectangulares a Venta, Alquiler y Proyectos con vidrio sutil y borde blanco de 1 px. Buscador: barra recta con divisiones verticales finas y «Buscar» pegado a la derecha; es la única sombra marcada del sitio. El video se carga después de `load`, aparece con fundido y solo desde 641 px; en el celular, con «reducir movimiento» o con ahorro de datos queda la imagen, que es su primer fotograma (el video no cabe en el presupuesto de 1 MiB de la portada).
+Foto (o video, `VIDEO_HERO` en `src/lib/hero.ts`) a sangre completa con `--velo-hero`. Título Cinzel blanco (`--text-titulo` → `--text-hero`), subtítulo, accesos rectangulares a Venta, Alquiler y Proyectos con vidrio sutil y borde blanco de 1 px. Buscador: barra recta con divisiones verticales finas y «Buscar» pegado a la derecha; es la única sombra marcada del sitio. El video se carga después de `load` y aparece con fundido. Desde 641 px va el video completo; en el celular, la versión vertical ligera (`VIDEO_HERO_MOVIL`, ~760 KB) y solo si el navegador confirma Wi-Fi o cable. Con datos móviles, sin poder confirmar la conexión (Safari, Firefox), con «reducir movimiento» o con ahorro de datos queda la imagen, que es su primer fotograma (el video no cabe en el presupuesto de 1 MiB de la portada).
 
 ### 5.5 Tarjeta de inmueble
 

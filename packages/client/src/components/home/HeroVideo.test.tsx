@@ -42,8 +42,46 @@ describe('HeroVideo', () => {
     expect(container.querySelector('video')).toBeNull();
   });
 
-  it('en el celular (menos de 641 px) no carga el video: queda la imagen del hero', () => {
+  it('en el celular sin conexión conocida (Safari, Firefox) no carga video: queda la imagen', () => {
     simularMovimientoReducido(false, 412);
+    vi.stubGlobal('navigator', { ...navigator, connection: undefined });
+    const { container } = render(
+      <HeroVideo src="/videos/hero.mp4" srcMovil="/videos/hero-movil.mp4" />,
+    );
+    expect(container.querySelector('video')).toBeNull();
+  });
+
+  it('en el celular con datos móviles no carga video', () => {
+    simularMovimientoReducido(false, 412);
+    vi.stubGlobal('navigator', { ...navigator, connection: { type: 'cellular' } });
+    const { container } = render(
+      <HeroVideo src="/videos/hero.mp4" srcMovil="/videos/hero-movil.mp4" />,
+    );
+    expect(container.querySelector('video')).toBeNull();
+  });
+
+  it('en el celular con Wi-Fi carga la versión móvil', () => {
+    simularMovimientoReducido(false, 412);
+    vi.stubGlobal('navigator', { ...navigator, connection: { type: 'wifi' } });
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const { container } = render(
+      <HeroVideo src="/videos/hero.mp4" srcMovil="/videos/hero-movil.mp4" />,
+    );
+    expect(container.querySelector('source')?.getAttribute('src')).toBe('/videos/hero-movil.mp4');
+  });
+
+  it('en el celular con Wi-Fi pero ahorro de datos no carga video', () => {
+    simularMovimientoReducido(false, 412);
+    vi.stubGlobal('navigator', { ...navigator, connection: { type: 'wifi', saveData: true } });
+    const { container } = render(
+      <HeroVideo src="/videos/hero.mp4" srcMovil="/videos/hero-movil.mp4" />,
+    );
+    expect(container.querySelector('video')).toBeNull();
+  });
+
+  it('en el celular con Wi-Fi sin versión móvil no carga video', () => {
+    simularMovimientoReducido(false, 412);
+    vi.stubGlobal('navigator', { ...navigator, connection: { type: 'wifi' } });
     const { container } = render(<HeroVideo src="/videos/hero.mp4" />);
     expect(container.querySelector('video')).toBeNull();
   });
