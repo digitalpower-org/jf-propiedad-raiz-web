@@ -189,6 +189,7 @@ Mantine con `admin/admin-editorial.css` (se importa después de los estilos de M
 - Contenedores rectos (sin radio); sin gráficos abstractos ni decorativos.
 - Íconos de Phosphor, trazo fino, en verde, tinta, grafito u oro profundo; tamaño en px o `em`.
 - WebP con `srcset` responsivo y `loading="lazy"`; la imagen del hero con prioridad (es el LCP de la portada).
+- Archivos de `public/videos` y `public/images`: caché de un año e `immutable` (`src/lib/cache-estaticos.ts`). Nunca se reemplaza uno con el mismo nombre: si cambia, se sube con otro (`hero-2.mp4`) y se actualiza la referencia.
 
 ## 7. Estructura
 
