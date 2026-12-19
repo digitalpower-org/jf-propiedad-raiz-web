@@ -13,7 +13,7 @@ import { fetchFeaturedPropertiesServer } from '@/server/featured-properties';
 import { fetchServicesPreviewServer, type ServicePreview } from '@/server/services-preview';
 import { fetchAboutExtractServer } from '@/server/about-extract';
 import { HeroVideo } from '@/components/home/HeroVideo';
-import { VIDEO_HERO } from '@/lib/hero';
+import { VIDEO_HERO, VIDEO_HERO_MOVIL } from '@/lib/hero';
 
 import styles from './page.module.css';
 import { HouseLineIcon, BuildingsIcon, CraneTowerIcon } from '@phosphor-icons/react/ssr';
@@ -80,7 +80,7 @@ export default async function HomePage({ params }: HomePageProps) {
               loading="eager"
               fetchPriority="high"
             />
-            {VIDEO_HERO && <HeroVideo src={VIDEO_HERO} />}
+            {VIDEO_HERO && <HeroVideo src={VIDEO_HERO} srcMovil={VIDEO_HERO_MOVIL} />}
             <div className={styles.heroOverlay} />
           </div>
           <div className={styles.heroContent}>
