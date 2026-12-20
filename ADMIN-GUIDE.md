@@ -22,7 +22,8 @@ El panel está en español y funciona en el celular y en el computador. Versión
 14. [Situaciones frecuentes y errores](#14-situaciones-frecuentes-y-errores)
 15. [Preguntas frecuentes](#15-preguntas-frecuentes)
 16. [Glosario](#16-glosario)
-17. [Soporte técnico](#17-soporte-técnico)
+17. [Correos corporativos @jfpropiedadraiz.com](#17-correos-corporativos-jfpropiedadraizcom)
+18. [Soporte técnico](#18-soporte-técnico)
 
 ---
 
@@ -48,7 +49,7 @@ Ejemplos de preguntas:
 Cuidados:
 
 - **No le pegue a la IA contraseñas, códigos de verificación ni datos personales de clientes.** El manual no los contiene y no los necesita.
-- Si la IA responde algo que no encuentra en el panel, confíe en lo que ve en pantalla y consulte la sección 17.
+- Si la IA responde algo que no encuentra en el panel, confíe en lo que ve en pantalla y consulte la sección 18.
 - Cuando el sitio cambie, use la versión más reciente de este manual.
 
 ---
@@ -90,7 +91,7 @@ Cada tarjeta muestra la foto de portada, el título, la ubicación, el precio y 
 
 ### Orden
 
-Los destacados aparecen primero y, dentro de cada grupo, los más recientes. El orden no se puede cambiar a mano.
+Los destacados aparecen primero y, dentro de cada grupo, los más recientes. Si el visitante filtra por precio, dentro de cada grupo van del más barato al más caro. El orden no se puede cambiar a mano.
 
 ---
 
@@ -122,6 +123,32 @@ Mientras se cargan los inmuebles, el sitio nuevo vive en la dirección de prueba
 - **Oculto:** no se ve en el sitio, pero se conserva con todos sus datos.
 
 Desde la lista puede **Ocultar** o **Activar** un inmueble sin entrar a editarlo, y **Editar** para abrirlo.
+
+Arriba de la lista hay dos pestañas: **Inmuebles** (los activos y ocultos) y **Papelera** (los eliminados, ver «Ocultar o eliminar»).
+
+### Qué preparar antes de cargar un inmueble
+
+Tenga a mano estos datos; así lo carga de una sola vez.
+
+**Obligatorio para publicar:**
+
+- Operación (venta, alquiler o proyecto) y tipo de inmueble.
+- Título.
+- Departamento y municipio.
+- Precio.
+- Al menos una foto.
+
+**Opcional, pero recomendado:**
+
+- Descripción y acabados.
+- Administración mensual y predial.
+- Estrato y antigüedad.
+- Área construida y área del lote (m²).
+- Dormitorios, baños, parqueaderos y depósito (cuarto útil).
+- Amenidades: piscina, cancha, gimnasio.
+- Lugares cercanos (colegios, salud, transporte, comercio…).
+- Hasta 2 videos de YouTube y hasta 3 panorámicas 360°.
+- Si es un proyecto sobre planos: etapa, mes y año estimado de entrega y unidades disponibles.
 
 ### Crear un inmueble
 
@@ -181,7 +208,17 @@ Los botones **Ver tarjeta** y **Ver ficha** muestran el inmueble tal como se ver
 ### Ocultar o eliminar
 
 - **Ocultar** (en la lista) lo retira del sitio y conserva todo. Úselo cuando el inmueble se vende o se arrienda, o mientras corrige algo. **Activar** lo vuelve a publicar.
-- **Eliminar inmueble** (dentro del editor) pide confirmación. El inmueble deja de aparecer en el sitio y en el panel, y **no se puede recuperar desde el panel**. Si duda, mejor oculte.
+- **Eliminar inmueble** (dentro del editor) pide confirmación. El inmueble deja de aparecer en el sitio y pasa a la **Papelera**.
+
+### Papelera
+
+En **Inmuebles**, la pestaña **Papelera** muestra los inmuebles eliminados, con su código, título, operación y los **días restantes**.
+
+- Un inmueble eliminado se guarda **30 días** en la papelera. Durante ese tiempo, **Restaurar** lo devuelve a la lista con todas sus fotos.
+- Al restaurarlo vuelve **oculto**: no se publica hasta que pulse **Activar**.
+- Pasados los 30 días se borra **definitivamente**, con sus fotos, y ya no se puede recuperar.
+
+Si el inmueble solo se vendió o se arrendó, mejor **Ocultar**: se conserva sin límite de tiempo.
 
 ---
 
@@ -196,7 +233,7 @@ Las fotos de inmuebles y la galería de obras de los servicios funcionan igual.
 3. Cada foto muestra su progreso. Si una falla, pulse **Reintentar** en esa foto; las demás siguen subiendo.
 4. **Pulse Guardar** al terminar: las fotos nuevas, el orden y la portada quedan en el sitio solo después de guardar.
 
-Con datos móviles, suba pocas fotos a la vez y prefiera el wifi para las panorámicas, que pesan más.
+Con datos móviles, suba pocas fotos a la vez y prefiera el wifi para las panorámicas, que pesan más. Si desde el celular elige más de 2 fotos, el panel pregunta **«¿Está usando datos móviles?»**: **Subir solo 2** sube las dos primeras (después puede elegir las siguientes) y **Estoy en wifi: subir las…** las sube todas.
 
 ### Cambiar la portada y el orden
 
@@ -234,8 +271,24 @@ En la ficha se muestra la miniatura del video y solo se reproduce cuando el visi
 Las panorámicas permiten al visitante «mirar alrededor» dentro del inmueble, arrastrando con el dedo o el ratón.
 
 1. Tome la foto con una cámara o app 360° y descárguela en **JPG con proporción 2:1** (el doble de ancha que de alta, por ejemplo 6000 × 3000). Es el formato normal de las cámaras 360°.
-2. En el inmueble, pulse **Subir panorámica** y elija el archivo. Se admiten **hasta 3**.
+2. En el inmueble, pulse **Subir panorámica** y elija el archivo. Se admiten **hasta 3**. Si una no tiene proporción 2:1, el panel la rechaza con un aviso.
 3. Pulse **Guardar**.
+
+### Cómo tomarlas con el celular
+
+La foto tiene que ser una esfera completa. **El modo «Panorámica» normal del iPhone no sirve**, porque solo toma una franja. Se recomienda la app **Raya 360** (iPhone):
+
+1. Descárguela desde el App Store.
+2. Tome la foto siguiendo las indicaciones de la app, girando sobre el mismo punto sin moverse del sitio.
+3. Guárdela o expórtela como **JPG** (el doble de ancha que de alta).
+4. Antes de hacer todas, suba una de prueba para confirmar que el panel la acepte.
+
+Consejos:
+
+- Párese en el centro del espacio, con el celular a la altura de los ojos y derecho, para que el horizonte no salga torcido.
+- Prenda las luces y abra cortinas y puertas interiores. Deje el espacio ordenado y sin personas.
+- Escoja los 3 mejores espacios, por ejemplo sala-comedor, cocina y la vista o zona verde.
+- No recorte ni edite la foto: súbala tal como sale.
 
 En la ficha aparece el bloque **Tour virtual 360°** con un botón por panorámica. Se descarga solo cuando el visitante lo abre, porque pesa más que una foto: en el celular se envía una versión más liviana. Se cierra con la **X**, con la tecla Escape o tocando fuera de la imagen.
 
@@ -350,7 +403,7 @@ Importante:
 - **El enlace de YouTube no es válido:** revise que sea de YouTube, que el video no sea privado y que copió el enlace completo (sección 6).
 - **Guardé pero no veo el cambio en el sitio:** espere unos segundos y recargue la página. Si es un inmueble, confirme que esté **Activo**.
 
-Ante cualquier error que se repita, tome una captura de pantalla con el mensaje y envíela al equipo técnico (sección 17).
+Ante cualquier error que se repita, tome una captura de pantalla con el mensaje y envíela al equipo técnico (sección 18).
 
 ---
 
@@ -370,7 +423,11 @@ En **Inmuebles**, pulse **Ocultar**. Se conserva todo por si vuelve a estar disp
 
 ### ¿Ocultar y eliminar es lo mismo?
 
-No. Ocultar lo retira del sitio y lo conserva; eliminar lo quita también del panel y no se puede recuperar desde ahí.
+No. Ocultar lo retira del sitio y lo conserva sin límite de tiempo. Eliminar lo pasa a la **Papelera**: se puede restaurar durante 30 días y después se borra definitivamente (sección 4).
+
+### Eliminé un inmueble por error, ¿lo puedo recuperar?
+
+Sí, durante 30 días. En **Inmuebles** → pestaña **Papelera**, pulse **Restaurar**. Vuelve oculto: pulse **Activar** para publicarlo de nuevo.
 
 ### ¿Cómo cambio la foto principal?
 
@@ -416,9 +473,13 @@ Pídalo al equipo técnico con el correo de Google de esa persona.
 
 No desde el panel. Pídalo al equipo técnico.
 
-### ¿Cómo cambio la foto grande del inicio o el título de la portada?
+### ¿Cómo cambio el video o la foto grande del inicio, o el título de la portada?
 
-No se editan desde el panel. Envíe la foto (horizontal, de al menos 1920 píxeles de ancho, sin texto) al equipo técnico.
+No se editan desde el panel. El inicio muestra un video aéreo (en el celular, solo con wifi) y, mientras carga o si no se reproduce, una foto. Para cambiarlos, envíe al equipo técnico el video o la foto (horizontal, de al menos 1920 píxeles de ancho, sin texto).
+
+### ¿Cómo cambio los logos de las empresas aliadas?
+
+Todavía no se cargan desde el panel. Envíe al equipo técnico, por cada empresa: nombre, logo (PNG con fondo transparente, en buena calidad) y, si tiene, su página web.
 
 ### ¿Se puede deshacer un cambio?
 
@@ -436,13 +497,46 @@ El panel no guarda versiones anteriores. Antes de cambios grandes, revise con **
 - **Ficha:** página de detalle de un inmueble.
 - **Panel:** la zona privada `/admin` donde se administra el contenido.
 - **Panorámica 360°:** foto esférica que el visitante puede girar.
+- **Papelera:** donde quedan los inmuebles eliminados durante 30 días, por si hay que restaurarlos.
 - **Portada:** primera foto de un inmueble; la que se ve en tarjetas y al compartir.
 - **Proyecto sobre planos:** inmueble en construcción o por construir, que se vende antes de terminarse.
 - **Tarjeta:** recuadro con foto, título y precio de un inmueble en los listados.
 
 ---
 
-## 17. Soporte técnico
+## 17. Correos corporativos @jfpropiedadraiz.com
+
+Los correos de la empresa (como info@) no dependen del sitio web: viven en el **cPanel** del hosting, y siguen funcionando igual después de que el sitio nuevo pase al dominio.
+
+**Cuántos puede tener.** El plan permite hasta **25 buzones**. En el cPanel, la columna derecha (_Estadísticas_ → _Cuentas de correo electrónico_) muestra cuántos van y el máximo.
+
+**Dónde entrar:**
+
+- **Crear, eliminar o cambiar contraseñas de correos:** `https://cpanel.jfpropiedadraiz.com`, con el usuario y la contraseña del hosting.
+- **Leer el correo en el navegador:** `https://webmail.jfpropiedadraiz.com`, con la dirección del buzón (por ejemplo info@jfpropiedadraiz.com) y su contraseña.
+
+Guarde estos dos enlaces. No guarde uno que contenga `cpsess…`: es una sesión temporal y caduca. El enlace antiguo `https://www.jfpropiedadraiz.com:2083` deja de servir cuando el sitio nuevo pase al dominio.
+
+**Crear un correo:**
+
+1. cPanel → _Correo electrónico_ → _Cuentas de correo electrónico_.
+2. Pulse _+ Crear_.
+3. Escriba el nombre (por ejemplo `ventas`) y verifique que el dominio sea jfpropiedadraiz.com.
+4. Ponga una contraseña segura o use _Generar_.
+5. En _Espacio de almacenamiento_ dele un límite (por ejemplo de 1 a 5 GB), para que un solo buzón no llene el hosting.
+6. Pulse _Crear_. Para leerlo use _Comprobar el correo electrónico_ (Webmail), o _Conectar dispositivos_ para configurarlo en el celular o en Outlook.
+
+**Eliminar un correo:** en la misma página, en la fila del correo, _Administrar_ → abajo, _Eliminar cuenta de correo electrónico_. Esto borra **todos los mensajes** de ese buzón y no se pueden recuperar: si son importantes, descárguelos o reenvíelos antes.
+
+**Recomendación: reenviadores.** En vez de un buzón para cada cosa, puede crear un reenviador (cPanel → _Reenviadores_), por ejemplo que lo que llegue a `ventas@` llegue a info@. No ocupa espacio ni cuenta dentro de los 25 buzones.
+
+Los nombres de los botones varían un poco según la versión e idioma del cPanel.
+
+> **Para soporte técnico:** al pasar el DNS a Cloudflare hay que conservar los registros MX, SPF y DKIM del cPanel y los nombres `cpanel`, `webmail` y `mail` (A/AAAA con nube gris hacia la IP del cPanel). Sin eso, los buzones dejan de recibir.
+
+---
+
+## 18. Soporte técnico
 
 Para dar o quitar accesos, cambiar datos de la empresa (teléfonos, correos, redes, textos legales, foto del inicio), reportar errores o pedir mejoras, escriba al equipo técnico:
 

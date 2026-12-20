@@ -6,78 +6,57 @@
 
 ## 1. Agregar endpoint al BFF (Next.js)
 
+El catálogo de rutas del BFF (`packages/client/src/server/routes.ts`) **se genera** desde
+`docs/openapi.bff.yaml` y no se edita a mano (lleva la cabecera «GENERADO … NO EDITAR A MANO»).
+La spec es la fuente: primero el contrato, después el código.
+
 ### Checklist obligatorio
 
 | ✅ Paso | Archivo | Acción |
 |---------|---------|--------|
-| 1 | `packages/client/src/app/api/<endpoint>/route.ts` | Crear route handler (GET/POST/PUT/DELETE) |
-| 2 | `packages/client/src/server/routes.ts` | **AGREGAR entrada al catálogo `ROUTES`** (¡paso crítico!) |
-| 3 | `packages/client/src/server/<lógica>.ts` | Extraer lógica pura si hace falta (testeable) |
-| 4 | `packages/client/src/server/<lógica>.test.ts` | Tests unitarios con vitest |
-| 5 | `packages/client/src/app/api/<endpoint>/route.ts` | Importar y delegar a lógica pura |
-| 6 | Ejecutar `npm run test` en `packages/client` | Verificar tests pasan |
-| 7 | Ejecutar `npx tsc --noEmit` en `packages/client` | Verificar tipos |
-| 8 | Probar con curl: `curl http://localhost:5002/api/<endpoint>` | Verificar 200 OK |
+| 1 | `docs/openapi.bff.yaml` | Declarar la operación: método, ruta `/api/<x>`, esquemas y sesión (`security: session` o `security: []`). Por convención reenvía a `/api/v1/<x>`; si no, `x-bff-internal-path` con la ruta interna literal o `null` (la resuelve el BFF) |
+| 2 | `npm run gen:routes -w @jf/client` | Regenera `src/server/routes.ts`. `gen:routes:check` (dentro de los tests de CI) falla si quedó desactualizado |
+| 3 | `npm run build:types -w @jf/shared-types` | Regenera `src/api/bff.gen.d.ts` (y `backend.gen.d.ts`) |
+| 4 | `packages/client/src/app/api/<x>/route.ts` | Route handler. Si solo reenvía: `bffRoute((request, ctx) => delegateToBackend(request, ctx))` de `@/server/bff-helper` (sesión, `X-Internal-Key`, `X-User-*` y errores estándar ya incluidos) |
+| 5 | `packages/client/src/server/<lógica>.ts` + `.test.ts` | Solo si el handler tiene lógica propia: extraerla y probarla con vitest |
+| 6 | `npm test -w @jf/client` y `npm run typecheck` | Verificar |
+| 7 | `curl http://localhost:3000/api/<x>` | Probar con `npm run dev -w @jf/client` y los emuladores |
 
-### Ejemplo: `GET /api/health`
+Una ruta que no está en la spec no existe: el Proxy (`src/proxy.ts`) responde 404/405 antes de
+llegar al handler (D31, D32).
 
-**Archivo 1 — Lógica pura (`src/server/health.ts`):**
+### Ejemplo: `src/app/api/about/route.ts`
+
 ```typescript
-export async function getHealth(): Promise<{ body: HealthResponse; status: number }> {
-  const functionsHealth = await checkFunctionsHealth();
-  // ...
-}
-```
+import { bffRoute, delegateToBackend } from '@/server/bff-helper';
 
-**Archivo 2 — Route handler (`src/app/api/health/route.ts`):**
-```typescript
-import { getHealth } from '@/server/health';
-
-export async function GET() {
-  const { body, status } = await getHealth();
-  return NextResponse.json({ success: status < 400, data: body, error: null }, { status });
-}
-```
-
-**Archivo 3 — Catálogo (`src/server/routes.ts`):**
-```typescript
-export const ROUTES = [
-  { method: 'GET', path: '/api/health', auth: 'public', internalPath: null },
-  // ... resto
-];
+export const GET = bffRoute((request, ctx) => delegateToBackend(request, ctx));
+export const PUT = bffRoute((request, ctx) => delegateToBackend(request, ctx));
 ```
 
 ---
 
 ## 2. Agregar endpoint al Backend (Firebase Functions)
 
+Todo el backend es **una sola** Cloud Function, `api` (`packages/functions/src/index.ts`), con
+Express y arquitectura limpia (`docs/BACKEND-ARCHITECTURE.md`). Un endpoint nuevo **no** se
+exporta como función aparte: se declara como ruta dentro de `api`.
+
 ### Checklist obligatorio
 
 | ✅ Paso | Archivo | Acción |
 |---------|---------|--------|
-| 1 | `packages/functions/src/<dominio>/<endpoint>.ts` | Implementar handler (`onRequest`, `onCall`, etc.) |
-| 2 | `packages/functions/src/index.ts` | **Exportar la función** |
-| 3 | `packages/functions/src/<dominio>/<endpoint>.test.ts` | Tests unitarios (vitest) |
-| 4 | Ejecutar `npm run test` en `packages/functions` | Verificar tests |
-| 5 | Ejecutar `npm run build` en `packages/functions` | Verificar build |
-| 6 | Ejecutar `npm run lint` en `packages/functions` | Verificar lint |
-| 7 | Probar con curl (emulador): `curl http://127.0.0.1:5001/<project>/us-east4/<fn>` | Verificar respuesta |
+| 1 | `docs/openapi.backend.yaml` | Declarar la operación interna `/api/v1/<x>`. Si no llega por el BFF (webhook, sonda), `x-bff-exempt: '<motivo>'` |
+| 2 | `src/application/use-cases/<dominio>/` | Caso de uso (sin Express ni Firestore) y su test |
+| 3 | `src/application/ports/` + `src/infrastructure/` | Puerto y adaptador si hace falta un servicio nuevo; cablear en `src/application/buildUseCases.ts` |
+| 4 | `src/presentation/schemas/` y `src/presentation/handlers/<dominio>/` | Validación Zod de la frontera y handler fino |
+| 5 | `src/presentation/paths.ts` y `src/presentation/routes.ts` | Agregar el path a `API_PATHS` y la ruta con sus guards (`guardInternal`, identidad, rate limit con nombre `rate-…`) |
+| 6 | `src/presentation/*.integration.test.ts` | Prueba HTTP con supertest contra `appBuilder` |
+| 7 | `npm test`, `npm run build` y `npm run lint` en `@jf/functions` | Verificar |
+| 8 | `curl http://127.0.0.1:5001/jf-propiedad-raiz/us-east4/api/api/v1/<x>` | Probar en el emulador (la primera `api` es el nombre de la función) |
 
-### Ejemplo: Health function
-
-**`src/health.ts`:**
-```typescript
-export type HealthBody = { readonly status: 'ok'; readonly service: 'functions' };
-export const HEALTH_OK: HealthBody = { status: 'ok', service: 'functions' };
-```
-
-**`src/index.ts`:**
-```typescript
-import { onRequest } from 'firebase-functions/v2/https';
-import { HEALTH_OK } from './health';
-
-export const health = onRequest((_req, res) => res.status(200).json(HEALTH_OK));
-```
+Los cambios en `packages/functions`, `openapi.backend.yaml` o los campos de `shared-types`
+necesitan la aprobación del responsable del backend.
 
 ---
 
@@ -92,13 +71,16 @@ export const health = onRequest((_req, res) => res.status(200).json(HEALTH_OK));
 | 3 | `firestore.rules` | Agregar `match /<colección>/{docId}` con reglas read/write |
 | 4 | `firestore.indexes.json` | Agregar índices compuestos si hay queries con rangos/filtros |
 | 5 | `docs/ARCHITECTURE.md` | Actualizar tabla de índices si cambió |
-| 6 | Script de seed si aplica (`firestore-seed.js`) | Agregar datos de prueba |
+| 6 | Seed si aplica | Catálogo: `packages/functions/src/seed/catalog-data.ts` (`npm run seed:catalog`); usuarios del panel: `firestore-seed.js` (`npm run seed:admins`) |
 
 ---
 
 ## 4. Agregar autenticación/autorización a ruta
 
-### BFF (`packages/client/src/server/routes.ts`)
+### BFF
+
+La política de sesión se declara en la operación de `docs/openapi.bff.yaml` y `gen:routes` la lleva
+al catálogo generado `src/server/routes.ts`, que queda así:
 
 ```typescript
 { method: 'GET', path: '/api/mi-ruta', auth: 'session', internalPath: '/api/v1/mi-ruta' },
@@ -119,8 +101,9 @@ export const health = onRequest((_req, res) => res.status(200).json(HEALTH_OK));
 |---------|----------------|
 | `docs/openapi.bff.yaml` | Esquema público (navegador ↔ BFF) |
 | `docs/openapi.backend.yaml` | Esquema interno (BFF ↔ Functions) |
-| `packages/shared-types/src/api/bff.gen.d.ts` | Tipos generados (si hay script de codegen) |
-| `packages/shared-types/src/api/backend.gen.d.ts` | Tipos generados |
+| `packages/shared-types/src/api/bff.gen.d.ts` | Generado con `npm run build:types -w @jf/shared-types` |
+| `packages/shared-types/src/api/backend.gen.d.ts` | Ídem |
+| `packages/client/src/server/routes.ts` | Generado con `npm run gen:routes -w @jf/client` |
 
 > **Nota:** En este proyecto el contrato es la fuente de verdad. Código debe adaptarse al contrato, no al revés.
 
@@ -144,11 +127,12 @@ npm run build       # Build todos los workspaces
 | Tipo | Qué | Dónde | Herramienta |
 |------|-----|-------|-------------|
 | **Unit** | Lógica pura (`src/lib`, `src/server`, `src/i18n`) | `packages/client/src/**/*.test.ts` | vitest |
-| **Unit** | Functions handlers (`src/**/*.ts`) | `packages/functions/src/**/*.test.ts` | vitest |
-| **Integración** | Emuladores (Auth, Firestore, Functions) | `firebase emulators:start` + scripts | firebase-functions-test |
+| **Unit** | Casos de uso, dominio y handlers | `packages/functions/src/**/*.test.ts` | vitest |
+| **Integración HTTP** | Rutas, guards y contrato del backend | `packages/functions/src/presentation/*.integration.test.ts` | vitest + supertest |
+| **E2E con backend** | Flujos contra emuladores y seed | `packages/client/e2e/**` (`npm run test:e2e:backend -w @jf/client`) | Playwright |
 | **E2E** | Flujos completos en navegador | `packages/client/e2e/**/*.spec.ts` | Playwright |
 
-**Regla:** Los route handlers **no** se testean directo con vitest (excluidos en `vitest.config.ts`). Extraer lógica a `src/server/` y testear esa lógica.
+**Regla:** los route handlers del BFF no se prueban directo con vitest (la cobertura solo mide `src/lib`, `src/server` y parte de `src/i18n`, ver `vitest.config.ts`). Si tienen lógica, se extrae a `src/server/` y se prueba ahí.
 
 ---
 
@@ -158,7 +142,7 @@ npm run build       # Build todos los workspaces
 graph TD
     A[Definir contrato OpenAPI] --> B[Actualizar shared-types]
     B --> C[Backend: Functions + tests + build]
-    C --> D[BFF: route handler + routes.ts + tests]
+    C --> D[BFF: gen:routes + route handler + tests]
     D --> E[Front: componentes + hooks + i18n]
     E --> F[Firestore rules + indexes si aplica]
     F --> G[Seed de datos si aplica]
@@ -171,17 +155,17 @@ graph TD
 ## 9. Comandos útiles referencia rápida
 
 ```bash
-# Emuladores con persistencia
-firebase emulators:start --project=jf-propiedad-raiz \
-  --import=/home/daniel/.firebase/emulators/firestore-data \
-  --export-on-exit=/home/daniel/.firebase/emulators/firestore-data
+# Emuladores con persistencia (datos en ~/.firebase/emulators/firestore-data)
+npm run emulators
+# Solo backend (Auth, Firestore, Functions), sin persistencia
+npm run build -w @jf/functions && npm run emulators:be
 
-# Seed admins
-node firestore-seed.js
+# Datos de ejemplo y usuarios del panel
+npm run seed:catalog && npm run seed:admins
 
 # Health checks
-curl http://localhost:5002/api/health       # BFF
-curl http://127.0.0.1:5001/jf-propiedad-raiz/us-east4/health  # Functions
+curl http://localhost:3000/api/health                              # BFF (npm run dev -w @jf/client)
+curl http://127.0.0.1:5001/jf-propiedad-raiz/us-east4/api/health  # Functions
 
 # Tests
 cd packages/client && npm run test
@@ -202,10 +186,10 @@ tail -f firebase-debug.log
 
 | ❌ Error | ✅ Correcto |
 |----------|-------------|
-| Crear route handler sin agregarlo a `routes.ts` | **Siempre** agregar a `ROUTES` catálogo |
+| Editar `src/server/routes.ts` a mano | Declarar la ruta en `openapi.bff.yaml` y correr `gen:routes` |
 | Testear route handlers directo con vitest | Extraer lógica a `src/server/` y testear ahí |
 | Cambiar código antes que contrato OpenAPI | Contrato primero → código después |
-| Olvidar `internalPath: null` en rutas públicas | Revisar cada entrada de `ROUTES` |
+| Exportar una Cloud Function nueva por endpoint | Ruta nueva dentro de `api` (`paths.ts` + `routes.ts`) |
 | Hardcodear URLs de Functions en cliente | Usar `FUNCTIONS_BASE_URL` env var |
 | Commit sin `npm run typecheck` | CI falla si no compila |
 
