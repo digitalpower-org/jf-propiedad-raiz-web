@@ -181,7 +181,7 @@ Fondo `--gradiente-esmeralda`, texto blanco. Nombre y títulos de columna en Cin
 
 ### 5.11 Panel `/admin` y login
 
-Mantine con `admin/admin-editorial.css` (se importa después de los estilos de Mantine): radios en 0, títulos y títulos de modal en Cinzel, encabezados de tabla y pestañas en mayúsculas, insignias rectangulares, pestaña activa con línea dorada. Cabecera crema con línea inferior. Login: tarjeta sin sombra con línea fina, título con línea dorada y botón de Google en mayúsculas. Un componente nuevo del panel no necesita CSS propio para verse bien; si lo necesita, sigue estas mismas reglas.
+Mantine con `admin/admin-editorial.css` (se importa después de los estilos de Mantine): radios en 0, títulos y títulos de modal en Cinzel, encabezados de tabla y pestañas en mayúsculas, insignias rectangulares, pestaña activa con línea dorada. Cabecera crema con línea inferior. Login: tarjeta sin sombra con línea fina, título con línea dorada y botón de Google en mayúsculas. Estado de inmuebles y servicios («Activo»/«Oculto», `EstadoPublicacion`): texto en mayúsculas `--text-caption-sm` con `--tracking-meta-compacto`, verde bosque si está activo y grafito si está oculto, sin caja ni fondo, para que no parezca un botón. Acciones de cada fila, de más a menos visible: «Activar» primario (relleno verde, es la acción que publica), «Editar» contorno verde y «Ocultar» discreto (borde gris). Un componente nuevo del panel no necesita CSS propio para verse bien; si lo necesita, sigue estas mismas reglas.
 
 ## 6. Imágenes e íconos
 

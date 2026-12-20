@@ -65,6 +65,27 @@ const titulos = () =>
     .map((r) => within(r).getByText(/^Servicio /).textContent);
 
 describe('AdminServicios | listado (US4.4)', () => {
+  it('el estado es texto, no botón, y «Activar» resalta más que «Editar» y «Ocultar»', async () => {
+    listarServiciosAdmin.mockResolvedValue([A, B]);
+    renderLista();
+    await screen.findByText('Servicio a');
+    expect(within(fila('Servicio a')).getByText('Activo').tagName).toBe('SPAN');
+    expect(within(fila('Servicio a')).getByText('Activo')).toHaveAttribute('data-activo', 'true');
+    expect(within(fila('Servicio b')).getByText('Oculto')).toHaveAttribute('data-activo', 'false');
+    expect(within(fila('Servicio b')).getByRole('button', { name: 'Activar' })).toHaveAttribute(
+      'data-variant',
+      'filled',
+    );
+    expect(within(fila('Servicio a')).getByRole('button', { name: 'Ocultar' })).toHaveAttribute(
+      'data-variant',
+      'default',
+    );
+    expect(within(fila('Servicio a')).getByRole('link', { name: 'Editar' })).toHaveAttribute(
+      'data-variant',
+      'outline',
+    );
+  });
+
   it('muestra cada servicio con su estado, editar y el enlace para crear', async () => {
     listarServiciosAdmin.mockResolvedValue([A, B]);
     renderLista();
