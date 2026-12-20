@@ -1,0 +1,14 @@
+/* Estado de un inmueble o servicio en el panel: solo texto en color, sin caja, para que no se
+   confunda con un botón (DESIGN-SYSTEM §5.11). */
+.estado {
+  font-size: var(--text-caption-sm);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta-compacto);
+  color: var(--color-grafito);
+  white-space: nowrap;
+}
+
+.estado[data-activo='true'] {
+  color: var(--color-verde-bosque);
+}

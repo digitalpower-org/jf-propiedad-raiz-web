@@ -48,6 +48,7 @@ import {
   crearInmueble,
   eliminarInmueble,
 } from '@/lib/admin-propiedades';
+import { EstadoPublicacion } from '@/components/admin/EstadoPublicacion';
 import { ApiError } from '@/lib/api-error';
 import {
   MENSAJE_GUARDADO_SIN_RESPUESTA,
@@ -345,9 +346,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
           {editando ? (
             <Group gap="xs" mt={4}>
               <Badge variant="outline">{inmueble.codigo}</Badge>
-              <Badge variant="light" color={estado === 'ACTIVE' ? 'myGreen' : 'gray'}>
-                {estado === 'ACTIVE' ? 'Activo' : 'Oculto'}
-              </Badge>
+              <EstadoPublicacion activo={estado === 'ACTIVE'} />
             </Group>
           ) : (
             <Text c="dimmed" size="sm">
