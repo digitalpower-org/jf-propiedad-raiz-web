@@ -276,12 +276,13 @@ Las panorámicas permiten al visitante «mirar alrededor» dentro del inmueble, 
 
 ### Cómo tomarlas con el celular
 
-La foto tiene que ser una esfera completa. **El modo «Panorámica» normal del iPhone no sirve**, porque solo toma una franja. Se recomienda la app **Raya 360** (iPhone):
+La foto tiene que ser una esfera completa. **El modo «Panorámica» normal del iPhone no sirve**, porque solo toma una franja. Se recomienda la app **360 Ultra Pano** (de Dermandar, para iPhone). Pesa unos 6 MB, se paga una sola vez (USD 4,99, sin suscripción ni marca de agua) y entrega la foto en 8000 × 4000, justo la proporción 2:1 que pide el panel:
 
-1. Descárguela desde el App Store.
+1. Descárguela desde el App Store. Usa el lente gran angular del iPhone, que tienen el iPhone 11 y los modelos posteriores.
 2. Tome la foto siguiendo las indicaciones de la app, girando sobre el mismo punto sin moverse del sitio.
-3. Guárdela o expórtela como **JPG** (el doble de ancha que de alta).
-4. Antes de hacer todas, suba una de prueba para confirmar que el panel la acepte.
+3. Guárdela en el celular como **JPG** y súbala tal cual: el panel la reduce sola antes de subirla.
+4. **No compre** las opciones «16K» ni «HDR»: la resolución normal es más que suficiente para el sitio.
+5. Antes de hacer todas, suba una de prueba para confirmar que el panel la acepte. El techo y el piso pueden quedar menos nítidos que el resto: es normal en esta app.
 
 Consejos:
 
