@@ -3,18 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query';
-import {
-  Alert,
-  Badge,
-  Button,
-  Group,
-  Loader,
-  Modal,
-  Table,
-  Tabs,
-  Text,
-  Title,
-} from '@mantine/core';
+import { Alert, Button, Group, Loader, Modal, Table, Tabs, Text, Title } from '@mantine/core';
 import {
   activarInmueble,
   diasRestantes,
@@ -26,6 +15,7 @@ import {
 } from '@/lib/admin-propiedades';
 import { mensajeCarga, mensajePapelera } from '@/lib/mensajes-panel';
 import { clienteAdmin, invalidarPanel } from '@/lib/admin-query-client';
+import { EstadoPublicacion } from '@/components/admin/EstadoPublicacion';
 import { ApiError } from '@/lib/api-error';
 import styles from './AdminPropiedades.module.css';
 import { useEnLinea } from './useEnLinea';
@@ -144,9 +134,7 @@ function ListaInmuebles({ locale }: { readonly locale: string }) {
                   <Table.Td data-label="Título">{inmueble.titulo.es}</Table.Td>
                   <Table.Td data-label="Operación">{OPERACION[inmueble.operacion]}</Table.Td>
                   <Table.Td data-label="Estado">
-                    <Badge variant="light" color={activo ? 'myGreen' : 'gray'}>
-                      {activo ? 'Activo' : 'Oculto'}
-                    </Badge>
+                    <EstadoPublicacion activo={activo} />
                   </Table.Td>
                   <Table.Td className={styles.acciones}>
                     <Group gap="xs" justify="flex-end" wrap="nowrap">
@@ -154,13 +142,14 @@ function ListaInmuebles({ locale }: { readonly locale: string }) {
                         component={Link}
                         href={`/${locale}/admin/propiedades/${inmueble.id}`}
                         size="xs"
-                        variant="light"
+                        variant="outline"
                       >
                         Editar
                       </Button>
                       <Button
                         size="xs"
-                        variant="default"
+                        // Activar es la acción que publica: botón lleno; ocultar, discreto.
+                        variant={activo ? 'default' : 'filled'}
                         loading={enCurso === inmueble.id}
                         disabled={(cambio.isPending && enCurso !== inmueble.id) || !enLinea}
                         onClick={() => cambio.mutate(inmueble)}

@@ -153,7 +153,7 @@ Fondo blanco, borde `1px var(--color-linea)`, ángulos rectos, `min-height: var(
 
 ### 5.4 Hero de la portada
 
-Foto (o video, `VIDEO_HERO` en `src/lib/hero.ts`) a sangre completa con `--velo-hero`. Título Cinzel blanco (`--text-titulo` → `--text-hero`), subtítulo, accesos rectangulares a Venta, Alquiler y Proyectos con vidrio sutil y borde blanco de 1 px. Buscador: barra recta con divisiones verticales finas y «Buscar» pegado a la derecha; es la única sombra marcada del sitio. El video se carga después de `load`, aparece con fundido y solo desde 641 px; en el celular, con «reducir movimiento» o con ahorro de datos queda la imagen, que es su primer fotograma (el video no cabe en el presupuesto de 1 MiB de la portada).
+Foto (o video, `VIDEO_HERO` en `src/lib/hero.ts`) a sangre completa con `--velo-hero`. Título Cinzel blanco (`--text-titulo` → `--text-hero`), subtítulo, accesos rectangulares a Venta, Alquiler y Proyectos con vidrio sutil y borde blanco de 1 px. Buscador: barra recta con divisiones verticales finas y «Buscar» pegado a la derecha; es la única sombra marcada del sitio. El video se carga después de `load` y aparece con fundido. Desde 641 px va el video completo; en el celular, la versión vertical ligera (`VIDEO_HERO_MOVIL`, ~760 KB) y solo si el navegador confirma Wi-Fi o cable. Con datos móviles, sin poder confirmar la conexión (Safari, Firefox), con «reducir movimiento» o con ahorro de datos queda la imagen, que es su primer fotograma (el video no cabe en el presupuesto de 1 MiB de la portada).
 
 ### 5.5 Tarjeta de inmueble
 
@@ -181,7 +181,7 @@ Fondo `--gradiente-esmeralda`, texto blanco. Nombre y títulos de columna en Cin
 
 ### 5.11 Panel `/admin` y login
 
-Mantine con `admin/admin-editorial.css` (se importa después de los estilos de Mantine): radios en 0, títulos y títulos de modal en Cinzel, encabezados de tabla y pestañas en mayúsculas, insignias rectangulares, pestaña activa con línea dorada. Cabecera crema con línea inferior. Login: tarjeta sin sombra con línea fina, título con línea dorada y botón de Google en mayúsculas. Un componente nuevo del panel no necesita CSS propio para verse bien; si lo necesita, sigue estas mismas reglas.
+Mantine con `admin/admin-editorial.css` (se importa después de los estilos de Mantine): radios en 0, títulos y títulos de modal en Cinzel, encabezados de tabla y pestañas en mayúsculas, insignias rectangulares, pestaña activa con línea dorada. Cabecera crema con línea inferior. Login: tarjeta sin sombra con línea fina, título con línea dorada y botón de Google en mayúsculas. Estado de inmuebles y servicios («Activo»/«Oculto», `EstadoPublicacion`): texto en mayúsculas `--text-caption-sm` con `--tracking-meta-compacto`, verde bosque si está activo y grafito si está oculto, sin caja ni fondo, para que no parezca un botón. Acciones de cada fila, de más a menos visible: «Activar» primario (relleno verde, es la acción que publica), «Editar» contorno verde y «Ocultar» discreto (borde gris). Un componente nuevo del panel no necesita CSS propio para verse bien; si lo necesita, sigue estas mismas reglas.
 
 ## 6. Imágenes e íconos
 

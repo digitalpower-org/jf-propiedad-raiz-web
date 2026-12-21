@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { useForm } from '@mantine/form';
 import {
   Alert,
-  Badge,
   Button,
   Fieldset,
   Group,
@@ -37,6 +36,7 @@ import { MENSAJE_GUARDADO_SIN_RESPUESTA, esTiempoAgotado } from '@/lib/mensajes-
 import { invalidarPanel } from '@/lib/admin-query-client';
 import { FotosEditor } from '@/components/admin/FotosEditor';
 import { useEnLinea } from '@/components/admin/useEnLinea';
+import { EstadoPublicacion } from '@/components/admin/EstadoPublicacion';
 import styles from './InmuebleForm.module.css';
 
 const MENSAJE_CONFLICTO =
@@ -171,9 +171,7 @@ export function ServicioForm({ locale, servicio }: ServicioFormProps) {
         </Title>
         {guardadoBase && (
           <Group gap="xs" mt={4}>
-            <Badge variant="light" color={activo ? 'myGreen' : 'gray'}>
-              {activo ? 'Activo' : 'Oculto'}
-            </Badge>
+            <EstadoPublicacion activo={activo} />
             <Text size="xs" c="dimmed">
               /servicios/{guardadoBase.slug}
             </Text>

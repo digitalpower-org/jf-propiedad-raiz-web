@@ -8,33 +8,51 @@ import styles from './HeroVideo.module.css';
  * no se pide hasta que la página terminó de cargar y aparece con un fundido cuando ya se está
  * reproduciendo. Con «reducir movimiento» o ahorro de datos no se carga.
  *
- * Solo desde 641 px (tableta y escritorio). En el celular el hero vertical recorta casi dos tercios
- * del video apaisado, y sus ~3,7 MB romperían el presupuesto de datos de la portada (1 MiB,
- * `lighthouserc.json`, US7.2): allí queda la imagen, que ya es su primer fotograma.
+ * Desde 641 px (tableta y escritorio) se carga `src`. En el celular se carga `srcMovil`, una versión
+ * vertical y ligera, y solo si el navegador confirma Wi-Fi o cable (`navigator.connection.type`):
+ * con datos móviles el video completo rompería el presupuesto de la portada (1 MiB,
+ * `lighthouserc.json`, US7.2). Safari (iPhone) y Firefox no exponen el tipo de conexión, así que
+ * allí, sin poder confirmar Wi-Fi, queda la imagen, que ya es su primer fotograma.
  */
 export const CONSULTA_VIDEO_HERO = '(min-width: 641px)';
 
-export function HeroVideo({ src, tipo = 'video/mp4' }: { src: string; tipo?: string }) {
+const CONEXIONES_SIN_DATOS_MOVILES = ['wifi', 'ethernet'];
+
+type ConexionDeRed = { saveData?: boolean; type?: string };
+
+/** Qué video toca según el ancho y la conexión; `null` = ninguno (queda la imagen). */
+export function elegirVideoHero(src: string, srcMovil?: string | null): string | null {
+  const conexion = (navigator as Navigator & { connection?: ConexionDeRed }).connection;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || conexion?.saveData) return null;
+  if (matchMedia(CONSULTA_VIDEO_HERO).matches) return src;
+  const enWifi = CONEXIONES_SIN_DATOS_MOVILES.includes(conexion?.type ?? '');
+  return srcMovil && enWifi ? srcMovil : null;
+}
+
+export function HeroVideo({
+  src,
+  srcMovil,
+  tipo = 'video/mp4',
+}: {
+  src: string;
+  srcMovil?: string | null;
+  tipo?: string;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [cargar, setCargar] = useState(false);
+  const [cargar, setCargar] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const conexion = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (
-      !matchMedia(CONSULTA_VIDEO_HERO).matches ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      conexion?.saveData
-    )
-      return;
-    const iniciar = () => setCargar(true);
+    const elegido = elegirVideoHero(src, srcMovil);
+    if (!elegido) return;
+    const iniciar = () => setCargar(elegido);
     if (document.readyState === 'complete') {
       iniciar();
       return;
     }
     window.addEventListener('load', iniciar, { once: true });
     return () => window.removeEventListener('load', iniciar);
-  }, []);
+  }, [src, srcMovil]);
 
   useEffect(() => {
     if (!cargar) return;
@@ -61,7 +79,7 @@ export function HeroVideo({ src, tipo = 'video/mp4' }: { src: string; tipo?: str
       tabIndex={-1}
       onPlaying={() => setVisible(true)}
     >
-      <source src={src} type={tipo} />
+      <source src={cargar} type={tipo} />
     </video>
   );
 }

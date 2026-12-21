@@ -23,17 +23,16 @@ const config: Pick<ServerConfig, 'firebaseProjectId' | 'firebaseAuthEmulatorHost
 
 describe('getAdminApp', () => {
   const originalEmulatorHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  const originalFunctionsEmulator = process.env.FUNCTIONS_EMULATOR;
 
   beforeEach(() => {
     vi.resetAllMocks();
+    delete process.env.FUNCTIONS_EMULATOR;
   });
 
   afterEach(() => {
-    if (originalEmulatorHost === undefined) {
-      delete process.env.FIREBASE_AUTH_EMULATOR_HOST;
-    } else {
-      process.env.FIREBASE_AUTH_EMULATOR_HOST = originalEmulatorHost;
-    }
+    restoreEnv('FIREBASE_AUTH_EMULATOR_HOST', originalEmulatorHost);
+    restoreEnv('FUNCTIONS_EMULATOR', originalFunctionsEmulator);
   });
 
   it('inicializa la app cuando no existe ninguna', () => {
@@ -59,7 +58,7 @@ describe('getAdminApp', () => {
     expect(result).toBe(app);
   });
 
-  it('elimina FIREBASE_AUTH_EMULATOR_HOST antes de inicializar', () => {
+  it('elimina FIREBASE_AUTH_EMULATOR_HOST fuera del emulador de Functions', () => {
     process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
     mocks.getApps.mockReturnValue([]);
     mocks.app.mockReturnValue({} as App);
@@ -68,4 +67,20 @@ describe('getAdminApp', () => {
 
     expect(process.env.FIREBASE_AUTH_EMULATOR_HOST).toBeUndefined();
   });
+
+  it('conserva FIREBASE_AUTH_EMULATOR_HOST dentro del emulador de Functions', () => {
+    process.env.FUNCTIONS_EMULATOR = 'true';
+    process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
+    mocks.getApps.mockReturnValue([]);
+    mocks.app.mockReturnValue({} as App);
+
+    getAdminApp(config);
+
+    expect(process.env.FIREBASE_AUTH_EMULATOR_HOST).toBe('127.0.0.1:9099');
+  });
 });
+
+function restoreEnv(name: string, value: string | undefined): void {
+  if (value === undefined) delete process.env[name];
+  else process.env[name] = value;
+}

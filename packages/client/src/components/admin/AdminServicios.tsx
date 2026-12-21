@@ -6,7 +6,6 @@ import { QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tan
 import {
   ActionIcon,
   Alert,
-  Badge,
   Button,
   Group,
   Loader,
@@ -28,6 +27,7 @@ import {
 import { mensajeCarga } from '@/lib/mensajes-panel';
 import { clienteAdmin, invalidarPanel } from '@/lib/admin-query-client';
 import styles from './AdminPropiedades.module.css';
+import { EstadoPublicacion } from './EstadoPublicacion';
 import { useEnLinea } from './useEnLinea';
 
 const CLAVE = ['admin', 'servicios'] as const;
@@ -166,9 +166,7 @@ function ListaServicios({ locale }: { readonly locale: string }) {
                     </Table.Td>
                     <Table.Td data-label="Título">{nombre}</Table.Td>
                     <Table.Td data-label="Estado">
-                      <Badge variant="light" color={activo ? 'myGreen' : 'gray'}>
-                        {activo ? 'Activo' : 'Oculto'}
-                      </Badge>
+                      <EstadoPublicacion activo={activo} />
                     </Table.Td>
                     <Table.Td className={styles.acciones}>
                       <Group gap="xs" justify="flex-end" wrap="nowrap">
@@ -176,13 +174,14 @@ function ListaServicios({ locale }: { readonly locale: string }) {
                           component={Link}
                           href={`/${locale}/admin/servicios/${servicio.id}`}
                           size="xs"
-                          variant="light"
+                          variant="outline"
                         >
                           Editar
                         </Button>
                         <Button
                           size="xs"
-                          variant="default"
+                          // Activar es la acción que publica: botón lleno; ocultar, discreto.
+                          variant={activo ? 'default' : 'filled'}
                           loading={enCurso === servicio.id}
                           disabled={ocupado && enCurso !== servicio.id}
                           // Ocultar pide confirmación (AC4.4.4); activar no.
