@@ -21,7 +21,7 @@
 ## FASE 0 — Habilitadores
 
 - [x] **MT0.1** `[D1+D2]` Planificación, proceso y decisiones (DoD, ramas, commits, QA, flujos de auth) ← —
-- [x] **MT0.2** `[D1+D2]` Repositorio y tooling (monorepo, lint/format, CI con 7 gates) ← MT0.1
+- [x] **MT0.2** `[D1+D2]` Repositorio y tooling (monorepo, lint/format, CI con 7 gates; el 8.º llegó en MT6.2) ← MT0.1
 - [ ] **MT0.3** `[D1]` Infraestructura, cuentas y entornos (Firebase Blaze, R2, Resend, Translation, Secret Manager → .env, Scheduler eliminado, alerta presupuesto pendiente) ← MT0.1
   **Estado 2026-12-09:** proyecto `jf-propiedad-raiz` en la cuenta de Google de la empresa, plan **Blaze** activo con alerta de presupuesto (COP 40.000/mes, sin límite que pause servicios) y región **us-east4** (Firestore ya creado ahí; Functions ya en us-east4). APIs activas: Translation, Secret Manager, Cloud Build, Cloud Run, Artifact Registry, App Hosting y Eventarc. Secretos creados: `BFF_INTERNAL_KEY` y `SESSION_JWT_SECRET`; rol `roles/cloudtranslate.user` a la cuenta de servicio de cómputo (Translate v2 probado). Configuración versionada en `packages/client/apphosting.yaml` y alias `prod` (#173); pasos en `docs/DEPLOY.md`.
   **Estado 2026-12-14:** R2 listo: bucket `jf-media`, token, regla de ciclo de vida de `pending/` (1 día), URL pública r2.dev y CORS con `hosted.app`, `jfpropiedadraiz.com` y `www` (preflight PUT verificado: 204 desde `hosted.app`, 403 desde otro origen). Secretos de R2 y Resend en Secret Manager. Functions desplegadas en us-east4 (2026-12-10) y backend de App Hosting `jf-web` en línea en `https://jf-web--jf-propiedad-raiz.us-east4.hosted.app` (rama `main`, `NEXT_PUBLIC_NOINDEX=1`).
@@ -33,8 +33,8 @@
 - [x] **MT0.5** `[D1]` Esqueleto desplegable (App Hosting + Functions + Firestore, health + función trivial) ← MT0.3, MT0.4
   - Emulators: `firebase emulators:start --only apphosting,firestore,functions,auth` levanta exitosamente
   - Health: Endpoints `/health` (Functions) y health check BFF probados con éxito
-  - `apphosting.yaml`: creado en raíz, compatible con `firebase.json` sin conflictos
-  - Datos seed: persisten en `/home/daniel/.firebase/emulators/`, volatilidad conocida (usar `--import/--export` para fijar)
+  - `apphosting.yaml`: hoy vive en `packages/client/apphosting.yaml` (directorio raíz del backend de App Hosting); en la raíz queda solo `apphosting.emulator.yaml`
+  - Datos seed: `npm run emulators` los persiste en `~/.firebase/emulators/firestore-data` (`--import/--export-on-exit`); `emulators:be` y `emulators:clean` arrancan sin datos
 
 > **Hito 0:** repo, CI, Firebase/emuladores, cuentas, secretos, alerta de presupuesto, contratos, i18n base y esqueleto desplegado.
 
@@ -79,7 +79,7 @@
   - [x] US1.9 `[D1]` Confirmación de subida y derivados
 - [x] **MT2.2** `[D1]` Consulta pública y vigencia ← MT2.1, MT1.2, MT1.4, MT0.3
   - [x] US1.10 `[D1]` Consulta pública (filtros, orden, cursor, índices)
-  - [x] US1.11 `[D1]` Bandera «Nuevo» (tarea programada) — ACs son de frontend (`isNewProperty(createdAt)` en UI); backend ya expone `createdAt` en la respuesta
+  - [x] US1.11 `[D1]` Bandera «Nuevo» (sin tarea programada: se calcula al pintar) — ACs son de frontend (`isNewProperty(createdAt)` en UI); backend ya expone `createdAt` en la respuesta
   - [x] US7.4 `[D1]` (backend) `PropertyCard` tipos en `shared-types` ya existen (AC7.4.1); compresión/caché son de infraestructura
 - [x] **MT2.4** `[D1]` Seed de catálogo ← MT2.1, MT2.2
   - [x] US6.1 `[D1]` (catálogo) Inmuebles, servicios y Nosotros; idempotente, traductor falso
@@ -104,7 +104,7 @@
 - [x] **MT3.1** `[D1+D2]` Consignación end-to-end ← MT1.1, MT1.3, MT3.2, MT0.4, MT0.3
   - [x] US3.1 `[D1+D2]` Formulario «Consigne su Propiedad» — cerrado 2026-12-07: AC3.1.1–AC3.1.7 con pruebas unitarias y E2E
     - [x] `[D1]` Endpoint BFF/Functions `POST /api/consignments` (integración Resend, validación, límite de envíos)
-    - [x] `[D2]` UI formulario `app/[locale]/consignar` (campos, consentimiento, manejo 429/422/500)
+    - [x] `[D2]` UI formulario `app/[locale]/consigne-su-propiedad` (campos, consentimiento, manejo 429/422/500)
   - [x] US3.2 `[D1]` Notificación por correo con Resend (BFF/Functions)
     - **Nota:** Evidencia local 23 nov 2026: `POST /api/consignments` vía BFF en `:5002` y `POST /api/v1/consignments` directo en `:5001` → `200` con correos recibidos por admin y solicitante; honeypot → `200`/`enviado:false`; 6.º envío → `429`; `CONSENT_REQUIRED`, `VALIDATION_ERROR`, `VALIDATION_ERROR` por falta de `X-Client-IP`, `401` por clave inválida y `405` por GET verificados.
     - **Evidencia AC3.2.6:** Daniel Pacheco, 2026-11-23T18:44:10Z; Resend muestra DNS y dominio verificados el 12 nov 2026 (`docs/reports/resend-evidencia.png`). `GET /domains/{domain_id}` devuelve `jfpropiedadraiz.com` con `status=verified`, DKIM `resend._domainkey` TXT `verified`, SPF `rsend` y `send` CNAME `verified`; correo recibido por admin con `SPF_PASS`, `DKIM_VALID_AU`, `DKIM_VALID` y `d=jfpropiedadraiz.com`. US3.2 cerrada.
@@ -156,7 +156,7 @@
 
 - [x] **MT5.1** `[D1+D2]` Páginas públicas de contenido ← MT2.2, MT2.4, MT2.3, MT0.4
   - [x] **US5.1** `[D2]` Índice y páginas de Servicios (UI) — cerrado por #127 (índice) y #128 (detalle con SEO y cotización por WhatsApp)
-  - [x] **US5.2** `[D2]` Pie de página y Contacto (UI)
+  - [x] **US5.2** `[D2]` Pie de página y Contacto (UI) — desvío de AC5.2.1: el correo y la dirección salen de `messages/*.json` (los mismos datos de las páginas legales), no de `NEXT_PUBLIC_CONTACT_*`; el WhatsApp sí sale de `NEXT_PUBLIC_WHATSAPP_NUMBER`
   - [x] **US5.6** `[D2]` Página «Nosotros» (UI) — cerrado por #102 (pinta el documento del backend, sin fecha de «última actualización»), #138 (contenido oficial) y #146 (fotos del equipo)
   - [x] **US7.1** `[D2]` (contacto) Mobile First
   - [x] **US2.7** `[D1]` (cierre) Sitemap completo (Servicios, Nosotros y legales) (BFF/Functions)
@@ -173,7 +173,7 @@
   - [ ] US6.3 `[D1+D2]` (resto) README, `ADMIN-GUIDE.md`, `apphosting.yaml`, despliegue final
     - [x] `[D1]` Despliegue App Hosting/Functions, configuración de secretos, verificación BFF — 2026-12-10/12: Functions en us-east4 (`/health` 200), reglas e índices de Firestore desplegados (AC6.3.1), App Hosting `jf-web` desde `main` con `turbo.json` para el monorepo (#182), secretos con `apphosting:secrets:grantaccess`, BFF → Functions con 200 en SSR. Sigue abierto en US6.3: revalidación de Functions a la app en producción (AC6.3.6) y el paso al dominio con visto del cliente (AC6.3.7)
     - [x] `[D2]` Actualización de documentación/UI referencias necesarias — 2026-12-07: `ADMIN-GUIDE.md` en español (AC6.3.4: fotos, portada, inmuebles, servicios, Nosotros, traducción automática y «traducción pendiente»), redactado con los textos reales del panel; README con el camino de clon limpio a sitio con datos (AC6.3.2) y enlaces a la documentación. 2026-12-09: ampliado a manual completo para Juan Fernando (sitio público, campos, videos, 360°, consignación, buenas prácticas, preguntas frecuentes, glosario y uso con NotebookLM o chats de IA)
-  - [ ] AC6.2.2 `[D1]` Índices = combinaciones documentadas
+  - [ ] AC6.2.2 `[D1]` Índices = combinaciones documentadas — evidencia 2026-12-20 para que D1 lo cierre: `firestore.indexes.json` tiene 10 índices compuestos (8 presets, portada y servicios), los 10 en `ARCHITECTURE.md` §5 y `DATABASE.md` §8; sin `AggregationQuery` en `packages/functions/src`. El orden por `precio` con rango quedó decidido el 2026-12-20: se ajustó AC1.10.7 (ver `ARCHITECTURE.md` §5)
 - [ ] **MT6.2** `[D1+D2]` Hardening y QA final ← MT6.1 + todas las MUST/SHOULD (excluye MT5.2 y MT6.3)
   - [ ] Repaso de `[Debe NOT]`
     - [ ] `[D1]` Seguridad/BFF/Functions

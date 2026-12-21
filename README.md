@@ -78,3 +78,9 @@ El CI de GitHub corre los mismos 8 gates en cada PR hacia `dev`.
 | [`docs/EMULATORS.md`](docs/EMULATORS.md)                     | Emuladores, puertos, R2 local y variables       |
 | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)                 | Presupuestos de rendimiento y gates             |
 | [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md)             | Sistema de diseño                               |
+| [`docs/DATABASE.md`](docs/DATABASE.md)                       | Colecciones de Firestore e índices              |
+| [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md)           | Login del panel, sesión y cabeceras internas    |
+| [`docs/QA.md`](docs/QA.md)                                   | Estrategia de pruebas y gates de CI             |
+| [`docs/DEFINITION-OF-DONE.md`](docs/DEFINITION-OF-DONE.md)   | Criterios de cierre                             |
+| [`docs/DEPLOY.md`](docs/DEPLOY.md)                           | Despliegue a producción y paso al dominio       |
+| [`docs/DELETE-PROPERTY-PURGE.md`](docs/DELETE-PROPERTY-PURGE.md) | Papelera: retención de 30 días, TTL y R2    |

@@ -22,7 +22,7 @@ Esta tabla armoniza el diseño con las decisiones cerradas de TASKS. El diseño 
 | Contenido prohibido en portada | Sin mapa, sin estadísticas inventadas, sin testimonios ni carrusel con librería externa (AC2.6.7). |
 | Mapa | No hay mapa en la ficha ni en ninguna otra página (AC2.4.11). |
 | Formularios | El formulario de consignación (`/consigne-su-propiedad`, US3.1) es el único del sitio. La ficha solo lleva su botón de WhatsApp (US2.5, AC2.5.5) y `/contacto` no tiene formulario (AC5.2.3). |
-| Teléfonos y direcciones | Sin literales en el código (T2, AC5.2.3). WhatsApp desde `NEXT_PUBLIC_WHATSAPP_NUMBER` (AC2.5.3), datos del pie desde `NEXT_PUBLIC_CONTACT_*` (AC5.2.1), enlaces con `buildWhatsAppUrl` (T3). |
+| Teléfonos y direcciones | Sin literales en el código (T2, AC5.2.3). WhatsApp desde `NEXT_PUBLIC_WHATSAPP_NUMBER` (AC2.5.3), datos del pie y de las páginas legales desde `messages/es.json` y `messages/en.json` (desvío de AC5.2.1, que pedía `NEXT_PUBLIC_CONTACT_*`) y redes en `src/lib/redes-sociales.ts`, enlaces con `buildWhatsAppUrl` (T3). |
 | Buscador | Sin campo de zona ni sector (D24) y sin control de orden (AC2.2.13). Ubicación como departamento y municipio juntos (D9); orden fijo, destacados primero (AC2.2.7). |
 | Fuera de alcance v1 | Mapa interactivo, páginas por municipio o barrio, filtro de sector, blog, testimonios, cifras de confianza, asesores en portada y formulario dentro de la ficha. |
 | Fuentes | Solo `next/font`, subconjunto latino, máximo 2 familias y `font-display: swap` (PERFORMANCE §4, AC7.2.5). Decididas: Cinzel 400 y Plus Jakarta Sans. |
