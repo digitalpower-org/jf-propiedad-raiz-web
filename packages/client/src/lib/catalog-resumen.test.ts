@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mensajeSinResultados, resumirFiltros } from './catalog-resumen';
+import { NOTA_VISITANTE_EN_INGLES } from './whatsapp-mensajes';
 
 // AC2.2.10: el estado vacío ofrece WhatsApp con un mensaje que resume los filtros activos.
 
@@ -66,13 +67,17 @@ describe('resumirFiltros', () => {
 });
 
 describe('mensajeSinResultados', () => {
-  it('sin filtros: mensaje genérico en cada idioma', () => {
+  it('sin filtros: mensaje genérico, siempre en español', () => {
     expect(mensajeSinResultados('', 'es')).toMatch(/^Hola/);
-    expect(mensajeSinResultados('', 'en')).toMatch(/^Hello/);
+    expect(mensajeSinResultados('', 'en')).toMatch(/^Hola/);
   });
 
   it('con filtros: incluye el resumen tal cual', () => {
     expect(mensajeSinResultados('Casa, estrato 3', 'es')).toContain('Casa, estrato 3');
-    expect(mensajeSinResultados('House, stratum 3', 'en')).toContain('House, stratum 3');
+  });
+
+  it('solo en inglés termina con la nota de idioma', () => {
+    expect(mensajeSinResultados('Casa', 'es')).not.toContain(NOTA_VISITANTE_EN_INGLES);
+    expect(mensajeSinResultados('Casa', 'en').endsWith(NOTA_VISITANTE_EN_INGLES)).toBe(true);
   });
 });

@@ -2,6 +2,7 @@
 // El enlace se recorta para que no supere ~1.500 caracteres. Se usa el helper T3.
 
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import { conNotaDeIdioma } from '@/lib/whatsapp-mensajes';
 import type { ConsignmentPayload } from './validate';
 
 export const WHATSAPP_URL_MAX_LENGTH = 1500;
@@ -31,7 +32,9 @@ export function buildConsignmentWhatsappUrl(params: {
   readonly maxLength?: number;
 }): string {
   const { number, payload, maxLength = WHATSAPP_URL_MAX_LENGTH } = params;
-  const urlFor = (message: string) => buildWhatsAppUrl({ number, message });
+  // Si el visitante llenó el formulario en inglés, se añade la nota de idioma; nunca se recorta.
+  const urlFor = (message: string) =>
+    buildWhatsAppUrl({ number, message: conNotaDeIdioma(message, payload.idioma) });
 
   const full = buildConsignmentWhatsappMessage(payload);
   if (urlFor(full).length <= maxLength) return urlFor(full);

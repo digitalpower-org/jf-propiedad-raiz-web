@@ -109,8 +109,9 @@ export function PropertyGrid({
   useCargarTodo(filtrosActivos, hasNextPage, isFetchingNextPage, fetchNextPage, isNextPageError);
 
   // AC2.2.10: enlace de WhatsApp con un resumen de los filtros activos (sin número: sin botón).
+  // El resumen va en español aunque el visitante esté en inglés: lo lee JF.
   const urlWhatsApp = React.useMemo(() => {
-    const resumen = resumirFiltros(filters ?? {}, frontendFilters ?? {}, locale);
+    const resumen = resumirFiltros(filters ?? {}, frontendFilters ?? {}, 'es');
     return urlWhatsAppSinResultados(getWhatsAppNumber(), resumen, locale, buildWhatsAppUrl);
   }, [filters, frontendFilters, locale]);
 

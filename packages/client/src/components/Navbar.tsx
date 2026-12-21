@@ -8,6 +8,7 @@ import type { Locale } from '@/i18n/config';
 import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getWhatsAppNumber, BRAND_NAME, buildWhatsAppUrl } from '@/lib/whatsapp';
+import { mensajeWhatsAppGeneral } from '@/lib/whatsapp-mensajes';
 import { MobileMenu } from '@/components/MobileMenu';
 import { esEnlaceActivo } from '@/lib/enlace-activo';
 
@@ -33,7 +34,7 @@ export default function Navbar({ locale }: NavbarProps) {
     if (!whatsappNumber) return;
     const url = buildWhatsAppUrl({
       number: whatsappNumber,
-      message: t('whatsappMessage'),
+      message: mensajeWhatsAppGeneral(locale),
     });
     e.currentTarget.href = url;
   };
@@ -94,7 +95,7 @@ export default function Navbar({ locale }: NavbarProps) {
             <a
               href={buildWhatsAppUrl({
                 number: whatsappNumber,
-                message: t('whatsappMessage'),
+                message: mensajeWhatsAppGeneral(locale),
               })}
               className={styles.whatsappButton}
               target="_blank"

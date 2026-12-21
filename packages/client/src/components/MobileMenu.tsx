@@ -6,6 +6,7 @@ import type { RouteKey } from '@/i18n/routes';
 import { getRoute } from '@/i18n/routes';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getWhatsAppNumber, BRAND_NAME, buildWhatsAppUrl } from '@/lib/whatsapp';
+import { mensajeWhatsAppGeneral } from '@/lib/whatsapp-mensajes';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { esEnlaceActivo } from '@/lib/enlace-activo';
@@ -107,7 +108,7 @@ export function MobileMenu({ isOpen, onClose, locale }: MobileMenuProps) {
     if (!whatsappNumber) return;
     const url = buildWhatsAppUrl({
       number: whatsappNumber,
-      message: t('whatsappMessage'),
+      message: mensajeWhatsAppGeneral(locale),
     });
     e.currentTarget.href = url;
   };
@@ -171,7 +172,7 @@ export function MobileMenu({ isOpen, onClose, locale }: MobileMenuProps) {
             <a
               href={buildWhatsAppUrl({
                 number: whatsappNumber,
-                message: t('whatsappMessage'),
+                message: mensajeWhatsAppGeneral(locale),
               })}
               className={styles.whatsappButton}
               target="_blank"

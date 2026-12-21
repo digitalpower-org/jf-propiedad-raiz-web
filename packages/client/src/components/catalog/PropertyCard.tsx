@@ -59,7 +59,7 @@ export function PropertyCardComponent({
     numero &&
     buildWhatsAppUrl({
       number: numero,
-      message: buildWhatsAppMessage(t, property, locale),
+      message: buildWhatsAppMessage(property, locale),
     });
 
   const hrefDetalle = `/${locale}/propiedad/${property.slug}`;

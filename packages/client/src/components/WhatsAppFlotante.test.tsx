@@ -2,16 +2,18 @@ import { render, screen, cleanup, act } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import WhatsAppFlotante from '@/components/WhatsAppFlotante';
+import { MENSAJE_WHATSAPP_GENERAL } from '@/lib/whatsapp-mensajes';
 
 const mockUsePathname = vi.fn();
+const mockLocale = vi.fn(() => 'es');
 vi.mock('next/navigation', () => ({ usePathname: () => mockUsePathname() }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => mockLocale(),
   useTranslations: () => (clave: string) =>
     ({
       whatsapp: 'WhatsApp',
       whatsappText: 'Escríbanos por WhatsApp',
-      whatsappMessage: 'Hola, me interesa un inmueble.',
     })[clave] ?? clave,
 }));
 
@@ -35,6 +37,7 @@ describe('WhatsAppFlotante', () => {
     mockNumero.mockReturnValue('573001234567');
     vi.stubGlobal('IntersectionObserver', ObservadorFalso);
     mockUsePathname.mockReturnValue('/es/venta');
+    mockLocale.mockReturnValue('es');
     alCruzar = null;
   });
 
@@ -48,7 +51,7 @@ describe('WhatsAppFlotante', () => {
     render(<WhatsAppFlotante />);
     const enlace = screen.getByRole('link', { name: 'Escríbanos por WhatsApp' });
     expect(enlace.getAttribute('href')).toBe(
-      'https://wa.me/573001234567?text=Hola%2C%20me%20interesa%20un%20inmueble.',
+      `https://wa.me/573001234567?text=${encodeURIComponent(MENSAJE_WHATSAPP_GENERAL)}`,
     );
     expect(enlace.getAttribute('target')).toBe('_blank');
   });
@@ -84,5 +87,16 @@ describe('WhatsAppFlotante', () => {
 
     act(() => alCruzar?.([{ isIntersecting: false }]));
     expect(enlace.hasAttribute('data-oculto')).toBe(false);
+  });
+
+  it('en inglés el mensaje sigue en español y avisa que el visitante quizá no habla español', () => {
+    mockLocale.mockReturnValue('en');
+    mockUsePathname.mockReturnValue('/en/sale');
+    render(<WhatsAppFlotante />);
+    const texto = decodeURIComponent(
+      screen.getByRole('link').getAttribute('href')?.split('?text=')[1] ?? '',
+    );
+    expect(texto).toMatch(/^Hola, me interesa un inmueble\./);
+    expect(texto).toContain('versión en inglés del sitio');
   });
 });
