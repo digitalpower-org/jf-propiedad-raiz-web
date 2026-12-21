@@ -29,12 +29,12 @@ describe('urlWhatsAppSinResultados | enlace del estado vacío', () => {
     expect(url).toBe(`https://wa.me/573001234567?text=${encodeURIComponent(mensaje)}`);
   });
 
-  it('el mensaje sigue el idioma de la página', () => {
+  it('pasa el idioma del visitante para la nota de idioma', () => {
     const construir = construirFalso();
-    urlWhatsAppSinResultados('573001234567', 'house', 'en', construir);
+    urlWhatsAppSinResultados('573001234567', 'casa', 'en', construir);
     expect(construir).toHaveBeenCalledWith({
       number: '573001234567',
-      message: mensajeSinResultados('house', 'en'),
+      message: mensajeSinResultados('casa', 'en'),
     });
   });
 });

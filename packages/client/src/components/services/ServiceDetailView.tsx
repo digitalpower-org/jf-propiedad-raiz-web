@@ -5,6 +5,7 @@ import { PropertyGallery } from '@/components/catalog/PropertyGallery';
 import type { Locale } from '@/i18n/config';
 import { getRoute } from '@/i18n/routes';
 import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
+import { mensajeWhatsAppCotizarServicio } from '@/lib/whatsapp-mensajes';
 import type { ServiceDetail } from '@/server/services';
 import styles from './ServiceDetailView.module.css';
 
@@ -33,7 +34,11 @@ export function ServiceDetailView({ servicio, locale }: ServiceDetailViewProps) 
 
   const numero = getWhatsAppNumber();
   const whatsappUrl =
-    numero && buildWhatsAppUrl({ number: numero, message: t('quoteMessage', { titulo }) });
+    numero &&
+    buildWhatsAppUrl({
+      number: numero,
+      message: mensajeWhatsAppCotizarServicio(servicio.titulo?.es?.trim() || titulo, locale),
+    });
 
   return (
     <div className={styles.page}>

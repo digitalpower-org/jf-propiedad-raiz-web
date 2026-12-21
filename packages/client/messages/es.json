@@ -16,7 +16,6 @@
   },
   "navbar": {
     "whatsapp": "WhatsApp",
-    "whatsappMessage": "Hola, me interesa la propiedad. ¿Podrían darme más información?",
     "menuOpen": "Abrir menú",
     "menuClose": "Cerrar menú"
   },
@@ -59,7 +58,6 @@
     "pointsOfInterest": "Puntos de interés",
     "contactAgent": "Contactar agente",
     "contactShort": "Contactar",
-    "whatsappMessage": "Hola, me interesa la propiedad {codigo} - {titulo}. ¿Podrían darme más información?",
     "price": "Precio",
     "area": "Área",
     "bedrooms": "Habitaciones",
@@ -296,14 +294,11 @@
     "emptyWhatsapp": "Escríbenos por WhatsApp"
   },
   "contact": {
-    "title": "Contacto",
-    "contactMessage": "Hola, me gustaría más información sobre sus servicios.",
-    "whatsappMessage": "Hola, me gustaría más información sobre sus servicios."
+    "title": "Contacto"
   },
   "consign": {
     "title": "Consigne su propiedad",
     "whatsapp": "Contactar por WhatsApp",
-    "whatsappMessage": "Hola, me gustaría consignar mi propiedad.",
     "subtitle": "Publique su inmueble en nuestro catálogo.",
     "intro": "Complete el formulario y uno de nuestros asesores se pondrá en contacto con usted a la brevedad.",
     "contactLink": "Contactarnos directamente",
@@ -408,7 +403,6 @@
   "footer": {
     "navigation": "Navegación",
     "contact": "Contacto",
-    "whatsappMessage": "Hola, me interesa un inmueble. ¿Podrían darme más información?",
     "whatsappText": "Escríbanos por WhatsApp",
     "whatsappCta": "Hablemos por WhatsApp",
     "language": "Idioma",
@@ -435,8 +429,7 @@
     "emptyHint": "Vuelve más tarde.",
     "unavailableTitle": "No pudimos cargar los servicios",
     "unavailableHint": "Inténtalo de nuevo en unos minutos.",
-    "quoteWhatsapp": "Cotizar por WhatsApp",
-    "quoteMessage": "Hola, quiero cotizar el servicio {titulo}."
+    "quoteWhatsapp": "Cotizar por WhatsApp"
   },
   "errors": {
     "page": {

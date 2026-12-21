@@ -5,6 +5,7 @@ import {
   buildConsignmentWhatsappUrl,
 } from './whatsapp-message';
 import type { ConsignmentPayload } from './validate';
+import { NOTA_VISITANTE_EN_INGLES } from '@/lib/whatsapp-mensajes';
 
 const BASE: ConsignmentPayload = {
   nombre: 'Ana Pérez',
@@ -15,7 +16,7 @@ const BASE: ConsignmentPayload = {
   municipio: 'Medellín',
   consent: true,
   sitio: '',
-  idioma: 'en',
+  idioma: 'es',
 };
 
 const NUMBER = '573000000000';
@@ -114,5 +115,31 @@ describe('AC3.1.5 | mensaje de respaldo por WhatsApp', () => {
       expect(url.length).toBeLessThanOrEqual(maxLength);
       expect(() => decodeURIComponent(url.split('?text=')[1] ?? '')).not.toThrow();
     }
+  });
+
+  it('si el visitante llenó el formulario en inglés, el mensaje termina con la nota de idioma', () => {
+    const texto = decodeURIComponent(
+      buildConsignmentWhatsappUrl({ number: NUMBER, payload: { ...BASE, idioma: 'en' } }).split(
+        '?text=',
+      )[1] ?? '',
+    );
+    expect(texto.startsWith('Hola, quiero consignar mi inmueble.')).toBe(true);
+    expect(texto.endsWith(NOTA_VISITANTE_EN_INGLES)).toBe(true);
+  });
+
+  it('en español no lleva la nota de idioma', () => {
+    const payload = BASE;
+    const texto = decodeURIComponent(
+      buildConsignmentWhatsappUrl({ number: NUMBER, payload }).split('?text=')[1] ?? '',
+    );
+    expect(texto).not.toContain(NOTA_VISITANTE_EN_INGLES);
+  });
+
+  it('al recortar un mensaje largo conserva la nota de idioma al final', () => {
+    const payload = { ...BASE, idioma: 'en' as const, mensaje: 'z'.repeat(3000) };
+    const url = buildConsignmentWhatsappUrl({ number: NUMBER, payload });
+    expect(url.length).toBeLessThanOrEqual(WHATSAPP_URL_MAX_LENGTH);
+    const texto = decodeURIComponent(url.split('?text=')[1] ?? '');
+    expect(texto.endsWith(`…\n\n${NOTA_VISITANTE_EN_INGLES}`)).toBe(true);
   });
 });

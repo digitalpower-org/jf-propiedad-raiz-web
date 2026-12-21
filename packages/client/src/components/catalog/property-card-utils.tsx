@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { SpecList } from './SpecList';
 import { SPEC_ICONS } from './spec-icons';
 import styles from './property-card-utils.module.css';
+import { mensajeWhatsAppInmueble } from '@/lib/whatsapp-mensajes';
 
 export const operacionLabels = {
   es: { VENTA: 'Venta', ALQUILER: 'Alquiler', PROYECTO_SOBRE_PLANOS: 'Proyecto' },
@@ -27,15 +28,12 @@ export function formatPrice(precio: number, locale: 'es' | 'en'): string {
   }).format(precio);
 }
 
-export function buildWhatsAppMessage(
-  t: ReturnType<typeof useTranslations>,
-  property: PropertyCard,
-  locale: 'es' | 'en',
-): string {
-  return t('whatsappMessage', {
-    codigo: property.codigo,
-    titulo: property.titulo[locale] ?? '',
-  });
+/** Siempre en español, con la nota de idioma si el visitante está en inglés (`whatsapp-mensajes.ts`). */
+export function buildWhatsAppMessage(property: PropertyCard, locale: 'es' | 'en'): string {
+  return mensajeWhatsAppInmueble(
+    { codigo: property.codigo, tituloEs: property.titulo.es ?? '' },
+    locale,
+  );
 }
 
 const CARD_SPECS = [

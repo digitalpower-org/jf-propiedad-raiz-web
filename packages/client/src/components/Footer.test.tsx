@@ -10,7 +10,6 @@ vi.mock('next-intl', () => ({
       'footer.location': 'San Antonio de Pereira, Rionegro (Antioquia)',
       'footer.social': 'Redes sociales',
       'footer.whatsappCta': 'Hablemos por WhatsApp',
-      'footer.whatsappMessage': 'Hola',
     })[clave] ?? clave,
 }));
 

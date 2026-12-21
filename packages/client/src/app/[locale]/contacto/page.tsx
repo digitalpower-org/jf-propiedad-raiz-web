@@ -3,6 +3,7 @@ import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { setRequestLocale } from 'next-intl/server';
 import { getTranslations } from 'next-intl/server';
 import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
+import { mensajeWhatsAppServicios } from '@/lib/whatsapp-mensajes';
 import { isLocale } from '@/i18n/config';
 
 import styles from './page.module.css';
@@ -24,10 +25,7 @@ export default async function ContactoPage({ params }: ContactoPageProps) {
   const t = await getTranslations();
 
   const whatsappNumber = getWhatsAppNumber();
-  const whatsappMessage = t('contact.contactMessage', {
-    nombre: '',
-    mensaje: 'Hola, me gustaría más información sobre sus servicios.',
-  });
+  const whatsappMessage = mensajeWhatsAppServicios(locale);
   const ctaUrl = whatsappNumber
     ? buildWhatsAppUrl({ number: whatsappNumber, message: whatsappMessage })
     : null;
