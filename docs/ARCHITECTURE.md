@@ -110,7 +110,7 @@ Navegador ──HTTPS──> BFF (Next.js) ──X-Internal-Key──> Functions
 ```
 
 - El BFF nunca usa Firebase Admin (D27).
-- Las igualdades del listado y el rango de precio se resuelven en **una sola consulta nativa** de Firestore, ordenada por `createdAt` descendente con desempate por `id` (US1.10); con rango de precio el primer orden es `precio` ascendente, exigencia de Firestore que choca con AC1.10.7 (ver §5). No hay filtrado posterior en Functions (D9).
+- Las igualdades del listado y el rango de precio se resuelven en **una sola consulta nativa** de Firestore, ordenada por `createdAt` descendente con desempate por `id` (US1.10); con rango de precio el primer orden es `precio` ascendente, porque Firestore lo exige (AC1.10.2 y AC1.10.7, ver §5). No hay filtrado posterior en Functions (D9).
 - `destacada` se envía con un único valor (`true` o `false`, nunca ambos): la portada pide `true` y las pestañas hacen dos consultas, primero `true` y después `false` (D28).
 - La paginación es por cursor `{ createdAt, id }` (AC1.10.2).
 
@@ -175,7 +175,7 @@ Esta es **la única fuente** de las combinaciones de filtros soportadas por la c
 
 Notas:
 
-- **Conflicto abierto con AC1.10.7 (decide backend):** Firestore exige que el primer `orderBy` sea el campo del rango. Por eso, con `precioMin`/`precioMax` el repositorio ordena `precio ASC, createdAt DESC, __name__ DESC` (columnas de los índices 2, 5, 6 y 8) y sin rango `createdAt DESC, __name__ DESC`. El cursor sigue siendo `{ createdAt, id }`: el backend resuelve el documento del `id` y pasa su snapshot a `startAfter` (`firestore-properties-repository.ts`). Resultado: **con filtro de precio el listado sale del más barato al más caro**, y AC1.10.7 dice que nunca se ordena por `precio`. Hay que cambiar el AC o la consulta.
+- **Orden con rango de precio (decidido 2026-12-20 por backend, se ajustó AC1.10.7):** Firestore exige que el primer `orderBy` sea el campo del rango. Por eso, con `precioMin`/`precioMax` el repositorio ordena `precio ASC, createdAt DESC, __name__ DESC` (columnas de los índices 2, 5, 6 y 8) y sin rango `createdAt DESC, __name__ DESC`. El cursor sigue siendo `{ createdAt, id }`: el backend resuelve el documento del `id` y pasa su snapshot a `startAfter` (`firestore-properties-repository.ts`). Resultado: **con filtro de precio el listado sale del más barato al más caro** dentro de cada grupo (destacados primero, luego el resto). Se descartó ordenar siempre por `createdAt`: no cabe en una sola consulta nativa con rango de precio (AC1.10.2).
 - Un preset = un índice: el rango de precio **no comparte** índice con el mismo preset sin precio (AC1.10.4: igualdades, luego `precio` y por último `createdAt desc, __name__ desc`), y el preset sin precio necesita su propio índice sin la columna `precio`.
 - `departamento` y `municipio` no se usan por separado: siempre van emparejados (D24).
 - Combinación fuera de esta tabla → `422 VALIDATION_ERROR` en el backend (AC1.10.5) y bloqueo previo en el cliente (AC2.2.3); nunca `FAILED_PRECONDITION` ni 500.
