@@ -67,41 +67,19 @@
   transform: scale(1.02);
 }
 
-.fullscreenBtn {
+/* La foto principal es el botón que abre la vista completa (sin ícono encima). */
+.abrirFoto {
   position: absolute;
-  bottom: var(--spacing-12);
-  right: var(--spacing-12);
-  width: 40px;
-  height: 40px;
-  border-radius: 0;
-  background: rgba(0, 0, 0, 0.5);
-  color: var(--color-blanco-puro);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  inset: 0;
+  padding: 0;
   border: none;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease,
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  background: none;
+  cursor: zoom-in;
 }
 
-.fullscreenBtn svg {
-  width: 20px;
-  height: 20px;
-}
-
-.fullscreenBtn:hover {
-  background: rgba(0, 0, 0, 0.7);
-  transform: scale(1.1);
-}
-
-.fullscreenBtn {
-  color: var(--color-blanco-puro);
+.abrirFoto:focus-visible {
+  outline: 3px solid var(--color-amarillo-sol);
+  outline-offset: -3px;
 }
 
 .thumbnails {
