@@ -455,7 +455,7 @@
 
 - **Responsable:** \[ Dev 2 \] · **Prioridad:** SHOULD · **Estado:** \[ \]  
 - **Criterios de aceptación:**  
-  - AC2.6.1 **Dado** `/es` o `/en` **Entonces** hay un hero con accesos directos a Venta, Alquiler y Proyectos. `[agente]`  
+  - AC2.6.1 **Dado** `/es` o `/en` **Entonces** hay un hero con accesos directos a Venta y Alquiler, y el selector de operación del buscador del hero ofrece solo esas dos; Proyectos sobre planos no aparece en el hero y se llega a ellos desde el menú (navbar y menú del celular) y el footer (decidido 2026-12-21: son pocos y confundían). `[agente]`  
   - AC2.6.2 **Dado** la portada **Entonces** hay una franja «Destacadas», una vista previa de servicios con un CTA hacia `/contacto` y un bloque «Nosotros», en ese orden. `[agente]`  
   - AC2.6.3 **Dado** un inmueble con `destacada = true` y `status = ACTIVE` **Entonces** aparece en «Destacadas»; **dado** uno `HIDDEN` o `DELETED` **Entonces** no aparece aunque tenga `destacada = true`. `[agente]`  
   - AC2.6.4 **Dado** el bloque «Nosotros» **Entonces** muestra el `extracto` de la página Nosotros (no su contenido completo) y un enlace «Conocer más» hacia `/nosotros`. `[agente]`  
