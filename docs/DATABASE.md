@@ -16,10 +16,11 @@
 - **Valores de catálogo sin traducir:** `tipo`, `operacion`, `amenidades` y las categorías de puntos de interés se guardan tal cual y se traducen en pantalla con los diccionarios (AC0.4.6).
 - **Otras escrituras en Firestore que TASKS no modela:** la configuración de contacto de US5.5 (historia COULD). Al no definir TASKS su forma, no se documenta aquí.
 - **Colección `rate_limits` (infraestructura):** contadores de límite de tasa con expiración TTL (AC3.4.2, US3.4).
+- **Documento técnico `counters/property`:** contador atómico del que sale el `codigo` `JF-XXXX` de cada inmueble nuevo (D6, AC1.7.1); lo escribe solo el backend dentro de una transacción.
 
 ---
 
-## Colección `rate_limits` (infraestructura)
+## 1. Colección `rate_limits` (infraestructura)
 
 Contadores globales de límite de tasa para proteger endpoints públicos (consignaciones, formularios) contra abuso. Un documento por clave de rate-limit (IP, identidad, clave fija). Los contadores son atómicos entre instancias mediante transacción de Firestore y expiran automáticamente por TTL. Los guards, claves y límites concretos están en la tabla de rate limits de `BACKEND-ARCHITECTURE.md` §6.10.
 
@@ -39,8 +40,7 @@ Contadores globales de límite de tasa para proteger endpoints públicos (consig
 ### Política TTL
 
 - Configurada en Firestore sobre el campo `expiresAt`.
-- Valor por defecto: **300 segundos** (5 minutos).
-- El valor es configurable fuera de código (variable de entorno / configuración de despliegue), no hardcodeado en la lógica de negocio.
+- Valor por defecto: **300 segundos** (5 minutos), opción `ttlSeconds` de `createFirestoreRateLimiter` (`infrastructure/rate-limiter/firestore-rate-limiter.ts`). Hoy no hay variable de entorno para cambiarlo.
 
 ### Coste de operaciones
 
@@ -63,22 +63,17 @@ La transacción lee el documento y, si el contador no excede el límite, lo escr
 - Reversible: si en el futuro se requiere mayor throughput, se puede añadir un sufijo de shard a la clave (p. ej., `keyHash + ":shard:N"`) sin migración de datos existente.
  
 ### Extracción de la clave de cliente (IP)
- 
-El guard de rate-limit público usa el siguiente fallback porque **`appBuilder.ts` no configura `trust proxy`** (Express `app.set('trust proxy', true)`). Detrás de un balanceador de carga (Cloud Run, Cloudflare, ALB, etc.), `req.ip` devuelve la IP del proxy, no la del cliente real.
- 
-```ts
-const clientKey = req.header('x-client-ip') ?? req.ip ?? 'unknown';
-```
- 
-- `x-client-ip`: cabecera inyectada por el balanceador / CDN (configuración de infraestructura).
-- `req.ip`: fallback si la cabecera no llega; puede ser la IP del proxy si `trust proxy` no está activo.
-- `'unknown'`: último recurso para que el rate-limit no falle silenciosamente; agrupa todo tráfico sin IP identificable bajo una misma clave.
- 
-> **Nota operativa:** para que `req.ip` sea la IP real del cliente detrás de balanceador, habilitar `app.set('trust proxy', true)` en `appBuilder.ts` y configurar el balanceador para enviar `X-Forwarded-For` / `X-Client-IP`. Mientras no se haga, el fallback anterior es la defensa razonable.
- 
+
+El BFF envía la IP real del visitante en la cabecera `X-Client-IP`; `appBuilder.ts` no configura `trust proxy`, así que `req.ip` sería la IP del balanceador. Las claves salen de `presentation/guards/rate-limit.ts`:
+
+- `clientIpKey`: `X-Client-IP` (o cadena vacía si falta). Las consignaciones además exigen la cabecera con `requireClientIp`: sin ella responden 422 `VALIDATION_ERROR`, sin respaldo a `req.ip`.
+- `publicReadKey`: lecturas públicas, por ruta e IP del cliente (`client:<ruta>:<ip>`); sin cabecera, por ruta (`ssr:<ruta>`), que es el render del servidor.
+- `socketIpKey`: `req.ip` con respaldo `'unknown'`, para la sonda `/health` (`rate-health`) y el webhook de Resend (`rate-webhook`), que no pasan por el BFF.
+- `identityKey(...)` y `fixedKey(...)`: rutas del panel (por usuario) y las rutas internas: verificación de sesión y consulta de notificaciones de correo (clave fija). La tabla completa está en `BACKEND-ARCHITECTURE.md`.
+
 ---
  
-## 8. Colección `consignment_email_notifications` (técnica, no Lead)
+## 2. Colección `consignment_email_notifications` (técnica, no Lead)
  
 Colección técnica para persistir notificaciones de entrega de correo de Resend **exclusivamente** cuando el payload del webhook incluye el tag `consignmentKind: 'admin'` (correo a Juan Fernando). Las notificaciones con tag `client` (acuse al visitante) o sin tag se descartan y no se persisten.
  
@@ -128,7 +123,7 @@ Colección técnica para persistir notificaciones de entrega de correo de Resend
  
 ---
  
-## 9. Colección `properties`
+## 3. Colección `properties`
 
 Un documento por inmueble. El listado público exige siempre `status = ACTIVE` más la `operacion` de la pestaña (D9); el admin ve `HIDDEN` solo por su API y `DELETED` solo en la vista «Papelera» del panel (AC1.7.6, AC1.7.7, AC4.1.1). Un `DELETED` con `expiresAt` vencido es elegible para purga por TTL de Firestore (borrado del documento, típicamente en 24 h tras vencer) y sus copias en R2 se eliminan por lifecycle sobre `softdeleted/` a los 31 días de cada copia (AC1.7.10). No hay purga diaria ni programada. Los tres estados se crean y se retiran sin estado de disponibilidad (vendido o alquilado) y sin `DRAFT`: un inmueble nuevo nace en `HIDDEN` y se valida al activar (D7, supuesto 2, AC1.7.9).
 
@@ -151,7 +146,7 @@ Un documento por inmueble. El listado público exige siempre `status = ACTIVE` m
 | `predial` | `number` | Opcional. Se muestra en la ficha si existe (AC2.4.2). |
 | `administracion` | `number` | Opcional. Se muestra en la ficha si existe (AC2.4.2). |
 | `acabados` | `Translatable` | Campo traducible (US0.5). |
-| `antiguedad` | `number` | Opcional. Se muestra en la ficha si existe (AC2.4.2). |
+| `antiguedad` | `string` | Opcional, texto libre (por ejemplo «5 años» o «A estrenar»); no se filtra. Se muestra en la ficha si existe (AC2.4.2). |
 | `areaConstruida` | `number` | Opcional. Se muestra en la ficha si existe y filtra en caliente en el navegador. |
 | `areaLote` | `number` | Opcional. Ídem. |
 | `dormitorios` | `number` | Opcional. Aparece en la tarjeta (AC2.2.11) y filtra en caliente. |
@@ -164,14 +159,14 @@ Un documento por inmueble. El listado público exige siempre `status = ACTIVE` m
 | `videos[]` | array de `string` | Máximo 2 URLs de YouTube (D13). |
 | `panoramas[]` | array de `string` | Archivos `.jpg` en R2, máximo 3 por inmueble (D14, D21); se cargan con Pannellum solo al abrir el visor. |
 | `destacada` | `boolean` | Bandera manual (D18). La portada pide `true` y las pestañas piden primero `true` y después `false`; nunca ambos a la vez en una consulta (D28). |
-| `proyecto?` | objeto | Solo si `operacion = PROYECTO_SOBRE_PLANOS`. Ver §1.1. |
+| `proyecto?` | objeto | Solo si `operacion = PROYECTO_SOBRE_PLANOS`. Ver §3.2. |
 | `fechaPublicacion` | marca de tiempo | Solo lectura. Se fija en la primera activación; ocultar y reactivar no la cambia (AC1.7.5). Ordena las destacadas de portada (AC1.10.6). |
 | `createdAt` | marca de tiempo | Registrada al crear (AC1.7.1). Orden del listado (descendente) y componente del cursor (D17). |
 | `updatedAt` | marca de tiempo | Solo lectura. Concurrencia optimista (AC1.7.8). |
 | `deletedAt` | marca de tiempo, opcional | Solo lectura. Fecha de la eliminación vigente, no de su último reintento. Se fija al eliminar y se borra al restaurar; el borrado físico depende de `expiresAt` (TTL) y del lifecycle de R2 sobre `softdeleted/` (31 días por copia), no de una purga diaria (AC1.7.10, AC1.7.11). |
 | `expiresAt` | `Timestamp`, opcional | Solo escritura del sistema. `deletedAt + 30 días` cuando el archivo de medios está completo; ausente si el archivo es parcial o tras restaurar. El TTL de Firestore lo usa para purgar el documento (típicamente en 24 h tras vencer); no hay TTL sobre archivos parciales ni sobre `derivados/` (AC1.7.10). |
 
-### 9.1 Campos internos de retención y bloqueo (no expuestos al DTO)
+### 3.1 Campos internos de retención y bloqueo (no expuestos al DTO)
 
 `deletedAt` y `expiresAt` son los únicos campos de retención visibles en el modelo. Además, cada mutación de papelera usa un **lease de aplicación de 10 minutos** almacenado en campos internos del documento (`transitionLockToken`, `transitionLockExpiresAt`, `transitionLockPhase`):
 
@@ -196,7 +191,7 @@ Un documento por inmueble. El listado público exige siempre `status = ACTIVE` m
 - `codigo` siempre sigue el patrón `JF-XXXX` (D6).
 - `fechaEntregaEstimada` usa el patrón `AAAA-MM`.
 
-### 1.1 Bloque `proyecto`
+### 3.2 Bloque `proyecto`
 
 Solo se guarda cuando `operacion = PROYECTO_SOBRE_PLANOS`; con cualquier otra operación el bloque no se muestra y no se guarda (AC4.1.5, D20, supuesto 7).
 
@@ -208,7 +203,7 @@ Solo se guarda cuando `operacion = PROYECTO_SOBRE_PLANOS`; con cualquier otra op
 
 ---
  
-## 10. Colección `authorized_users`
+## 4. Colección `authorized_users`
 
 Lista blanca de administradores que el **backend** verifica al crear la sesión, a petición del BFF (D27, US1.1). Firebase Auth solo aporta la identidad con Google; el rol no se guarda como custom claim sino que se lee de aquí (AC1.1.4).
 
@@ -224,7 +219,7 @@ Lista blanca de administradores que el **backend** verifica al crear la sesión,
 
 ---
  
-## 11. Colección `services`
+## 5. Colección `services`
 
 Servicios editables desde el panel sin cantidad fija: crear, editar, ocultar, reordenar y eliminar (D10). Comparten los mismos estados que los inmuebles (US4.4).
 
@@ -242,7 +237,7 @@ Servicios editables desde el panel sin cantidad fija: crear, editar, ocultar, re
 
 ---
  
-## 12. Documento único `pages/nosotros`
+## 6. Documento único `pages/nosotros`
 
 Contenido de la página `/nosotros` (y `/en/about-us`), editable desde el panel (D25, US4.5, US5.6). La portada solo muestra el `extracto` (AC2.6.4).
 
@@ -256,13 +251,13 @@ Contenido de la página `/nosotros` (y `/en/about-us`), editable desde el panel 
 
 ---
  
-## 13. Sin entidad Lead (D11)
+## 7. Sin entidad Lead (D11)
 
 **No existe la entidad Lead.** Las solicitudes (consignación y contacto) solo generan correos (US3.2, D5); no se guarda, lista ni gestiona ningún dato de solicitante en Firestore ni en ningún otro sitio (D11; `docs/TASKS.md`, §«MODELO DE DATOS MÍNIMO»). El «guardado o gestión de leads» está además en la lista de fuera de alcance de v1.
 
 ---
  
-## 14. Índices compuestos
+## 8. Índices compuestos
 
 Los índices viven en `firestore.indexes.json` (raíz del repo) y deben coincidir con la tabla única de combinaciones de `docs/ARCHITECTURE.md` §5 (D17, AC1.10.4). Si cambia un preset, hay que actualizar a la vez esa tabla, `firestore.indexes.json` y `shared-types`.
 
@@ -277,6 +272,7 @@ Los índices viven en `firestore.indexes.json` (raíz del repo) y deben coincidi
 | 7 | `1+3+4` | `tipo` + `departamento` + `municipio` | no | `status ASC, operacion ASC, destacada ASC, tipo ASC, departamento ASC, municipio ASC, createdAt DESC, __name__ DESC` |
 | 8 | `1+2+3+4` | `tipo` + `departamento` + `municipio` | sí | `status ASC, operacion ASC, destacada ASC, tipo ASC, departamento ASC, municipio ASC, precio ASC, createdAt DESC, __name__ DESC` |
 | 9 | Portada (AC1.10.6) | (ninguna) | no | `status ASC, destacada ASC, fechaPublicacion DESC, __name__ ASC` |
+| 10 | Servicios (`services`, AC4.4.3, AC5.1.1) | (ninguna) | no | `status ASC, orden ASC, __name__ ASC` |
 
 Notas:
 
@@ -286,10 +282,10 @@ Notas:
 - **Un preset es un índice:** el rango de precio no comparte índice con el mismo preset sin precio, y el preset sin precio necesita su propia fila sin la columna `precio` (AC1.10.4).
 - **Combinación fuera de la tabla:** 422 `VALIDATION_ERROR` en el backend (AC1.10.5) y bloqueo previo en el cliente; nunca `FAILED_PRECONDITION` ni 500.
 - **Consulta de la insignia «Nuevo» (US1.11):** se evalúa en el frontend con `isNewProperty(createdAt)`; no hay campo `nuevo` ni consulta en backend.
-- **Pendiente de validación en el emulador:** Firestore exige que el primer `orderBy` sea sobre el mismo campo del filtro de rango (`>=`/`<=`), por lo que la consulta con `precio` y `orderBy(createdAt desc)` de AC1.10.2 puede rechazarse o exigir otro orden (choque con AC1.10.7). Los 8 presets y sus 8 índices se mantienen tal como están; el orden exacto se confirma en el emulador antes de cerrar US1.10. No rediseñar presets.
+- **Conflicto abierto con AC1.10.7 (decide backend):** Firestore exige que el primer `orderBy` sea el campo del rango. Por eso, con `precioMin`/`precioMax` el repositorio ordena `precio ASC, createdAt DESC, __name__ DESC` (columnas de los índices 2, 5, 6 y 8) y sin rango `createdAt DESC, __name__ DESC`. El cursor sigue siendo `{ createdAt, id }`: el backend resuelve el documento del `id` y pasa su snapshot a `startAfter` (`firestore-properties-repository.ts`). Resultado: **con filtro de precio el listado sale del más barato al más caro**, y AC1.10.7 dice que nunca se ordena por `precio`. Hay que cambiar el AC o la consulta.
 
 ---
  
-## 15. Ítem abierto: `RIGHTS_TRANSFER`
+## 9. Ítem abierto: `RIGHTS_TRANSFER`
 
 **Pendiente de confirmación: fuera del alcance actual según TASKS.** El borrador anterior listaba `RIGHTS_TRANSFER` (cesión de derechos) como valor del tipo de inmueble, pero TASKS no lo incluye en el enum `tipo` ni en ningún otro enum, y no define dónde encajaría. Se deja registrado como única decisión abierta del modelo de datos, sin añadirlo como valor activo en ninguna parte. Confirmar con el propietario antes de incorporarlo.

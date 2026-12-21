@@ -136,7 +136,7 @@ Prioridades según TASKS: **MUST** bloquea el lanzamiento · **SHOULD** se esper
 
 | US | Resumen | Prioridad |
 | :---- | :---- | :---- |
-| US6.1 Datos de ejemplo reproducibles | `npm run seed` idempotente con hasta 20 inmuebles (≥ 13 `ACTIVE` en VENTA), estados y textos de ejemplo sin datos reales; `seed:reset` es la única ruta destructiva | MUST |
+| US6.1 Datos de ejemplo reproducibles | `npm run seed:catalog` idempotente con hasta 20 inmuebles (≥ 13 `ACTIVE` en VENTA), estados y textos de ejemplo sin datos reales; `seed:reset` es la única ruta destructiva | MUST |
 | US6.2 Costos y presupuesto bajo control | Alerta de presupuesto en la consola de facturación, solo índices documentados, cero `AggregationQuery`, catálogo de servicios facturables y cero secretos en el repositorio | MUST |
 | US6.3 Despliegue y documentación | Índices aplicables, README que lleva a un servidor con datos, variables documentadas, `ADMIN-GUIDE.md` en español, secretos vía Secret Manager en `apphosting.yaml` y producción solo con visto del cliente | MUST |
 

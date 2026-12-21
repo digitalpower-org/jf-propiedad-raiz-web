@@ -58,7 +58,7 @@ Esperado: `403`, `403`, `403`.
 #### Mocks de Resend (US3.2)
 - El envío de correo pasa por un puerto `EmailSender` (mismo patrón que `Translator` e `ImageProcessor`).
 - En tests: **falso capturador** que registra asunto/destinatario/HTML en memoria → aserciones sobre el contenido sin red ni API key.
-- En desarrollo local: variable de entorno `EMAIL_MODE=mock` (o clave de Resend de prueba); **nunca** credenciales reales en el repo (T2).
+- En desarrollo local no hay modo simulado: se usa la `RESEND_API_KEY` de `packages/functions/.env.local` (gitignored), así que una consignación válida en local **envía correos reales**. CI usa una clave falsa. **Nunca** credenciales reales en el repo (T2).
 
 #### Imágenes sintéticas para Storage/R2 (US1.9, US6.1, US4.2)
 - Generar **SVG local o Data URI** con dimensiones conocidas (≥ 800 px de lado mayor) para fixtures válidas.
@@ -67,7 +67,7 @@ Esperado: `403`, `403`, `403`.
 
 #### Mock Translator (AC0.5.9)
 - Puerto `Translator` en dominio/aplicación; el proveedor (Google Cloud Translation) vive solo en infraestructura.
-- Selección por variable de entorno: `TRANSLATOR_PROVIDER=mock` (dev, tests y seed) → traducción falsa determinista, **sin credenciales ni costo**.
+- Selección por variable de entorno del backend: `TRANSLATOR_FAKE=1` en `packages/functions/.env.local` (dev, CI y seed) → traducción falsa determinista (sufijo « (EN)»), **sin credenciales ni costo**. `TRANSLATOR_FAKE_MODE=error` simula la caída del traductor para probar «Pendiente».
 - Los tests de casos de uso usan siempre el traductor falso (AC0.5.8); ningún test unitario llama al proveedor real.
 
 ### 1.3 Estado actual del harness (inventario honesto)
@@ -76,12 +76,12 @@ Esperado: `403`, `403`, `403`.
 |---|---|---|
 | ESLint 9 flat config (client y functions) | ✅ `npm run lint` → exit 0 (functions migrado desde v8; sin `eslint-config-google`) | hoy |
 | Prettier (`format` / `format:check`) | ✅ instalado en la raíz; `docs/` y artefactos generados vía `.prettierignore` | hoy |
-| Vitest + cobertura (ambos paquetes) | ✅ `npm run test` → exit 0 (**26 tests** en `@jf/client`: 19 de i18n + 7 del matcher del Proxy; **2** en `@jf/functions`: health); `test:coverage` por workspace → exit 0 | hoy |
-| Playwright (móvil por defecto 375 × 667) | ✅ config + spec placeholder en `packages/client/e2e/` (no forma parte de gates) | hoy |
+| Vitest + cobertura (ambos paquetes) | ✅ `npm run test` en los tres paquetes (unitarios, componentes con jsdom e integración HTTP con supertest en `@jf/functions`); `test:coverage` sin umbrales todavía | hoy |
+| Playwright (móvil por defecto 375 × 667) | ✅ specs en `packages/client/e2e/`: sin backend en el gate 7 y `@backend` (`playwright.backend.config.ts`) en el gate 8 | hoy |
 | `@axe-core/playwright` | ✅ instalado en `@jf/client` | hoy (specs a escribir en cada MT) |
-| `@lhci/cli` | ✅ instalado en la raíz; `lighthouserc.json` creado (perfil móvil, umbrales de §5.2; **cobertura incremental**: hoy `/es` y `/en`; cada MT añade sus rutas y el set completo de AC7.2.1 se cierra antes del gate de MT6.2). Assertions en `warn` hasta MT6.2; `npm run lhci` es **manual e informativo** | hoy el comando / MT6.2 el gate |
-| Análisis de bundles | ✅ `npm run analyze:bundle` (JS/CSS gzip de las rutas construidas, presupuesto de `PERFORMANCE.md` §3); informativo hasta MT6.2 (`--enforce` lo vuelve bloqueante) | hoy el comando / MT6.2 el gate |
-| CI (GitHub Actions) | ✅ `.github/workflows/ci.yml` ejecuta los 7 gates de §5.1 en orden, en un único job (gate 4 ejecuta i18n + matcher del Proxy; 5 sigue sin umbral y 7 en vacío: ver nota en §5.1) | hoy |
+| `@lhci/cli` | ✅ `lighthouserc.json` con las 26 rutas, 3 corridas y assertions en `error` (umbrales de `PERFORMANCE.md` §10); bloqueante dentro del gate 8 vía `npm run perf:ci` | hoy |
+| Análisis de bundles | ✅ `scripts/analyze-bundle.mjs` con presupuesto por ruta (`scripts/perf-ci.sh`); bloqueante dentro del gate 8 | hoy |
+| CI (GitHub Actions) | ✅ `.github/workflows/ci.yml`: gates 1–7 en un job, en orden; gate 8 (E2E con backend + `perf:ci`) en otro job, con la etiqueta `e2e-backend`. El gate 5 sigue sin umbral (ver nota en §5.1) | hoy |
 | Emuladores (config) | ✅ `firebase.json`; usados en CI por el job Gate 8 (`emulators:exec`) | hoy |
 | Tipos de contrato (`*.gen.d.ts`) | ✅ `npm run build:types -w @jf/shared-types` idempotente | hoy |
 
@@ -333,7 +333,7 @@ npm run test:e2e
 npm run test:e2e:backend
 ```
 
-Los gates de **rendimiento** (Lighthouse móvil `npm run lhci` y presupuesto de bundles `npm run analyze:bundle`) se activan en **MT6.2** con los valores de `PERFORMANCE.md` §2/§3 y fallan la build si se incumplen (AC7.2.8, AC7.6.3). La cobertura de Lighthouse es **incremental**: cada MT añade sus rutas y el set completo de AC7.2.1 se cierra antes de activar el gate; hasta MT6.2 las assertions están en `warn`. Mientras tanto son informativos y **no forman parte** de los 7 gates de §5.1.
+Los gates de **rendimiento** (Lighthouse móvil y presupuesto de bundles) ya son **bloqueantes**: corren dentro del gate 8 con `npm run perf:ci` y fallan si se incumplen los umbrales de `PERFORMANCE.md` §10 (AC7.2.8, AC7.6.3). El objetivo final de `PERFORMANCE.md` §2/§3 sigue por debajo de algunos umbrales calibrados; la diferencia está explicada en §10.
 
 ```bash
 # Requisitos: build hecha (el comando arranca `next start` él mismo)
@@ -348,13 +348,13 @@ npm run analyze:bundle -- --route=es --enforce
 npm run lhci
 ```
 
-`npm run lhci` con una sola pasada tiene varianza: sus números son una **referencia**, no un veredicto, hasta que el gate sea bloqueante en MT6.2 (ahí se sube `numberOfRuns`).
+En local, Lighthouse varía con la carga de la máquina: el veredicto es el del runner de CI (`numberOfRuns: 3`, agregación optimista).
 
-> **Réplica en CI:** `.github/workflows/ci.yml` ejecuta **los 7 gates en este orden y en un único job** (jobs paralelos romperían la regla «falla en el primer gate rojo»). Usa `npm ci` y Node según `.nvmrc`.
+> **Réplica en CI:** `.github/workflows/ci.yml` ejecuta **los gates 1–7 en este orden y en un único job** (jobs paralelos romperían la regla «falla en el primer gate rojo»). Usa `npm ci` y Node según `.nvmrc`.
 >
-> **Gate 8 (E2E con backend):** se ejecuta como job separado solo si el PR lleva la etiqueta `e2e-backend` (o en `workflow_dispatch`). Nunca bloquea un PR por defecto; gate 7 sigue siendo el gate bloqueante.
+> **Gate 8 (E2E con backend):** se ejecuta como job separado solo si el PR lleva la etiqueta `e2e-backend` (o en `workflow_dispatch`). Sin la etiqueta no corre; con ella es bloqueante e incluye el rendimiento (`perf:ci`). Se pone al crear las PR de sincronización a `main` y las de rendimiento.
 >
-> **Estado real de los gates 4–7 hoy:** el gate 4 ejecuta **26 tests** en `@jf/client` (i18n + matcher del Proxy) y **2** en `@jf/functions` (health); el gate 5 ejecuta cobertura pero sigue en vacío porque `@jf/functions` no tiene `coverage.thresholds` (el ≥ 80 % no puede fallar) y el único spec E2E (`packages/client/e2e/placeholder.spec.ts`) sigue en `test.skip`. Verde en CI significa «compila, formatea, tipa, los tests existentes pasan y no rompe nada», **no** «probado»; la suite completa y los umbrales entran en **MT6.2**.
+> **Estado real del gate 5:** ejecuta la cobertura del backend, pero `@jf/functions` todavía no tiene `coverage.thresholds`, así que el ≥ 80 % no puede fallar. Se activa en MT6.2.
 
 ### 5.2 Resumen de umbrales (fuente: DoD §6 + PERFORMANCE.md)
 
@@ -370,7 +370,7 @@ npm run lhci
 | Contrato | validación OpenAPI (specs backend + bff × shared-types) | coherentes |
 | Seguridad | grep de secretos + revisión BFF/backend | sin secretos; identidad/autorización en backend |
 | i18n | paridad es/en + grep JSX | sin texto hardcodeado (T1) |
-| Rendimiento | `npm run lhci` (`@lhci/cli`, MT6.2) | ≥ 85 · LCP ≤ 2,5 s · CLS ≤ 0,1 · TBT ≤ 300 ms |
+| Rendimiento | `npm run perf:ci` (gate 8: `@lhci/cli` + bundles) | Objetivo: ≥ 85 · LCP ≤ 2,5 s · CLS ≤ 0,1 · TBT ≤ 300 ms. Umbrales vigentes del gate en `PERFORMANCE.md` §10 |
 | Bundles | `npm run analyze:bundle` (MT6.2) | JS inicial ≤ 200 KB · página ≤ 1 MB · ficha ≤ 1,5 MB |
 
 ### 5.3 Ramas (referencia: DoD §5)

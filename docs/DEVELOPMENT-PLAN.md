@@ -37,7 +37,7 @@
 
 ### MT0.2 — Repositorio y tooling
 - **Objetivo:** monorepo compilable, con estilo y CI mínima.
-- **Contenido:** scaffold del monorepo (`packages/shared-types`, `packages/functions`, `packages/client`) + workspaces + `tsconfig`; lint/format (ESLint + Prettier, tipos estrictos); CI con los 7 gates de `./QA.md` §5.1 en su orden (`.github/workflows/ci.yml`, un único job) como gate.
+- **Contenido:** scaffold del monorepo (`packages/shared-types`, `packages/functions`, `packages/client`) + workspaces + `tsconfig`; lint/format (ESLint + Prettier, tipos estrictos); CI con los 7 gates de `./QA.md` §5.1 en su orden (`.github/workflows/ci.yml`, un único job) como gate; después se sumó el gate 8 (E2E con backend y rendimiento) en un job aparte.
 - **Depende de:** MT0.1 (las ramas, la convención de commits y el DoD se definen en MT0.1 y este repo las aplica).
 - **Salida:** `npm install` + `build` + `lint` + `test` en verde desde un clon limpio, y la CI (`.github/workflows/ci.yml`) los reproduce con `npm ci`.
 

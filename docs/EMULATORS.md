@@ -122,19 +122,20 @@ Crea este archivo para que el cliente Next.js se conecte a los emuladores:
 BFF_INTERNAL_KEY=
 SESSION_JWT_SECRET=
 
-# Emuladores
+# Emuladores. El cliente no habla con Firestore (todo pasa por el BFF y Functions), por eso no
+# hay variable para el emulador de Firestore.
 NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST=localhost:9099
-NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_HOST=localhost:8080
 NEXT_PUBLIC_FUNCTIONS_EMULATOR_HOST=localhost:5001
 
 # Identidad del proyecto y URL canónica local
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=jf-propiedad-raiz
 NEXT_PUBLIC_FIREBASE_REGION=us-east4
-NEXT_PUBLIC_SITE_URL=http://localhost:3001
-
-# Traductor falso (AC0.5.9)
-TRANSLATOR_FAKE=1
+# `npm run dev -w @jf/client` sirve en el 3000 (el 3001 es el de Playwright).
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
+
+> El traductor falso (`TRANSLATOR_FAKE=1`, AC0.5.9) es del backend: va en
+> `packages/functions/.env.local`, no aquí.
 
 > Sin esto, el cliente intentará conectarse a producción.
 > `BFF_INTERNAL_KEY` debe ser **idéntica** a la de `packages/functions/.env.local`.
@@ -293,15 +294,17 @@ npm run seed:admins     # reseed de admins (6 usuarios)
 
 ---
 
-## 🔐 Endpoint interno `internalAuth` (`/internal/auth/verify`)
+## 🔐 Endpoint interno `/internal/auth/verify`
 
-Este endpoint solo es alcanzable desde el BFF (lleva `X-Internal-Key`). **No se expone al navegador** (D26, D30).
+Este endpoint solo es alcanzable desde el BFF (lleva `X-Internal-Key`). **No se expone al navegador** (D26, D30). Lo atiende la única función exportada, `api`.
 
 ```bash
 # Verificar un idToken contra la lista blanca (usar idToken obtenido del emulador Auth)
-curl -s -X POST "http://127.0.0.1:5001/jf-propiedad-raiz/us-east4/internalAuth/internal/auth/verify" \
+# La clave sale de packages/functions/.env.local; nunca se escribe en la documentación.
+KEY=$(grep '^BFF_INTERNAL_KEY=' packages/functions/.env.local | cut -d= -f2-)
+curl -s -X POST "http://127.0.0.1:5001/jf-propiedad-raiz/us-east4/api/internal/auth/verify" \
   -H 'Content-Type: application/json' \
-  -H 'X-Internal-Key: 4s0Blfo4c0Zr7pfCYOAcpEaD8Zs/cppx0Jm4ozsmBgM=' \
+  -H "X-Internal-Key: $KEY" \
   -d '{"idToken":"<idToken_de_Firebase>"}'
 ```
 
@@ -316,7 +319,7 @@ Email no sembrado → 403 `PERMISSION_DENIED`. idToken inválido → 401 `UNAUTH
 
 ## 🍪 Nota sobre la cookie `__session` y el atributo `Secure`
 
-La cookie `__session` se establece con `Secure; SameSite=Strict; HttpOnly` (D33, AC1.2.1). El atributo `Secure` significa que **el navegador solo la envía sobre HTTPS**. En localhost sobre `http://` (puerto 5002 del emulador App Hosting), el navegador **no almacenará ni enviará** la cookie.
+La cookie `__session` se establece con `Secure; SameSite=Strict; HttpOnly` (D33, AC1.2.1). El atributo `Secure` significa que **el navegador solo la envía sobre HTTPS**, con una excepción: Chrome y Firefox tratan `http://localhost` como origen seguro, así que en `localhost:3000` o `localhost:5002` la cookie sí se guarda y se envía. Desde otro equipo de la red (`http://192.168.x.x:3000`) **no**: ahí el panel no puede mantener la sesión.
 
 Para probar el flujo de sesión con curl directamente contra el BFF, el atributo `Secure` no impide que `curl` reciba la cabecera `Set-Cookie`, pero sí impide que `curl` la reenvíe en peticiones subsiguientes a `http://localhost:5002`. Opciones:
 
@@ -387,7 +390,7 @@ npm run test:e2e    # E2E con Playwright
 GET /health  →  { "status": "ok", "service": "functions" }
 ```
 
-**Local:** `http://127.0.0.1:5001/jf-propiedad-raiz/us-east4/health`
+**Local:** `http://127.0.0.1:5001/jf-propiedad-raiz/us-east4/api/health`
 
 ### BFF (Next.js) — **Implementado**
 ```
@@ -420,8 +423,9 @@ GET http://localhost:5002/api/health
 **Variable de entorno:** `FUNCTIONS_BASE_URL` (opcional, default: `http://127.0.0.1:5001/jf-propiedad-raiz/us-east4`)
 
 > El emulador (y producción) montan cada función exportada bajo `/<projectId>/<region>/<functionName>`.
-> `FUNCTIONS_BASE_URL` es solo la base proyecto+región; la URL final debe incluir el nombre de la función:
-> `.../us-east4/internalAuth/internal/auth/verify` (sesión) y `.../us-east4/health` (health).
+> Todo el backend es una sola función, `api`. `FUNCTIONS_BASE_URL` es solo la base proyecto+región; la
+> URL final incluye `api`: `.../us-east4/api/internal/auth/verify` (sesión) y `.../us-east4/api/health`
+> (health).
 > El mapeo prefijo→función vive en `packages/client/src/server/backend-url.ts`.
 
 ---

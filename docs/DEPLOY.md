@@ -64,8 +64,10 @@ firebase deploy --only functions --project prod
 
 ## 3. Pasos en la consola (en orden)
 
-1. **Blaze** activo con la cuenta de facturación de la empresa. Presupuesto de USD 10/mes con
-   alertas al 50, 90 y 100 % a los dos correos.
+1. **Blaze** activo con la cuenta de facturación de la empresa. Alerta de presupuesto de
+   COP 40.000/mes (≈ USD 10), registrada el 2026-12-09 en `docs/TODOS.md` (MT0.3); confirmar
+   umbrales y destinatarios en Facturación → Presupuestos y alertas. La alerta avisa, no corta el
+   gasto: para el traductor, el tope duro es la cuota diaria de Cloud Translation.
 2. **APIs** (hecho, 2026-12-08): Secret Manager, Cloud Translation, Cloud Build, Cloud Run,
    Artifact Registry, App Hosting y Eventarc.
 3. **Firestore** (ya existe): `(default)` en `us-east4`.
@@ -80,7 +82,8 @@ firebase deploy --only functions --project prod
    repo.
    - Hechos (2026-12-08, generados al azar, 64 caracteres, nadie los ha visto):
      `BFF_INTERNAL_KEY` (App Hosting y Functions) y `SESSION_JWT_SECRET` (solo App Hosting).
-   - Pendientes, con el valor que dé cada servicio:
+   - Hechos después (2026-12-10 a 2026-12-14), con el valor que dio cada servicio. Para crearlos de
+     nuevo en otro proyecto:
      ```bash
      gcloud secrets create RESEND_API_KEY --project jf-propiedad-raiz --data-file=-
      gcloud secrets create RESEND_WEBHOOK_SECRET --project jf-propiedad-raiz --data-file=-
@@ -194,18 +197,22 @@ del backend en `packages/client`, el buildpack instala con el lockfile de la ra�
 se usa en el desarrollo local ni en CI. Si se quitara `turbo` de las devDependencies, el buildpack
 volvería a compilar todo el monorepo con `npm run build` de la raíz.
 
-## 5. Verificación del primer despliegue (en `hosted.app`)
+## 6. Verificación del primer despliegue (en `hosted.app`)
 
-- [ ] `/robots.txt` responde `Disallow: /` y las páginas llevan `noindex`.
-- [ ] Inicio, venta, alquiler, proyectos, una ficha, servicios y Nosotros cargan con datos y fotos.
-- [ ] `/es/pagina-inexistente` muestra la 404 del sitio.
-- [ ] Login de Google en `/es/admin` con un correo de `authorized_users`. Un correo no autorizado
+Estado 2026-12-20: las cinco primeras casillas se cumplieron en `hosted.app` (sitio en uso, Papelera
+probada en producción el 2026-12-18). La consignación de prueba sigue abierta hasta definir
+`CONSIGNMENT_TO_EMAIL`.
+
+- [x] `/robots.txt` responde `Disallow: /` y las páginas llevan `noindex`.
+- [x] Inicio, venta, alquiler, proyectos, una ficha, servicios y Nosotros cargan con datos y fotos.
+- [x] `/es/pagina-inexistente` muestra la 404 del sitio.
+- [x] Login de Google en `/es/admin` con un correo de `authorized_users`. Un correo no autorizado
       queda fuera.
-- [ ] Crear un inmueble de prueba con fotos, ocultarlo y borrarlo.
+- [x] Crear un inmueble de prueba con fotos, ocultarlo y borrarlo.
 - [ ] Consignación de prueba: el correo llega a `CONSIGNMENT_TO_EMAIL` y el webhook marca la entrega.
 - [ ] Logs de App Hosting y Functions sin errores de configuración.
 
-## 6. Paso al dominio
+## 7. Paso al dominio
 
 1. DNS a Cloudflare con el manual externo. Correo: nube gris, y el MX sigue en cPanel.
 2. Conectar `jfpropiedadraiz.com` y `www` al backend de App Hosting (Configuración → Dominios).
