@@ -6,7 +6,6 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { Foto, VideoYouTube, Panorama } from '@jf/shared-types';
-import { FrameCornersIcon } from '@phosphor-icons/react/ssr';
 import styles from './PropertyGallery.module.css';
 import { derivadoHasta, srcsetMedia, urlMedia } from '@/lib/media-url';
 
@@ -234,31 +233,29 @@ export function PropertyGallery({
             onTouchStart={alTocar}
             onTouchEnd={alSoltar(pasarPrincipal)}
           >
-            {/* La `key` vuelve a montar la foto al cambiar, para que se anime su entrada. */}
-            <img
-              key={mainIndex}
-              data-testid="galeria-principal"
-              src={urlMedia(currentImage!.principal.clave)}
-              srcSet={currentImage!.srcSet}
-              sizes={SIZES_PRINCIPAL}
-              width={currentImage!.principal.ancho}
-              height={currentImage!.principal.alto}
-              alt={currentImage!.alt}
-              className={`${styles.mainImg} ${claseEntrada}`}
-              loading={mainIndex === 0 ? 'eager' : 'lazy'}
-              fetchPriority={mainIndex === 0 ? 'high' : 'auto'}
-              decoding="async"
+            {/* La foto misma abre la vista completa: sin ícono encima, y accesible con teclado. */}
+            <button
+              type="button"
+              className={styles.abrirFoto}
               onClick={openFullscreen}
-            />
-            {allImages.length > 1 && (
-              <button
-                className={styles.fullscreenBtn}
-                onClick={openFullscreen}
-                aria-label={t('fullscreen')}
-              >
-                <FrameCornersIcon size={24} weight="bold" aria-hidden />
-              </button>
-            )}
+              aria-label={t('fullscreen')}
+            >
+              {/* La `key` vuelve a montar la foto al cambiar, para que se anime su entrada. */}
+              <img
+                key={mainIndex}
+                data-testid="galeria-principal"
+                src={urlMedia(currentImage!.principal.clave)}
+                srcSet={currentImage!.srcSet}
+                sizes={SIZES_PRINCIPAL}
+                width={currentImage!.principal.ancho}
+                height={currentImage!.principal.alto}
+                alt={currentImage!.alt}
+                className={`${styles.mainImg} ${claseEntrada}`}
+                loading={mainIndex === 0 ? 'eager' : 'lazy'}
+                fetchPriority={mainIndex === 0 ? 'high' : 'auto'}
+                decoding="async"
+              />
+            </button>
           </div>
         )}
 
