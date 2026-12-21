@@ -10,6 +10,7 @@ import { PropertyPOIs } from './PropertyPOIs';
 import { VideoFacade } from './VideoFacade';
 import { PanoramaViewer } from './PanoramaViewer';
 import styles from './FichaInmueble.module.css';
+import { pickTranslatable } from '@/lib/translatable';
 
 interface FichaInmuebleProps {
   readonly property: PropertyDetail;
@@ -29,7 +30,8 @@ export function FichaInmueble({ property, locale, titulosVideos, children }: Fic
   const t = useTranslations('property');
 
   const titulo = property.titulo[locale] ?? property.titulo.es ?? '';
-  const descripcion = property.descripcion[locale] ?? property.descripcion.es ?? '';
+  // La descripción es opcional en el contrato (openapi): un inmueble puede no tenerla.
+  const descripcion = pickTranslatable(property.descripcion, locale);
   const videos = property.videos ? property.videos.filter((v): v is string => v !== undefined) : [];
   const panoramas = property.panoramas
     ? property.panoramas.filter((p): p is Panorama => p !== undefined)
@@ -75,9 +77,7 @@ export function FichaInmueble({ property, locale, titulosVideos, children }: Fic
           <h2 id="description-title" className={styles.sectionTitle}>
             {t('descriptionTitle')}
           </h2>
-          <div className={styles.descriptionText}>
-            {property.descripcion[locale] ?? property.descripcion.es}
-          </div>
+          <div className={styles.descriptionText}>{descripcion}</div>
         </section>
       )}
 

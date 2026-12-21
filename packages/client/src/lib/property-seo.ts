@@ -4,11 +4,12 @@
  */
 
 import type { Metadata } from 'next';
-import type { PropertyDetail } from '@jf/shared-types';
+import type { PropertyDetail, Translatable } from '@jf/shared-types';
 import { getRoute } from '@/i18n/routes';
 import { robotsDePagina } from './indexacion';
 import { urlMedia } from './media-url';
 import { IMAGEN_SOCIAL } from './imagen-social';
+import { pickTranslatable } from './translatable';
 
 export type SeoLocale = 'es' | 'en';
 
@@ -29,9 +30,16 @@ export interface PropertySeoInput {
 const absoluta = (url: string, baseUrl: string) =>
   /^https?:\/\//.test(url) ? url : `${baseUrl}${url}`;
 
+/** La versión en inglés se indexa si el título, y la descripción cuando existe, están en inglés. */
+function traducidoAlIngles(property: PropertyDetail): boolean {
+  const descripcion: Translatable | undefined = property.descripcion;
+  return Boolean(property.titulo.en) && (!descripcion?.es || Boolean(descripcion.en));
+}
+
 function resolveSeoBasics({ property, locale, slug, baseUrl }: PropertySeoInput) {
   const titulo = property.titulo[locale] ?? property.titulo.es ?? '';
-  const descripcion = property.descripcion[locale] ?? property.descripcion.es ?? '';
+  // La descripción es opcional en el contrato (openapi): un inmueble puede no tenerla.
+  const descripcion = pickTranslatable(property.descripcion, locale);
   const derivados = property.fotos?.[0]?.derivados;
   const portada = derivados?.[2]?.clave ?? derivados?.[1]?.clave ?? derivados?.[0]?.clave;
 
@@ -130,6 +138,6 @@ export function buildPropertyMetadata(input: PropertySeoInput): Metadata {
       description: descripcion.slice(0, 160),
       images: [imageUrl],
     },
-    robots: robotsDePagina(locale === 'es' || !!(property.titulo.en && property.descripcion.en)),
+    robots: robotsDePagina(locale === 'es' || traducidoAlIngles(property)),
   };
 }
