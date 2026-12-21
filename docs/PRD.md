@@ -46,7 +46,7 @@ Rutas públicas, siempre en `/es/...` y `/en/...` con nombres traducidos (US0.4)
 
 | Sección | Contenido | Origen del contenido |
 | :---- | :---- | :---- |
-| Portada | Hero con accesos a Venta/Alquiler/Proyectos, franja «Destacadas», previa de servicios, bloque «Nosotros» con extracto, logos de aliados en código | Firestore + componente de código |
+| Portada | Hero con accesos a Venta/Alquiler (Proyectos solo en menú y footer), franja «Destacadas», previa de servicios, bloque «Nosotros» con extracto, logos de aliados en código | Firestore + componente de código |
 | Venta / Alquiler / Proyectos | Listados independientes por `operacion`, con filtros y scroll infinito | Firestore (`status = ACTIVE`) |
 | Ficha de inmueble | Galería, código, precio, características, puntos de interés, videos, 360°, botón WhatsApp | Firestore |
 | Servicios | Índice y detalle por slug, con galería de obras y botón de cotización por WhatsApp | CRUD del admin (D10) |

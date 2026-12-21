@@ -77,16 +77,16 @@ const PRECIO_OPTIONS = {
   ],
 };
 
+type OperacionHero = 'VENTA' | 'ALQUILER';
+
 const OPERACION_OPTIONS = {
   es: [
     { value: 'VENTA', label: 'Venta' },
     { value: 'ALQUILER', label: 'Alquiler' },
-    { value: 'PROYECTO_SOBRE_PLANOS', label: 'Proyectos' },
   ],
   en: [
     { value: 'VENTA', label: 'For Sale' },
     { value: 'ALQUILER', label: 'For Rent' },
-    { value: 'PROYECTO_SOBRE_PLANOS', label: 'Projects' },
   ],
 };
 
@@ -110,19 +110,14 @@ export function HeroSearchForm({ locale }: HeroSearchFormProps) {
       ? `${initialDepartamento},${initialMunicipio}`
       : initialDepartamento;
 
-  const initialOperacion: 'VENTA' | 'ALQUILER' | 'PROYECTO_SOBRE_PLANOS' =
-    pathname.includes('/alquiler') || pathname.includes('/rent')
-      ? 'ALQUILER'
-      : pathname.includes('/proyectos') || pathname.includes('/projects')
-        ? 'PROYECTO_SOBRE_PLANOS'
-        : 'VENTA';
+  // Proyectos sobre planos no va en el hero: solo se llega desde el menú y el footer.
+  const initialOperacion: OperacionHero =
+    pathname.includes('/alquiler') || pathname.includes('/rent') ? 'ALQUILER' : 'VENTA';
 
   const [tipo, setTipo] = useState(initialTipo);
   const [ubicacion, setUbicacion] = useState(initialUbicacion);
   const [precioMax, setPrecioMax] = useState(initialPrecioMax);
-  const [operacion, setOperacion] = useState<'VENTA' | 'ALQUILER' | 'PROYECTO_SOBRE_PLANOS'>(
-    initialOperacion,
-  );
+  const [operacion, setOperacion] = useState<OperacionHero>(initialOperacion);
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -137,10 +132,7 @@ export function HeroSearchForm({ locale }: HeroSearchFormProps) {
     if (precioMax) params.set('precioMax', precioMax);
     params.set('destacada', 'false');
 
-    const targetRoute = getRoute(
-      operacion === 'VENTA' ? 'sale' : operacion === 'ALQUILER' ? 'rent' : 'projects',
-      locale,
-    );
+    const targetRoute = getRoute(operacion === 'ALQUILER' ? 'rent' : 'sale', locale);
     const url = params.toString() ? `${targetRoute}?${params.toString()}` : targetRoute;
     router.push(url, { scroll: false });
   };
@@ -160,9 +152,7 @@ export function HeroSearchForm({ locale }: HeroSearchFormProps) {
           id="hero-operacion"
           className={`${campos.campo} ${campos.selector} ${styles.searchSelect}`}
           value={operacion}
-          onChange={(e) =>
-            setOperacion(e.target.value as 'VENTA' | 'ALQUILER' | 'PROYECTO_SOBRE_PLANOS')
-          }
+          onChange={(e) => setOperacion(e.target.value as OperacionHero)}
         >
           {OPERACION_OPTIONS[locale].map((opt) => (
             <option key={opt.value} value={opt.value}>

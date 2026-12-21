@@ -16,7 +16,7 @@ import { HeroVideo } from '@/components/home/HeroVideo';
 import { VIDEO_HERO, VIDEO_HERO_MOVIL } from '@/lib/hero';
 
 import styles from './page.module.css';
-import { HouseLineIcon, BuildingsIcon, CraneTowerIcon } from '@phosphor-icons/react/ssr';
+import { HouseLineIcon, BuildingsIcon } from '@phosphor-icons/react/ssr';
 
 type HomePageProps = {
   params: Promise<{ locale: string }>;
@@ -96,10 +96,6 @@ export default async function HomePage({ params }: HomePageProps) {
               <a href={getRoute('rent', locale)} className={styles.quickLink}>
                 <BuildingsIcon className={styles.quickLinkIcon} size="1em" aria-hidden="true" />
                 {t('nav.rent')}
-              </a>
-              <a href={getRoute('projects', locale)} className={styles.quickLink}>
-                <CraneTowerIcon className={styles.quickLinkIcon} size="1em" aria-hidden="true" />
-                {t('nav.projects')}
               </a>
             </nav>
             <Suspense fallback={<div className={styles.searchFallback} />}>
