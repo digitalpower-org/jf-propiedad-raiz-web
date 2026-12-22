@@ -74,7 +74,7 @@ const MUNICIPIOS: Record<string, string[]> = {
 function renderFilters(
   locale: 'es' | 'en',
   initialFilters?: PropertyFilters,
-  operacion: 'VENTA' | 'ALQUILER' = 'VENTA',
+  operacion: 'VENTA' | 'ALQUILER' | 'PROYECTO_SOBRE_PLANOS' = 'VENTA',
 ) {
   return render(
     <Filters
@@ -406,5 +406,48 @@ describe('Filters | área de lote y parqueaderos desde la URL', () => {
       '500',
     );
     expect((screen.getByPlaceholderText('Parqueaderos mín.') as HTMLInputElement).value).toBe('3');
+  });
+});
+
+describe('Filters | condición de la obra (AC1.7.12)', () => {
+  const condicionInput = () => porId('filtro-condicion');
+
+  it('en venta ofrece las cuatro condiciones, en el orden de la obra', () => {
+    renderFilters('es');
+    expect(abrir(condicionInput())).toEqual(['Obra negra', 'Obra gris', 'A estrenar', 'Usado']);
+  });
+
+  it('en alquiler ofrece solo «A estrenar» y «Usado»', () => {
+    renderFilters('es', undefined, 'ALQUILER');
+    expect(abrir(condicionInput())).toEqual(['A estrenar', 'Usado']);
+  });
+
+  it('en proyectos no aparece', () => {
+    renderFilters('es', undefined, 'PROYECTO_SOBRE_PLANOS');
+    expect(document.getElementById('filtro-condicion')).toBeNull();
+  });
+
+  it('en inglés usa los nombres en inglés', () => {
+    renderFilters('en');
+    expect(abrir(condicionInput())).toEqual([
+      'Shell construction',
+      'Unfinished interior',
+      'Brand new',
+      'Pre-owned',
+    ]);
+  });
+
+  it('«Buscar» escribe la condición elegida en la URL', () => {
+    renderFilters('es');
+    abrir(condicionInput());
+    fireEvent.click(opcion('Obra gris'));
+    fireEvent.click(botonAplicar());
+    expect(urlEscrita()).toContain('condicion=OBRA_GRIS');
+  });
+
+  it('una URL con obra gris en alquiler deja el selector vacío', () => {
+    navigation.searchParams = new URLSearchParams('condicion=OBRA_GRIS');
+    renderFilters('es', undefined, 'ALQUILER');
+    expect(condicionInput().value).toBe('');
   });
 });

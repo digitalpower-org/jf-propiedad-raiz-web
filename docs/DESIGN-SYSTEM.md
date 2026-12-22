@@ -161,7 +161,7 @@ Sin borde ni sombra, fondo crema y una línea inferior. Foto 4:3 con leve acerca
 
 ### 5.6 Listados, filtros y estados
 
-Encabezado con `tituloPagina`. Filtros sin caja: líneas arriba y abajo, etiquetas como rótulo, botones en mayúsculas. Grilla 1 → 2 (768) → 3 (1024) → 4 (1280) columnas con 32 px vertical y 24 px horizontal. Conteo y «Fin de la lista» en mayúsculas grafito. Esqueletos en `--color-arena-suave` con pulso suave. Vacío y error con ícono dorado, título Cinzel y botón.
+Encabezado con `tituloPagina`. Filtros sin caja: líneas arriba y abajo, etiquetas como rótulo, botones en mayúsculas. Fila básica: tipo, condición (venta y alquiler), ubicación y precio. La condición se muestra en la tarjeta y la ficha tras la operación, con el mismo estilo: «Venta · Obra gris». Grilla 1 → 2 (768) → 3 (1024) → 4 (1280) columnas con 32 px vertical y 24 px horizontal. Conteo y «Fin de la lista» en mayúsculas grafito. Esqueletos en `--color-arena-suave` con pulso suave. Vacío y error con ícono dorado, título Cinzel y botón.
 
 ### 5.7 Ficha
 

@@ -20,6 +20,7 @@ import {
   AMENIDADES_CATALOGO,
   RANGO_PRECIO,
   TIPOS_INMUEBLE_CATALOGO,
+  condicionesDe,
   leerAmenidades,
   leerFiltrosDeUrl,
   precioCorto,
@@ -40,6 +41,7 @@ interface FiltersProps {
 
 interface Estado {
   tipo: string;
+  condicion: string;
   departamento: string;
   municipio: string;
   precioMin: string;
@@ -55,6 +57,7 @@ interface Estado {
 
 const VACIO: Estado = {
   tipo: '',
+  condicion: '',
   departamento: '',
   municipio: '',
   precioMin: '',
@@ -83,6 +86,7 @@ function estadoDeUrl(params: URLSearchParams, iniciales?: PropertyFilters): Esta
   const texto = (v: string | number | undefined) => (v === undefined ? '' : String(v));
   return {
     tipo: texto(f.tipo),
+    condicion: texto(f.condicion),
     departamento: texto(f.departamento),
     municipio: texto(f.municipio),
     // El precio se lee tal cual de la URL para no perder un valor mal escrito (AC2.2.3).
@@ -103,6 +107,8 @@ const TEXTOS = {
     title: 'Filtros',
     tipo: 'Tipo de inmueble',
     tipoTodos: 'Todos los tipos',
+    condicion: 'Condición',
+    condicionTodas: 'Cualquier condición',
     ubicacion: 'Ubicación',
     ubicacionPlaceholder: 'Departamento / municipio',
     sinResultados: 'Sin coincidencias',
@@ -132,6 +138,8 @@ const TEXTOS = {
     title: 'Filters',
     tipo: 'Property Type',
     tipoTodos: 'All types',
+    condicion: 'Condition',
+    condicionTodas: 'Any condition',
     ubicacion: 'Location',
     ubicacionPlaceholder: 'Department / municipality',
     sinResultados: 'No matches',
@@ -187,6 +195,8 @@ function PanelFiltros({ operacion, locale, initialFilters }: FiltersProps) {
   const searchParams = useSearchParams();
   const t = TEXTOS[locale];
   const rango = RANGO_PRECIO[operacion];
+  // Venta: las cuatro; alquiler: a estrenar o usado; proyectos: ninguna (no se muestra).
+  const condiciones = condicionesDe(operacion);
 
   const [estado, setEstado] = useState<Estado>(() =>
     estadoDeUrl(new URLSearchParams(searchParams.toString()), initialFilters),
@@ -230,6 +240,7 @@ function PanelFiltros({ operacion, locale, initialFilters }: FiltersProps) {
       if (valor) params.set(clave, valor);
     };
     poner('tipo', e.tipo);
+    poner('condicion', e.condicion);
     poner('departamento', e.departamento);
     poner('municipio', e.municipio);
     poner('precioMin', e.precioMin);
@@ -309,7 +320,7 @@ function PanelFiltros({ operacion, locale, initialFilters }: FiltersProps) {
         {t.title}
       </h2>
 
-      <div className={styles.basicos}>
+      <div className={condiciones.length > 0 ? styles.basicosConCondicion : styles.basicos}>
         <Select
           id="filtro-tipo"
           label={t.tipo}
@@ -326,6 +337,23 @@ function PanelFiltros({ operacion, locale, initialFilters }: FiltersProps) {
           comboboxProps={{ shadow: 'md' }}
           classNames={{ label: styles.label }}
         />
+
+        {condiciones.length > 0 && (
+          <Select
+            id="filtro-condicion"
+            label={t.condicion}
+            placeholder={t.condicionTodas}
+            data={condiciones.map((opcion) => ({
+              value: opcion.value,
+              label: opcion.label[locale],
+            }))}
+            value={condiciones.some((c) => c.value === estado.condicion) ? estado.condicion : null}
+            onChange={(valor) => cambiar('condicion', valor ?? '')}
+            clearable
+            comboboxProps={{ shadow: 'md' }}
+            classNames={{ label: styles.label }}
+          />
+        )}
 
         <Cascader
           id="filtro-ubicacion"

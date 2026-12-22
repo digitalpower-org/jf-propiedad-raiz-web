@@ -138,6 +138,7 @@ export function fichaPrevia(
     ...opcional('administracion', numero(e, 'administracion', f.administracion, entero)),
     ...opcional('predial', numero(e, 'predial', f.predial, entero)),
     ...opcional('antiguedad', f.antiguedad.trim()),
+    ...opcional('condicion', f.operacion === 'PROYECTO_SOBRE_PLANOS' ? '' : f.condicion),
     ...opcional('areaConstruida', numero(e, 'areaConstruida', f.areaConstruida, decimal)),
     ...opcional('areaLote', numero(e, 'areaLote', f.areaLote, decimal)),
     ...opcional('dormitorios', numero(e, 'dormitorios', f.dormitorios, entero)),

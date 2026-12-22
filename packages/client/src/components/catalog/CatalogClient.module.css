@@ -10,20 +10,32 @@
 }
 
 /* Espacio de los filtros mientras se cargan: mismas líneas y alto que la barra cerrada
-   (Filters.module.css, cortes de 641 y 1025 px). Si cambia el alto de la barra, se ajusta aquí. */
-.reservaFiltros {
+   (Filters.module.css, cortes de 641 y 1025 px). Si cambia el alto de la barra, se ajusta aquí.
+   `.reservaFiltrosConCondicion`: venta y alquiler, con el selector de condición (medido
+   2026-12-21: 429 px en celular, 252 px en tableta y 172 px en escritorio, como sin él). */
+.reservaFiltros,
+.reservaFiltrosConCondicion {
   border-block: 1px solid var(--color-linea);
   min-height: 349px;
+}
+
+.reservaFiltrosConCondicion {
+  min-height: 429px;
 }
 
 @media (min-width: 641px) {
   .reservaFiltros {
     min-height: 235px;
   }
+
+  .reservaFiltrosConCondicion {
+    min-height: 252px;
+  }
 }
 
 @media (min-width: 1025px) {
-  .reservaFiltros {
+  .reservaFiltros,
+  .reservaFiltrosConCondicion {
     min-height: 172px;
   }
 }

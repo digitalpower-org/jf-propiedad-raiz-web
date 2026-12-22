@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  condicionesDe,
   filtrarEnNavegador,
   hayFiltrosFrontend,
   leerFiltrosFrontend,
@@ -178,5 +179,36 @@ describe('filtrarEnNavegador | área de lote, parqueaderos y amenidades', () => 
         }),
       ),
     ).toEqual(['lote-grande']);
+  });
+});
+
+describe('condición de la obra (AC1.7.12)', () => {
+  const tarjetas = [
+    t('gris', { condicion: 'OBRA_GRIS' }),
+    t('nuevo', { condicion: 'A_ESTRENAR' }),
+    t('sin-condicion'),
+  ];
+
+  it('filtra por la condición exacta; sin el dato no cumple', () => {
+    expect(
+      ids(filtrarEnNavegador(tarjetas, leerFiltrosFrontend({ condicion: 'OBRA_GRIS' }))),
+    ).toEqual(['gris']);
+  });
+
+  it('un valor fuera del catálogo se ignora y no filtra', () => {
+    const filtros = leerFiltrosFrontend({ condicion: 'NUEVO' });
+    expect(filtros.condicion).toBeUndefined();
+    expect(ids(filtrarEnNavegador(tarjetas, filtros))).toHaveLength(3);
+  });
+});
+
+describe('condicionesDe', () => {
+  const valores = (operacion: Parameters<typeof condicionesDe>[0]) =>
+    condicionesDe(operacion).map((c) => c.value);
+
+  it('venta: las cuatro; alquiler: a estrenar y usado; proyecto: ninguna', () => {
+    expect(valores('VENTA')).toEqual(['OBRA_NEGRA', 'OBRA_GRIS', 'A_ESTRENAR', 'USADO']);
+    expect(valores('ALQUILER')).toEqual(['A_ESTRENAR', 'USADO']);
+    expect(valores('PROYECTO_SOBRE_PLANOS')).toEqual([]);
   });
 });
