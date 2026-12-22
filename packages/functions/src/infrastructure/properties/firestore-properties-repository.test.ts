@@ -430,6 +430,27 @@ describe('createFirestorePropertiesRepository', () => {
     expect(actualizado.property.precio).toBe(200000000);
   });
 
+  it('create guarda la condición y update la cambia; la ficha la devuelve', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestorePropertiesRepository(db);
+    const creado = await repo.create({
+      operacion: 'VENTA',
+      tipo: 'APARTAMENTO',
+      titulo: { es: 'Apartamento en obra gris' },
+      precio: 300000000,
+      departamento: 'Antioquia',
+      municipio: 'Rionegro',
+      condicion: 'OBRA_GRIS',
+    });
+    expect(creado.property.condicion).toBe('OBRA_GRIS');
+
+    const actualizado = await repo.update(creado.property.id, { condicion: 'A_ESTRENAR' });
+    expect(actualizado.property.condicion).toBe('A_ESTRENAR');
+
+    const leido = await repo.findByIdOrSlug(creado.property.id, false, true);
+    expect(leido?.property.condicion).toBe('A_ESTRENAR');
+  });
+
   it('activate, hide y softDelete lanzan PROPERTY_NOT_FOUND si el documento no existe', async () => {
     const db = makeMockFirestore();
     const repo = createFirestorePropertiesRepository(db);
@@ -1050,6 +1071,7 @@ describe('listPublico y getFeatured: mapeo de campos de tarjeta', () => {
             banos: 2,
             areaConstruida: 120,
             estrato: 4,
+            condicion: 'A_ESTRENAR',
             areaLote: 300,
             parqueaderos: 2,
             amenidades: ['PISCINA', 'GIMNASIO'],
@@ -1073,13 +1095,14 @@ describe('listPublico y getFeatured: mapeo de campos de tarjeta', () => {
       banos: 2,
       areaConstruida: 120,
       estrato: 4,
+      condicion: 'A_ESTRENAR',
       areaLote: 300,
       parqueaderos: 2,
       amenidades: ['PISCINA', 'GIMNASIO'],
     });
   });
 
-  it('listPublico omite área de lote, parqueaderos y amenidades con tipo inválido (AC2.2.1)', async () => {
+  it('listPublico omite área de lote, parqueaderos, amenidades y condición con valor inválido (AC2.2.1)', async () => {
     const db = makeMockFirestore();
     db._collectionQuery.get.mockResolvedValue({
       docs: [
@@ -1095,6 +1118,7 @@ describe('listPublico y getFeatured: mapeo de campos de tarjeta', () => {
             municipio: 'Rionegro',
             areaLote: '300',
             parqueaderos: null,
+            condicion: 'NUEVO',
             amenidades: ['PISCINA', 7],
             destacada: false,
             createdAt: '2024-05-01T00:00:00Z',
@@ -1111,6 +1135,7 @@ describe('listPublico y getFeatured: mapeo de campos de tarjeta', () => {
 
     expect(item).not.toHaveProperty('areaLote');
     expect(item).not.toHaveProperty('parqueaderos');
+    expect(item).not.toHaveProperty('condicion');
     expect(item?.amenidades).toEqual(['PISCINA']);
   });
 

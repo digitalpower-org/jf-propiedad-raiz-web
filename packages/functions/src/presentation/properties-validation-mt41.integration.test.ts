@@ -218,6 +218,46 @@ describe('Properties validation integration (MT4.1 P1)', () => {
       expect(properties.create).toHaveBeenCalledTimes(1);
     });
 
+    it('responde 422 cuando condicion no está en el enum cerrado', async () => {
+      const { app, properties } = setup(basePorts);
+
+      const response = await request(app)
+        .post(API_PATHS.properties)
+        .set(authHeaders())
+        .send({ ...validCreateBody, condicion: 'NUEVO' });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+      expect(properties.create).not.toHaveBeenCalled();
+    });
+
+    it('responde 422 para un alquiler en obra negra', async () => {
+      const { app, properties } = setup(basePorts);
+
+      const response = await request(app)
+        .post(API_PATHS.properties)
+        .set(authHeaders())
+        .send({ ...validCreateBody, operacion: 'ALQUILER', condicion: 'OBRA_NEGRA' });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+      expect(properties.create).not.toHaveBeenCalled();
+    });
+
+    it('responde 201 para una venta en obra gris y pasa la condición al repositorio', async () => {
+      const { app, properties } = setup(basePorts);
+
+      const response = await request(app)
+        .post(API_PATHS.properties)
+        .set(authHeaders())
+        .send({ ...validCreateBody, operacion: 'VENTA', condicion: 'OBRA_GRIS' });
+
+      expect(response.status).toBe(201);
+      expect(properties.create).toHaveBeenCalledWith(
+        expect.objectContaining({ condicion: 'OBRA_GRIS' }),
+      );
+    });
+
     it('responde 422 cuando puntosInteres.categoria no está en el enum cerrado', async () => {
       const { app } = setup(basePorts);
 

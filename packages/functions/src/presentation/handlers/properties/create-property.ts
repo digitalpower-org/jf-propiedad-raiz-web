@@ -47,6 +47,7 @@ function buildCreatePropertyInput(body: z.infer<typeof bodySchema>): CrearProper
         }
       : {}),
     ...(body.antiguedad !== undefined ? { antiguedad: body.antiguedad } : {}),
+    ...(body.condicion !== undefined ? { condicion: body.condicion } : {}),
     ...(body.areaConstruida !== undefined ? { areaConstruida: body.areaConstruida } : {}),
     ...(body.areaLote !== undefined ? { areaLote: body.areaLote } : {}),
     ...(body.dormitorios !== undefined ? { dormitorios: body.dormitorios } : {}),

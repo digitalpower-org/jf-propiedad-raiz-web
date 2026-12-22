@@ -776,6 +776,11 @@ export interface components {
             /** @description Solo lo escribe el backend (regla de estado de AC0.5.11); nunca se acepta en el DTO de entrada (AC0.5.10). */
             enPendiente?: boolean;
         };
+        /**
+         * @description Condición de la obra (decidido 2026-12-21). `OBRA_NEGRA` y `OBRA_GRIS` solo con `VENTA`; con `ALQUILER` solo `A_ESTRENAR` o `USADO`; con `PROYECTO_SOBRE_PLANOS` no se usa (el proyecto aún no se puede visitar). Filtro de frontend del catálogo (AC2.2.1).
+         * @enum {string}
+         */
+        Condicion: "OBRA_NEGRA" | "OBRA_GRIS" | "A_ESTRENAR" | "USADO";
         /** @description Tarjeta de listado (AC7.4.1): `Property` sin `descripcion`, sin `puntosInteres` y sin la lista completa de fotos. Fuente TS: `shared-types/src/models` (`PropertyCard`). */
         PropertyCard: {
             id: string;
@@ -793,6 +798,7 @@ export interface components {
             banos?: number;
             areaConstruida?: number;
             estrato?: number;
+            condicion?: components["schemas"]["Condicion"];
             /** @description Filtro de frontend del catálogo (AC2.2.1). */
             areaLote?: number;
             /** @description Filtro de frontend del catálogo (AC2.2.1). */
@@ -850,6 +856,7 @@ export interface components {
             administracion?: number;
             acabados?: components["schemas"]["TranslatableInput"];
             antiguedad?: string;
+            condicion?: components["schemas"]["Condicion"];
             areaConstruida?: number;
             areaLote?: number;
             dormitorios?: number;
@@ -933,6 +940,7 @@ export interface components {
             administracion?: number;
             acabados?: components["schemas"]["Translatable"];
             antiguedad?: string;
+            condicion?: components["schemas"]["Condicion"];
             areaConstruida?: number;
             areaLote?: number;
             dormitorios?: number;

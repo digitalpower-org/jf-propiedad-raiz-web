@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { CONDICIONES } from '../../domain/value-objects/condicion';
 import { OPERACIONES } from '../../domain/value-objects/operacion';
 import { TIPOS_INMUEBLE } from '../../domain/value-objects/tipo-propiedad';
 import { translatableInputSchema, optionalClearableTranslatableInputSchema } from './translatable';
@@ -45,6 +46,7 @@ export const propertyInputBaseSchema = z.object({
   administracion: z.number().int().nonnegative().optional(),
   acabados: optionalClearableTranslatableInputSchema,
   antiguedad: z.string().min(1).optional(),
+  condicion: z.enum(CONDICIONES).optional(),
   areaConstruida: z.number().positive().optional(),
   areaLote: z.number().positive().optional(),
   dormitorios: z.number().int().nonnegative().optional(),
