@@ -65,7 +65,7 @@ import { AvisoBorrador, useBorradorInmueble } from '@/components/admin/BorradorI
 import { useEnLinea } from '@/components/admin/useEnLinea';
 import { CATEGORIAS_PUNTO_INTERES } from '@/lib/puntos-interes';
 import { estadoTraduccion, type EstadoTraduccion } from '@/lib/traduccion';
-import { TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
+import { condicionesDe, leerCondicion, TIPOS_INMUEBLE_CATALOGO } from '@/lib/catalog-filters';
 import { DEPARTAMENTOS, municipiosDe } from '@/lib/consignment/locations';
 import styles from './InmuebleForm.module.css';
 
@@ -394,7 +394,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
         <Tabs.Panel value="editar" keepMounted>
           <div className={styles.pila}>
             <Fieldset legend="Operación y tipo">
-              <SimpleGrid cols={{ base: 1, sm: 2 }}>
+              <SimpleGrid cols={{ base: 1, sm: 3 }}>
                 <Select
                   label="Operación"
                   withAsterisk
@@ -407,6 +407,23 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
                   data={TIPOS}
                   {...form.getInputProps('tipo')}
                 />
+                {v.operacion !== 'PROYECTO_SOBRE_PLANOS' && (
+                  <Select
+                    label="Condición"
+                    placeholder="Sin especificar"
+                    data={condicionesDe(v.operacion).map((c) => ({
+                      value: c.value,
+                      label: c.label.es,
+                    }))}
+                    // El backend no borra una condición guardada: solo se puede cambiar por otra.
+                    clearable={!guardadoBase?.condicion}
+                    allowDeselect={!guardadoBase?.condicion}
+                    {...form.getInputProps('condicion')}
+                    onChange={(valor) =>
+                      form.setFieldValue('condicion', leerCondicion(valor ?? '') ?? '')
+                    }
+                  />
+                )}
               </SimpleGrid>
               <Switch
                 mt="md"

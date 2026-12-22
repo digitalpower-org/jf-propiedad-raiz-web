@@ -142,6 +142,7 @@ Tenga a mano estos datos; así lo carga de una sola vez.
 
 - Descripción y acabados.
 - Administración mensual y predial.
+- Condición de la obra: obra negra, obra gris, a estrenar o usado.
 - Estrato y antigüedad.
 - Área construida y área del lote (m²).
 - Dormitorios, baños, parqueaderos y depósito (cuarto útil).
@@ -166,6 +167,14 @@ El formulario está dividido en bloques:
 - **Operación y tipo:**
   - Operación: Venta, Alquiler o Proyecto sobre planos.
   - Tipo: Casa, Apartamento, Lote campestre, Lote urbano, Finca, Local comercial, Bodega u Oficina.
+  - **Condición:** en qué estado está la obra. Los visitantes pueden filtrar por ella y se ve junto a la operación, por ejemplo «Venta · Obra gris».
+    - **Obra negra:** la estructura está levantada, sin muros terminados ni acabados.
+    - **Obra gris:** tiene muros y redes, pero le faltan los acabados (pisos, enchapes, pintura).
+    - **A estrenar:** terminado y nunca habitado.
+    - **Usado:** ya fue habitado.
+    - En **alquiler** solo se puede elegir «A estrenar» o «Usado».
+    - En **Proyecto sobre planos** no aparece. Si todavía no se puede visitar (solo hay planos o renders), es un proyecto; si ya hay estructura en pie, publíquelo en **Venta** como obra negra u obra gris.
+    - Es opcional, pero un inmueble sin condición no aparece cuando el visitante filtra por ella. Una vez elegida, se puede cambiar por otra, pero no dejar vacía.
   - **Destacado en la portada:** lo muestra en el bloque de destacados del inicio y primero en su listado.
 - **Fotos**, **Videos de YouTube** y **Panorámicas 360°:** secciones 5, 6 y 7.
 - **Textos:**

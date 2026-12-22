@@ -186,4 +186,46 @@ describe('CrearPropertyUseCase', () => {
 
     expect(ports.properties.create).not.toHaveBeenCalled();
   });
+
+  describe('condición de la obra', () => {
+    const base: CrearPropertyInputDto = {
+      operacion: 'ALQUILER',
+      tipo: 'APARTAMENTO',
+      titulo: { es: 'Apartamento' },
+      precio: 2_000_000,
+      departamento: 'Antioquia',
+      municipio: 'Rionegro',
+    };
+    const crear = (ports: ReturnType<typeof makePorts>) =>
+      new CrearPropertyUseCase(
+        ports.properties,
+        ports.revalidateContent,
+        ports.videoValidator,
+        ports.logger,
+        ports.translationService,
+      );
+
+    it('un alquiler en obra gris responde 422 sobre condicion y no escribe', async () => {
+      const ports = makePorts();
+
+      await expect(
+        crear(ports).execute({ input: { ...base, condicion: 'OBRA_GRIS' } }),
+      ).rejects.toMatchObject({
+        code: 'VALIDATION_ERROR',
+        details: [{ field: 'condicion', issue: expect.any(String) }],
+      });
+      expect(ports.properties.create).not.toHaveBeenCalled();
+    });
+
+    it('un alquiler a estrenar se crea con su condición', async () => {
+      const ports = makePorts();
+      ports.properties.create.mockResolvedValue({ property: { codigo: 'JF-0002' } });
+
+      await crear(ports).execute({ input: { ...base, condicion: 'A_ESTRENAR' } });
+
+      expect(ports.properties.create).toHaveBeenCalledWith(
+        expect.objectContaining({ condicion: 'A_ESTRENAR' }),
+      );
+    });
+  });
 });

@@ -14,6 +14,7 @@ import { translatePropertyFields } from '../../translation/property-translations
 import { validatePropertyCompleteness } from '../../validators/property-completeness';
 import { ApiError } from '../../../domain/errors/api-error';
 import { errorCode } from '../../../domain/errors/errorCatalog';
+import { asegurarCondicionCompatible } from '../../../domain/value-objects/condicion';
 import { clavesDeMedia, ManifiestoMediaInvalido } from './media-claves';
 
 export interface ActualizarPropertyCommand {
@@ -37,6 +38,15 @@ function asegurarQueSigueCompleto(property: PropertyDto): undefined {
       completeness.missingFields,
     );
   }
+}
+
+/**
+ * Reglas que se comprueban sobre la fusión de cada intento: la condición debe caber en la
+ * operación resultante (cambiar solo una de las dos también se valida) y un `ACTIVE` sigue completo.
+ */
+function validarCandidato(property: PropertyDto): undefined {
+  asegurarCondicionCompatible(property);
+  return asegurarQueSigueCompleto(property);
 }
 
 function clavesRetiradas(anteriores: ClavesMedia, siguientes: ClavesMedia): ClavesMedia {
@@ -95,7 +105,7 @@ export class ActualizarPropertyUseCase implements UseCase<
       ...(command.expectedUpdatedAt !== undefined && {
         expectedUpdatedAt: command.expectedUpdatedAt,
       }),
-      validateCandidate: asegurarQueSigueCompleto,
+      validateCandidate: validarCandidato,
     });
 
     if (clavesAnteriores) {

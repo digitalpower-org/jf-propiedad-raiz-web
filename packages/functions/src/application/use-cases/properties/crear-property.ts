@@ -6,6 +6,7 @@ import type { CrearPropertyResult, CrearPropertyInputDto } from '../../ports/pro
 import { RevalidateContent } from '../../revalidation/revalidate-content';
 import type { TranslationService } from '../../translation/translation-service';
 import { translatePropertyFields } from '../../translation/property-translations';
+import { asegurarCondicionCompatible } from '../../../domain/value-objects/condicion';
 
 export interface CrearPropertyCommand {
   readonly input: CrearPropertyInputDto;
@@ -15,6 +16,7 @@ export interface CrearPropertyCommand {
 /**
  * US1.7 — Crear un inmueble en estado `HIDDEN` con código secuencial `JF-XXXX`.
  * Traduce los campos traducibles antes de escribir y dispara la revalidación (US0.3).
+ * Un alquiler no puede ser obra negra ni obra gris (422 antes de escribir nada).
  */
 export class CrearPropertyUseCase implements UseCase<CrearPropertyCommand, CrearPropertyResult> {
   constructor(
@@ -26,6 +28,7 @@ export class CrearPropertyUseCase implements UseCase<CrearPropertyCommand, Crear
   ) {}
 
   async execute(command: CrearPropertyCommand): Promise<CrearPropertyResult> {
+    asegurarCondicionCompatible(command.input);
     if (command.input.videos) {
       for (const videoUrl of command.input.videos) {
         await this.videoValidator.validate(videoUrl);

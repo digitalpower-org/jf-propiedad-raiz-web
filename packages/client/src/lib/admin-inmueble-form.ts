@@ -5,6 +5,7 @@
  */
 import type {
   Amenidad,
+  Condicion,
   Foto,
   Operacion,
   Panorama,
@@ -13,6 +14,7 @@ import type {
   PuntoInteresCategoria,
   TipoInmueble,
 } from '@jf/shared-types';
+import { condicionesDe } from './catalog-filters';
 import { DEPARTAMENTOS, municipiosDe } from './consignment/locations';
 import { categoriaPuntoInteres } from './puntos-interes';
 import { estadoTraduccion, type EstadoTraduccion } from './traduccion';
@@ -57,6 +59,8 @@ export interface FormInmueble {
   administracion: string;
   predial: string;
   estrato: string;
+  /** Condición de la obra (AC1.7.12); vacía = sin especificar. No aplica a proyectos. */
+  condicion: Condicion | '';
   antiguedad: string;
   areaConstruida: string;
   areaLote: string;
@@ -93,6 +97,7 @@ export function formularioVacio(): FormInmueble {
     administracion: '',
     predial: '',
     estrato: '',
+    condicion: '',
     antiguedad: '',
     areaConstruida: '',
     areaLote: '',
@@ -195,6 +200,7 @@ export function desdeInmueble(p: PropertyDetail): FormInmueble {
     administracion: texto(p.administracion),
     predial: texto(p.predial),
     estrato: texto(p.estrato),
+    condicion: p.condicion ?? '',
     antiguedad: texto(p.antiguedad),
     areaConstruida: texto(p.areaConstruida),
     areaLote: texto(p.areaLote),
@@ -260,6 +266,14 @@ export function validarFormulario(f: FormInmueble): ErroresInmueble {
     const valor = entero(f[campo]);
     if (valor === null || valor < 0) e[campo] = 'Escriba un valor en pesos, sin decimales.';
   }
+
+  // Misma regla que el backend (AC1.7.12): un alquiler no puede ser obra negra ni obra gris.
+  if (
+    f.condicion &&
+    !esProyecto(f) &&
+    !condicionesDe(f.operacion).some((c) => c.value === f.condicion)
+  )
+    e.condicion = 'Un alquiler solo puede ser «A estrenar» o «Usado».';
 
   if (f.estrato.trim()) {
     const estrato = entero(f.estrato);
@@ -479,6 +493,8 @@ export function aCuerpo(
   poner('acabados', traducible(f.acabados, modo, true, guardado?.acabados));
   for (const campo of DINERO) poner(campo, entero(f[campo]));
   poner('estrato', entero(f.estrato));
+  // En un proyecto la condición no se usa (AC1.7.12): no se envía.
+  if (!esProyecto(f)) poner('condicion', f.condicion);
   poner('antiguedad', f.antiguedad.trim());
   for (const campo of AREAS) poner(campo, decimal(f[campo]));
   for (const campo of CONTEOS) poner(campo, entero(f[campo]));

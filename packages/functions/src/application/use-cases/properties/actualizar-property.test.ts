@@ -274,6 +274,58 @@ describe('ActualizarPropertyUseCase', () => {
     });
   });
 
+  describe('condición de la obra sobre la fusión', () => {
+    const crear = (ports: ReturnType<typeof makePorts>) =>
+      new ActualizarPropertyUseCase(
+        ports.properties,
+        ports.revalidateContent,
+        ports.videoValidator,
+        ports.logger,
+        ports.translationService,
+        ports.mediaStorage,
+      );
+    const conFusion = (ports: ReturnType<typeof makePorts>, inicial: PropertyDto) => {
+      let stored = inicial;
+      ports.properties.findByIdOrSlug.mockResolvedValue({ property: inicial, esPublico: false });
+      ports.properties.update.mockImplementation(async (_target, patch, options) => {
+        const candidate = { ...stored, ...patch };
+        options?.validateCandidate?.(candidate);
+        stored = candidate;
+        return { property: stored };
+      });
+      return () => stored;
+    };
+
+    it('pasar a ALQUILER una venta en obra negra responde 422 y no escribe', async () => {
+      const ports = makePorts();
+      const venta: PropertyDto = { ...makeIncompleteProperty(), condicion: 'OBRA_NEGRA' };
+      const guardado = conFusion(ports, venta);
+
+      await expect(
+        crear(ports).execute({ idOrSlug: 'doc-1', input: { operacion: 'ALQUILER' } }),
+      ).rejects.toMatchObject({
+        code: 'VALIDATION_ERROR',
+        details: [{ field: 'condicion', issue: expect.any(String) }],
+      });
+      expect(guardado()).toBe(venta);
+    });
+
+    it('pasar a ALQUILER cambiando a la vez la condición a USADO se guarda', async () => {
+      const ports = makePorts();
+      const guardado = conFusion(ports, {
+        ...makeIncompleteProperty(),
+        condicion: 'OBRA_NEGRA',
+      });
+
+      await crear(ports).execute({
+        idOrSlug: 'doc-1',
+        input: { operacion: 'ALQUILER', condicion: 'USADO' },
+      });
+
+      expect(guardado()).toMatchObject({ operacion: 'ALQUILER', condicion: 'USADO' });
+    });
+  });
+
   describe('purga de derivados en R2 (AC4.2.7)', () => {
     const imagen = (...claves: string[]) => ({
       derivados: claves.map((clave) => ({ clave, ancho: 640, alto: 640 })),

@@ -31,6 +31,10 @@ export type TipoInmueble =
     | "BODEGA"
     | "OFICINA";
 
+/** Condición de la obra (decidido 2026-12-21). `OBRA_NEGRA` y `OBRA_GRIS` solo con `VENTA`;
+ * con `ALQUILER` solo `A_ESTRENAR` o `USADO`; con `PROYECTO_SOBRE_PLANOS` no se usa. */
+export type Condicion = "OBRA_NEGRA" | "OBRA_GRIS" | "A_ESTRENAR" | "USADO";
+
 /** Rol de la sesión resuelto por el backend desde `authorized_users` (AC1.2.7, D27);
  * en la v1 su valor es siempre `admin` (AC1.5.6). */
 export type Rol = "admin";

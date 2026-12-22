@@ -654,6 +654,11 @@ export interface components {
          */
         TipoInmueble: "CASA" | "APARTAMENTO" | "LOTE_CAMPESTRE" | "LOTE_URBANO" | "FINCA" | "LOCAL_COMERCIAL" | "BODEGA" | "OFICINA";
         /**
+         * @description Condición de la obra (decidido 2026-12-21). `OBRA_NEGRA` y `OBRA_GRIS` solo con `VENTA`; con `ALQUILER` solo `A_ESTRENAR` o `USADO`; con `PROYECTO_SOBRE_PLANOS` no se usa (el proyecto aún no se puede visitar). Filtro de frontend del catálogo (AC2.2.1).
+         * @enum {string}
+         */
+        Condicion: "OBRA_NEGRA" | "OBRA_GRIS" | "A_ESTRENAR" | "USADO";
+        /**
          * @description Rol de la sesión resuelto por el backend desde `authorized_users` (AC1.2.7); en la v1 su valor es siempre `admin`.
          * @enum {string}
          */
@@ -701,6 +706,7 @@ export interface components {
             banos?: number;
             areaConstruida?: number;
             estrato?: number;
+            condicion?: components["schemas"]["Condicion"];
             /** @description Filtro de frontend del catálogo (AC2.2.1). */
             areaLote?: number;
             /** @description Filtro de frontend del catálogo (AC2.2.1). */
@@ -790,6 +796,7 @@ export interface components {
             administracion?: number;
             acabados?: components["schemas"]["Translatable"];
             antiguedad?: string;
+            condicion?: components["schemas"]["Condicion"];
             areaConstruida?: number;
             areaLote?: number;
             dormitorios?: number;
@@ -840,6 +847,7 @@ export interface components {
             administracion?: number;
             acabados?: components["schemas"]["TranslatableInput"];
             antiguedad?: string;
+            condicion?: components["schemas"]["Condicion"];
             areaConstruida?: number;
             areaLote?: number;
             dormitorios?: number;

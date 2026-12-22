@@ -2,6 +2,7 @@ import type { PropertyListParams } from './api-catalog';
 import { conNotaDeIdioma } from './whatsapp-mensajes';
 import {
   AMENIDADES_CATALOGO,
+  etiquetaCondicion,
   TIPOS_INMUEBLE_CATALOGO,
   type FiltrosFrontend,
 } from './catalog-filters';
@@ -41,7 +42,7 @@ function resumenAmenidades(amenidades: FiltrosFrontend['amenidades'], idioma: Id
 }
 
 /**
- * Orden fijo: tipo, ubicación, precio, dormitorios, baños, área construida, área de lote,
+ * Orden fijo: tipo, condición, ubicación, precio, dormitorios, baños, área construida, área de lote,
  * estrato, parqueaderos y amenidades. Sin filtros: ''.
  */
 export function resumirFiltros(
@@ -56,6 +57,9 @@ export function resumirFiltros(
 
   const partes = [
     tipo,
+    frontend.condicion === undefined
+      ? undefined
+      : etiquetaCondicion(frontend.condicion, idioma).toLowerCase(),
     ubicacion ?? departamento,
     resumenPrecio(filtros.precioMin, filtros.precioMax, idioma),
     frontend.dormitorios === undefined

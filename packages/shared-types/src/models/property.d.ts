@@ -5,6 +5,7 @@
 
 import type {
     Amenidad,
+    Condicion,
     DerivadoImagen,
     EstadoPropiedad,
     Foto,
@@ -35,8 +36,9 @@ export interface Property {
     readonly operacion: Operacion;
     readonly tipo: TipoInmueble;
     readonly titulo: Translatable;
-    /** Traducible; cualquier mención de sector o barrio va aquí como texto libre (D24). */
-    readonly descripcion: Translatable;
+    /** Traducible; cualquier mención de sector o barrio va aquí como texto libre (D24).
+     * Opcional, como en openapi: un inmueble oculto puede no tenerla todavía. */
+    readonly descripcion?: Translatable;
     /** COP entero; valor de venta o canon mensual, sin decimales (AC0.4.8, AC1.7.4). */
     readonly precio: number;
     readonly departamento: string;
@@ -48,6 +50,8 @@ export interface Property {
     readonly administracion?: number;
     readonly acabados?: Translatable;
     readonly antiguedad?: string;
+    /** Condición de la obra; filtro de frontend del catálogo (AC2.2.1). */
+    readonly condicion?: Condicion;
     readonly areaConstruida?: number;
     readonly areaLote?: number;
     readonly dormitorios?: number;
@@ -86,6 +90,7 @@ export interface PropertyCard {
     readonly departamento: string;
     readonly municipio: string;
     readonly estrato?: number;
+    readonly condicion?: Condicion;
     readonly dormitorios?: number;
     readonly banos?: number;
     readonly areaConstruida?: number;
