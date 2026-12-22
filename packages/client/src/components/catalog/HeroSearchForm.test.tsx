@@ -134,3 +134,16 @@ describe('HeroSearchForm | sin botón de limpiar y con la operación siempre ele
     expect(navigation.router.push).toHaveBeenCalledWith(destinoAlquiler, { scroll: false });
   });
 });
+
+// Proyectos sobre planos son pocos y confundían en el hero: solo se llega a ellos desde el
+// menú y el footer.
+describe('HeroSearchForm | sin Proyectos sobre planos', () => {
+  it.each([
+    ['es', ['Venta', 'Alquiler']],
+    ['en', ['For Sale', 'For Rent']],
+  ] as const)('en %s la operación ofrece solo venta y alquiler', (locale, esperadas) => {
+    renderHero(locale);
+
+    expect(opciones('hero-operacion')).toEqual(esperadas);
+  });
+});

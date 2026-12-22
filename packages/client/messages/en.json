@@ -16,7 +16,6 @@
   },
   "navbar": {
     "whatsapp": "WhatsApp",
-    "whatsappMessage": "Hello, I'm interested in the property. Could you provide more information?",
     "menuOpen": "Open menu",
     "menuClose": "Close menu"
   },
@@ -59,7 +58,6 @@
     "pointsOfInterest": "Points of Interest",
     "contactAgent": "Contact Agent",
     "contactShort": "Contact",
-    "whatsappMessage": "Hello, I'm interested in property {codigo} - {titulo}. Could you provide more information?",
     "price": "Price",
     "area": "Area",
     "bedrooms": "Bedrooms",
@@ -296,14 +294,11 @@
     "emptyWhatsapp": "Message us on WhatsApp"
   },
   "contact": {
-    "title": "Contact",
-    "contactMessage": "Hello, I would like more information about your services.",
-    "whatsappMessage": "Hello, I would like more information about your services."
+    "title": "Contact"
   },
   "consign": {
     "title": "List Your Property",
     "whatsapp": "Contact via WhatsApp",
-    "whatsappMessage": "Hello, I would like to list my property.",
     "subtitle": "List your property in our catalog.",
     "intro": "Complete the form and one of our advisors will contact you shortly.",
     "contactLink": "Contact us directly",
@@ -408,7 +403,6 @@
   "footer": {
     "navigation": "Navigation",
     "contact": "Contact",
-    "whatsappMessage": "Hello, I'm interested in a property. Could you provide more information?",
     "whatsappText": "Write to us on WhatsApp",
     "whatsappCta": "Let's talk on WhatsApp",
     "language": "Language",
@@ -435,8 +429,7 @@
     "emptyHint": "Please check back later.",
     "unavailableTitle": "We couldn't load the services",
     "unavailableHint": "Please try again in a few minutes.",
-    "quoteWhatsapp": "Get a quote on WhatsApp",
-    "quoteMessage": "Hello, I'd like a quote for the {titulo} service."
+    "quoteWhatsapp": "Get a quote on WhatsApp"
   },
   "errors": {
     "page": {

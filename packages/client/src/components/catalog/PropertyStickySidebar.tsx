@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
 import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
+import { mensajeWhatsAppInmueble } from '@/lib/whatsapp-mensajes';
 import type { PropertyDetail } from '@jf/shared-types';
 import { getOperacionLabel } from './property-card-utils';
 import styles from './PropertyStickySidebar.module.css';
@@ -48,10 +49,10 @@ export function PropertyStickySidebar({ property, locale }: PropertyStickySideba
     numero &&
     buildWhatsAppUrl({
       number: numero,
-      message: t('whatsappMessage', {
-        codigo: property.codigo,
-        titulo: property.titulo[locale] ?? '',
-      }),
+      message: mensajeWhatsAppInmueble(
+        { codigo: property.codigo, tituloEs: property.titulo.es ?? '' },
+        locale,
+      ),
     });
 
   const operacionLabel = getOperacionLabel(property.operacion, locale);

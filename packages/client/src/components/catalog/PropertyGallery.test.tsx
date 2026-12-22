@@ -55,11 +55,27 @@ describe('PropertyGallery', () => {
     expect(thumbnails).toHaveLength(3);
   });
 
-  it('muestra botón de fullscreen cuando hay fotos', () => {
+  it('la foto principal es el botón de pantalla completa, sin ícono encima', () => {
     render(
       <PropertyGallery fotos={mockFotos} videos={[]} panoramas={[]} titulo="Test" locale="es" />,
     );
-    expect(screen.getByLabelText(/pantalla completa|fullscreen/i)).toBeInTheDocument();
+    const boton = screen.getByRole('button', { name: /pantalla completa/i });
+    expect(boton).toContainElement(screen.getByTestId('galeria-principal'));
+    expect(boton.querySelector('svg')).toBeNull();
+  });
+
+  it('con una sola foto también se abre en pantalla completa', () => {
+    render(
+      <PropertyGallery
+        fotos={mockFotos.slice(0, 1)}
+        videos={[]}
+        panoramas={[]}
+        titulo="Test"
+        locale="es"
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /pantalla completa/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('muestra indicadores de video cuando hay videos', () => {

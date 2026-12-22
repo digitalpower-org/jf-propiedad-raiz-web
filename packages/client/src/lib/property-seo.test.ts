@@ -121,3 +121,28 @@ describe('og:image con el dominio público de medios', () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe('inmueble sin descripción (la descripción es opcional en el contrato)', () => {
+  const sinDescripcion = () => {
+    const p = makeProperty() as unknown as Record<string, unknown>;
+    delete p.descripcion;
+    return p as unknown as PropertyDetail;
+  };
+
+  it('arma los metadatos sin fallar, en ambos idiomas', () => {
+    for (const locale of ['es', 'en'] as const) {
+      const meta = buildPropertyMetadata(input(locale, sinDescripcion()));
+      expect(meta.description).toBe('');
+    }
+  });
+
+  it('la versión en inglés se indexa si el título está traducido', () => {
+    expect(buildPropertyMetadata(input('en', sinDescripcion())).robots).toEqual(
+      buildPropertyMetadata(input('en')).robots,
+    );
+  });
+
+  it('arma el JSON-LD sin fallar', () => {
+    expect(() => buildPropertyJsonLd(input('es', sinDescripcion()))).not.toThrow();
+  });
+});

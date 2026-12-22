@@ -1,4 +1,5 @@
 import type { PropertyListParams } from './api-catalog';
+import { conNotaDeIdioma } from './whatsapp-mensajes';
 import {
   AMENIDADES_CATALOGO,
   TIPOS_INMUEBLE_CATALOGO,
@@ -92,16 +93,16 @@ export function resumirFiltros(
   return partes.filter((parte): parte is string => Boolean(parte)).join(', ');
 }
 
-/** Mensaje prediseñado de WhatsApp para un listado sin resultados (AC2.2.10). */
+/**
+ * Mensaje prediseñado de WhatsApp para un listado sin resultados (AC2.2.10). Siempre en español
+ * (`resumen` debe venir de `resumirFiltros(..., 'es')`); `idioma` es el del visitante y, si es
+ * inglés, añade la nota de idioma (`whatsapp-mensajes.ts`).
+ */
 export function mensajeSinResultados(resumen: string, idioma: Idioma): string {
-  if (idioma === 'es') {
-    return resumen
-      ? `Hola, busco un inmueble con estos criterios: ${resumen}. No lo encontré en el catálogo, ¿me pueden ayudar?`
-      : 'Hola, no encontré el inmueble que busco en el catálogo. ¿Me pueden ayudar?';
-  }
-  return resumen
-    ? `Hello, I am looking for a property with these criteria: ${resumen}. I could not find it in the catalog, can you help me?`
-    : 'Hello, I could not find the property I am looking for in the catalog. Can you help me?';
+  const mensaje = resumen
+    ? `Hola, busco un inmueble con estos criterios: ${resumen}. No lo encontré en el catálogo, ¿me pueden ayudar?`
+    : 'Hola, no encontré el inmueble que busco en el catálogo. ¿Me pueden ayudar?';
+  return conNotaDeIdioma(mensaje, idioma);
 }
 
 /**

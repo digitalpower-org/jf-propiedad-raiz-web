@@ -18,7 +18,7 @@ Esta tabla armoniza el diseño con las decisiones cerradas de TASKS. El diseño 
 
 | Tema | Regla vinculante de TASKS |
 |---|---|
-| Estructura de la portada | Orden cerrado: hero con accesos directos a Venta, Alquiler y Proyectos, franja «Destacadas», vista previa de servicios con CTA hacia `/contacto`, bloque «Nosotros» y, como última sección, los logos de empresas aliadas (AC2.6.1, AC2.6.2, AC2.6.6). |
+| Estructura de la portada | Orden cerrado: hero con accesos directos a Venta y Alquiler (Proyectos solo en el menú y el footer), franja «Destacadas», vista previa de servicios con CTA hacia `/contacto`, bloque «Nosotros» y, como última sección, los logos de empresas aliadas (AC2.6.1, AC2.6.2, AC2.6.6). |
 | Contenido prohibido en portada | Sin mapa, sin estadísticas inventadas, sin testimonios ni carrusel con librería externa (AC2.6.7). |
 | Mapa | No hay mapa en la ficha ni en ninguna otra página (AC2.4.11). |
 | Formularios | El formulario de consignación (`/consigne-su-propiedad`, US3.1) es el único del sitio. La ficha solo lleva su botón de WhatsApp (US2.5, AC2.5.5) y `/contacto` no tiene formulario (AC5.2.3). |
@@ -153,7 +153,7 @@ Fondo blanco, borde `1px var(--color-linea)`, ángulos rectos, `min-height: var(
 
 ### 5.4 Hero de la portada
 
-Foto (o video, `VIDEO_HERO` en `src/lib/hero.ts`) a sangre completa con `--velo-hero`. Título Cinzel blanco (`--text-titulo` → `--text-hero`), subtítulo, accesos rectangulares a Venta, Alquiler y Proyectos con vidrio sutil y borde blanco de 1 px. Buscador: barra recta con divisiones verticales finas y «Buscar» pegado a la derecha; es la única sombra marcada del sitio. El video se carga después de `load` y aparece con fundido. Desde 641 px va el video completo; en el celular, la versión vertical ligera (`VIDEO_HERO_MOVIL`, ~760 KB) y solo si el navegador confirma Wi-Fi o cable. Con datos móviles, sin poder confirmar la conexión (Safari, Firefox), con «reducir movimiento» o con ahorro de datos queda la imagen, que es su primer fotograma (el video no cabe en el presupuesto de 1 MiB de la portada).
+Foto (o video, `VIDEO_HERO` en `src/lib/hero.ts`) a sangre completa con `--velo-hero`. Título Cinzel blanco (`--text-titulo` → `--text-hero`), subtítulo, accesos rectangulares a Venta y Alquiler con vidrio sutil y borde blanco de 1 px. Buscador: barra recta con divisiones verticales finas y «Buscar» pegado a la derecha; es la única sombra marcada del sitio. El video se carga después de `load` y aparece con fundido. Desde 641 px va el video completo; en el celular, la versión vertical ligera (`VIDEO_HERO_MOVIL`, ~760 KB) y solo si el navegador confirma Wi-Fi o cable. Con datos móviles, sin poder confirmar la conexión (Safari, Firefox), con «reducir movimiento» o con ahorro de datos queda la imagen, que es su primer fotograma (el video no cabe en el presupuesto de 1 MiB de la portada).
 
 ### 5.5 Tarjeta de inmueble
 
@@ -196,7 +196,7 @@ Mantine con `admin/admin-editorial.css` (se importa después de los estilos de M
 ### 7.1 Portada (orden cerrado por AC2.6)
 
 1. Navbar.
-2. Hero con titular, accesos a Venta, Alquiler y Proyectos (AC2.6.1) y buscador.
+2. Hero con titular, accesos a Venta y Alquiler (AC2.6.1) y buscador.
 3. «Destacadas» (`destacada = true`, `status = ACTIVE`; AC2.6.2, AC2.6.3).
 4. Vista previa de servicios con CTA hacia `/contacto` (AC2.6.2).
 5. Bloque «Nosotros» con el extracto y «Conocer más» (AC2.6.4).

@@ -5,6 +5,7 @@ import { getRoute } from '@/i18n/routes';
 import { BrandLogo } from '@/components/BrandLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { getWhatsAppNumber, BRAND_NAME, buildWhatsAppUrl } from '@/lib/whatsapp';
+import { mensajeWhatsAppGeneral } from '@/lib/whatsapp-mensajes';
 
 import { REDES_SOCIALES } from '@/lib/redes-sociales';
 import { IconoPie } from '@/components/IconosPie';
@@ -97,7 +98,7 @@ export default function Footer({ locale }: { readonly locale: Locale }) {
                 <a
                   href={buildWhatsAppUrl({
                     number: whatsappNumber,
-                    message: t('footer.whatsappMessage'),
+                    message: mensajeWhatsAppGeneral(locale),
                   })}
                   className={styles.whatsappCta}
                   target="_blank"

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
 import { getWhatsAppNumber, buildWhatsAppUrl } from '@/lib/whatsapp';
+import { mensajeWhatsAppGeneral } from '@/lib/whatsapp-mensajes';
 
 import styles from './WhatsAppFlotante.module.css';
 
@@ -24,6 +25,7 @@ const ATRIBUTO_PIE = 'data-pie-sitio';
  */
 export default function WhatsAppFlotante() {
   const t = useTranslations('footer');
+  const idioma = useLocale() === 'en' ? 'en' : 'es';
   const pathname = usePathname() ?? '';
   const numero = getWhatsAppNumber();
   const [pieVisible, setPieVisible] = useState(false);
@@ -42,7 +44,7 @@ export default function WhatsAppFlotante() {
 
   return (
     <a
-      href={buildWhatsAppUrl({ number: numero, message: t('whatsappMessage') })}
+      href={buildWhatsAppUrl({ number: numero, message: mensajeWhatsAppGeneral(idioma) })}
       className={styles.boton}
       data-oculto={pieVisible || undefined}
       aria-hidden={pieVisible || undefined}
