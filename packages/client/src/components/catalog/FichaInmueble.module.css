@@ -170,8 +170,6 @@
   .sidebarColumn {
     position: sticky;
     top: var(--spacing-24);
-    max-height: calc(100vh - var(--spacing-24));
-    overflow-y: auto;
   }
 }
 
