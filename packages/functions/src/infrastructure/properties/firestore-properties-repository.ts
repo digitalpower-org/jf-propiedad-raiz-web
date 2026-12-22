@@ -22,6 +22,7 @@ import type {
 import type { EstadoPropiedad, PuntoInteres, Translatable } from '@jf/shared-types';
 
 import { errorCode } from '../../domain/errors/errorCatalog';
+import { CONDICIONES, type Condicion } from '../../domain/value-objects/condicion';
 import { ApiError } from '../../domain/errors/api-error';
 import {
   createFirestorePropertyTransitions,
@@ -121,6 +122,7 @@ function documentoAPropertyDto(snap: { id: string; data(): unknown }): PropertyD
     administracion: aPesos(data.administracion),
     acabados: data.acabados ? mapTranslatable(data.acabados) : undefined,
     antiguedad: data.antiguedad as string | undefined,
+    ...condicionGuardada(data),
     areaConstruida: data.areaConstruida as number | undefined,
     areaLote: data.areaLote as number | undefined,
     dormitorios: data.dormitorios as number | undefined,
@@ -178,11 +180,21 @@ function aPesos(valor: unknown): number | undefined {
  * Área de lote, parqueaderos y amenidades de la tarjeta: el catálogo los filtra en el navegador
  * (AC2.2.1). Solo se incluyen si el documento los tiene con el tipo correcto.
  */
+/** Solo un valor del catálogo cerrado; cualquier otro dato guardado se ignora. */
+const esCondicion = (valor: unknown): valor is Condicion =>
+  CONDICIONES.some((condicion) => condicion === valor);
+
+function condicionGuardada(data: Record<string, unknown>): { condicion?: Condicion } {
+  const { condicion } = data;
+  return esCondicion(condicion) ? { condicion } : {};
+}
+
 function camposFiltrables(
   data: Record<string, unknown>,
-): Pick<PropertyCardDto, 'areaLote' | 'parqueaderos' | 'amenidades'> {
+): Pick<PropertyCardDto, 'areaLote' | 'parqueaderos' | 'amenidades' | 'condicion'> {
   const { areaLote, parqueaderos, amenidades } = data;
   return {
+    ...condicionGuardada(data),
     ...(typeof areaLote === 'number' ? { areaLote } : {}),
     ...(typeof parqueaderos === 'number' ? { parqueaderos } : {}),
     ...(Array.isArray(amenidades)
@@ -277,6 +289,7 @@ export function createFirestorePropertiesRepository(
       }),
       ...(input.acabados !== undefined && { acabados: toFirestoreTranslatable(input.acabados) }),
       ...(input.antiguedad !== undefined && { antiguedad: input.antiguedad }),
+      ...(input.condicion !== undefined && { condicion: input.condicion }),
       ...(input.areaConstruida !== undefined && {
         areaConstruida: input.areaConstruida,
       }),
@@ -366,6 +379,7 @@ export function createFirestorePropertiesRepository(
           }
         : undefined,
       antiguedad: input.antiguedad,
+      ...(input.condicion !== undefined && { condicion: input.condicion }),
       areaConstruida: input.areaConstruida,
       areaLote: input.areaLote,
       dormitorios: input.dormitorios,
@@ -661,6 +675,7 @@ export function createFirestorePropertiesRepository(
       if (input.acabados !== undefined)
         actualizaciones.acabados = toFirestoreTranslatable(input.acabados);
       if (input.antiguedad !== undefined) actualizaciones.antiguedad = input.antiguedad;
+      if (input.condicion !== undefined) actualizaciones.condicion = input.condicion;
       if (input.areaConstruida !== undefined) actualizaciones.areaConstruida = input.areaConstruida;
       if (input.areaLote !== undefined) actualizaciones.areaLote = input.areaLote;
       if (input.dormitorios !== undefined) actualizaciones.dormitorios = input.dormitorios;

@@ -1,4 +1,5 @@
 import type {
+  Condicion,
   EstadoPropiedad,
   Foto,
   Operacion,
@@ -44,6 +45,8 @@ export interface PropertyCardDto {
   readonly banos?: number;
   readonly areaConstruida?: number;
   readonly estrato?: number;
+  /** Condición de la obra: filtro de frontend del catálogo (AC2.2.1). */
+  readonly condicion?: Condicion;
   /** Área de lote, parqueaderos y amenidades: filtros de frontend del catálogo (AC2.2.1). */
   readonly areaLote?: number;
   readonly parqueaderos?: number;
@@ -128,6 +131,7 @@ export interface PropertyDto {
   readonly administracion?: number;
   readonly acabados?: Translatable;
   readonly antiguedad?: string;
+  readonly condicion?: Condicion;
   readonly areaConstruida?: number;
   readonly areaLote?: number;
   readonly dormitorios?: number;
@@ -166,6 +170,7 @@ export interface CrearPropertyInputDto {
   readonly administracion?: number;
   readonly acabados?: TranslatableInputDto;
   readonly antiguedad?: string;
+  readonly condicion?: Condicion;
   readonly areaConstruida?: number;
   readonly areaLote?: number;
   readonly dormitorios?: number;
@@ -200,6 +205,7 @@ export interface ActualizarPropertyInputDto {
   readonly administracion?: number;
   readonly acabados?: TranslatableInputDto;
   readonly antiguedad?: string;
+  readonly condicion?: Condicion;
   readonly areaConstruida?: number;
   readonly areaLote?: number;
   readonly dormitorios?: number;

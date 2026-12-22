@@ -146,7 +146,8 @@ Un documento por inmueble. El listado público exige siempre `status = ACTIVE` m
 | `predial` | `number` | Opcional. Se muestra en la ficha si existe (AC2.4.2). |
 | `administracion` | `number` | Opcional. Se muestra en la ficha si existe (AC2.4.2). |
 | `acabados` | `Translatable` | Campo traducible (US0.5). |
-| `antiguedad` | `string` | Opcional, texto libre (por ejemplo «5 años» o «A estrenar»); no se filtra. Se muestra en la ficha si existe (AC2.4.2). |
+| `antiguedad` | `string` | Opcional, texto libre (por ejemplo «5 años»); no se filtra. Se muestra en la ficha si existe (AC2.4.2). |
+| `condicion` | `string` | Opcional: `OBRA_NEGRA`, `OBRA_GRIS`, `A_ESTRENAR` o `USADO`. Con `ALQUILER` solo `A_ESTRENAR` o `USADO` (AC1.7.12). Va en la tarjeta y se filtra en el frontend (AC2.2.1); no tiene índice compuesto. |
 | `areaConstruida` | `number` | Opcional. Se muestra en la ficha si existe y filtra en caliente en el navegador. |
 | `areaLote` | `number` | Opcional. Ídem. |
 | `dormitorios` | `number` | Opcional. Aparece en la tarjeta (AC2.2.11) y filtra en caliente. |

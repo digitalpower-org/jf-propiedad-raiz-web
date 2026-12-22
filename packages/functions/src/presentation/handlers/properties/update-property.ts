@@ -74,6 +74,7 @@ function buildUpdatePropertyInput(body: z.infer<typeof bodySchema>): {
           }
         : {}),
       ...(rest.antiguedad !== undefined ? { antiguedad: rest.antiguedad } : {}),
+      ...(rest.condicion !== undefined ? { condicion: rest.condicion } : {}),
       ...(rest.areaConstruida !== undefined ? { areaConstruida: rest.areaConstruida } : {}),
       ...(rest.areaLote !== undefined ? { areaLote: rest.areaLote } : {}),
       ...(rest.dormitorios !== undefined ? { dormitorios: rest.dormitorios } : {}),
