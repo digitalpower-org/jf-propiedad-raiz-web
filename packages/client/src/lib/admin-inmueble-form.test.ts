@@ -605,3 +605,32 @@ describe('traducción automática por campo (AC4.1.4, AC0.5.6, AC0.5.11)', () =>
     expect(traduccionesPorReintentar(desdeInmueble(vacio), vacio)).toEqual([]);
   });
 });
+
+describe('condición de la obra (AC1.7.12)', () => {
+  it('un alquiler en obra gris no pasa la validación', () => {
+    expect(
+      validarFormulario(minimo({ operacion: 'ALQUILER', condicion: 'OBRA_GRIS' })).condicion,
+    ).toBe('Un alquiler solo puede ser «A estrenar» o «Usado».');
+  });
+
+  it('una venta en obra negra es válida y se envía', () => {
+    const f = minimo({ condicion: 'OBRA_NEGRA' });
+    expect(validarFormulario(f).condicion).toBeUndefined();
+    expect(aCuerpo(f, 'crear').condicion).toBe('OBRA_NEGRA');
+  });
+
+  it('sin condición no se envía', () => {
+    expect(aCuerpo(minimo(), 'crear')).not.toHaveProperty('condicion');
+  });
+
+  it('en un proyecto no se valida ni se envía', () => {
+    const f = minimo({ operacion: 'PROYECTO_SOBRE_PLANOS', condicion: 'OBRA_GRIS' });
+    expect(validarFormulario(f).condicion).toBeUndefined();
+    expect(aCuerpo(f, 'crear')).not.toHaveProperty('condicion');
+  });
+
+  it('al editar carga la condición guardada', () => {
+    expect(desdeInmueble(detalle({ condicion: 'USADO' })).condicion).toBe('USADO');
+    expect(desdeInmueble(detalle()).condicion).toBe('');
+  });
+});

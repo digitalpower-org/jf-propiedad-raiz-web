@@ -244,7 +244,7 @@ Costo medido en local (Lighthouse móvil `simulate`): el título de la ficha y d
 
 En el modelo simulado de Lighthouse, el `<h1>` del listado (que se pinta en el primer cuadro) cuenta como terminado cuando baja todo el JS que la página pidió antes de ese cuadro. Los listados pedían ~110 KB más que una página interna, casi todo Mantine de los filtros (§10.4).
 
-Cambio: `CatalogClient` carga `Filters` con `next/dynamic` (`ssr: false`). Mientras llega, una reserva con las mismas líneas y el mismo alto que la barra cerrada evita que la grilla salte: 349 px bajo 641 px, 235 px hasta 1024 px y 172 px desde 1025 px. Para que ese alto no dependa del ancho ni del idioma, en el celular «Limpiar» y «Buscar» van siempre en su propia fila. `e2e/catalog-filtros-diferidos.spec.ts` mide el CLS de la carga en esos cortes.
+Cambio: `CatalogClient` carga `Filters` con `next/dynamic` (`ssr: false`). Mientras llega, una reserva con las mismas líneas y el mismo alto que la barra cerrada evita que la grilla salte: 349 px bajo 641 px, 235 px hasta 1024 px y 172 px desde 1025 px. Venta y alquiler llevan además el selector de condición (AC1.7.12) y reservan 429 px y 252 px en los dos primeros cortes (medido 2026-12-21); proyectos no lo lleva y conserva los valores anteriores. Para que ese alto no dependa del ancho ni del idioma, en el celular «Limpiar» y «Buscar» van siempre en su propia fila. `e2e/catalog-filtros-diferidos.spec.ts` mide el CLS de la carga en esos cortes.
 
 | Ruta | JS inicial | CSS | LCP simulado (3 corridas, local) | CLS |
 | :---- | :---- | :---- | :---- | :---- |

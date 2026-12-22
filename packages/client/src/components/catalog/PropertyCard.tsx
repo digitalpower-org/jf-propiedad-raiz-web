@@ -8,7 +8,7 @@ import { isNewProperty } from '@/lib/property';
 import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
 import {
   formatPrice,
-  getOperacionLabel,
+  etiquetaOperacion,
   buildWhatsAppMessage,
   renderSpecs,
 } from './property-card-utils';
@@ -49,7 +49,7 @@ export function PropertyCardComponent({
   const portada = derivadoHasta(derivadosPortada, 640);
 
   const price = formatPrice(property.precio, locale);
-  const operacionLabel = getOperacionLabel(property.operacion, locale);
+  const operacionLabel = etiquetaOperacion(property, locale);
   const titulo = property.titulo[locale] ?? property.titulo.es ?? '';
   const codigo = property.codigo ?? '';
 

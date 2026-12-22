@@ -5,6 +5,7 @@ import { SpecList } from './SpecList';
 import { SPEC_ICONS } from './spec-icons';
 import styles from './property-card-utils.module.css';
 import { mensajeWhatsAppInmueble } from '@/lib/whatsapp-mensajes';
+import { etiquetaCondicion } from '@/lib/catalog-filters';
 
 export const operacionLabels = {
   es: { VENTA: 'Venta', ALQUILER: 'Alquiler', PROYECTO_SOBRE_PLANOS: 'Proyecto' },
@@ -17,6 +18,19 @@ export function getOperacionLabel(operacion: string, locale: 'es' | 'en'): strin
       operacion as keyof (typeof operacionLabels)[typeof locale]
     ] ?? operacion
   );
+}
+
+/**
+ * Operación seguida de la condición de la obra, si la tiene: «Venta · Obra gris» (AC1.7.12).
+ * En un proyecto sobre planos la condición no se usa y no se muestra.
+ */
+export function etiquetaOperacion(
+  property: Pick<PropertyCard, 'operacion' | 'condicion'>,
+  locale: 'es' | 'en',
+): string {
+  const operacion = getOperacionLabel(property.operacion, locale);
+  if (!property.condicion || property.operacion === 'PROYECTO_SOBRE_PLANOS') return operacion;
+  return `${operacion} · ${etiquetaCondicion(property.condicion, locale)}`;
 }
 
 export function formatPrice(precio: number, locale: 'es' | 'en'): string {

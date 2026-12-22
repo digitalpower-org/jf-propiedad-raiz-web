@@ -23,6 +23,7 @@
 }
 
 .basicos,
+.basicosConCondicion,
 .avanzados {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -151,6 +152,7 @@
   }
 
   .basicos,
+  .basicosConCondicion,
   .avanzados {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -163,6 +165,12 @@
 @media (min-width: 1025px) {
   .basicos {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
+    align-items: start;
+  }
+
+  /* Con condición: tipo, condición, ubicación y precio en una fila. */
+  .basicosConCondicion {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
     align-items: start;
   }
 

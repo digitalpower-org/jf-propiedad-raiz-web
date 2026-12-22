@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { MapPinIcon } from '@phosphor-icons/react/ssr';
 import type { Panorama, PropertyDetail } from '@jf/shared-types';
-import { getOperacionLabel } from './property-card-utils';
+import { etiquetaOperacion } from './property-card-utils';
 import { PropertyGallery } from './PropertyGallery';
 import { PropertyStickySidebar } from './PropertyStickySidebar';
 import { PropertySpecs } from './PropertySpecs';
@@ -43,9 +43,7 @@ export function FichaInmueble({ property, locale, titulosVideos, children }: Fic
     <article className={styles.article}>
       <header className={styles.header}>
         <div className={styles.headerTop}>
-          <span className={styles.operationTag}>
-            {getOperacionLabel(property.operacion, locale)}
-          </span>
+          <span className={styles.operationTag}>{etiquetaOperacion(property, locale)}</span>
           <span className={styles.code}>{property.codigo}</span>
         </div>
         <h1 className={styles.title}>{titulo}</h1>

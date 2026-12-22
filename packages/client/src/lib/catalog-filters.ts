@@ -1,10 +1,11 @@
+import type { Condicion, Operacion } from '@jf/shared-types';
 import type { PropertyListParams } from '@/lib/api-catalog';
 
 /**
  * Filtros del catálogo (US2.2). La URL es la única fuente de verdad (AC2.2.2).
  * Base de datos (D9/D28): tipo (un solo valor), ubicación (departamento + municipio juntos) y
- * rango de precio. Frontend: dormitorios, baños, área construida, área de lote, estrato,
- * parqueaderos y amenidades (AC2.2.1).
+ * rango de precio. Frontend: condición de la obra, dormitorios, baños, área construida, área de
+ * lote, estrato, parqueaderos y amenidades (AC2.2.1).
  */
 export interface PropertyFilters {
   tipo?: string | undefined;
@@ -12,6 +13,8 @@ export interface PropertyFilters {
   municipio?: string | undefined;
   precioMin?: number | undefined;
   precioMax?: number | undefined;
+  /** Condición de la obra (AC1.7.12): un solo valor del catálogo. */
+  condicion?: string | undefined;
   dormitorios?: string | undefined;
   banos?: string | undefined;
   areaMin?: string | undefined;
@@ -32,6 +35,41 @@ export const TIPOS_INMUEBLE_CATALOGO = [
   { value: 'BODEGA', label: { es: 'Bodega', en: 'Warehouse' } },
   { value: 'OFICINA', label: { es: 'Oficina', en: 'Office' } },
 ] as const;
+
+/**
+ * Condición de la obra (`Condicion` en shared-types, AC1.7.12), en el orden en que avanza una
+ * obra. Obra negra: estructura sin acabados; obra gris: con muros y redes, sin acabados finales.
+ */
+export const CONDICIONES_CATALOGO = [
+  { value: 'OBRA_NEGRA', label: { es: 'Obra negra', en: 'Shell construction' } },
+  { value: 'OBRA_GRIS', label: { es: 'Obra gris', en: 'Unfinished interior' } },
+  { value: 'A_ESTRENAR', label: { es: 'A estrenar', en: 'Brand new' } },
+  { value: 'USADO', label: { es: 'Usado', en: 'Pre-owned' } },
+] as const satisfies readonly { value: Condicion; label: { es: string; en: string } }[];
+
+/** Nadie alquila una obra negra o gris: con `ALQUILER` el backend solo admite estas dos. */
+const CONDICIONES_ALQUILER: readonly Condicion[] = ['A_ESTRENAR', 'USADO'];
+
+/**
+ * Condiciones que tienen sentido para una operación: las cuatro en venta, dos en alquiler y
+ * ninguna en proyectos sobre planos (aún no se pueden visitar).
+ */
+export function condicionesDe(operacion: Operacion | '') {
+  if (operacion === 'PROYECTO_SOBRE_PLANOS') return [];
+  if (operacion === 'ALQUILER')
+    return CONDICIONES_CATALOGO.filter((c) => CONDICIONES_ALQUILER.includes(c.value));
+  return [...CONDICIONES_CATALOGO];
+}
+
+/** Valor de la URL o del backend → condición del catálogo; cualquier otro dato se descarta. */
+export function leerCondicion(valor: string | undefined): Condicion | undefined {
+  return CONDICIONES_CATALOGO.find((c) => c.value === valor)?.value;
+}
+
+/** Nombre visible de la condición en el idioma de la página. */
+export function etiquetaCondicion(condicion: Condicion, locale: 'es' | 'en'): string {
+  return CONDICIONES_CATALOGO.find((c) => c.value === condicion)?.label[locale] ?? condicion;
+}
 
 /** Catálogo cerrado de amenidades (`Amenidad` en shared-types). */
 export const AMENIDADES_CATALOGO = [
@@ -71,6 +109,7 @@ export function leerFiltrosDeUrl(params: URLSearchParams): PropertyFilters {
     municipio: texto('municipio'),
     precioMin: numero('precioMin'),
     precioMax: numero('precioMax'),
+    condicion: leerCondicion(texto('condicion')),
     dormitorios: texto('dormitorios'),
     banos: texto('banos'),
     areaMin: texto('areaMin'),
@@ -158,6 +197,8 @@ export function filtrosParaApi(filtros: PropertyFilters): Partial<PropertyListPa
 
 /** Filtros de frontend ya interpretados como números; `undefined` = filtro inactivo. */
 export interface FiltrosFrontend {
+  /** Condición exacta (AC1.7.12). */
+  readonly condicion?: Condicion | undefined;
   readonly dormitorios?: number | undefined;
   readonly banos?: number | undefined;
   readonly areaMin?: number | undefined;
@@ -170,6 +211,7 @@ export interface FiltrosFrontend {
 
 /** Lo que hace falta de una tarjeta para filtrarla en el navegador. */
 export interface TarjetaFiltrable {
+  readonly condicion?: Condicion | undefined;
   readonly dormitorios?: number | undefined;
   readonly banos?: number | undefined;
   readonly areaConstruida?: number | undefined;
@@ -189,12 +231,20 @@ const positivo = (valor: string | undefined): number | undefined => {
 export function leerFiltrosFrontend(
   filtros: Pick<
     PropertyFilters,
-    'dormitorios' | 'banos' | 'areaMin' | 'areaLoteMin' | 'estrato' | 'parqueaderos' | 'amenidades'
+    | 'condicion'
+    | 'dormitorios'
+    | 'banos'
+    | 'areaMin'
+    | 'areaLoteMin'
+    | 'estrato'
+    | 'parqueaderos'
+    | 'amenidades'
   >,
 ): FiltrosFrontend {
   const estrato = positivo(filtros.estrato);
   const amenidades = leerAmenidades(filtros.amenidades);
   return {
+    condicion: leerCondicion(filtros.condicion),
     dormitorios: positivo(filtros.dormitorios),
     banos: positivo(filtros.banos),
     areaMin: positivo(filtros.areaMin),
@@ -216,16 +266,18 @@ const alcanza = (valor: number | undefined, minimo: number | undefined): boolean
 
 /**
  * Filtra en el navegador las tarjetas ya cargadas (D9, AC2.2.5). Dormitorios, baños, áreas y
- * parqueaderos son «mínimo»; el estrato es exacto; las amenidades pedidas deben estar todas.
+ * parqueaderos son «mínimo»; la condición y el estrato son exactos; las amenidades pedidas deben
+ * estar todas.
  * Una tarjeta sin ese dato no cumple un filtro activo.
  */
 export function filtrarEnNavegador<T extends TarjetaFiltrable>(
   tarjetas: readonly T[],
   filtros: FiltrosFrontend,
 ): T[] {
-  const { estrato, amenidades } = filtros;
+  const { condicion, estrato, amenidades } = filtros;
   return tarjetas.filter(
     (tarjeta) =>
+      (condicion === undefined || tarjeta.condicion === condicion) &&
       alcanza(tarjeta.dormitorios, filtros.dormitorios) &&
       alcanza(tarjeta.banos, filtros.banos) &&
       alcanza(tarjeta.areaConstruida, filtros.areaMin) &&
