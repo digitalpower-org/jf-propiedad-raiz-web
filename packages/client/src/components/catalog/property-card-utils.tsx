@@ -1,24 +1,12 @@
 import type { PropertyCard } from '@jf/shared-types';
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
+import { getOperacionLabel } from './operacion-label';
 import { SpecList } from './SpecList';
 import { SPEC_ICONS } from './spec-icons';
 import styles from './property-card-utils.module.css';
 import { mensajeWhatsAppInmueble } from '@/lib/whatsapp-mensajes';
 import { etiquetaCondicion } from '@/lib/catalog-filters';
-
-export const operacionLabels = {
-  es: { VENTA: 'Venta', ALQUILER: 'Alquiler', PROYECTO_SOBRE_PLANOS: 'Proyecto' },
-  en: { VENTA: 'For Sale', ALQUILER: 'For Rent', PROYECTO_SOBRE_PLANOS: 'Off-Plan' },
-} as const;
-
-export function getOperacionLabel(operacion: string, locale: 'es' | 'en'): string {
-  return (
-    operacionLabels[locale as keyof typeof operacionLabels][
-      operacion as keyof (typeof operacionLabels)[typeof locale]
-    ] ?? operacion
-  );
-}
 
 /**
  * Operación seguida de la condición de la obra, si la tiene: «Venta · Obra gris» (AC1.7.12).

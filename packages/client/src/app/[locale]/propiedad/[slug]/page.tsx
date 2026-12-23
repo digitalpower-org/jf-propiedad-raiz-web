@@ -5,7 +5,7 @@ import { getRoute } from '@/i18n/routes';
 import { isLocale } from '@/i18n/config';
 import { fetchPropertyDetailServer } from '@/server/property-detail';
 import { obtenerTitulosVideos } from '@/server/titulos-videos';
-import { getOperacionLabel } from '@/components/catalog/property-card-utils';
+import { getOperacionLabel } from '@/components/catalog/operacion-label';
 import { buildPropertyJsonLd, buildPropertyMetadata, getBaseUrl } from '@/lib/property-seo';
 import { pickTranslatable } from '@/lib/translatable';
 import { JsonLd } from '@/components/seo/JsonLd';
