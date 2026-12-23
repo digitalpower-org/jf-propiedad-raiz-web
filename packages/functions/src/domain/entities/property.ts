@@ -18,6 +18,7 @@ import {
 } from '../errors/error-messages';
 import type { Operacion } from '../value-objects/operacion';
 import type { Precio } from '../value-objects/precio';
+import { slugify } from '../value-objects/slug';
 import type { TipoPropiedad } from '../value-objects/tipo-propiedad';
 
 /**
@@ -401,17 +402,6 @@ export class Property {
       this.proyecto,
     );
   }
-}
-
-/**
- * Genera un slug a partir de texto: minúsculas, solo alfanuméricos y guiones.
- */
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
 }
 
 /** Valida que un código siga el patrón `JF-XXXX` (D6, AC1.7.1). */

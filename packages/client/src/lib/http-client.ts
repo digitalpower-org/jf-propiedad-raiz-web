@@ -1,4 +1,4 @@
-import { ApiError } from './api-error';
+import { ApiError, type DetalleError } from './api-error';
 /**
  * Cliente HTTP centralizado para el cliente (BFF /api/*).
  * No importa firebase/auth directamente — sesion por cookie __session (D32).
@@ -9,7 +9,7 @@ export type ApiResponse<T = unknown> =
   | { success: true; data: T; message?: string }
   | {
       success: false;
-      data: { code: string; details?: Record<string, string[]>; requestId?: string };
+      data: { code: string; details?: readonly DetalleError[]; requestId?: string };
       message: string;
     };
 
@@ -69,7 +69,8 @@ export async function httpClient<T = unknown>(
       throw new ApiError({
         code: data.data?.code ?? 'INTERNAL',
         message: data.message ?? 'Error desconocido',
-        details: data.data?.details,
+        // El BFF puede enviar otra forma; solo una lista sirve para nombrar campos.
+        details: Array.isArray(data.data?.details) ? data.data.details : undefined,
         requestId: data.data?.requestId,
         status: res.status,
       });

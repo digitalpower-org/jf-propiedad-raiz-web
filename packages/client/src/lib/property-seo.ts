@@ -37,7 +37,7 @@ function traducidoAlIngles(property: PropertyDetail): boolean {
 }
 
 function resolveSeoBasics({ property, locale, slug, baseUrl }: PropertySeoInput) {
-  const titulo = property.titulo[locale] ?? property.titulo.es ?? '';
+  const titulo = pickTranslatable(property.titulo, locale);
   // La descripción es opcional en el contrato (openapi): un inmueble puede no tenerla.
   const descripcion = pickTranslatable(property.descripcion, locale);
   const derivados = property.fotos?.[0]?.derivados;

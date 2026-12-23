@@ -121,10 +121,25 @@ export const propertyInputBaseSchema = z.object({
  */
 export const createPropertyInputSchema = propertyInputBaseSchema;
 
+const base = propertyInputBaseSchema.shape;
+
 /**
- * Schema para actualización de propiedad (todos los campos opcionales).
+ * Schema para actualización de propiedad (todos los campos opcionales). En los datos opcionales
+ * sin traducción, `null` borra lo guardado (AC4.1.13); omitirlos los deja como están.
  */
-export const updatePropertyInputSchema = propertyInputBaseSchema.partial();
+export const updatePropertyInputSchema = propertyInputBaseSchema.partial().extend({
+  estrato: base.estrato.nullable(),
+  predial: base.predial.nullable(),
+  administracion: base.administracion.nullable(),
+  antiguedad: base.antiguedad.nullable(),
+  condicion: base.condicion.nullable(),
+  areaConstruida: base.areaConstruida.nullable(),
+  areaLote: base.areaLote.nullable(),
+  dormitorios: base.dormitorios.nullable(),
+  banos: base.banos.nullable(),
+  parqueaderos: base.parqueaderos.nullable(),
+  deposito: base.deposito.nullable(),
+});
 
 /**
  * Tipo inferido del schema base de entrada de propiedad.

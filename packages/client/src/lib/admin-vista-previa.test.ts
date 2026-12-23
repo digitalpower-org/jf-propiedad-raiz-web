@@ -146,6 +146,11 @@ describe('tarjetaPrevia', () => {
     const ficha = fichaPrevia(minimo({ fotos: [{ derivados }] }), undefined, AHORA);
     expect(tarjetaPrevia(ficha!)).toMatchObject({ portada: derivados, titulo: ficha!.titulo });
   });
+
+  it('muestra la condición de la obra, como la tarjeta del sitio (AC1.7.12)', () => {
+    const ficha = fichaPrevia(minimo({ condicion: 'OBRA_GRIS' }), undefined, AHORA);
+    expect(tarjetaPrevia(ficha!)).toMatchObject({ condicion: 'OBRA_GRIS' });
+  });
 });
 
 describe('camposQueSeTraducen', () => {

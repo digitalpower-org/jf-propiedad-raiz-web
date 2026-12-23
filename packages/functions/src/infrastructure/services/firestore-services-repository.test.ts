@@ -250,6 +250,52 @@ function makeMockFirestore(): MockFirestore {
 }
 
 describe('createFirestoreServicesRepository', () => {
+  it.each([
+    ['Construcción', 'construccion'],
+    ['Ingeniería y diseño', 'ingenieria-y-diseno'],
+  ])('AC0.4.7 | el enlace de «%s» queda completo: %s', async (es, slug) => {
+    const repo = createFirestoreServicesRepository(makeMockFirestore());
+    const { service } = await repo.crear({ titulo: { es }, resumen: { es }, cuerpo: { es } });
+    expect(service.slug).toBe(slug);
+  });
+
+  describe('AC0.4.7 | enlaces cortados por una tilde, creados antes de normalizar', () => {
+    const guardar = async (slug: string, tituloGuardado: string, tituloNuevo?: string) => {
+      const db = makeMockFirestore();
+      const repo = createFirestoreServicesRepository(db);
+      const texto = { es: tituloGuardado };
+      const { service } = await repo.crear({ titulo: texto, resumen: texto, cuerpo: texto });
+      const ruta = `services/${service.id}`;
+      db._docs.set(ruta, { ...db._docs.get(ruta), slug });
+      const { service: actualizado } = await repo.actualizar(
+        service.id,
+        tituloNuevo === undefined ? { orden: 3 } : { titulo: { es: tituloNuevo } },
+        service.updatedAt,
+      );
+      expect(db._docs.get(ruta)?.slug).toBe(actualizado.slug);
+      return actualizado.slug;
+    };
+
+    it('volver a guardar el servicio repara el enlace', async () => {
+      expect(await guardar('construcci-n', 'Construcción', 'Construcción')).toBe('construccion');
+    });
+
+    it('si además cambió el título, usa el nuevo', async () => {
+      expect(await guardar('ingenier-a', 'Ingeniería', 'Ingeniería civil')).toBe(
+        'ingenieria-civil',
+      );
+    });
+
+    it('sin título en el cambio no toca el enlace (su unicidad no se comprobó)', async () => {
+      expect(await guardar('construcci-n', 'Construcción')).toBe('construcci-n');
+    });
+
+    it('un enlace sano no cambia aunque cambie el título', async () => {
+      expect(await guardar('avaluos', 'Avalúos', 'Avalúos comerciales')).toBe('avaluos');
+      expect(await guardar('asesorias', 'Asesorias', 'Asesorías')).toBe('asesorias');
+    });
+  });
+
   it('crea un servicio con slug generado y estado HIDDEN', async () => {
     const db = makeMockFirestore();
     const repo = createFirestoreServicesRepository(db);

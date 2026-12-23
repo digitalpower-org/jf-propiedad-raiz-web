@@ -250,6 +250,23 @@ describe('InmuebleForm | editar (AC4.1.6, AC4.1.8)', () => {
     expect(campo(/Predial/)).toHaveValue('2.500.000');
   });
 
+  it.each([
+    ['Condición', 'Obra gris', { condicion: 'OBRA_GRIS' }, { condicion: null }],
+    ['Estrato', '4', { estrato: 4 }, { estrato: null }],
+  ] as const)(
+    '%s: elegir de nuevo la misma opción la quita a la vista y al guardar (AC4.1.13)',
+    async (etiqueta, opcion, guardado, enviado) => {
+      actualizarInmueble.mockResolvedValue(EXISTENTE);
+      renderForm({ inmueble: { ...EXISTENTE, ...guardado } as PropertyDetail });
+      expect(campo(etiqueta)).toHaveValue(opcion);
+      elegir(etiqueta, opcion);
+      await waitFor(() => expect(campo(etiqueta)).toHaveValue(''));
+      guardar();
+      await waitFor(() => expect(actualizarInmueble).toHaveBeenCalledTimes(1));
+      expect(actualizarInmueble.mock.calls[0]![1]).toMatchObject(enviado);
+    },
+  );
+
   it('ante un conflicto (409) avisa y conserva lo escrito', async () => {
     actualizarInmueble.mockRejectedValue(
       new ApiError({ code: 'CONFLICT', message: 'x', status: 409 }),
@@ -336,6 +353,25 @@ describe('InmuebleForm | videos y panorámicas (US4.3)', () => {
     guardar();
     await waitFor(() => expect(actualizarInmueble).toHaveBeenCalledTimes(1));
     expect(actualizarInmueble.mock.calls[0]![1]).toMatchObject({ videos: [VIDEO], panoramas: [] });
+  });
+
+  it('si el video no existe o es privado, marca ese enlace y lo explica (AC4.3.1)', async () => {
+    const motivo = 'El video no existe o es privado.';
+    actualizarInmueble.mockRejectedValue(
+      new ApiError({
+        code: 'VALIDATION_ERROR',
+        message: 'x',
+        status: 422,
+        details: [{ field: 'videos.1', issue: motivo }],
+      }),
+    );
+    renderForm({ inmueble: { ...EXISTENTE, videos: [VIDEO] } });
+    fireEvent.click(agregarVideo());
+    escribir('Video 2', 'https://youtu.be/aaaaaaaaaaa');
+    guardar();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Video 2: ' + motivo);
+    expect(campo('Video 2')).toHaveAttribute('aria-invalid', 'true');
+    expect(campo('Video 1')).not.toHaveAttribute('aria-invalid', 'true');
   });
 
   it('carga los videos guardados', () => {

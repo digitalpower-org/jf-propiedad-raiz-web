@@ -1,3 +1,4 @@
+import { pickTranslatable } from '@/lib/translatable';
 import { notFound, unstable_rethrow } from 'next/navigation';
 import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { Suspense } from 'react';
@@ -147,11 +148,11 @@ export default async function HomePage({ params }: HomePageProps) {
               </header>
               <ul className={styles.servicesGrid}>
                 {services.map((service) => {
-                  const resumen = service.resumen?.[locale] ?? service.resumen?.es;
+                  const resumen = pickTranslatable(service.resumen, locale);
                   return (
                     <li key={service.slug} className={styles.serviceCard}>
                       <h3 className={styles.serviceTitle}>
-                        {service.titulo[locale] ?? service.titulo.es ?? ''}
+                        {pickTranslatable(service.titulo, locale)}
                       </h3>
                       {resumen && <p className={styles.serviceDescription}>{resumen}</p>}
                       <a

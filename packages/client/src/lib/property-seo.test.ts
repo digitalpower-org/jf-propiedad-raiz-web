@@ -146,3 +146,13 @@ describe('inmueble sin descripción (la descripción es opcional en el contrato)
     expect(() => buildPropertyJsonLd(input('es', sinDescripcion()))).not.toThrow();
   });
 });
+
+describe('título en inglés vacío (AC0.4.5)', () => {
+  it('metadatos y JSON-LD usan el título en español', () => {
+    const property = makeProperty({ titulo: { es: 'Casa en El Retiro', en: '' } });
+    expect(buildPropertyMetadata(input('en', property)).title).toBe(
+      'Casa en El Retiro | JF Propiedad Raíz',
+    );
+    expect(buildPropertyJsonLd(input('en', property)).name).toBe('Casa en El Retiro');
+  });
+});

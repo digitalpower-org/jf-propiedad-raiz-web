@@ -21,6 +21,7 @@ import type { EstadoPropiedad, Foto, Translatable } from '@jf/shared-types';
 import { errServiceNotFound } from '../../domain/errors/error-messages';
 import { ApiError } from '../../domain/errors/api-error';
 import { errorCode } from '../../domain/errors/errorCatalog';
+import { slugify } from '../../domain/value-objects/slug';
 
 const COLECCION_SERVICIOS = 'services';
 const DEFAULT_LIMIT = 12;
@@ -113,13 +114,16 @@ function toFirestoreTranslatable(input: TranslatableInputDto): Record<string, un
   return result;
 }
 
-/** Genera un slug a partir de texto: minúsculas, solo alfanuméricos y guiones. */
-function slugify(text: string): string {
-  return text
+/**
+ * ¿El enlace guardado quedó cortado en una tilde («Construcción» → `construcci-n`)? Así los generaba
+ * el backend antes de normalizar el título; se reparan al volver a guardar el servicio (AC0.4.7).
+ */
+function slugCortadoPorTildes(slug: string, tituloEs: string): boolean {
+  const cortado = tituloEs
     .toLowerCase()
-    .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+  return slug === cortado && slug !== slugify(tituloEs);
 }
 
 /** Codifica el cursor a base64: { orden, id }. */
@@ -233,8 +237,13 @@ export function createFirestoreServicesRepository(db: Firestore): ServiciosRepos
 
       const actualizaciones: Record<string, unknown> = { updatedAt: ahora };
 
-      if (input.titulo !== undefined)
+      if (input.titulo !== undefined) {
         actualizaciones.titulo = toFirestoreTranslatable(input.titulo);
+        // El caso de uso ya comprobó que ningún otro servicio usa el slug del título recibido.
+        const guardado = documentoAServiceDto(snap);
+        if (slugCortadoPorTildes(guardado.slug, guardado.titulo.es))
+          actualizaciones.slug = slugify(input.titulo.es);
+      }
       if (input.resumen !== undefined)
         actualizaciones.resumen = toFirestoreTranslatable(input.resumen);
       if (input.cuerpo !== undefined)
