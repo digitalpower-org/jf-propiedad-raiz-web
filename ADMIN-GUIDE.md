@@ -285,22 +285,19 @@ Las panorámicas permiten al visitante «mirar alrededor» dentro del inmueble, 
 2. En el inmueble, pulse **Subir panorámica** y elija el archivo. Se admiten **hasta 3**. Si una no tiene proporción 2:1, el panel la rechaza con un aviso.
 3. Pulse **Guardar**.
 
-### Cómo tomarlas con el celular
+### Cómo crearlas con el celular y Gemini
 
-La foto tiene que ser una esfera completa. **El modo «Panorámica» normal del iPhone no sirve**, porque solo toma una franja. Se recomienda la app **360 Ultra Pano** (de Dermandar, para iPhone). Pesa unos 6 MB, se paga una sola vez (USD 4,99, sin suscripción ni marca de agua) y entrega la foto en 8000 × 4000, justo la proporción 2:1 que pide el panel:
+La foto tiene que ser una esfera completa. **El modo «Panorámica» normal del celular no sirve**, porque solo toma una franja. Si no tiene una cámara 360°, puede tomar varias fotos y pedirle a Gemini, con su propia cuenta de Google, que las una. En **Panorámicas 360°**, el botón **Crear una con Gemini** muestra estos pasos y copia el texto que hay que pegar.
 
-1. Descárguela desde el App Store. Usa el lente gran angular del iPhone, que tienen el iPhone 11 y los modelos posteriores.
-2. Tome la foto siguiendo las indicaciones de la app, girando sobre el mismo punto sin moverse del sitio.
-3. Guárdela en el celular como **JPG** y súbala tal cual: el panel la reduce sola antes de subirla.
-4. **No compre** las opciones «16K» ni «HDR»: la resolución normal es más que suficiente para el sitio.
-5. Antes de hacer todas, suba una de prueba para confirmar que el panel la acepte. El techo y el piso pueden quedar menos nítidos que el resto: es normal en esta app.
+1. **Prepare el espacio.** Ordene, prenda las luces, abra las cortinas y retire personas, mascotas, fotos familiares y documentos.
+2. **Tome las fotos.** Use el lente **0,5x** en formato **3:4** (en el iPhone aparece como 4:3), con el celular vertical y a la altura de los ojos. Párese en el centro y tome **8 fotos girando hacia la derecha**, sin moverse del punto. Cada una debe repetir cerca de un tercio de la anterior. Agregue una foto al techo, una al piso y, si hay un pasillo, una hacia el fondo.
+3. **Pida la panorámica.** Pulse **Copiar prompt** y luego **Abrir Gemini**. Abra un **chat nuevo por cada espacio**, elija crear una imagen con la calidad más alta que ofrezca su plan, adjunte las fotos en orden y pegue el texto sin cambiarle nada.
+4. **Compárela con sus fotos.** Gemini puede agregar o quitar cosas. Revise que haya las mismas puertas, ventanas, lámparas y muebles, y que el fondo de los pasillos sea real. Si algo está mal, pulse **Copiar corrección**, escriba el error donde están los corchetes y envíelo en el mismo chat.
+5. **Descárguela y súbala.** Descargue la imagen completa, no una captura de pantalla. Debe ser JPG y medir el doble de ancho que de alto. Si el panel la rechaza, no la estire ni la recorte: pídala de nuevo.
 
-Consejos:
+**Si la imagen no es fiel al inmueble, no la publique.** Un comprador podría reclamar por algo que no existe.
 
-- Párese en el centro del espacio, con el celular a la altura de los ojos y derecho, para que el horizonte no salga torcido.
-- Prenda las luces y abra cortinas y puertas interiores. Deje el espacio ordenado y sin personas.
-- Escoja los 3 mejores espacios, por ejemplo sala-comedor, cocina y la vista o zona verde.
-- No recorte ni edite la foto: súbala tal como sale.
+Consejo: escoja los 3 mejores espacios, por ejemplo sala-comedor, cocina y la vista o zona verde.
 
 En la ficha aparece el bloque **Tour virtual 360°** con un botón por panorámica. Se descarga solo cuando el visitante lo abre, porque pesa más que una foto: en el celular se envía una versión más liviana. Se cierra con la **X**, con la tecla Escape o tocando fuera de la imagen.
 
