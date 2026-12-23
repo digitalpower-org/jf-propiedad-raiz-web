@@ -5,10 +5,12 @@ import {
   CarIcon,
   ChartBarIcon,
   MoneyIcon,
+  PackageIcon,
   PaintRollerIcon,
   ReceiptIcon,
   RulerIcon,
   SelectionAllIcon,
+  SwimmingPoolIcon,
 } from '@phosphor-icons/react/ssr';
 
 export const SPEC_ICONS = {
@@ -21,5 +23,7 @@ export const SPEC_ICONS = {
   antiguedad: CalendarBlankIcon,
   administracion: MoneyIcon,
   predial: ReceiptIcon,
+  deposito: PackageIcon,
+  amenidades: SwimmingPoolIcon,
   acabados: PaintRollerIcon,
 } as const;

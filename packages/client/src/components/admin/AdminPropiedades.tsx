@@ -50,9 +50,9 @@ const enLista = (partes: string[]) =>
  */
 function mensajeAccionFallida(error: unknown, inmueble: InmuebleAdmin): string {
   const ocultar = inmueble.status === 'ACTIVE';
-  const detalles = error instanceof ApiError ? (error.details as unknown) : undefined;
-  if (!ocultar && error instanceof ApiError && error.status === 422 && Array.isArray(detalles)) {
-    const faltan = (detalles as { field?: string }[])
+  const detalles = error instanceof ApiError ? error.details : undefined;
+  if (!ocultar && error instanceof ApiError && error.status === 422 && detalles) {
+    const faltan = detalles
       .map((d) => CAMPOS[d.field ?? ''] ?? null)
       .filter((d): d is string => d !== null)
       .map((d) => d.replace(/^(el|la) /, ''));

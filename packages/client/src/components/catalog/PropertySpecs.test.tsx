@@ -157,3 +157,43 @@ describe('antigüedad calculada desde el año de construcción', () => {
     expect(container.querySelector('[data-spec="antiguedad"] dd')?.textContent).toBe(esperado);
   });
 });
+
+describe('PropertySpecs | amenidades, cuartos útiles y acabados (AC2.4.2)', () => {
+  const pintar = (extra: Partial<PropertyDetail>, locale: 'es' | 'en' = 'es') => {
+    setLocale(locale);
+    const { container } = render(
+      <PropertySpecs property={{ ...mockProperty, ...extra } as PropertyDetail} locale={locale} />,
+    );
+    return (clave: string) => container.querySelector(`[data-spec="${clave}"]`);
+  };
+
+  it.each([
+    ['es', 'AmenidadesPiscina, Gimnasio'],
+    ['en', 'AmenitiesPool, Gym'],
+  ] as const)('(%s) muestra las amenidades por su nombre', (locale, esperado) => {
+    const item = pintar({ amenidades: ['GIMNASIO', 'PISCINA'] }, locale)('amenidades');
+    expect(item?.textContent).toBe(esperado);
+    expect(item?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('sin amenidades no hay fila', () => {
+    expect(pintar({ amenidades: [] })('amenidades')).toBeNull();
+    expect(pintar({ amenidades: undefined } as Partial<PropertyDetail>)('amenidades')).toBeNull();
+  });
+
+  it.each([
+    ['es', 'Cuartos útiles2'],
+    ['en', 'Storage rooms2'],
+  ] as const)('(%s) muestra los cuartos útiles', (locale, esperado) => {
+    expect(pintar({ deposito: 2 }, locale)('deposito')?.textContent).toBe(esperado);
+  });
+
+  it('acabados vacíos no dejan una fila en blanco', () => {
+    expect(pintar({ acabados: { es: '', en: '' } })('acabados')).toBeNull();
+  });
+
+  it('acabados sin inglés muestran el español', () => {
+    const item = pintar({ acabados: { es: 'Madera', en: '' } }, 'en')('acabados');
+    expect(item?.textContent).toContain('Madera');
+  });
+});

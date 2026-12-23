@@ -62,22 +62,23 @@ El menú del sitio muestra Inicio, Venta, Alquiler, Proyectos, Servicios, Nosotr
 
 ### Páginas
 
-| Página                                  | Qué muestra                                                                                                                                                                                                                                                                                                      |
-| :-------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Inicio**                              | Foto principal con buscador (operación, tipo, ubicación y precio máximo), accesos a Venta, Alquiler y Proyectos, inmuebles **destacados**, servicios y un extracto de Nosotros. En el celular el buscador completo se ve apenas abre la página. Si no hay destacados o servicios activos, esa franja no aparece. |
-| **Venta**, **Alquiler** y **Proyectos** | Listado de inmuebles activos de esa operación, con filtros y tarjetas.                                                                                                                                                                                                                                           |
-| **Ficha del inmueble**                  | Fotos, precio, características, descripción, ubicación, puntos de interés, videos, panorámicas 360° y botón de contacto por WhatsApp.                                                                                                                                                                            |
-| **Servicios**                           | Servicios activos, cada uno con su página y galería de obras.                                                                                                                                                                                                                                                    |
-| **Nosotros**                            | Historia, secciones y equipo.                                                                                                                                                                                                                                                                                    |
-| **Consigne su propiedad**               | Formulario para que un propietario ofrezca su inmueble (sección 11).                                                                                                                                                                                                                                             |
-| **Contacto**                            | Datos de contacto y WhatsApp.                                                                                                                                                                                                                                                                                    |
-| Páginas legales                         | Aviso de privacidad, política de tratamiento de datos y términos.                                                                                                                                                                                                                                                |
+| Página                                  | Qué muestra                                                                                                                                                                                                                                                                                           |
+| :-------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Inicio**                              | Foto principal con buscador (operación, tipo, ubicación y precio máximo), accesos a Venta y Alquiler, inmuebles **destacados**, servicios y un extracto de Nosotros. En el celular el buscador completo se ve apenas abre la página. Si no hay destacados o servicios activos, esa franja no aparece. |
+| **Venta**, **Alquiler** y **Proyectos** | Listado de inmuebles activos de esa operación, con filtros y tarjetas.                                                                                                                                                                                                                                |
+| **Ficha del inmueble**                  | Fotos, precio, características, descripción, ubicación, puntos de interés, videos, panorámicas 360° y botón de contacto por WhatsApp.                                                                                                                                                                 |
+| **Servicios**                           | Servicios activos, cada uno con su página y galería de obras.                                                                                                                                                                                                                                         |
+| **Nosotros**                            | Historia, secciones y equipo.                                                                                                                                                                                                                                                                         |
+| **Consigne su propiedad**               | Formulario para que un propietario ofrezca su inmueble (sección 11).                                                                                                                                                                                                                                  |
+| **Contacto**                            | Datos de contacto y WhatsApp.                                                                                                                                                                                                                                                                         |
+| Páginas legales                         | Aviso de privacidad, política de tratamiento de datos y términos.                                                                                                                                                                                                                                     |
 
 ### Filtros de los listados
 
 Arriba de cada listado están los filtros básicos:
 
 - **Tipo de inmueble** (con buscador).
+- **Condición**: obra negra, obra gris, a estrenar o usado. En alquiler solo ofrece a estrenar y usado; en proyectos no aparece.
 - **Ubicación**: se elige departamento y luego municipio.
 - **Precio**: una barra con dos extremos. En venta y proyectos llega hasta $ 3.000 millones; en alquiler, hasta $ 20 millones mensuales. Llevar el extremo derecho al tope significa «sin tope».
 
@@ -174,7 +175,7 @@ El formulario está dividido en bloques:
     - **Usado:** ya fue habitado.
     - En **alquiler** solo se puede elegir «A estrenar» o «Usado».
     - En **Proyecto sobre planos** no aparece. Si todavía no se puede visitar (solo hay planos o renders), es un proyecto; si ya hay estructura en pie, publíquelo en **Venta** como obra negra u obra gris.
-    - Es opcional, pero un inmueble sin condición no aparece cuando el visitante filtra por ella. Una vez elegida, se puede cambiar por otra, pero no dejar vacía.
+    - Es opcional, pero un inmueble sin condición no aparece cuando el visitante filtra por ella. Se puede cambiar por otra o quitar con la **x** del campo.
   - **Destacado en la portada:** lo muestra en el bloque de destacados del inicio y primero en su listado.
 - **Fotos**, **Videos de YouTube** y **Panorámicas 360°:** secciones 5, 6 y 7.
 - **Textos:**
@@ -191,6 +192,7 @@ El formulario está dividido en bloques:
   - Área construida y área de lote (m²).
   - Dormitorios, baños y parqueaderos.
   - Estrato (1 a 6), antigüedad y depósito (cuarto útil).
+  - Los datos opcionales se pueden borrar: deje el campo vacío y guarde. El dato desaparece de la ficha.
   - **Amenidades:** Piscina, Cancha y Gimnasio.
 - **Puntos de interés:**
   - Lugares cercanos por categoría: Educación, Salud, Transporte público, Vía principal, Aeropuerto, Comercio, Gastronomía, Naturaleza, Turismo, Deporte y recreación.
@@ -259,7 +261,7 @@ Recuerde **Guardar** después de cambiar la portada o el orden.
 
 Los videos no se suben al sitio: se publican en YouTube y en el panel se pega el enlace.
 
-1. Suba el video a YouTube como **Público** o **No listado**. Un video **Privado** no se puede usar: el panel no deja guardarlo.
+1. Suba el video a YouTube como **Público** o **No listado**. Un video **Privado** no se puede usar: el panel no deja guardarlo, marca cuál de los dos enlaces falló y explica por qué.
 2. Copie el enlace con el botón **Compartir** de YouTube.
 3. En el inmueble, pulse **Agregar video** y péguelo.
 4. Pulse **Guardar**. Al guardar se comprueba que el video exista.

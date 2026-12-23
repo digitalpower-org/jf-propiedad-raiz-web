@@ -830,7 +830,7 @@ export interface components {
                 unidadesDisponibles?: number;
             };
         };
-        /** @description DTO de escritura del editor de inmuebles (AC4.1.3). Excluye los campos de solo lectura `codigo`, `fechaPublicacion`, `createdAt` y `updatedAt` (AC1.7.2), y el campo que solo escribe el backend `enPendiente` (AC0.5.10). `autoTranslate` se envía por campo dentro de cada `TranslatableInput` (D-A). */
+        /** @description DTO de escritura del editor de inmuebles (AC4.1.3). Excluye los campos de solo lectura `codigo`, `fechaPublicacion`, `createdAt` y `updatedAt` (AC1.7.2), y el campo que solo escribe el backend `enPendiente` (AC0.5.10). `autoTranslate` se envía por campo dentro de cada `TranslatableInput` (D-A). Al editar (PUT), `null` en un campo `nullable` borra el dato guardado y omitirlo lo deja como está (AC4.1.13); al crear (POST), `null` responde 422. */
         PropertyInput: {
             operacion: components["schemas"]["Operacion"];
             tipo: components["schemas"]["TipoInmueble"];
@@ -840,21 +840,21 @@ export interface components {
             precio: number;
             departamento: string;
             municipio: string;
-            estrato?: number;
+            estrato?: number | null;
             /** @description Predial anual en pesos enteros (COP). */
-            predial?: number;
+            predial?: number | null;
             /** @description Administración mensual en pesos enteros (COP). */
-            administracion?: number;
+            administracion?: number | null;
             acabados?: components["schemas"]["TranslatableInput"];
-            antiguedad?: string;
-            condicion?: components["schemas"]["Condicion"];
-            areaConstruida?: number;
-            areaLote?: number;
-            dormitorios?: number;
-            banos?: number;
-            parqueaderos?: number;
+            antiguedad?: string | null;
+            condicion?: components["schemas"]["Condicion"] | null;
+            areaConstruida?: number | null;
+            areaLote?: number | null;
+            dormitorios?: number | null;
+            banos?: number | null;
+            parqueaderos?: number | null;
             /** @description Cuarto útil. */
-            deposito?: number;
+            deposito?: number | null;
             /** @description Catálogo cerrado definido en `shared-types` (p. ej. `PISCINA`, `CANCHA`, `GIMNASIO`). */
             amenidades?: string[];
             /** @description Categoría predefinida o ítem personalizado con etiqueta traducible. */
@@ -888,7 +888,7 @@ export interface components {
             status?: components["schemas"]["EstadoPropiedad"];
             /** @description Solo si `operacion = PROYECTO_SOBRE_PLANOS` (D20, AC4.1.5). */
             proyecto?: {
-                etapa: components["schemas"]["TranslatableInput"];
+                etapa?: components["schemas"]["TranslatableInput"];
                 /** @description Mes y año de entrega en formato `AAAA-MM`. */
                 fechaEntregaEstimada?: string;
                 unidadesDisponibles?: number;

@@ -4,10 +4,8 @@
  * El slug resultante cumple el patrón `^[a-z0-9]+(?:-[a-z0-9]+)*$`.
  */
 
+import { slugify } from '../../../domain/value-objects/slug';
+
 export function slugDesdeTitulo(tituloEs: string): string {
-  return tituloEs
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  return slugify(tituloEs);
 }

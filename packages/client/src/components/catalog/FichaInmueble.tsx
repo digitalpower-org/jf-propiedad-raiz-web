@@ -29,7 +29,7 @@ interface FichaInmuebleProps {
 export function FichaInmueble({ property, locale, titulosVideos, children }: FichaInmuebleProps) {
   const t = useTranslations('property');
 
-  const titulo = property.titulo[locale] ?? property.titulo.es ?? '';
+  const titulo = pickTranslatable(property.titulo, locale);
   // La descripción es opcional en el contrato (openapi): un inmueble puede no tenerla.
   const descripcion = pickTranslatable(property.descripcion, locale);
   const videos = property.videos ? property.videos.filter((v): v is string => v !== undefined) : [];
@@ -37,6 +37,13 @@ export function FichaInmueble({ property, locale, titulosVideos, children }: Fic
     ? property.panoramas.filter((p): p is Panorama => p !== undefined)
     : [];
   const fotos = property.fotos ?? [];
+  // Todos los datos del proyecto son opcionales en el editor: solo se muestran los que existen.
+  const proyecto = property.operacion === 'PROYECTO_SOBRE_PLANOS' ? property.proyecto : undefined;
+  const datosProyecto = [
+    { etiqueta: t('projectStage'), valor: pickTranslatable(proyecto?.etapa, locale) },
+    { etiqueta: t('projectDelivery'), valor: proyecto?.fechaEntregaEstimada ?? '' },
+    { etiqueta: t('projectUnits'), valor: proyecto?.unidadesDisponibles?.toString() ?? '' },
+  ].filter(({ valor }) => valor !== '');
   const puntosInteres = property.puntosInteres ?? [];
 
   return (
@@ -77,28 +84,18 @@ export function FichaInmueble({ property, locale, titulosVideos, children }: Fic
       <VideoFacade videos={videos} locale={locale} titulos={titulosVideos} />
       <PanoramaViewer panoramas={panoramas} locale={locale} />
 
-      {property.operacion === 'PROYECTO_SOBRE_PLANOS' && property.proyecto && (
+      {datosProyecto.length > 0 && (
         <section className={styles.projectSection} aria-labelledby="project-title">
           <h2 id="project-title" className={styles.sectionTitle}>
             {t('projectTitle')}
           </h2>
           <dl className={styles.projectDetails}>
-            <div>
-              <dt>{t('projectStage')}</dt>
-              <dd>{property.proyecto.etapa[locale] ?? property.proyecto.etapa.es}</dd>
-            </div>
-            {property.proyecto.fechaEntregaEstimada && (
-              <div>
-                <dt>{t('projectDelivery')}</dt>
-                <dd>{property.proyecto.fechaEntregaEstimada}</dd>
+            {datosProyecto.map(({ etiqueta, valor }) => (
+              <div key={etiqueta}>
+                <dt>{etiqueta}</dt>
+                <dd>{valor}</dd>
               </div>
-            )}
-            {property.proyecto.unidadesDisponibles && (
-              <div>
-                <dt>{t('projectUnits')}</dt>
-                <dd>{property.proyecto.unidadesDisponibles}</dd>
-              </div>
-            )}
+            ))}
           </dl>
         </section>
       )}

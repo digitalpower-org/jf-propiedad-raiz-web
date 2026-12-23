@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { PropertyCard } from '@jf/shared-types';
+import { pickTranslatable } from '@/lib/translatable';
 import { isNewProperty } from '@/lib/property';
 import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
 import {
@@ -50,7 +51,7 @@ export function PropertyCardComponent({
 
   const price = formatPrice(property.precio, locale);
   const operacionLabel = etiquetaOperacion(property, locale);
-  const titulo = property.titulo[locale] ?? property.titulo.es ?? '';
+  const titulo = pickTranslatable(property.titulo, locale);
   const codigo = property.codigo ?? '';
 
   // WhatsApp URL for the card (US2.5, AC2.5.1, AC2.5.2)

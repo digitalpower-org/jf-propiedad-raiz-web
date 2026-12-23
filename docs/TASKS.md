@@ -553,6 +553,7 @@
   - AC4.1.10 **Dado** un viewport de 375 px **Entonces** todas las pantallas del panel son operables sin desbordamiento horizontal. `[agente]`  
   - AC4.1.11 **\[Debe NOT\]** No hay roles adicionales ni más de lo que requieren los administradores (≤ 5), ni editor WYSIWYG. `[agente]`  
   - AC4.1.12 **Dado** el editor **Entonces** cada campo se valida en el cliente con las mismas reglas del esquema de escritura del backend antes de enviar: `precio` entero mayor que 0; `estrato` entero de 1 a 6; `areaConstruida` y `areaLote` mayores que 0; `dormitorios`, `banos` y `parqueaderos` enteros no negativos; `predial` y `administracion` son pesos enteros no negativos (como `precio`, nunca texto); los campos numéricos no aceptan letras ni signos; `antiguedad` es texto libre opcional. El error se muestra junto al campo, en español, y el backend sigue respondiendo 422 ante datos inválidos (defensa en profundidad). `[agente]`
+  - AC4.1.13 **Dado** un inmueble guardado **Cuando** el admin deja vacío un dato opcional (`estrato`, `predial`, `administracion`, `antiguedad`, `condicion`, `areaConstruida`, `areaLote`, `dormitorios`, `banos`, `parqueaderos` o `deposito`) y guarda **Entonces** el editor lo envía como `null` y el backend lo borra del documento; omitirlo lo deja como está, y `null` en un campo obligatorio responde 422. `[agente]`  
 
 ### US4.2 — Uploader de Fotos con Reordenamiento y Portada
 

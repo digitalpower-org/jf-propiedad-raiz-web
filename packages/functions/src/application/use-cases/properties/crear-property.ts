@@ -7,6 +7,7 @@ import { RevalidateContent } from '../../revalidation/revalidate-content';
 import type { TranslationService } from '../../translation/translation-service';
 import { translatePropertyFields } from '../../translation/property-translations';
 import { asegurarCondicionCompatible } from '../../../domain/value-objects/condicion';
+import { validarVideos } from './validar-videos';
 
 export interface CrearPropertyCommand {
   readonly input: CrearPropertyInputDto;
@@ -29,11 +30,7 @@ export class CrearPropertyUseCase implements UseCase<CrearPropertyCommand, Crear
 
   async execute(command: CrearPropertyCommand): Promise<CrearPropertyResult> {
     asegurarCondicionCompatible(command.input);
-    if (command.input.videos) {
-      for (const videoUrl of command.input.videos) {
-        await this.videoValidator.validate(videoUrl);
-      }
-    }
+    await validarVideos(command.input.videos, this.videoValidator);
 
     const translatedInput = await translatePropertyFields(
       command.input,

@@ -634,3 +634,69 @@ describe('condición de la obra (AC1.7.12)', () => {
     expect(desdeInmueble(detalle()).condicion).toBe('');
   });
 });
+
+describe('aCuerpo | vaciar un dato opcional al editar (AC4.1.13)', () => {
+  const guardado = detalle({
+    operacion: 'VENTA',
+    estrato: 4,
+    predial: 900000,
+    administracion: 250000,
+    antiguedad: '2018',
+    condicion: 'USADO',
+    areaConstruida: 85.5,
+    areaLote: 120,
+    dormitorios: 3,
+    banos: 2,
+    parqueaderos: 1,
+    deposito: 1,
+  });
+  const vaciado = {
+    ...desdeInmueble(guardado),
+    estrato: '',
+    predial: '',
+    administracion: ' ',
+    antiguedad: '',
+    condicion: '',
+    areaConstruida: '',
+    areaLote: '',
+    dormitorios: '',
+    banos: '',
+    parqueaderos: '',
+    deposito: '',
+  } as const;
+
+  it('envía null para que el backend borre lo que estaba guardado', () => {
+    expect(aCuerpo(vaciado, 'editar', guardado)).toMatchObject({
+      estrato: null,
+      predial: null,
+      administracion: null,
+      antiguedad: null,
+      condicion: null,
+      areaConstruida: null,
+      areaLote: null,
+      dormitorios: null,
+      banos: null,
+      parqueaderos: null,
+      deposito: null,
+    });
+  });
+
+  it('un cero guardado también se puede borrar', () => {
+    const conCero = detalle({ parqueaderos: 0 });
+    const f = { ...desdeInmueble(conCero), parqueaderos: '' };
+    expect(aCuerpo(f, 'editar', conCero)).toMatchObject({ parqueaderos: null });
+  });
+
+  it('no envía nada si no había dato guardado, ni al crear', () => {
+    const sinDatos = detalle({ estrato: undefined, banos: undefined } as Partial<PropertyDetail>);
+    const cuerpo = aCuerpo(desdeInmueble(sinDatos), 'editar', sinDatos);
+    expect(cuerpo).not.toHaveProperty('estrato');
+    expect(cuerpo).not.toHaveProperty('banos');
+    expect(Object.values(aCuerpo(vaciado, 'crear'))).not.toContain(null);
+  });
+
+  it('en un proyecto la condición no se toca', () => {
+    const f = { ...vaciado, operacion: 'PROYECTO_SOBRE_PLANOS' } as const;
+    expect(aCuerpo(f, 'editar', guardado)).not.toHaveProperty('condicion');
+  });
+});

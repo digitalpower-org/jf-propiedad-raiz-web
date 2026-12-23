@@ -14,6 +14,7 @@
 
 import type { EstadoPropiedad } from '@jf/shared-types';
 
+import { slugify } from '../domain/value-objects/slug';
 import {
   propiedadesCatalogo,
   serviciosCatalogo,
@@ -22,12 +23,7 @@ import {
   codigosSecuencialesCatalogo,
 } from './catalog-data';
 
-const slugDe = (titulo: string, codigo: string): string =>
-  `${titulo
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')}-${codigo}`;
+const slugDe = (titulo: string, codigo: string): string => `${slugify(titulo)}-${codigo}`;
 
 /**
  * Superficies de Firestore que usa el seed de catálogo.

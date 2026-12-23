@@ -1,5 +1,5 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { z } from 'zod';
 
 import type { PropertiesRepository } from '../../application/ports/properties-repository';
@@ -24,6 +24,7 @@ import type { EstadoPropiedad, PuntoInteres, Translatable } from '@jf/shared-typ
 import { errorCode } from '../../domain/errors/errorCatalog';
 import { CONDICIONES, type Condicion } from '../../domain/value-objects/condicion';
 import { ApiError } from '../../domain/errors/api-error';
+import { slugify } from '../../domain/value-objects/slug';
 import {
   createFirestorePropertyTransitions,
   exigirPropiedadEditable,
@@ -31,6 +32,21 @@ import {
 
 const CODIGOS_SECUENCIALES = 'counters';
 const DOC_CODIGO_PROPIEDAD = 'property';
+
+/** Datos opcionales sin traducción que el editor puede dejar vacíos (AC4.1.13). */
+const CAMPOS_BORRABLES = [
+  'estrato',
+  'predial',
+  'administracion',
+  'antiguedad',
+  'condicion',
+  'areaConstruida',
+  'areaLote',
+  'dormitorios',
+  'banos',
+  'parqueaderos',
+  'deposito',
+] as const satisfies readonly (keyof ActualizarPropertyInputDto)[];
 
 const MedioSchema = z.object({
   derivados: z
@@ -669,19 +685,14 @@ export function createFirestorePropertiesRepository(
       if (input.precio !== undefined) actualizaciones.precio = input.precio;
       if (input.departamento !== undefined) actualizaciones.departamento = input.departamento;
       if (input.municipio !== undefined) actualizaciones.municipio = input.municipio;
-      if (input.estrato !== undefined) actualizaciones.estrato = input.estrato;
-      if (input.predial !== undefined) actualizaciones.predial = input.predial;
-      if (input.administracion !== undefined) actualizaciones.administracion = input.administracion;
+      // `null` borra el dato opcional guardado (AC4.1.13); `undefined` lo deja como está.
+      const borrados = CAMPOS_BORRABLES.filter((campo) => input[campo] === null);
+      for (const campo of CAMPOS_BORRABLES) {
+        const valor = input[campo];
+        if (valor !== undefined && valor !== null) actualizaciones[campo] = valor;
+      }
       if (input.acabados !== undefined)
         actualizaciones.acabados = toFirestoreTranslatable(input.acabados);
-      if (input.antiguedad !== undefined) actualizaciones.antiguedad = input.antiguedad;
-      if (input.condicion !== undefined) actualizaciones.condicion = input.condicion;
-      if (input.areaConstruida !== undefined) actualizaciones.areaConstruida = input.areaConstruida;
-      if (input.areaLote !== undefined) actualizaciones.areaLote = input.areaLote;
-      if (input.dormitorios !== undefined) actualizaciones.dormitorios = input.dormitorios;
-      if (input.banos !== undefined) actualizaciones.banos = input.banos;
-      if (input.parqueaderos !== undefined) actualizaciones.parqueaderos = input.parqueaderos;
-      if (input.deposito !== undefined) actualizaciones.deposito = input.deposito;
       if (input.amenidades !== undefined) actualizaciones.amenidades = input.amenidades;
       if (input.puntosInteres !== undefined) actualizaciones.puntosInteres = input.puntosInteres;
       if (input.fotos !== undefined) actualizaciones.fotos = input.fotos;
@@ -704,11 +715,18 @@ export function createFirestorePropertiesRepository(
 
       const property = documentoAPropertyDto({
         id: ref.id,
-        data: () => ({ ...data, ...actualizaciones }),
+        data: () => {
+          const fusion: Record<string, unknown> = { ...data, ...actualizaciones };
+          for (const campo of borrados) delete fusion[campo];
+          return fusion;
+        },
       });
       validateCandidate?.(property);
       validarMedios({ fotos: input.fotos, videos: input.videos, panoramas: input.panoramas });
-      tx.update(ref, actualizaciones);
+      tx.update(ref, {
+        ...actualizaciones,
+        ...Object.fromEntries(borrados.map((campo) => [campo, FieldValue.delete()])),
+      });
       return { property };
     });
   }
@@ -722,13 +740,4 @@ export function createFirestorePropertiesRepository(
     update,
     ...transitions,
   };
-}
-
-/** Genera un slug a partir de texto: minúsculas, solo alfanuméricos y guiones. */
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
 }

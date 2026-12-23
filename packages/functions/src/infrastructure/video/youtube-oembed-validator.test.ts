@@ -61,6 +61,31 @@ describe('YouTubeOEmbedValidator', () => {
     );
   });
 
+  it.each([401, 403, 404, 400])(
+    'estado %i: explica en español que el video no existe o no es público',
+    async (status) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status }));
+      await expect(
+        new YouTubeOEmbedValidator(makeLogger()).validate('https://youtu.be/dQw4w9WgXcQ'),
+      ).rejects.toMatchObject({
+        details: [{ field: 'videos', issue: expect.stringContaining('no existe o es privado') }],
+      });
+    },
+  );
+
+  it.each([429, 500, 503])(
+    'estado %i: YouTube no respondió bien; no culpa al enlace',
+    async (status) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status }));
+      await expect(
+        new YouTubeOEmbedValidator(makeLogger()).validate('https://youtu.be/dQw4w9WgXcQ'),
+      ).rejects.toMatchObject({
+        message: expect.stringContaining('No se pudo validar'),
+        details: [{ field: 'videos', issue: expect.stringContaining('Intente de nuevo') }],
+      });
+    },
+  );
+
   it('valida una URL de YouTube corta (youtu.be)', async () => {
     const logger = makeLogger();
     const validator = new YouTubeOEmbedValidator(logger);

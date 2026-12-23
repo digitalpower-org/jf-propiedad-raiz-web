@@ -35,3 +35,52 @@ describe('FichaInmueble | inmueble sin descripción', () => {
     expect(document.getElementById('description-title')).toBeNull();
   });
 });
+
+describe('FichaInmueble | proyecto con datos incompletos', () => {
+  const proyecto = (datos: unknown) =>
+    ({
+      ...inmuebleSinDescripcion(),
+      operacion: 'PROYECTO_SOBRE_PLANOS',
+      proyecto: datos,
+    }) as PropertyDetail;
+
+  it.each([[{}], [{ etapa: { es: '', en: '' } }]])(
+    'sin ningún dato (%j) no falla ni deja la sección vacía',
+    (datos) => {
+      render(<FichaInmueble property={proyecto(datos)} locale="es" />);
+      expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+      expect(document.getElementById('project-title')).toBeNull();
+    },
+  );
+
+  it('sin etapa muestra los demás datos, también con 0 unidades', () => {
+    render(
+      <FichaInmueble
+        property={proyecto({ fechaEntregaEstimada: '2027-05', unidadesDisponibles: 0 })}
+        locale="es"
+      />,
+    );
+    const seccion = document.getElementById('project-title')?.closest('section');
+    expect(seccion?.querySelectorAll('dt')).toHaveLength(2);
+    expect(seccion?.textContent).toContain('2027-05');
+    expect(seccion?.querySelectorAll('dd')[1]).toHaveTextContent('0');
+  });
+
+  it('la etapa sin inglés se muestra en español', () => {
+    render(
+      <FichaInmueble property={proyecto({ etapa: { es: 'Preventa', en: '' } })} locale="en" />,
+    );
+    expect(screen.getByText('Preventa')).toBeInTheDocument();
+  });
+});
+
+describe('FichaInmueble | título sin inglés (AC0.4.5)', () => {
+  it('en inglés muestra el título en español', () => {
+    const property = {
+      ...inmuebleSinDescripcion(),
+      titulo: { es: 'Casa en Rionegro', en: '' },
+    } as PropertyDetail;
+    render(<FichaInmueble property={property} locale="en" />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Casa en Rionegro');
+  });
+});
