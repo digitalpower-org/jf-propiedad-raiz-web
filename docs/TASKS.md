@@ -579,7 +579,8 @@
   - AC4.3.3 **Dado** el editor **Entonces** hay un bloque independiente para subir hasta 3 panorámicas `.jpg` a R2 con el mismo flujo de URL presignada \+ confirmación (`recurso: 'panorama'`). `[agente]`  
   - AC4.3.4 **Dado** un inmueble con 3 panorámicas **Entonces** el botón de subir una cuarta está deshabilitado; si aun así se envía, responde 422 `VALIDATION_ERROR` con mensaje en español y la zona de carga queda deshabilitada. `[agente]`  
   - AC4.3.5 **Dado** una imagen que no cumple 2:1 **Entonces** se rechaza con `VALIDATION_ERROR` y detalle en español. `[agente]`  
-  - AC4.3.6 **\[Debe NOT\]** Los videos no se suben como archivo y los bloques de video y 360° no se mezclan con la grilla de fotos. `[agente]`
+  - AC4.3.6 **\[Debe NOT\]** Los videos no se suben como archivo y los bloques de video y 360° no se mezclan con la grilla de fotos. `[agente]`  
+  - AC4.3.7 **Dado** el editor con cupo para panorámicas **Cuando** se pulsa «Crear una con Gemini» **Entonces** se muestran los pasos para tomar las fotos, un enlace a Gemini en otra pestaña y botones que copian el prompt y la corrección; si el navegador no permite copiar, se muestra el texto. El panel no llama a Gemini. `[agente]`
 
 ### US4.4 — Gestión de Servicios (CRUD Editable)
 
