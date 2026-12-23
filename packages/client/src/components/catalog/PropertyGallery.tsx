@@ -5,7 +5,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import type { Foto, VideoYouTube, Panorama } from '@jf/shared-types';
+import type { Foto } from '@jf/shared-types';
 import styles from './PropertyGallery.module.css';
 import { derivadoHasta, srcsetMedia, urlMedia } from '@/lib/media-url';
 
@@ -24,19 +24,11 @@ const SIZES_PRINCIPAL =
 
 interface PropertyGalleryProps {
   readonly fotos: readonly Foto[];
-  readonly videos?: readonly VideoYouTube[];
-  readonly panoramas?: readonly Panorama[];
   readonly titulo: string;
   readonly locale: 'es' | 'en';
 }
 
-export function PropertyGallery({
-  fotos,
-  videos,
-  panoramas,
-  titulo,
-  locale,
-}: PropertyGalleryProps) {
+export function PropertyGallery({ fotos, titulo, locale }: PropertyGalleryProps) {
   const t = useTranslations('property');
   const [mainIndex, setMainIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -282,43 +274,6 @@ export function PropertyGallery({
                   decoding="async"
                   className={styles.thumbImg}
                 />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Video indicators */}
-        {videos && videos.length > 0 && (
-          <div className={styles.mediaIndicators}>
-            {videos.map((video, i) => (
-              <button
-                key={i}
-                className={styles.mediaIndicator}
-                aria-label={t('videoN', { n: i + 1 })}
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* Panorama indicators */}
-        {panoramas && panoramas.length > 0 && (
-          <div className={styles.mediaIndicators}>
-            {panoramas.map((_, i) => (
-              <button
-                key={i}
-                className={styles.mediaIndicator}
-                aria-label={`${t('virtualTour')} ${i + 1}`}
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7" />
-                  <path d="M16 3h5v5" />
-                  <path d="M8 21V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7" />
-                  <path d="M3 10h18" />
-                </svg>
               </button>
             ))}
           </div>

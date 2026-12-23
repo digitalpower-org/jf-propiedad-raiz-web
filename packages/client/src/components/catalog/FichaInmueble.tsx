@@ -55,13 +55,7 @@ export function FichaInmueble({ property, locale, titulosVideos, children }: Fic
 
       <div className={styles.grid}>
         <div className={styles.galleryColumn}>
-          <PropertyGallery
-            fotos={fotos}
-            videos={videos}
-            panoramas={panoramas}
-            titulo={titulo}
-            locale={locale}
-          />
+          <PropertyGallery fotos={fotos} titulo={titulo} locale={locale} />
         </div>
 
         <aside className={styles.sidebarColumn}>
