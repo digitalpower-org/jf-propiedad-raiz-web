@@ -221,3 +221,12 @@ describe('PropertyCard | la foto abre la ficha', () => {
     ).toHaveLength(2);
   });
 });
+
+describe('AC0.4.5 | título sin inglés', () => {
+  it('en inglés la tarjeta muestra el título en español', () => {
+    setLocale('en');
+    const property = { ...makeProperty(daysAgo(1)), titulo: { es: 'Casa en Rionegro', en: '' } };
+    render(<PropertyCardComponent property={property} locale="en" />);
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Casa en Rionegro');
+  });
+});

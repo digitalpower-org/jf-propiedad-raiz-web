@@ -6,6 +6,8 @@ import type {
 } from '../../ports/properties-repository';
 import type { ContentResource } from '../../revalidation/revalidate-content';
 import { RevalidateContent } from '../../revalidation/revalidate-content';
+import { ApiError } from '../../../domain/errors/api-error';
+import { errorCode } from '../../../domain/errors/errorCatalog';
 import { ActualizarPropertyUseCase } from './actualizar-property';
 import { TranslationService } from '../../translation/translation-service';
 import { NoopLogger } from '../../../infrastructure/logging/noop-logger';
@@ -215,6 +217,32 @@ describe('ActualizarPropertyUseCase', () => {
     expect(ports.properties.update).not.toHaveBeenCalled();
   });
 
+  it('AC4.3.1 | el error de un video dice cuál de los enlaces falló', async () => {
+    const ports = makePorts();
+    const issue = 'El video no existe o es privado.';
+    ports.videoValidator.validate
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(
+        new ApiError(errorCode.validationError, 'x', [{ field: 'videos', issue }]),
+      );
+    const useCase = new ActualizarPropertyUseCase(
+      ports.properties,
+      ports.revalidateContent,
+      ports.videoValidator,
+      ports.logger,
+      ports.translationService,
+      ports.mediaStorage,
+    );
+
+    await expect(
+      useCase.execute({
+        idOrSlug: 'doc-1',
+        input: { videos: ['https://youtu.be/dQw4w9WgXcQ', 'https://youtu.be/aaaaaaaaaaa'] },
+      }),
+    ).rejects.toMatchObject({ details: [{ field: 'videos.1', issue }] });
+    expect(ports.properties.update).not.toHaveBeenCalled();
+  });
+
   describe('estado al guardar (AC4.1.6)', () => {
     const foto = { derivados: [] };
     const crear = (ports: ReturnType<typeof makePorts>) =>
@@ -245,7 +273,7 @@ describe('ActualizarPropertyUseCase', () => {
       ports.properties.findByIdOrSlug.mockResolvedValue({ property: activo, esPublico: false });
       let stored: PropertyDto = activo;
       ports.properties.update.mockImplementation(async (_target, patch, options) => {
-        const candidate = { ...stored, ...patch };
+        const candidate = { ...stored, fotos: patch.fotos ?? stored.fotos };
         options?.validateCandidate?.(candidate);
         stored = candidate;
         return { property: stored };
@@ -288,13 +316,32 @@ describe('ActualizarPropertyUseCase', () => {
       let stored = inicial;
       ports.properties.findByIdOrSlug.mockResolvedValue({ property: inicial, esPublico: false });
       ports.properties.update.mockImplementation(async (_target, patch, options) => {
-        const candidate = { ...stored, ...patch };
+        const { condicion: guardada, ...resto } = stored;
+        const condicion = patch.condicion === undefined ? guardada : patch.condicion;
+        const candidate: PropertyDto = {
+          ...resto,
+          operacion: patch.operacion ?? stored.operacion,
+          ...(condicion ? { condicion } : {}),
+        };
         options?.validateCandidate?.(candidate);
         stored = candidate;
         return { property: stored };
       });
       return () => stored;
     };
+
+    it('pasar a ALQUILER y borrar la condición a la vez se guarda (AC4.1.13)', async () => {
+      const ports = makePorts();
+      const guardado = conFusion(ports, { ...makeIncompleteProperty(), condicion: 'OBRA_NEGRA' });
+
+      await crear(ports).execute({
+        idOrSlug: 'doc-1',
+        input: { operacion: 'ALQUILER', condicion: null },
+      });
+
+      expect(guardado()).toMatchObject({ operacion: 'ALQUILER' });
+      expect(guardado()).not.toHaveProperty('condicion');
+    });
 
     it('pasar a ALQUILER una venta en obra negra responde 422 y no escribe', async () => {
       const ports = makePorts();

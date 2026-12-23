@@ -474,6 +474,12 @@ export function aCuerpo(
   const poner = (clave: string, valor: unknown) => {
     if (valor !== undefined && valor !== null && valor !== '') cuerpo[clave] = valor;
   };
+  // Un opcional vacío que sí estaba guardado se envía como `null`: el backend lo borra (AC4.1.13).
+  // Si se omitiera, el dato viejo volvería al guardar.
+  const ponerOBorrar = (clave: keyof PropertyDetail, valor: string | number | null) => {
+    if (valor !== null && valor !== '') cuerpo[clave] = valor;
+    else if (modo === 'editar' && (guardado?.[clave] ?? '') !== '') cuerpo[clave] = null;
+  };
 
   // Al editar siempre se envía la lista (vacía permite quitar todas); al crear, solo si hay fotos.
   if (modo === 'editar' || f.fotos.length > 0) cuerpo.fotos = [...f.fotos];
@@ -491,13 +497,13 @@ export function aCuerpo(
     cuerpo.puntosInteres = f.puntosInteres.map(aPuntoInteres);
   poner('descripcion', traducible(f.descripcion, modo, true, guardado?.descripcion));
   poner('acabados', traducible(f.acabados, modo, true, guardado?.acabados));
-  for (const campo of DINERO) poner(campo, entero(f[campo]));
-  poner('estrato', entero(f.estrato));
+  for (const campo of DINERO) ponerOBorrar(campo, entero(f[campo]));
+  ponerOBorrar('estrato', entero(f.estrato));
   // En un proyecto la condición no se usa (AC1.7.12): no se envía.
-  if (!esProyecto(f)) poner('condicion', f.condicion);
-  poner('antiguedad', f.antiguedad.trim());
-  for (const campo of AREAS) poner(campo, decimal(f[campo]));
-  for (const campo of CONTEOS) poner(campo, entero(f[campo]));
+  if (!esProyecto(f)) ponerOBorrar('condicion', f.condicion);
+  ponerOBorrar('antiguedad', f.antiguedad.trim());
+  for (const campo of AREAS) ponerOBorrar(campo, decimal(f[campo]));
+  for (const campo of CONTEOS) ponerOBorrar(campo, entero(f[campo]));
 
   if (esProyecto(f)) {
     const proyecto: Record<string, unknown> = {};

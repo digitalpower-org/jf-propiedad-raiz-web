@@ -131,46 +131,6 @@
   transform: scale(1.05);
 }
 
-.mediaIndicators {
-  position: absolute;
-  top: var(--spacing-12);
-  left: var(--spacing-12);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-8);
-  z-index: 10;
-}
-
-.mediaIndicator {
-  width: 40px;
-  height: 40px;
-  border-radius: 0;
-  background: rgba(0, 0, 0, 0.5);
-  color: var(--color-blanco-puro);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease,
-    opacity 0.2s ease,
-    transform 0.2s ease;
-}
-
-.mediaIndicator:hover {
-  background: rgba(0, 0, 0, 0.7);
-  transform: scale(1.1);
-}
-
-.mediaIndicator svg {
-  width: 20px;
-  height: 20px;
-}
-
 /* Fullscreen Overlay */
 .fullscreenOverlay {
   position: fixed;

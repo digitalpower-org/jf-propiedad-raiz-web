@@ -16,6 +16,7 @@ import { ApiError } from '../../../domain/errors/api-error';
 import { errorCode } from '../../../domain/errors/errorCatalog';
 import { asegurarCondicionCompatible } from '../../../domain/value-objects/condicion';
 import { clavesDeMedia, ManifiestoMediaInvalido } from './media-claves';
+import { validarVideos } from './validar-videos';
 
 export interface ActualizarPropertyCommand {
   readonly idOrSlug: string;
@@ -79,11 +80,7 @@ export class ActualizarPropertyUseCase implements UseCase<
   ) {}
 
   async execute(command: ActualizarPropertyCommand): Promise<ActualizarPropertyResult> {
-    if (command.input.videos) {
-      for (const videoUrl of command.input.videos) {
-        await this.videoValidator.validate(videoUrl);
-      }
-    }
+    await validarVideos(command.input.videos, this.videoValidator);
 
     let translatedInput = command.input;
     const encontrado = await this.properties.findByIdOrSlug(command.idOrSlug, false, true);

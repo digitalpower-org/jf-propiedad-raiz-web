@@ -173,6 +173,7 @@ export function tarjetaPrevia(p: PropertyDetail): PropertyCard {
     ...(p.dormitorios === undefined ? {} : { dormitorios: p.dormitorios }),
     ...(p.banos === undefined ? {} : { banos: p.banos }),
     ...(p.areaConstruida === undefined ? {} : { areaConstruida: p.areaConstruida }),
+    ...(p.condicion === undefined ? {} : { condicion: p.condicion }),
     ...(portada ? { portada } : {}),
   };
 }

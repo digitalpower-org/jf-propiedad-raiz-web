@@ -19,7 +19,8 @@ import type {
 
 /** Campos propios de un proyecto sobre planos (D20, AC2.4.3, AC4.1.5). */
 export interface Proyecto {
-    readonly etapa: Translatable;
+    /** Puede faltar: el editor no la exige (AC4.1.5). */
+    readonly etapa?: Translatable;
     /** Mes y año de entrega en formato `AAAA-MM`. */
     readonly fechaEntregaEstimada?: string;
     readonly unidadesDisponibles?: number;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ZodError } from 'zod';
 
-import { parseSlug } from './slug';
+import { parseSlug, slugify } from './slug';
 
 describe('parseSlug', () => {
   it('acepta slug válido minúsculas con guiones', () => {
@@ -34,5 +34,20 @@ describe('parseSlug', () => {
     expect(() => parseSlug(1)).toThrow(ZodError);
     expect(() => parseSlug(null)).toThrow(ZodError);
     expect(() => parseSlug(undefined)).toThrow(ZodError);
+  });
+});
+
+describe('slugify | tildes y ñ (AC0.4.7)', () => {
+  it.each([
+    ['Construcción', 'construccion'],
+    ['Ingeniería', 'ingenieria'],
+    ['Remodelación', 'remodelacion'],
+    ['Cabaña en Peñol', 'cabana-en-penol'],
+    ['Diseño y pingüinos', 'diseno-y-pinguinos'],
+    ['  Lote de 1.200 m² — ¡Único!  ', 'lote-de-1-200-m2-unico'],
+    ['Casa en venta', 'casa-en-venta'],
+  ])('«%s» queda como «%s»', (titulo, esperado) => {
+    expect(slugify(titulo)).toBe(esperado);
+    expect(parseSlug(slugify(titulo))).toBe(esperado);
   });
 });

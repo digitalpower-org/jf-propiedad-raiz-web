@@ -12,6 +12,11 @@ import { errorCode } from '../../domain/errors/errorCatalog';
 
 const YOUTUBE_OEMBED_URL = 'https://www.youtube.com/oembed';
 
+const noSePudoValidar = (url: string): ApiError =>
+  new ApiError(errorCode.validationError, `No se pudo validar la URL de YouTube: ${url}`, [
+    { field: 'videos', issue: 'No se pudo comprobar el video en YouTube. Intente de nuevo.' },
+  ]);
+
 export class YouTubeOEmbedValidator implements VideoValidator {
   private readonly logger: Logger;
 
@@ -27,7 +32,15 @@ export class YouTubeOEmbedValidator implements VideoValidator {
 
       if (!response.ok) {
         this.logger.warn('youtube_oembed_invalid_url', { url, status: response.status });
-        throw new ApiError(errorCode.validationError, `URL de YouTube inválida: ${url}`);
+        // 429 y 5xx son fallas de YouTube, no del enlace.
+        if (response.status === 429 || response.status >= 500) throw noSePudoValidar(url);
+        throw new ApiError(errorCode.validationError, `URL de YouTube inválida: ${url}`, [
+          {
+            field: 'videos',
+            issue:
+              'El video no existe o es privado. En YouTube debe estar «Público» o «No listado» y permitir insertarlo en otros sitios.',
+          },
+        ]);
       }
 
       await response.json();
@@ -37,7 +50,7 @@ export class YouTubeOEmbedValidator implements VideoValidator {
       }
 
       this.logger.warn('youtube_oembed_validation_error', { url, error: String(error) });
-      throw new ApiError(errorCode.validationError, `No se pudo validar la URL de YouTube: ${url}`);
+      throw noSePudoValidar(url);
     }
   }
 }

@@ -451,6 +451,69 @@ describe('createFirestorePropertiesRepository', () => {
     expect(leido?.property.condicion).toBe('A_ESTRENAR');
   });
 
+  it('AC0.4.7 | el enlace conserva las letras con tilde y la ñ, sin el acento', async () => {
+    const repo = createFirestorePropertiesRepository(makeMockFirestore());
+    const { property } = await repo.create({
+      operacion: 'VENTA',
+      tipo: 'FINCA',
+      titulo: { es: 'Cabaña con jardín en El Peñol' },
+      precio: 1,
+      departamento: 'Antioquia',
+      municipio: 'El Peñol',
+    });
+    expect(property.slug).toBe('cabana-con-jardin-en-el-penol-JF-0001');
+  });
+
+  it('AC4.1.13 | update con null borra el dato opcional del documento y de la respuesta', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestorePropertiesRepository(db);
+    const opcionales = {
+      estrato: 4,
+      predial: 900000,
+      administracion: 250000,
+      antiguedad: '2018',
+      condicion: 'USADO',
+      areaConstruida: 85.5,
+      areaLote: 120,
+      dormitorios: 3,
+      banos: 2,
+      parqueaderos: 1,
+      deposito: 1,
+    } as const;
+    const { property } = await repo.create({
+      operacion: 'VENTA',
+      tipo: 'APARTAMENTO',
+      titulo: { es: 'Apartamento' },
+      precio: 300000000,
+      departamento: 'Antioquia',
+      municipio: 'Rionegro',
+      ...opcionales,
+    });
+
+    const actualizado = await repo.update(property.id, {
+      estrato: null,
+      predial: null,
+      administracion: null,
+      antiguedad: null,
+      condicion: null,
+      areaConstruida: null,
+      areaLote: null,
+      dormitorios: null,
+      banos: null,
+      parqueaderos: null,
+      deposito: null,
+    });
+
+    const documento = db._docs.get(`properties/${property.id}`);
+    const leido = await repo.findByIdOrSlug(property.id, false, true);
+    for (const campo of Object.keys(opcionales) as (keyof typeof opcionales)[]) {
+      expect(documento).not.toHaveProperty(campo);
+      expect(actualizado.property[campo]).toBeUndefined();
+      expect(leido?.property[campo]).toBeUndefined();
+    }
+    expect(actualizado.property.precio).toBe(300000000);
+  });
+
   it('activate, hide y softDelete lanzan PROPERTY_NOT_FOUND si el documento no existe', async () => {
     const db = makeMockFirestore();
     const repo = createFirestorePropertiesRepository(db);

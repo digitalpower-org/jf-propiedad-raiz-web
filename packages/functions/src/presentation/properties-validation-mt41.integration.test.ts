@@ -500,3 +500,57 @@ describe('Properties validation integration (MT4.1 P1)', () => {
     });
   });
 });
+
+describe('PUT /api/v1/properties/{idOrSlug} | borrar un dato opcional con null (AC4.1.13)', () => {
+  const editar = (cuerpo: Record<string, unknown>) => {
+    const basePorts = {
+      ...makeBasePorts(),
+      properties: makePropertiesRepository({
+        findByIdOrSlug: vi.fn().mockResolvedValue({ property: validPropertyDto, esPublico: false }),
+      }),
+    };
+    const { app } = setup(basePorts);
+    const respuesta = request(app)
+      .put(`${API_PATHS.properties}/prop-123`)
+      .set(authHeaders())
+      .send({ ...cuerpo, updatedAt: validPropertyDto.updatedAt });
+    return { basePorts, respuesta };
+  };
+
+  it('acepta null en los opcionales y lo entrega al repositorio', async () => {
+    const vacios = {
+      estrato: null,
+      predial: null,
+      administracion: null,
+      antiguedad: null,
+      condicion: null,
+      areaConstruida: null,
+      areaLote: null,
+      dormitorios: null,
+      banos: null,
+      parqueaderos: null,
+      deposito: null,
+    };
+    const { basePorts, respuesta } = editar(vacios);
+    expect((await respuesta).status).toBe(200);
+    expect(basePorts.properties.update).toHaveBeenCalledWith('prop-123', vacios, expect.anything());
+  });
+
+  it.each(['precio', 'operacion', 'titulo', 'municipio'])(
+    '«%s» es obligatorio: null responde 422 y no guarda',
+    async (campo) => {
+      const { basePorts, respuesta } = editar({ [campo]: null });
+      expect((await respuesta).status).toBe(422);
+      expect(basePorts.properties.update).not.toHaveBeenCalled();
+    },
+  );
+
+  it('al crear, null no se acepta', async () => {
+    const { app } = setup(makeBasePorts());
+    const respuesta = await request(app)
+      .post(API_PATHS.properties)
+      .set(authHeaders())
+      .send({ ...validCreateBody, estrato: null });
+    expect(respuesta.status).toBe(422);
+  });
+});

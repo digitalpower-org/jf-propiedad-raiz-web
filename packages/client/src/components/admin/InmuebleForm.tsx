@@ -92,9 +92,21 @@ const MENSAJE_CONFLICTO =
   'Otra persona guardó cambios en este inmueble mientras usted editaba. Lo que escribió sigue aquí: ' +
   'copie lo que necesite, recargue la página y vuelva a aplicarlo.';
 
+/** Videos que el backend rechazó, con su posición y el motivo en español (AC4.3.1). */
+function videosRechazados(error: unknown): { indice: number; motivo: string }[] {
+  if (!(error instanceof ApiError) || error.status !== 422) return [];
+  return (error.details ?? []).flatMap(({ field, issue }) => {
+    const indice = /^videos\.(\d+)$/.exec(field ?? '')?.[1];
+    return indice && issue ? [{ indice: Number(indice), motivo: issue }] : [];
+  });
+}
+
 function mensajeDeError(error: unknown): string {
   if (esTiempoAgotado(error)) return MENSAJE_GUARDADO_SIN_RESPUESTA;
   if (error instanceof ApiError && error.status === 409) return MENSAJE_CONFLICTO;
+  const videos = videosRechazados(error);
+  if (videos.length > 0)
+    return `No se guardó. ${videos.map((v) => `Video ${v.indice + 1}: ${v.motivo}`).join(' ')}`;
   if (error instanceof ApiError && error.status === 422)
     return 'El servidor rechazó algunos datos. Revise los campos e intente de nuevo.';
   return 'No se pudo guardar. Revise su conexión e intente de nuevo.';
@@ -192,6 +204,10 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
     thousandSeparator: '.',
     decimalSeparator: ',',
   });
+  // El Select de Mantine solo se vacía a la vista con `null`; con '' deja escrito el valor anterior.
+  const seleccion = (
+    ruta: 'operacion' | 'tipo' | 'condicion' | 'departamento' | 'municipio' | 'estrato',
+  ) => ({ ...form.getInputProps(ruta), value: v[ruta] || null });
   const conteo = (ruta: CampoNumerico) => ({ ...numerico(ruta), allowDecimal: false });
   const area = (ruta: CampoNumerico) => ({ ...numerico(ruta), decimalSeparator: ',' });
   const municipios = municipiosDe(v.departamento).map((m) => ({ value: m, label: m }));
@@ -245,6 +261,10 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
           setGuardado(true);
         } catch (e) {
           setError(mensajeDeError(e));
+          for (const { indice, motivo } of videosRechazados(e)) {
+            form.setFieldError(`videos.${indice}`, motivo);
+            setPestana('editar');
+          }
         } finally {
           setGuardando(false);
           // AC7.4.6: lo guardado deja viejas las listas del panel; el editor ya tiene lo nuevo.
@@ -399,14 +419,9 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
                   label="Operación"
                   withAsterisk
                   data={OPERACIONES}
-                  {...form.getInputProps('operacion')}
+                  {...seleccion('operacion')}
                 />
-                <Select
-                  label="Tipo de inmueble"
-                  withAsterisk
-                  data={TIPOS}
-                  {...form.getInputProps('tipo')}
-                />
+                <Select label="Tipo de inmueble" withAsterisk data={TIPOS} {...seleccion('tipo')} />
                 {v.operacion !== 'PROYECTO_SOBRE_PLANOS' && (
                   <Select
                     label="Condición"
@@ -415,10 +430,8 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
                       value: c.value,
                       label: c.label.es,
                     }))}
-                    // El backend no borra una condición guardada: solo se puede cambiar por otra.
-                    clearable={!guardadoBase?.condicion}
-                    allowDeselect={!guardadoBase?.condicion}
-                    {...form.getInputProps('condicion')}
+                    clearable
+                    {...seleccion('condicion')}
                     onChange={(valor) =>
                       form.setFieldValue('condicion', leerCondicion(valor ?? '') ?? '')
                     }
@@ -509,7 +522,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
                   label="Departamento"
                   withAsterisk
                   data={[...DEPARTAMENTOS]}
-                  {...form.getInputProps('departamento')}
+                  {...seleccion('departamento')}
                   onChange={(valor) => {
                     form.setFieldValue('departamento', valor ?? '');
                     form.setFieldValue('municipio', '');
@@ -520,7 +533,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
                   withAsterisk
                   data={municipios}
                   disabled={!v.departamento}
-                  {...form.getInputProps('municipio')}
+                  {...seleccion('municipio')}
                 />
               </SimpleGrid>
             </Fieldset>
@@ -545,7 +558,7 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
                   data={ESTRATOS}
                   clearable
                   allowDeselect
-                  {...form.getInputProps('estrato')}
+                  {...seleccion('estrato')}
                   onChange={(valor) => form.setFieldValue('estrato', valor ?? '')}
                 />
                 <TextInput

@@ -191,7 +191,10 @@ export interface CrearPropertyInputDto {
   };
 }
 
-/** DTO de entrada para actualizar un inmueble. */
+/**
+ * DTO de entrada para actualizar un inmueble. En los opcionales sin traducción, `null` borra el
+ * dato guardado (AC4.1.13); omitirlo lo deja como está.
+ */
 export interface ActualizarPropertyInputDto {
   readonly operacion?: Operacion;
   readonly tipo?: TipoInmueble;
@@ -200,18 +203,18 @@ export interface ActualizarPropertyInputDto {
   readonly precio?: number;
   readonly departamento?: string;
   readonly municipio?: string;
-  readonly estrato?: number;
-  readonly predial?: number;
-  readonly administracion?: number;
+  readonly estrato?: number | null;
+  readonly predial?: number | null;
+  readonly administracion?: number | null;
   readonly acabados?: TranslatableInputDto;
-  readonly antiguedad?: string;
-  readonly condicion?: Condicion;
-  readonly areaConstruida?: number;
-  readonly areaLote?: number;
-  readonly dormitorios?: number;
-  readonly banos?: number;
-  readonly parqueaderos?: number;
-  readonly deposito?: number;
+  readonly antiguedad?: string | null;
+  readonly condicion?: Condicion | null;
+  readonly areaConstruida?: number | null;
+  readonly areaLote?: number | null;
+  readonly dormitorios?: number | null;
+  readonly banos?: number | null;
+  readonly parqueaderos?: number | null;
+  readonly deposito?: number | null;
   readonly amenidades?: readonly string[];
   readonly puntosInteres?: readonly PuntoInteres[];
   readonly fotos?: readonly Foto[];

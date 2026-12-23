@@ -2,6 +2,8 @@
 // Phosphor llegan como SVG en el HTML, sin JS en el navegador (LCP de la ficha, AC7.2.1).
 import { useTranslations } from 'next-intl';
 import type { PropertyDetail } from '@jf/shared-types';
+import { AMENIDADES_CATALOGO, leerAmenidades } from '@/lib/catalog-filters';
+import { pickTranslatable } from '@/lib/translatable';
 import { SpecList, type Spec } from './SpecList';
 import { SPEC_ICONS } from './spec-icons';
 import styles from './PropertySpecs.module.css';
@@ -12,6 +14,7 @@ const specItems = [
   { key: 'dormitorios', labelKey: 'bedrooms' },
   { key: 'banos', labelKey: 'bathrooms' },
   { key: 'parqueaderos', labelKey: 'parking' },
+  { key: 'deposito', labelKey: 'storage' },
   { key: 'estrato', labelKey: 'stratum' },
   { key: 'antiguedad', labelKey: 'age' },
   { key: 'administracion', labelKey: 'adminFee' },
@@ -86,11 +89,25 @@ export function PropertySpecs({ property, locale }: PropertySpecsProps) {
     ];
   });
 
-  if (property.acabados) {
+  const amenidades = leerAmenidades(property.amenidades?.join(','));
+  if (amenidades.length > 0) {
+    specs.push({
+      key: 'amenidades',
+      label: t('amenities'),
+      value: AMENIDADES_CATALOGO.filter((a) => amenidades.includes(a.value))
+        .map((a) => a.label[locale])
+        .join(', '),
+      icon: SPEC_ICONS.amenidades,
+      wide: true,
+    });
+  }
+
+  const acabados = pickTranslatable(property.acabados, locale);
+  if (acabados) {
     specs.push({
       key: 'acabados',
       label: t('finishes'),
-      value: property.acabados[locale] ?? property.acabados.es ?? '',
+      value: acabados,
       icon: SPEC_ICONS.acabados,
       wide: true,
     });

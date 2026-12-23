@@ -2071,7 +2071,9 @@ components:
         DTO de escritura del editor de inmuebles (AC4.1.3). Excluye los campos de solo lectura
         `codigo`, `fechaPublicacion`, `createdAt` y `updatedAt` (AC1.7.2), y el campo
         que solo escribe el backend `enPendiente` (AC0.5.10). `autoTranslate` se envía por
-        campo dentro de cada `TranslatableInput` (D-A).
+        campo dentro de cada `TranslatableInput` (D-A). Al editar (PUT), `null` en un campo
+        `nullable` borra el dato guardado y omitirlo lo deja como está (AC4.1.13); al crear (POST),
+        `null` responde 422.
       required: [operacion, tipo, titulo, precio, departamento, municipio]
       properties:
         operacion:
@@ -2092,32 +2094,44 @@ components:
           type: string
         estrato:
           type: integer
+          nullable: true
         predial:
           type: integer
+          nullable: true
           minimum: 0
           description: 'Predial anual en pesos enteros (COP).'
         administracion:
           type: integer
+          nullable: true
           minimum: 0
           description: 'Administración mensual en pesos enteros (COP).'
         acabados:
           $ref: '#/components/schemas/TranslatableInput'
         antiguedad:
           type: string
+          nullable: true
         condicion:
-          $ref: '#/components/schemas/Condicion'
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Condicion'
         areaConstruida:
           type: number
+          nullable: true
         areaLote:
           type: number
+          nullable: true
         dormitorios:
           type: integer
+          nullable: true
         banos:
           type: integer
+          nullable: true
         parqueaderos:
           type: integer
+          nullable: true
         deposito:
           type: integer
+          nullable: true
           description: Cuarto útil.
         amenidades:
           type: array
@@ -2201,7 +2215,6 @@ components:
         proyecto:
           type: object
           description: 'Solo si `operacion = PROYECTO_SOBRE_PLANOS` (D20, AC4.1.5).'
-          required: [etapa]
           properties:
             etapa:
               $ref: '#/components/schemas/TranslatableInput'

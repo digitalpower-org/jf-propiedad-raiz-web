@@ -5,7 +5,7 @@ import { WhatsappLogoIcon } from '@phosphor-icons/react/ssr';
 import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
 import { mensajeWhatsAppInmueble } from '@/lib/whatsapp-mensajes';
 import type { PropertyDetail } from '@jf/shared-types';
-import { getOperacionLabel } from './property-card-utils';
+import { getOperacionLabel } from './operacion-label';
 import styles from './PropertyStickySidebar.module.css';
 
 interface PropertyStickySidebarProps {
