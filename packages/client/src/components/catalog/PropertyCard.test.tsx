@@ -230,3 +230,18 @@ describe('AC0.4.5 | título sin inglés', () => {
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Casa en Rionegro');
   });
 });
+
+describe('AC2.4.1 | el área se escribe con el formato del idioma, igual que en la ficha', () => {
+  const inmueble = { ...makeProperty(daysAgo(30)), areaConstruida: 1062.5 };
+
+  it('en español: coma decimal y punto de miles', () => {
+    render(<PropertyCardComponent property={inmueble} locale="es" />);
+    expect(screen.getByText('1.062,5 m²')).toBeInTheDocument();
+  });
+
+  it('en inglés: punto decimal y coma de miles', () => {
+    setLocale('en');
+    render(<PropertyCardComponent property={inmueble} locale="en" />);
+    expect(screen.getByText('1,062.5 m²')).toBeInTheDocument();
+  });
+});

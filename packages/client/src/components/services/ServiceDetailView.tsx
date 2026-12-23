@@ -41,7 +41,7 @@ export function ServiceDetailView({ servicio, locale }: ServiceDetailViewProps) 
     });
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <article className={styles.content}>
         <a href={getRoute('services', locale)} className={styles.backLink}>
           ← {tNav('services')}
@@ -80,6 +80,6 @@ export function ServiceDetailView({ servicio, locale }: ServiceDetailViewProps) 
           </a>
         )}
       </article>
-    </div>
+    </main>
   );
 }

@@ -205,6 +205,18 @@ export function reintentarPanorama(
 
 // ---- Implementaciones reales (navegador) ----
 
+/** Formatos que se piden; un HEIC solo se acepta si el navegador sabe abrirlo (Safari). */
+const FORMATOS_PEDIDOS = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+/** Si el archivo no se puede abrir y no es de un formato pedido, reintentar no sirve: se dice cuáles usar. */
+async function abrirImagen(archivo: File): Promise<ImageBitmap> {
+  try {
+    return await createImageBitmap(archivo, { imageOrientation: 'from-image' });
+  } catch (error) {
+    throw FORMATOS_PEDIDOS.has(archivo.type) ? error : new ErrorMedia('UNSUPPORTED_MEDIA');
+  }
+}
+
 /**
  * Reduce el lado mayor (2048 px las fotos, 4096 las panorámicas) y recomprime a JPEG. `createImageBitmap` con
  * `imageOrientation: 'from-image'` aplica la orientación EXIF, y redibujar en un canvas descarta
@@ -215,7 +227,7 @@ async function reducirEnNavegador(
   maximo: number,
   comprobar?: (ancho: number, alto: number) => void,
 ): Promise<File> {
-  const imagen = await createImageBitmap(archivo, { imageOrientation: 'from-image' });
+  const imagen = await abrirImagen(archivo);
   try {
     comprobar?.(imagen.width, imagen.height);
   } catch (error) {

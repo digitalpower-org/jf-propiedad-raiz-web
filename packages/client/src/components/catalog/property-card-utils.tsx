@@ -48,11 +48,15 @@ const CARD_SPECS = [
 export function renderSpecs(
   property: PropertyCard,
   t: ReturnType<typeof useTranslations>,
+  locale: 'es' | 'en',
 ): ReactElement {
+  const numero = new Intl.NumberFormat(locale === 'es' ? 'es-CO' : 'en-US');
   const specs = CARD_SPECS.flatMap(({ key, labelKey, unit }) => {
     const value = property[key];
     if (!value) return [];
-    return [{ key, label: t(labelKey), value: `${value}${unit}`, icon: SPEC_ICONS[key] }];
+    return [
+      { key, label: t(labelKey), value: `${numero.format(value)}${unit}`, icon: SPEC_ICONS[key] },
+    ];
   });
 
   return (

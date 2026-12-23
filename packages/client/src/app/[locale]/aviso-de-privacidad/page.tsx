@@ -28,7 +28,7 @@ export default async function PrivacidadPage({ params }: PrivacidadPageProps) {
   const purposeItems = messages.privacy.purpose.items as string[];
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <div className={styles.content}>
         {locale === 'es' && (
           <div className={styles.draftBanner} role="status" aria-live="polite">
@@ -98,6 +98,6 @@ export default async function PrivacidadPage({ params }: PrivacidadPageProps) {
           <p className={styles.sectionBody}>{t('contact.content')}</p>
         </section>
       </div>
-    </div>
+    </main>
   );
 }

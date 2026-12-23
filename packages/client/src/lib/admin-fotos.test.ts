@@ -252,3 +252,41 @@ describe('subirPanorama con la comprobación real del navegador (AC4.3.5)', () =
     }
   });
 });
+
+describe('archivos que el navegador no puede abrir (AC4.2.10)', () => {
+  const subirIlegible = async (nombre: string, type: string, subir = subirFoto) => {
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => {
+        throw new DOMException('The source image could not be decoded.', 'InvalidStateError');
+      }),
+    );
+    try {
+      return await subir(new File(['x'], nombre, { type }), () => {}).catch((e: unknown) => e);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  };
+
+  it.each([
+    ['iphone.heic', 'image/heic'],
+    ['iphone.heic', ''], // Windows y Linux no reconocen el tipo de un HEIC
+    ['escritura.pdf', 'application/pdf'],
+  ])('%s (%s) dice qué formatos usar, no «intente de nuevo»', async (nombre, type) => {
+    expect(await subirIlegible(nombre, type)).toMatchObject({
+      message: 'Formato no admitido. Use fotos JPG, PNG o WebP.',
+    });
+  });
+
+  it('una panorámica en HEIC pide JPG', async () => {
+    expect(await subirIlegible('360.heic', 'image/heic', subirPanorama)).toMatchObject({
+      message: 'Formato no admitido. Las panorámicas deben ser JPG.',
+    });
+  });
+
+  it('un JPG que falla al abrirse conserva el mensaje de reintentar', async () => {
+    expect(await subirIlegible('foto.jpg', 'image/jpeg')).toMatchObject({
+      message: 'No se pudo subir la foto. Intente de nuevo.',
+    });
+  });
+});

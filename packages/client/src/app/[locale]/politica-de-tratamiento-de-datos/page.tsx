@@ -32,7 +32,7 @@ export default async function DataProcessingPage({ params }: DataProcessingPageP
   const dutiesItems = Array.isArray(dataProcessing?.duties) ? dataProcessing.duties : [];
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <div className={styles.content}>
         {locale === 'es' && (
           <div className={styles.draftBanner} role="status" aria-live="polite">
@@ -91,6 +91,6 @@ export default async function DataProcessingPage({ params }: DataProcessingPageP
           <p className={styles.sectionBody}>{t('contact.content')}</p>
         </section>
       </div>
-    </div>
+    </main>
   );
 }

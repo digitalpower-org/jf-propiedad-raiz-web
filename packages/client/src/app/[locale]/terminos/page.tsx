@@ -30,7 +30,7 @@ export default async function TermsPage({ params }: TermsPageProps) {
   const liabilityItems = Array.isArray(termsSection?.liability) ? termsSection.liability : [];
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <div className={styles.content}>
         {locale === 'es' && (
           <div className={styles.draftBanner} role="status" aria-live="polite">
@@ -95,6 +95,6 @@ export default async function TermsPage({ params }: TermsPageProps) {
           <p className={styles.sectionBody}>{t('contact.content')}</p>
         </section>
       </div>
-    </div>
+    </main>
   );
 }
