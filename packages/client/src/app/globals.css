@@ -200,6 +200,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* `body` es una columna flexible: sin esto, si algo ajeno al sitio (p. ej. una extensión) le fija la
+   altura, la página se encoge a una pantalla y el pie queda a la mitad, detrás del contenido. */
+body > * {
+  flex-shrink: 0;
+}
+
 * {
   box-sizing: border-box;
   padding: 0;
