@@ -1,32 +1,28 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { conexionDelNavegador, esperarPrimeraCarga, senalMala } from '@/lib/primera-carga';
 import styles from './HeroVideo.module.css';
 
 /**
  * Video de fondo del hero. La imagen del hero (su primer fotograma) sigue siendo el LCP: el video
- * no se pide hasta que la página terminó de cargar y aparece con un fundido cuando ya se está
- * reproduciendo. Con «reducir movimiento» o ahorro de datos no se carga.
+ * no se pide hasta que terminó la primera carga (`esperarPrimeraCarga`) y aparece con un fundido
+ * cuando ya se está reproduciendo. Con «reducir movimiento» o ahorro de datos no se carga.
  *
  * Desde 641 px (tableta y escritorio) se carga `src`. En el celular se carga `srcMovil`, una versión
- * vertical y ligera, y solo si el navegador confirma Wi-Fi o cable (`navigator.connection.type`):
- * con datos móviles el video completo rompería el presupuesto de la portada (1 MiB,
- * `lighthouserc.json`, US7.2). Safari (iPhone) y Firefox no exponen el tipo de conexión, así que
- * allí, sin poder confirmar Wi-Fi, queda la imagen, que ya es su primer fotograma.
+ * vertical y ligera, con Wi-Fi o con datos, salvo que la señal sea mala (`senalMala`). Si aun así el
+ * video no arranca o se detiene más de `ESPERA_MAXIMA_MS`, se cancela y queda la imagen.
  */
 export const CONSULTA_VIDEO_HERO = '(min-width: 641px)';
 
-const CONEXIONES_SIN_DATOS_MOVILES = ['wifi', 'ethernet'];
+export const ESPERA_MAXIMA_MS = 6000;
 
-type ConexionDeRed = { saveData?: boolean; type?: string };
-
-/** Qué video toca según el ancho y la conexión; `null` = ninguno (queda la imagen). */
+/** Qué video toca según el ancho y la señal; `null` = ninguno (queda la imagen). */
 export function elegirVideoHero(src: string, srcMovil?: string | null): string | null {
-  const conexion = (navigator as Navigator & { connection?: ConexionDeRed }).connection;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || conexion?.saveData) return null;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  if (conexionDelNavegador()?.saveData) return null;
   if (matchMedia(CONSULTA_VIDEO_HERO).matches) return src;
-  const enWifi = CONEXIONES_SIN_DATOS_MOVILES.includes(conexion?.type ?? '');
-  return srcMovil && enWifi ? srcMovil : null;
+  return srcMovil && !senalMala() ? srcMovil : null;
 }
 
 export function HeroVideo({
@@ -42,26 +38,43 @@ export function HeroVideo({
   const [cargar, setCargar] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
-    const elegido = elegirVideoHero(src, srcMovil);
-    if (!elegido) return;
-    const iniciar = () => setCargar(elegido);
-    if (document.readyState === 'complete') {
-      iniciar();
-      return;
-    }
-    window.addEventListener('load', iniciar, { once: true });
-    return () => window.removeEventListener('load', iniciar);
-  }, [src, srcMovil]);
+  useEffect(
+    // La señal se mira al final: con la página ya cargada hay datos para juzgarla.
+    () => esperarPrimeraCarga(() => setCargar(elegirVideoHero(src, srcMovil))),
+    [src, srcMovil],
+  );
 
   useEffect(() => {
-    if (!cargar) return;
-    // Safari exige `muted` como propiedad (no solo atributo) para permitir el autoplay.
     const video = ref.current;
-    if (!video) return;
+    if (!cargar || !video) return;
+
+    let limite: ReturnType<typeof setTimeout> | undefined;
+    const detenerLimite = () => clearTimeout(limite);
+    const iniciarLimite = () => {
+      detenerLimite();
+      if (cargar !== srcMovil) return;
+      limite = setTimeout(() => {
+        // Sin fuente, el navegador corta la descarga; quitar solo el elemento no la detiene.
+        video.replaceChildren();
+        video.load();
+        setVisible(false);
+        setCargar(null);
+      }, ESPERA_MAXIMA_MS);
+    };
+
+    video.addEventListener('waiting', iniciarLimite);
+    video.addEventListener('playing', detenerLimite);
+    iniciarLimite();
+    // Safari exige `muted` como propiedad (no solo atributo) para permitir el autoplay.
     video.muted = true;
     video.play().catch(() => {});
-  }, [cargar]);
+
+    return () => {
+      detenerLimite();
+      video.removeEventListener('waiting', iniciarLimite);
+      video.removeEventListener('playing', detenerLimite);
+    };
+  }, [cargar, srcMovil]);
 
   if (!cargar) return null;
 

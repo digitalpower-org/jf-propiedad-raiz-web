@@ -484,7 +484,7 @@ No desde el panel. Pídalo al equipo técnico.
 
 ### ¿Cómo cambio el video o la foto grande del inicio, o el título de la portada?
 
-No se editan desde el panel. El inicio muestra un video aéreo (en el celular, solo con wifi) y, mientras carga o si no se reproduce, una foto. Para cambiarlos, envíe al equipo técnico el video o la foto (horizontal, de al menos 1920 píxeles de ancho, sin texto).
+No se editan desde el panel. El inicio muestra un video aéreo y, mientras carga o si no se reproduce, una foto. En el celular el video empieza cuando la página ya cargó; con mala señal, ahorro de datos o las animaciones desactivadas queda la foto. Para cambiarlos, envíe al equipo técnico el video o la foto (horizontal, de al menos 1920 píxeles de ancho, sin texto).
 
 ### ¿Cómo cambio los logos de las empresas aliadas?
 
