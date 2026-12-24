@@ -430,6 +430,46 @@ describe('createFirestorePropertiesRepository', () => {
     expect(actualizado.property.precio).toBe(200000000);
   });
 
+  it('create guarda el enlace de Google Maps y update lo cambia; la ficha lo devuelve (AC1.7.13)', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestorePropertiesRepository(db);
+    const creado = await repo.create({
+      operacion: 'VENTA',
+      tipo: 'APARTAMENTO',
+      titulo: { es: 'Apartamento con ubicación' },
+      precio: 300000000,
+      departamento: 'Antioquia',
+      municipio: 'Rionegro',
+      enlaceMapa: 'https://maps.app.goo.gl/AbCdEf123456',
+    });
+    expect(creado.property.enlaceMapa).toBe('https://maps.app.goo.gl/AbCdEf123456');
+
+    const nuevo = 'https://www.google.com/maps/place/Rionegro';
+    const actualizado = await repo.update(creado.property.id, { enlaceMapa: nuevo });
+    expect(actualizado.property.enlaceMapa).toBe(nuevo);
+
+    const leido = await repo.findByIdOrSlug(creado.property.id, false, true);
+    expect(leido?.property.enlaceMapa).toBe(nuevo);
+  });
+
+  it('ignora un enlace guardado que no es de Google Maps (AC1.7.13)', async () => {
+    const db = makeMockFirestore();
+    const repo = createFirestorePropertiesRepository(db);
+    const { property } = await repo.create({
+      operacion: 'VENTA',
+      tipo: 'APARTAMENTO',
+      titulo: { es: 'Apartamento' },
+      precio: 300000000,
+      departamento: 'Antioquia',
+      municipio: 'Rionegro',
+    });
+    const ruta = `properties/${property.id}`;
+    db._docs.set(ruta, { ...db._docs.get(ruta), enlaceMapa: 'https://ejemplo.com/maps' });
+
+    const leido = await repo.findByIdOrSlug(property.id, false, true);
+    expect(leido?.property).not.toHaveProperty('enlaceMapa');
+  });
+
   it('create guarda la condición y update la cambia; la ficha la devuelve', async () => {
     const db = makeMockFirestore();
     const repo = createFirestorePropertiesRepository(db);
@@ -479,6 +519,7 @@ describe('createFirestorePropertiesRepository', () => {
       banos: 2,
       parqueaderos: 1,
       deposito: 1,
+      enlaceMapa: 'https://maps.app.goo.gl/AbCdEf123456',
     } as const;
     const { property } = await repo.create({
       operacion: 'VENTA',
@@ -502,6 +543,7 @@ describe('createFirestorePropertiesRepository', () => {
       banos: null,
       parqueaderos: null,
       deposito: null,
+      enlaceMapa: null,
     });
 
     const documento = db._docs.get(`properties/${property.id}`);

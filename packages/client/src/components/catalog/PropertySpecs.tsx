@@ -1,6 +1,7 @@
 // Sin 'use client': solo pinta. En la ficha pública se renderiza en el servidor y sus íconos de
 // Phosphor llegan como SVG en el HTML, sin JS en el navegador (LCP de la ficha, AC7.2.1).
 import { useTranslations } from 'next-intl';
+import { MapPinIcon } from '@phosphor-icons/react/ssr';
 import type { PropertyDetail } from '@jf/shared-types';
 import { AMENIDADES_CATALOGO, leerAmenidades } from '@/lib/catalog-filters';
 import { pickTranslatable } from '@/lib/translatable';
@@ -115,6 +116,20 @@ export function PropertySpecs({ property, locale }: PropertySpecsProps) {
 
   return (
     <section className={styles.section} aria-label={t('features')}>
+      {property.enlaceMapa && (
+        <a
+          href={property.enlaceMapa}
+          className={styles.mapa}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${t('viewOnMap')} (Google Maps)`}
+        >
+          <span>{t('viewOnMap')}</span>
+          <span className={styles.pin}>
+            <MapPinIcon aria-hidden="true" />
+          </span>
+        </a>
+      )}
       <SpecList specs={specs} />
     </section>
   );

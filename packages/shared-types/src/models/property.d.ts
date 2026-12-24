@@ -44,6 +44,8 @@ export interface Property {
     readonly precio: number;
     readonly departamento: string;
     readonly municipio: string;
+    /** Enlace de Google Maps, opcional: la ficha lo abre desde un pin (AC1.7.13, AC2.4.12). */
+    readonly enlaceMapa?: string;
     readonly estrato?: number;
     /** Pesos enteros (COP). */
     readonly predial?: number;

@@ -654,6 +654,12 @@ export interface components {
          */
         TipoInmueble: "CASA" | "APARTAMENTO" | "LOTE_CAMPESTRE" | "LOTE_URBANO" | "FINCA" | "LOCAL_COMERCIAL" | "BODEGA" | "OFICINA";
         /**
+         * Format: uri
+         * @description Enlace `https` de Google Maps (AC1.7.13): `maps.app.goo.gl`, `goo.gl/maps`, `maps.google.com` o `google.com/maps`. Otro valor responde 422. La ficha lo abre desde un pin (AC2.4.12); la tarjeta no lo lleva.
+         * @example https://maps.app.goo.gl/AbCdEf123456
+         */
+        EnlaceMapa: string;
+        /**
          * @description Condición de la obra (decidido 2026-12-21). `OBRA_NEGRA` y `OBRA_GRIS` solo con `VENTA`; con `ALQUILER` solo `A_ESTRENAR` o `USADO`; con `PROYECTO_SOBRE_PLANOS` no se usa (el proyecto aún no se puede visitar). Filtro de frontend del catálogo (AC2.2.1).
          * @enum {string}
          */
@@ -779,6 +785,7 @@ export interface components {
             precio: number;
             departamento: string;
             municipio: string;
+            enlaceMapa?: components["schemas"]["EnlaceMapa"];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -840,6 +847,7 @@ export interface components {
             precio: number;
             departamento: string;
             municipio: string;
+            enlaceMapa?: components["schemas"]["EnlaceMapa"] | null;
             estrato?: number | null;
             /** @description Predial anual en pesos enteros (COP). */
             predial?: number | null;

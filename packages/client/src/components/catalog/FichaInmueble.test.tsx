@@ -84,3 +84,24 @@ describe('FichaInmueble | título sin inglés (AC0.4.5)', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Casa en Rionegro');
   });
 });
+
+describe('FichaInmueble | enlace a Google Maps (AC2.4.12)', () => {
+  const enlaceMapa = 'https://maps.app.goo.gl/AbCdEf123456';
+
+  it('con enlace muestra la fila «Ver en el mapa», que abre Google Maps en otra pestaña', () => {
+    render(<FichaInmueble property={{ ...inmuebleSinDescripcion(), enlaceMapa }} locale="es" />);
+    const pin = screen.getByRole('link', { name: /Google Maps/ });
+    expect(pin).toHaveAttribute('href', enlaceMapa);
+    expect(pin).toHaveAttribute('target', '_blank');
+    expect(pin).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(pin).toHaveTextContent('Ver en el mapa');
+    expect(screen.getByRole('region', { name: 'Características' })).toContainElement(pin);
+  });
+
+  it('sin enlace la fila no aparece; el municipio sigue', () => {
+    render(<FichaInmueble property={inmuebleSinDescripcion()} locale="es" />);
+    expect(screen.queryByRole('link', { name: /Google Maps/ })).toBeNull();
+    expect(screen.queryByText('Ver en el mapa')).toBeNull();
+    expect(screen.getByText(/Rionegro, Antioquia/)).toBeInTheDocument();
+  });
+});

@@ -32,6 +32,7 @@ function buildCreatePropertyInput(body: z.infer<typeof bodySchema>): CrearProper
     precio: body.precio,
     departamento: body.departamento,
     municipio: body.municipio,
+    ...(body.enlaceMapa !== undefined ? { enlaceMapa: body.enlaceMapa } : {}),
     ...(body.estrato !== undefined ? { estrato: body.estrato } : {}),
     ...(body.predial !== undefined ? { predial: body.predial } : {}),
     ...(body.administracion !== undefined ? { administracion: body.administracion } : {}),

@@ -16,6 +16,7 @@ import type {
 } from '@jf/shared-types';
 import { condicionesDe } from './catalog-filters';
 import { DEPARTAMENTOS, municipiosDe } from './consignment/locations';
+import { esEnlaceGoogleMaps } from './enlace-mapa';
 import { categoriaPuntoInteres } from './puntos-interes';
 import { estadoTraduccion, type EstadoTraduccion } from './traduccion';
 
@@ -54,6 +55,8 @@ export interface FormInmueble {
   acabados: TextoBilingue;
   departamento: string;
   municipio: string;
+  /** Enlace de Google Maps (AC1.7.13); vacío = la ficha no muestra el pin. */
+  enlaceMapa: string;
   /** Pesos colombianos; se aceptan puntos de miles. */
   precio: string;
   administracion: string;
@@ -93,6 +96,7 @@ export function formularioVacio(): FormInmueble {
     acabados: vacio(),
     departamento: '',
     municipio: '',
+    enlaceMapa: '',
     precio: '',
     administracion: '',
     predial: '',
@@ -196,6 +200,7 @@ export function desdeInmueble(p: PropertyDetail): FormInmueble {
     acabados: bilingue(p.acabados),
     departamento: p.departamento,
     municipio: p.municipio,
+    enlaceMapa: texto(p.enlaceMapa),
     precio: texto(p.precio),
     administracion: texto(p.administracion),
     predial: texto(p.predial),
@@ -253,6 +258,9 @@ export function validarFormulario(f: FormInmueble): ErroresInmueble {
   if (!f.municipio) e.municipio = 'Elija el municipio.';
   else if (f.departamento && !municipiosDe(f.departamento).includes(f.municipio))
     e.municipio = `Elija un municipio de ${f.departamento}.`;
+
+  if (f.enlaceMapa.trim() && !esEnlaceGoogleMaps(f.enlaceMapa.trim()))
+    e.enlaceMapa = 'Use un enlace de Google Maps: en Maps, «Compartir» → «Copiar enlace».';
 
   if (!f.precio.trim()) e.precio = 'Escriba el precio.';
   else {
@@ -497,6 +505,7 @@ export function aCuerpo(
     cuerpo.puntosInteres = f.puntosInteres.map(aPuntoInteres);
   poner('descripcion', traducible(f.descripcion, modo, true, guardado?.descripcion));
   poner('acabados', traducible(f.acabados, modo, true, guardado?.acabados));
+  ponerOBorrar('enlaceMapa', f.enlaceMapa.trim());
   for (const campo of DINERO) ponerOBorrar(campo, entero(f[campo]));
   ponerOBorrar('estrato', entero(f.estrato));
   // En un proyecto la condición no se usa (AC1.7.12): no se envía.
