@@ -4,6 +4,8 @@ import { setRequestLocale } from 'next-intl/server';
 import { getTranslations } from 'next-intl/server';
 import { buildWhatsAppUrl, getWhatsAppNumber } from '@/lib/whatsapp';
 import { mensajeWhatsAppServicios } from '@/lib/whatsapp-mensajes';
+import { REDES_SOCIALES } from '@/lib/redes-sociales';
+import { IconoPie } from '@/components/IconosPie';
 import { isLocale } from '@/i18n/config';
 
 import styles from './page.module.css';
@@ -35,19 +37,13 @@ export default async function ContactoPage({ params }: ContactoPageProps) {
       <div className={styles.content}>
         <div className={styles.header}>
           <h1 className={styles.title}>{t('contact.title')}</h1>
-          <p className={styles.subtitle}>
-            {locale === 'es'
-              ? 'Escríbanos para más información.'
-              : 'Write to us for more information.'}
-          </p>
+          <p className={styles.subtitle}>{t('contact.subtitle')}</p>
         </div>
 
         <div className={styles.contactCard}>
-          <div className={styles.contactInfo}>
-            <p className={styles.contactLabel}>
-              {locale === 'es' ? 'Escríbanos por WhatsApp' : 'Message us on WhatsApp'}
-            </p>
-            {ctaUrl && (
+          {ctaUrl && (
+            <section className={styles.contactInfo}>
+              <h2 className={styles.contactLabel}>{t('contact.whatsapp')}</h2>
               <a
                 href={ctaUrl}
                 className={styles.whatsappBtn}
@@ -55,22 +51,36 @@ export default async function ContactoPage({ params }: ContactoPageProps) {
                 rel="noopener noreferrer"
               >
                 <WhatsappLogoIcon className={styles.whatsappIcon} size="1em" aria-hidden="true" />
-                {locale === 'es' ? 'Hablar por WhatsApp' : 'Chat on WhatsApp'}
+                {t('contact.whatsappCta')}
               </a>
-            )}
-          </div>
-          <div className={styles.contactInfo}>
-            <p className={styles.contactLabel}>
-              {locale === 'es' ? 'Consigne su propiedad' : 'List your property'}
-            </p>
-            <a
-              href={locale === 'es' ? '/es/consigne-su-propiedad' : '/en/list-your-property'}
-              className={styles.contactLink}
-            >
-              {locale === 'es' ? 'Ir al formulario' : 'Go to form'}
-              <span className={styles.arrow}>→</span>
+            </section>
+          )}
+          <section className={styles.contactInfo}>
+            <h2 className={styles.contactLabel}>{t('contact.email')}</h2>
+            <a href={`mailto:${t('footer.email')}`} className={styles.correo}>
+              <IconoPie nombre="correo" />
+              {t('footer.email')}
             </a>
-          </div>
+          </section>
+          <section className={styles.contactInfo}>
+            <h2 className={styles.contactLabel}>{t('contact.social')}</h2>
+            <ul className={styles.redes}>
+              {REDES_SOCIALES.map((red) => (
+                <li key={red.nombre}>
+                  <a
+                    href={red.url}
+                    className={styles.red}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={red.nombre}
+                    title={red.nombre}
+                  >
+                    <IconoPie nombre={red.icono} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
 
         <div className={styles.localeSwitcher}>

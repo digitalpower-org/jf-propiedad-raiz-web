@@ -125,4 +125,27 @@ test.describe('contenido legal (AC5.3)', () => {
       expect(texto).not.toMatch(/lorem ipsum/i);
     });
   }
+
+  for (const path of [...ES_LEGAL, ...EN_LEGAL]) {
+    test(`AC5.3.6 | introducción y todos los puntos con contenido en ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const puntos = page.locator('main section');
+      expect(await puntos.count()).toBeGreaterThan(4);
+      const vacios = await puntos.evaluateAll((secciones) =>
+        secciones
+          .filter(
+            (s) => !Array.from(s.querySelectorAll('p, li')).some((e) => e.textContent?.trim()),
+          )
+          .map((s) => s.querySelector('h2')?.textContent),
+      );
+      expect(vacios).toEqual([]);
+      await expect(page.locator('main')).toContainText(/en adelante|hereinafter/);
+    });
+
+    test(`AC5.3.7 | la fecha es la del último cambio del texto en ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const esperada = path.startsWith('/es') ? '6 de diciembre de 2026' : 'December 6, 2026';
+      await expect(page.locator('main')).toContainText(esperada);
+    });
+  }
 });

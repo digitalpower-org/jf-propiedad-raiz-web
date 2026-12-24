@@ -3,6 +3,7 @@ import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { loadMessages } from '@/i18n/messages';
 import { isLocale } from '@/i18n/config';
+import { fechaTextoLegal } from '@/lib/textos-legales';
 
 import styles from './page.module.css';
 
@@ -22,12 +23,9 @@ export default async function TermsPage({ params }: TermsPageProps) {
   const t = await getTranslations('terms');
   const tLegal = await getTranslations('legal');
   const messages = await loadMessages(locale);
-  const today = new Date().toLocaleDateString(locale === 'es' ? 'es-CO' : 'en-US');
 
-  const messagesData = messages as Record<string, unknown>;
-  const termsSection = messagesData.terms as Record<string, unknown> | undefined;
-  const useItems = Array.isArray(termsSection?.use) ? termsSection.use : [];
-  const liabilityItems = Array.isArray(termsSection?.liability) ? termsSection.liability : [];
+  const useItems = messages.terms.use.items as string[];
+  const liabilityItems = messages.terms.liability.items as string[];
 
   return (
     <main className={styles.page}>
@@ -44,7 +42,10 @@ export default async function TermsPage({ params }: TermsPageProps) {
         )}
         <div className={styles.header}>
           <h1 className={styles.title}>{t('title')}</h1>
-          <p className={styles.lastUpdated}>{t('lastUpdated', { date: today })}</p>
+          <p className={styles.lastUpdated}>
+            {t('lastUpdated', { date: fechaTextoLegal('terms', locale) })}
+          </p>
+          <p className={styles.intro}>{t('intro')}</p>
         </div>
 
         <section className={styles.section}>

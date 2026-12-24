@@ -3,6 +3,7 @@ import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { loadMessages } from '@/i18n/messages';
 import { isLocale } from '@/i18n/config';
+import { fechaTextoLegal } from '@/lib/textos-legales';
 
 import styles from './page.module.css';
 
@@ -22,14 +23,9 @@ export default async function DataProcessingPage({ params }: DataProcessingPageP
   const t = await getTranslations('dataProcessing');
   const tLegal = await getTranslations('legal');
   const messages = await loadMessages(locale);
-  const today = new Date().toLocaleDateString(locale === 'es' ? 'es-CO' : 'en-US');
 
-  const messagesData = messages as Record<string, unknown>;
-  const dataProcessing = messagesData.dataProcessing as Record<string, unknown> | undefined;
-  const principlesItems = Array.isArray(dataProcessing?.principles)
-    ? dataProcessing.principles
-    : [];
-  const dutiesItems = Array.isArray(dataProcessing?.duties) ? dataProcessing.duties : [];
+  const principlesItems = messages.dataProcessing.principles.items as string[];
+  const dutiesItems = messages.dataProcessing.duties.items as string[];
 
   return (
     <main className={styles.page}>
@@ -46,7 +42,10 @@ export default async function DataProcessingPage({ params }: DataProcessingPageP
         )}
         <div className={styles.header}>
           <h1 className={styles.title}>{t('title')}</h1>
-          <p className={styles.lastUpdated}>{t('lastUpdated', { date: today })}</p>
+          <p className={styles.lastUpdated}>
+            {t('lastUpdated', { date: fechaTextoLegal('dataProcessing', locale) })}
+          </p>
+          <p className={styles.intro}>{t('intro')}</p>
         </div>
 
         <section className={styles.section}>
