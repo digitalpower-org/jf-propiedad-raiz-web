@@ -17,7 +17,7 @@
   padding-bottom: calc(var(--spacing-10) + env(safe-area-inset-bottom, 0px));
   background: var(--color-crema);
   border-top: 1px solid var(--color-linea);
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-barra);
   /* El tamaño del precio y la etiqueta del botón dependen del ancho de la barra, no de la
      ventana: en la vista previa del editor la barra mide lo que el marco (AC4.1.9). */
   container: barra-contacto / inline-size;

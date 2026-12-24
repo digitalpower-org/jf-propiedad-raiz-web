@@ -19,7 +19,7 @@
   z-index: 1;
   border-radius: var(--radius-md);
   background:
-    linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent) no-repeat,
+    linear-gradient(90deg, transparent, var(--brillo-carga), transparent) no-repeat,
     var(--color-arena-suave);
   background-size:
     50% 100%,

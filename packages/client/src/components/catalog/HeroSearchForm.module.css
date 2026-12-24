@@ -2,7 +2,7 @@
 .searchForm {
   background: var(--color-blanco-puro);
   border-radius: 0;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 18%);
+  box-shadow: var(--shadow-buscador);
   padding: var(--spacing-12);
   max-width: 920px;
   margin: 0 auto;

@@ -53,6 +53,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   interactiveWidget: 'resizes-content',
+  // AC7.1.10: como etiqueta, el navegador lo sabe antes de cargar el CSS y no recolorea la página.
+  colorScheme: 'only light',
 };
 
 export async function generateMetadata({ params }: LocaleLayoutProps): Promise<Metadata> {

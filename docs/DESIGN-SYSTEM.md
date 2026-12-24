@@ -72,8 +72,14 @@ Viven en `packages/client/src/app/globals.css` y son la única fuente de valores
 | `--gradiente-oro` | metálico | Insignia «Destacada», CTA de WhatsApp del pie, número del 404. Solo fondos o texto recortado de gran tamaño. |
 | `--gradiente-esmeralda` / `--gradiente-esmeralda-brillo` | metálico | Fondo del pie, insignia «Nuevo», botón fijo de WhatsApp. |
 | `--velo-hero` | degradado | Velo oscuro con toque verde sobre la foto o el video del hero. |
+| `--velo-menu` | negro al 50 % | Velo sobre la página detrás del menú móvil. |
+| `--brillo-carga` | blanco al 55 % | Destello de los bloques de carga. |
 
 Transparencias: solo velos negros o blancos (`rgb(0 0 0 / x)`, `rgb(255 255 255 / x)`) sobre fotos, videos y el pie. Para un tinte de color se usa `color-mix(in srgb, var(--token) N%, transparent)`. ✔
+
+Copias fuera de `globals.css`, solo donde no se pueden leer variables CSS: `app/manifest.ts` (✔ la prueba exige que coincida), la paleta de Mantine en `lib/mantine-tema.ts` y el lienzo que procesa las fotos (`lib/admin-fotos.ts`).
+
+El sitio es solo claro: `color-scheme: only light` (etiqueta y CSS) pide al navegador no recolorear la página en modo oscuro (AC7.1.10).
 
 ### 4.2 Tipografía
 
@@ -115,7 +121,7 @@ Pesos: 400 (`--font-weight-regular`) y 500 (`--font-weight-medium`). Cinzel siem
 
 - ✔ Radios: `0`, `50%` o tokens `--radius-*`. Todos los `--radius-*` valen 0 salvo `--radius-sm` (2 px). El círculo (`50%`) solo en: botón fijo de WhatsApp, reproducir video, avatar y foto del equipo, puntos de los deslizadores.
 - Líneas: `1px solid var(--color-linea)`. La línea dorada es `1px` de `--color-oro-profundo`, de 48 px bajo los títulos de página y de 24 px bajo el enlace activo del menú móvil. Las entradillas llevan una línea dorada de 2 px a la izquierda; los mensajes de éxito, una verde.
-- Sombras: ninguna en tarjetas, botones ni secciones. Solo se permiten donde algo flota sobre el contenido: el buscador del hero, la barra fija inferior de la ficha en móvil, el panel del menú móvil, el botón fijo de WhatsApp, los botones sobre fotos o video y el CTA del pie.
+- Sombras: ninguna en tarjetas, botones ni secciones. Solo se permiten donde algo flota sobre el contenido: el buscador del hero, la barra fija inferior de la ficha en móvil, el panel del menú móvil, el botón fijo de WhatsApp, los botones sobre fotos o video y el CTA del pie. ✔ El valor sale de un token `--shadow-*`; solo el brillo interior (`inset`) de los botones metálicos se escribe en su regla.
 - ✔ Nada de `transition: all`: se listan las propiedades que cambian.
 
 ## 5. Componentes
