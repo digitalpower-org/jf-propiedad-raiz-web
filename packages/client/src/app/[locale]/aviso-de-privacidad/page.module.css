@@ -70,6 +70,11 @@
   margin: 0;
 }
 
+.intro {
+  composes: sectionBody;
+  margin-top: var(--spacing-24);
+}
+
 .list {
   font-size: var(--text-body);
   line-height: var(--leading-body);

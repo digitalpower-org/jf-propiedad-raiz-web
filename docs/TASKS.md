@@ -630,8 +630,8 @@
 - **Descripción:** `/contacto` es una página informativa (su redacción es una propuesta; ver N1). El formulario es solo el de US3.1.  
 - **Criterios de aceptación:**  
   - AC5.2.1 **Dado** cualquier página pública **Entonces** el footer muestra enlaces a Nosotros y Contacto en el idioma actual (`/es/nosotros` o `/en/about-us`; `/es/contacto` o `/en/contact`), los datos de contacto desde `NEXT_PUBLIC_CONTACT_*`, los enlaces legales y el selector de idioma. `[agente]`  
-  - AC5.2.2 **Dado** `/contacto` **Entonces** muestra los mismos datos de contacto, un botón de WhatsApp (helper T3) y un enlace a «Consigne su propiedad». `[agente]`  
-  - AC5.2.3 **\[Debe NOT\]** No hay formulario en `/contacto` ni teléfonos o direcciones literales en el código. `[agente]`
+  - AC5.2.2 **Dado** `/contacto` **Entonces** muestra un botón de WhatsApp (helper T3), el correo visible con enlace `mailto:` y las mismas redes sociales del pie. `[agente]`  
+  - AC5.2.3 **\[Debe NOT\]** No hay formulario en `/contacto`, ni enlace al de «Consigne su propiedad» (está en el menú y en el pie), ni teléfonos o direcciones literales en el código. `[agente]`
 
 ### US5.3 — Páginas Legales
 
@@ -642,7 +642,9 @@
   - AC5.3.2 **Dado** esas páginas en inglés **Entonces** muestran una traducción de cortesía (generada por el mismo servicio usado en el resto de la web) e indican que prevalece la versión en español. `[agente]`  
   - AC5.3.3 **Dado** la Política de Tratamiento de Datos **Entonces** declara que los datos enviados por formulario no se almacenan en la plataforma y se transmiten por correo mediante un proveedor (Resend). `[agente]`  
   - AC5.3.4 **Dado** el lanzamiento a producción **Entonces** la revisión jurídica de estos textos está completada y el aviso de «borrador» retirado. `[manual]`  
-  - AC5.3.5 **\[Debe NOT\]** No contienen lorem ipsum ni se presentan como asesoría legal. `[agente]`
+  - AC5.3.5 **\[Debe NOT\]** No contienen lorem ipsum ni se presentan como asesoría legal. `[agente]`  
+  - AC5.3.6 **Dado** cada página legal **Entonces** muestra su introducción y todos sus puntos con contenido. `[agente]`  
+  - AC5.3.7 **Dado** cada página legal **Entonces** «Última actualización» es la fecha del último cambio de su texto (`src/lib/textos-legales.ts`), no la del día de la visita. `[agente]`  
 
 ### US5.4 — Cliente HTTP Centralizado y Gestión Estándar de `ApiError`
 

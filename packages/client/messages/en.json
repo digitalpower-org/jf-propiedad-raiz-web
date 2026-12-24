@@ -296,7 +296,12 @@
     "emptyWhatsapp": "Message us on WhatsApp"
   },
   "contact": {
-    "title": "Contact"
+    "title": "Contact",
+    "subtitle": "Reach us through the channel you prefer.",
+    "whatsapp": "WhatsApp",
+    "whatsappCta": "Chat on WhatsApp",
+    "email": "Email",
+    "social": "Social media"
   },
   "consign": {
     "title": "List Your Property",
