@@ -742,6 +742,7 @@
   - AC7.1.7 **Dado** la acción principal de cada página pública (llamar, WhatsApp, consignar, enviar) **Entonces** es alcanzable con el pulgar: ancho completo o fijada en la zona visible sin necesidad de hacer scroll hasta el final de la página. `[agente]`  
   - AC7.1.8 **Dado** las páginas públicas y el panel `/admin` con anchos de 320, 375 y 414 px **Entonces** extiende AC2.1.8: además de no haber desplazamiento horizontal, el cuerpo del texto mide al menos 16 px (legible sin zoom) y ningún elemento ni texto queda cortado. `[agente]`  
   - AC7.1.9 **\[Debe NOT\]** No hay funcionalidad disponible solo en escritorio ni comportamiento condicionado por el User-Agent del dispositivo. `[agente]`
+  - AC7.1.10 **Dado** un navegador con modo oscuro automático **Entonces** el sitio declara `color-scheme: only light` (etiqueta y CSS, también con Mantine cargado) para que no cambie los colores de la marca. `[agente]`  
 
 ### US7.2 — Presupuesto de Rendimiento y de Datos
 
