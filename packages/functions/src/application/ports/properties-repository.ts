@@ -122,6 +122,8 @@ export interface PropertyDto {
   readonly precio: number;
   readonly departamento: string;
   readonly municipio: string;
+  /** Enlace de Google Maps que abre el pin de la ficha (AC2.4.12). */
+  readonly enlaceMapa?: string;
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly fechaPublicacion?: string;
@@ -165,6 +167,7 @@ export interface CrearPropertyInputDto {
   readonly precio: number;
   readonly departamento: string;
   readonly municipio: string;
+  readonly enlaceMapa?: string;
   readonly estrato?: number;
   readonly predial?: number;
   readonly administracion?: number;
@@ -203,6 +206,7 @@ export interface ActualizarPropertyInputDto {
   readonly precio?: number;
   readonly departamento?: string;
   readonly municipio?: string;
+  readonly enlaceMapa?: string | null;
   readonly estrato?: number | null;
   readonly predial?: number | null;
   readonly administracion?: number | null;

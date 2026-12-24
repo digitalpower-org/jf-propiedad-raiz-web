@@ -635,6 +635,32 @@ describe('condición de la obra (AC1.7.12)', () => {
   });
 });
 
+describe('enlace de Google Maps (AC1.7.13)', () => {
+  const enlaceMapa = 'https://maps.app.goo.gl/AbCdEf123456';
+
+  it('es opcional: vacío no da error ni se envía', () => {
+    expect(validarFormulario(minimo({ enlaceMapa: ' ' })).enlaceMapa).toBeUndefined();
+    expect(aCuerpo(minimo(), 'crear')).not.toHaveProperty('enlaceMapa');
+  });
+
+  it('se envía sin los espacios de los lados', () => {
+    const f = minimo({ enlaceMapa: ` ${enlaceMapa} ` });
+    expect(validarFormulario(f).enlaceMapa).toBeUndefined();
+    expect(aCuerpo(f, 'crear').enlaceMapa).toBe(enlaceMapa);
+  });
+
+  it('un enlace de otro sitio da error junto al campo', () => {
+    expect(validarFormulario(minimo({ enlaceMapa: 'https://ejemplo.com' })).enlaceMapa).toBe(
+      'Use un enlace de Google Maps: en Maps, «Compartir» → «Copiar enlace».',
+    );
+  });
+
+  it('al editar carga el enlace guardado', () => {
+    expect(desdeInmueble(detalle({ enlaceMapa })).enlaceMapa).toBe(enlaceMapa);
+    expect(desdeInmueble(detalle()).enlaceMapa).toBe('');
+  });
+});
+
 describe('aCuerpo | vaciar un dato opcional al editar (AC4.1.13)', () => {
   const guardado = detalle({
     operacion: 'VENTA',
@@ -649,6 +675,7 @@ describe('aCuerpo | vaciar un dato opcional al editar (AC4.1.13)', () => {
     banos: 2,
     parqueaderos: 1,
     deposito: 1,
+    enlaceMapa: 'https://maps.app.goo.gl/AbCdEf123456',
   });
   const vaciado = {
     ...desdeInmueble(guardado),
@@ -663,6 +690,7 @@ describe('aCuerpo | vaciar un dato opcional al editar (AC4.1.13)', () => {
     banos: '',
     parqueaderos: '',
     deposito: '',
+    enlaceMapa: '',
   } as const;
 
   it('envía null para que el backend borre lo que estaba guardado', () => {
@@ -678,6 +706,7 @@ describe('aCuerpo | vaciar un dato opcional al editar (AC4.1.13)', () => {
       banos: null,
       parqueaderos: null,
       deposito: null,
+      enlaceMapa: null,
     });
   });
 

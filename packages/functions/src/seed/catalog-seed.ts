@@ -129,6 +129,7 @@ export async function seedCatalog(
       destacada: prop.destacada ?? false,
     };
 
+    if (prop.enlaceMapa !== undefined) data.enlaceMapa = prop.enlaceMapa;
     if (prop.estrato !== undefined) data.estrato = prop.estrato;
     if (prop.predial !== undefined) data.predial = prop.predial;
     if (prop.administracion !== undefined) data.administracion = prop.administracion;

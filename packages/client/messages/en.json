@@ -75,6 +75,7 @@
     "operation": "Operation",
     "type": "Type",
     "location": "Location",
+    "viewOnMap": "View on map",
     "department": "Department",
     "municipality": "Municipality",
     "code": "Code",

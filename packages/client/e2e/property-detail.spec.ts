@@ -24,7 +24,7 @@ test.describe('US2.4 - Ficha de inmueble', () => {
     await expect(page).not.toHaveURL(/404/);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('text=/\\$\\s*[\\d.]+/')).toBeVisible();
-    await expect(page.locator('text=/Medellín|Antioquia/')).toBeVisible();
+    await expect(page.locator('main').getByText(/Medellín|Antioquia/)).toBeVisible();
   });
 
   // AC2.4.2 | Gallery con thumbnails y navegación

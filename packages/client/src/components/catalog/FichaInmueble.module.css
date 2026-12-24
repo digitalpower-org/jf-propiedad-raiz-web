@@ -132,7 +132,6 @@
 .locationIcon {
   width: 20px;
   height: 20px;
-  color: var(--color-verde-bosque);
   flex-shrink: 0;
 }
 
@@ -171,6 +170,17 @@
   .sidebarColumn {
     position: sticky;
     top: var(--spacing-24);
+  }
+}
+
+/* Escritorio: precio, WhatsApp y características en un solo recuadro. Más angosto, el precio es la
+   barra fija de abajo (PropertyStickySidebar) y las características van sueltas. */
+@media (min-width: 1025px) {
+  .sidebarColumn {
+    gap: 0;
+    padding: var(--spacing-24);
+    background: var(--color-blanco-puro);
+    border: 1px solid var(--color-linea);
   }
 }
 

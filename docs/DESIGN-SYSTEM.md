@@ -20,7 +20,7 @@ Esta tabla armoniza el diseño con las decisiones cerradas de TASKS. El diseño 
 |---|---|
 | Estructura de la portada | Orden cerrado: hero con accesos directos a Venta y Alquiler (Proyectos solo en el menú y el footer), franja «Destacadas», vista previa de servicios con CTA hacia `/contacto`, bloque «Nosotros» y, como última sección, los logos de empresas aliadas (AC2.6.1, AC2.6.2, AC2.6.6). |
 | Contenido prohibido en portada | Sin mapa, sin estadísticas inventadas, sin testimonios ni carrusel con librería externa (AC2.6.7). |
-| Mapa | No hay mapa en la ficha ni en ninguna otra página (AC2.4.11). |
+| Mapa | No hay mapa incrustado en la ficha ni en ninguna otra página (AC2.4.11). La ficha solo enlaza a Google Maps con la fila «Ver en el mapa» (AC2.4.12). |
 | Formularios | El formulario de consignación (`/consigne-su-propiedad`, US3.1) es el único del sitio. La ficha solo lleva su botón de WhatsApp (US2.5, AC2.5.5) y `/contacto` no tiene formulario (AC5.2.3). |
 | Teléfonos y direcciones | Sin literales en el código (T2, AC5.2.3). WhatsApp desde `NEXT_PUBLIC_WHATSAPP_NUMBER` (AC2.5.3), datos del pie y de las páginas legales desde `messages/es.json` y `messages/en.json` (desvío de AC5.2.1, que pedía `NEXT_PUBLIC_CONTACT_*`) y redes en `src/lib/redes-sociales.ts`, enlaces con `buildWhatsAppUrl` (T3). |
 | Buscador | Sin campo de zona ni sector (D24) y sin control de orden (AC2.2.13). Ubicación como departamento y municipio juntos (D9); orden fijo, destacados primero (AC2.2.7). |
@@ -165,7 +165,7 @@ Encabezado con `tituloPagina`. Filtros sin caja: líneas arriba y abajo, etiquet
 
 ### 5.7 Ficha
 
-Migas en mayúsculas con «/». Operación en mayúsculas verdes con línea dorada debajo; título `tituloPagina`; ubicación en mayúsculas. Galería con controles cuadrados (solo «reproducir» es circular). Barra lateral con precio Cinzel y WhatsApp; en móvil, barra fija inferior. Características como ficha técnica (nombre a la izquierda, valor a la derecha, línea por fila); puntos de interés en lista a dos columnas con líneas; video y tour 360° separados por aire y una línea; títulos de sección con `tituloSeccion`.
+Migas en mayúsculas con «/». Operación en mayúsculas verdes con línea dorada debajo; título `tituloPagina`; ubicación en mayúsculas con un pin gris decorativo. Galería con controles cuadrados (solo «reproducir» es circular). Desde 1025 px, un solo recuadro lateral con precio Cinzel, WhatsApp y características; más angosto, precio y WhatsApp en barra fija inferior y características sueltas. Características como ficha técnica (nombre a la izquierda, valor a la derecha, línea por fila); con enlace de Google Maps, la primera fila es «Ver en el mapa», con un pin blanco en un círculo de 32 px en esmeralda metálico (`--gradiente-esmeralda-brillo`, como el botón flotante de WhatsApp); puntos de interés en lista a dos columnas con líneas; video y tour 360° separados por aire y una línea; títulos de sección con `tituloSeccion`.
 
 ### 5.8 Páginas internas
 

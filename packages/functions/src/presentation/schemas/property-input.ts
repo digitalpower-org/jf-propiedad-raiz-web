@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { CONDICIONES } from '../../domain/value-objects/condicion';
+import { esEnlaceGoogleMaps } from '../../domain/value-objects/enlace-mapa';
 import { OPERACIONES } from '../../domain/value-objects/operacion';
 import { TIPOS_INMUEBLE } from '../../domain/value-objects/tipo-propiedad';
 import { translatableInputSchema, optionalClearableTranslatableInputSchema } from './translatable';
@@ -40,6 +41,10 @@ export const propertyInputBaseSchema = z.object({
   precio: z.number().int().positive(),
   departamento: z.string().min(1),
   municipio: z.string().min(1),
+  enlaceMapa: z
+    .string()
+    .refine(esEnlaceGoogleMaps, 'Debe ser un enlace https de Google Maps.')
+    .optional(),
   estrato: z.number().int().min(1).max(6).optional(),
   // Pesos enteros, como `precio` (DATABASE.md, AC4.1.12): nunca texto.
   predial: z.number().int().nonnegative().optional(),
@@ -128,6 +133,7 @@ const base = propertyInputBaseSchema.shape;
  * sin traducción, `null` borra lo guardado (AC4.1.13); omitirlos los deja como están.
  */
 export const updatePropertyInputSchema = propertyInputBaseSchema.partial().extend({
+  enlaceMapa: base.enlaceMapa.nullable(),
   estrato: base.estrato.nullable(),
   predial: base.predial.nullable(),
   administracion: base.administracion.nullable(),

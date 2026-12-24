@@ -149,6 +149,7 @@ Tenga a mano estos datos; así lo carga de una sola vez.
 - Dormitorios, baños, parqueaderos y depósito (cuarto útil).
 - Amenidades: piscina, cancha, gimnasio.
 - Lugares cercanos (colegios, salud, transporte, comercio…).
+- Enlace de Google Maps, si el propietario autoriza mostrar la ubicación.
 - Hasta 2 videos de YouTube y hasta 3 panorámicas 360°.
 - Si es un proyecto sobre planos: etapa, mes y año estimado de entrega y unidades disponibles.
 
@@ -184,7 +185,9 @@ El formulario está dividido en bloques:
   - En la descripción puede mencionar el sector o barrio: el sitio no tiene un campo aparte para eso.
 - **Ubicación:**
   - Departamento y municipio, siempre los dos juntos.
-  - El sitio no muestra direcciones exactas ni mapa.
+  - **Enlace de Google Maps** (opcional): en la ficha aparece «Ver en el mapa» con un pin verde, arriba de las características, que abre ese punto en Google Maps. Si lo deja vacío, no aparece.
+    - Para obtenerlo, busque el lugar en Google Maps, pulse **Compartir** y luego **Copiar enlace**. Pegue solo el enlace, sin otro texto.
+    - Cualquier visitante verá ese punto: póngalo solo si el propietario lo autoriza. También puede usar un punto cercano, como el parque o la entrada del sector.
 - **Precio y costos:**
   - **Precio** en pesos colombianos, sin puntos ni signos. En **alquiler** es el **canon mensual**.
   - **Administración** y **predial** son opcionales.

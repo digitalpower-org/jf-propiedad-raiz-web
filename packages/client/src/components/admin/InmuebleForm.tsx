@@ -536,6 +536,14 @@ export function InmuebleForm({ locale, inmueble }: InmuebleFormProps) {
                   {...seleccion('municipio')}
                 />
               </SimpleGrid>
+              <TextInput
+                mt="md"
+                type="url"
+                label="Enlace de Google Maps"
+                description="Opcional. Muestra «Ver en el mapa» en la ficha y abre este punto en Google Maps: cualquiera podrá verlo."
+                placeholder="https://maps.app.goo.gl/…"
+                {...form.getInputProps('enlaceMapa')}
+              />
             </Fieldset>
 
             <Fieldset legend="Precio y costos">

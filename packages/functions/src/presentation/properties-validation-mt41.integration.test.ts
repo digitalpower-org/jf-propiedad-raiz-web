@@ -231,6 +231,37 @@ describe('Properties validation integration (MT4.1 P1)', () => {
       expect(properties.create).not.toHaveBeenCalled();
     });
 
+    it.each([
+      'https://ejemplo.com/maps',
+      'http://maps.app.goo.gl/AbCdEf123456',
+      'javascript:alert(1)',
+      '',
+    ])('responde 422 si enlaceMapa no es de Google Maps: «%s» (AC1.7.13)', async (enlaceMapa) => {
+      const { app, properties } = setup(basePorts);
+
+      const response = await request(app)
+        .post(API_PATHS.properties)
+        .set(authHeaders())
+        .send({ ...validCreateBody, enlaceMapa });
+
+      expect(response.status).toBe(422);
+      expect(response.body.data.code).toBe('VALIDATION_ERROR');
+      expect(properties.create).not.toHaveBeenCalled();
+    });
+
+    it('responde 201 con un enlace de Google Maps y lo pasa al repositorio (AC1.7.13)', async () => {
+      const { app, properties } = setup(basePorts);
+      const enlaceMapa = 'https://maps.app.goo.gl/AbCdEf123456';
+
+      const response = await request(app)
+        .post(API_PATHS.properties)
+        .set(authHeaders())
+        .send({ ...validCreateBody, enlaceMapa });
+
+      expect(response.status).toBe(201);
+      expect(properties.create).toHaveBeenCalledWith(expect.objectContaining({ enlaceMapa }));
+    });
+
     it('responde 422 para un alquiler en obra negra', async () => {
       const { app, properties } = setup(basePorts);
 
@@ -530,6 +561,7 @@ describe('PUT /api/v1/properties/{idOrSlug} | borrar un dato opcional con null (
       banos: null,
       parqueaderos: null,
       deposito: null,
+      enlaceMapa: null,
     };
     const { basePorts, respuesta } = editar(vacios);
     expect((await respuesta).status).toBe(200);

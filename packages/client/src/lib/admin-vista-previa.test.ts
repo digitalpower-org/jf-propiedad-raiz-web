@@ -147,6 +147,14 @@ describe('tarjetaPrevia', () => {
     expect(tarjetaPrevia(ficha!)).toMatchObject({ portada: derivados, titulo: ficha!.titulo });
   });
 
+  it('muestra el enlace de Google Maps solo si es válido (AC2.4.12)', () => {
+    const enlaceMapa = 'https://maps.app.goo.gl/AbCdEf123456';
+    expect(fichaPrevia(minimo({ enlaceMapa }), undefined, AHORA)).toMatchObject({ enlaceMapa });
+    expect(
+      fichaPrevia(minimo({ enlaceMapa: 'https://ejemplo.com' }), undefined, AHORA),
+    ).not.toHaveProperty('enlaceMapa');
+  });
+
   it('muestra la condición de la obra, como la tarjeta del sitio (AC1.7.12)', () => {
     const ficha = fichaPrevia(minimo({ condicion: 'OBRA_GRIS' }), undefined, AHORA);
     expect(tarjetaPrevia(ficha!)).toMatchObject({ condicion: 'OBRA_GRIS' });
