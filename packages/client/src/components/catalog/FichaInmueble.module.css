@@ -136,22 +136,23 @@
   flex-shrink: 0;
 }
 
+/* `minmax(0, 1fr)`: con `1fr` la tira de miniaturas ensancha la columna y corta la ficha. */
 .grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-24);
 }
 
 @media (min-width: 768px) {
   .grid {
-    grid-template-columns: 1fr 300px;
+    grid-template-columns: minmax(0, 1fr) 300px;
     align-items: start;
   }
 }
 
 @media (min-width: 1024px) {
   .grid {
-    grid-template-columns: 1fr 380px;
+    grid-template-columns: minmax(0, 1fr) 380px;
     align-items: start;
   }
 }

@@ -250,35 +250,35 @@ export function PropertyGallery({ fotos, titulo, locale }: PropertyGalleryProps)
             </button>
           </div>
         )}
-
-        {/* Thumbnails */}
-        {allImages.length > 1 && (
-          <div className={styles.thumbnails} role="tablist" aria-label={t('gallery')}>
-            {allImages.map((imagen, fotoIndex) => (
-              <button
-                key={fotoIndex}
-                role="tab"
-                aria-selected={mainIndex === fotoIndex}
-                aria-label={`${t('gallery')} ${fotoIndex + 1}`}
-                onClick={() => elegirFoto(fotoIndex)}
-                className={`${styles.thumb} ${mainIndex === fotoIndex ? styles.thumbActive : ''}`}
-              >
-                <img
-                  src={urlMedia(imagen.miniatura.clave)}
-                  srcSet={imagen.srcSet}
-                  sizes="80px"
-                  alt={imagen.alt}
-                  width={80}
-                  height={60}
-                  loading="lazy"
-                  decoding="async"
-                  className={styles.thumbImg}
-                />
-              </button>
-            ))}
-          </div>
-        )}
       </div>
+
+      {/* Fuera de `mainImage`: ahí la foto, en posición absoluta, las taparía. */}
+      {allImages.length > 1 && (
+        <div className={styles.thumbnails} role="tablist" aria-label={t('gallery')}>
+          {allImages.map((imagen, fotoIndex) => (
+            <button
+              key={fotoIndex}
+              role="tab"
+              aria-selected={mainIndex === fotoIndex}
+              aria-label={`${t('gallery')} ${fotoIndex + 1}`}
+              onClick={() => elegirFoto(fotoIndex)}
+              className={`${styles.thumb} ${mainIndex === fotoIndex ? styles.thumbActive : ''}`}
+            >
+              <img
+                src={urlMedia(imagen.miniatura.clave)}
+                srcSet={imagen.srcSet}
+                sizes="80px"
+                alt={imagen.alt}
+                width={80}
+                height={60}
+                loading="lazy"
+                decoding="async"
+                className={styles.thumbImg}
+              />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

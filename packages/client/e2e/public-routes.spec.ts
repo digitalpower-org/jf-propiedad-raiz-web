@@ -12,6 +12,7 @@ const PUBLIC_ROUTES = [
   { key: 'servicios', es: '/es/servicios', en: '/en/services' },
   { key: 'nosotros', es: '/es/nosotros', en: '/en/about-us' },
   { key: 'contacto', es: '/es/contacto', en: '/en/contact' },
+  { key: 'consignar', es: '/es/consigne-su-propiedad', en: '/en/list-your-property' },
   { key: 'privacidad', es: '/es/aviso-de-privacidad', en: '/en/privacy-notice' },
   { key: 'datos', es: '/es/politica-de-tratamiento-de-datos', en: '/en/data-processing-policy' },
   { key: 'terminos', es: '/es/terminos', en: '/en/terms' },
@@ -23,6 +24,7 @@ for (const route of PUBLIC_ROUTES) {
       await page.goto(route.es, { waitUntil: 'networkidle' });
       await expect(page).toHaveURL(route.es);
       await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('main')).toHaveCount(1);
 
       const results = await new AxeBuilder({ page }).analyze();
       const criticalOrSerious = results.violations.filter(
@@ -35,6 +37,7 @@ for (const route of PUBLIC_ROUTES) {
       await page.goto(route.en, { waitUntil: 'networkidle' });
       await expect(page).toHaveURL(route.en);
       await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('main')).toHaveCount(1);
 
       const results = await new AxeBuilder({ page }).analyze();
       const criticalOrSerious = results.violations.filter(

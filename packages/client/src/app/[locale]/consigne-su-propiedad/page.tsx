@@ -23,7 +23,7 @@ export default async function ConsignPage({ params }: ConsignPageProps) {
   const t = await getTranslations('consign');
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <div className={styles.content}>
         <header className={styles.header}>
           <h1 className={styles.title}>{t('title')}</h1>
@@ -45,6 +45,6 @@ export default async function ConsignPage({ params }: ConsignPageProps) {
           <span aria-hidden="true">→</span>
         </a>
       </div>
-    </div>
+    </main>
   );
 }
