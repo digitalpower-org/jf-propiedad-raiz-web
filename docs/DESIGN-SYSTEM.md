@@ -169,7 +169,7 @@ Migas en mayúsculas con «/». Operación en mayúsculas verdes con línea dora
 
 ### 5.8 Páginas internas
 
-Servicios, Nosotros, Contacto, Consignación y legales: `tituloPagina`, sin cajas blancas ni sombras. Secciones separadas por una línea superior y aire; entradillas con línea dorada a la izquierda; tarjetas de servicio como bloques con línea superior que se vuelve dorada al pasar. Equipo: tarjeta sin caja con línea inferior, foto o avatar circular con iniciales en Cinzel y borde dorado.
+Servicios, Nosotros, Contacto, Consignación y legales: `tituloPagina`, sin cajas blancas ni sombras. Secciones separadas por una línea superior y aire; entradillas con línea dorada a la izquierda; tarjetas de servicio como bloques con línea superior que se vuelve dorada al pasar. Equipo: tarjeta sin caja con línea inferior, foto o avatar circular con iniciales en Cinzel y borde dorado. Contacto: WhatsApp, correo y redes apilados en móvil y tableta; desde 1024 px, una columna por medio con línea fina entre ellas.
 
 ### 5.9 Error y 404
 

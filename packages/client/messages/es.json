@@ -295,7 +295,12 @@
     "emptyWhatsapp": "Escríbenos por WhatsApp"
   },
   "contact": {
-    "title": "Contacto"
+    "title": "Contacto",
+    "subtitle": "Escríbanos por el medio que prefiera.",
+    "whatsapp": "WhatsApp",
+    "whatsappCta": "Hablar por WhatsApp",
+    "email": "Correo electrónico",
+    "social": "Redes sociales"
   },
   "consign": {
     "title": "Consigne su propiedad",
