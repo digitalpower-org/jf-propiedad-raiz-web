@@ -112,7 +112,7 @@ export function PropertyCardComponent({
 
         <h3 className={styles.title}>{titulo}</h3>
 
-        {renderSpecs(property, t)}
+        {renderSpecs(property, t, locale)}
 
         <p className={styles.price}>{price}</p>
 

@@ -36,6 +36,14 @@ describe('PropertyGallery', () => {
     expect(images[0]).toBeInTheDocument();
   });
 
+  it('la tira de miniaturas va debajo de la foto, fuera del recuadro que la foto ocupa entero', () => {
+    render(<PropertyGallery fotos={mockFotos} titulo="Test" locale="es" />);
+    const tira = screen.getByRole('tablist');
+    const recuadro = tira.previousElementSibling;
+    expect(recuadro).toContainElement(screen.getByTestId('galeria-principal'));
+    expect(tira.parentElement).toBe(screen.getByRole('region'));
+  });
+
   it('renderiza thumbnails cuando hay más de una foto', () => {
     render(<PropertyGallery fotos={mockFotos} titulo="Test" locale="es" />);
     const thumbnails = screen.getAllByRole('tab');

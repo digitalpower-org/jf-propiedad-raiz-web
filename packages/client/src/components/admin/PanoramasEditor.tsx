@@ -9,6 +9,7 @@ import { reintentarPanorama, subirPanorama } from '@/lib/admin-fotos';
 import { MAX_PANORAMAS } from '@/lib/admin-inmueble-form';
 import { urlMedia } from '@/lib/media-url';
 import styles from './PanoramasEditor.module.css';
+import { AyudaPanoramica } from './AyudaPanoramica';
 import { useAvisoDatosMoviles } from './AvisoDatosMoviles';
 import { useSubidas } from './useSubidas';
 import { useEnLinea } from './useEnLinea';
@@ -101,6 +102,7 @@ export function PanoramasEditor({
             e.target.value = '';
           }}
         />
+        {!lleno && <AyudaPanoramica />}
       </div>
 
       {pendientes.map((p) => (

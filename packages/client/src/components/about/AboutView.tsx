@@ -45,7 +45,7 @@ export function AboutView({ about, locale, noDisponible = false }: AboutViewProp
   const vacio = !noDisponible && secciones.length === 0 && equipo.length === 0;
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <div className={styles.content}>
         <h1 className={styles.title}>{titulo}</h1>
 
@@ -122,6 +122,6 @@ export function AboutView({ about, locale, noDisponible = false }: AboutViewProp
           </section>
         )}
       </div>
-    </div>
+    </main>
   );
 }

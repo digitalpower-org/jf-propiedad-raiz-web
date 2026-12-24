@@ -30,7 +30,7 @@ export function ServicesView({ servicios, locale, noDisponible = false }: Servic
     .filter((tarjeta) => tarjeta.titulo);
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <div className={styles.content}>
         <div className={styles.header}>
           <h1 className={styles.title}>{tNav('services')}</h1>
@@ -73,6 +73,6 @@ export function ServicesView({ servicios, locale, noDisponible = false }: Servic
           </ul>
         )}
       </div>
-    </div>
+    </main>
   );
 }

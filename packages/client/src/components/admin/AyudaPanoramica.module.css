@@ -1,0 +1,10 @@
+.pasos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  margin: 0 0 var(--spacing-16);
+  padding-left: var(--spacing-20);
+  list-style: decimal;
+  font-size: var(--text-body-sm);
+  color: var(--color-grafito);
+}

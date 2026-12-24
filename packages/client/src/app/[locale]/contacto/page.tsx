@@ -31,7 +31,7 @@ export default async function ContactoPage({ params }: ContactoPageProps) {
     : null;
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <div className={styles.content}>
         <div className={styles.header}>
           <h1 className={styles.title}>{t('contact.title')}</h1>
@@ -84,6 +84,6 @@ export default async function ContactoPage({ params }: ContactoPageProps) {
           </a>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

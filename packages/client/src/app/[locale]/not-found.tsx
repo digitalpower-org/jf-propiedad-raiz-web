@@ -16,7 +16,7 @@ export default async function NotFoundPage() {
   const t = await getTranslations({ locale, namespace: 'notFound' });
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <div className={styles.content}>
         <LogoSinMenu />
         <p className={styles.code}>404</p>
@@ -31,6 +31,6 @@ export default async function NotFoundPage() {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
