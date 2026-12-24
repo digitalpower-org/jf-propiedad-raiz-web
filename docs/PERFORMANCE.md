@@ -93,7 +93,8 @@ Los derivados se generan **solo en el backend** (AC1.9.21); el navegador nunca l
 - Galería de ficha: primera foto y miniaturas visibles; el resto al deslizar (AC7.3.6).
 - Video (AC2.4.6) y 360° (AC2.4.7): **nada** se descarga hasta que el usuario los activa (AC7.3.7).
 - `Save-Data` activo → derivado inmediatamente menor y sin precarga fuera de viewport (AC7.3.8).
-- Prohibido `/_next/image`; `next/image` solo con loader propio a R2 o `images.unoptimized`; sin GIF animados ni video de fondo en portada (AC7.3.10).
+- Prohibido `/_next/image`; `next/image` solo con loader propio a R2 o `images.unoptimized`; sin GIF animados (AC7.3.10).
+- Video de fondo de la portada: se pide después de la primera carga, así que no cuenta en su presupuesto; Lighthouse lo bloquea con `blockedUrlPatterns` y `e2e/hero-video.spec.ts` comprueba el orden (AC7.3.11).
 
 ### 5.4 Pre-reducción en el navegador antes de subir (panel)
 

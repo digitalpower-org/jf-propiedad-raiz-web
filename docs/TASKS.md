@@ -768,7 +768,8 @@
   - AC7.3.7 **Dado** un inmueble con video o recorrido 360° **Entonces** no se descarga el video ni la panorámica completa hasta que el usuario toca su miniatura (video, AC2.4.6) o pulsa «Ver en 360°» (AC2.4.7); la tarjeta del 360° solo carga una miniatura liviana (derivado de 640 px), y en móvil la acción indica que es una carga más pesada. `[agente]`  
   - AC7.3.8 **Dado** un navegador con `Save-Data` activo **Entonces** el cliente pide directamente el derivado inmediatamente menor disponible y no precarga imágenes fuera de viewport (mejora progresiva, sin romper la experiencia). `[agente]`  
   - AC7.3.9 **Dado** la calidad de compresión de los derivados **Entonces** está documentada en `./PERFORMANCE.md` (rango inicial 75–80) y el derivado 640 usado en tarjetas pesa en promedio ≤ 60 KB (ajusta US1.9). `[agente]`  
-  - AC7.3.10 **\[Debe NOT\]** No hay peticiones a `/_next/image`; `next/image` solo se usa con un loader propio que sirve desde R2 (o `images.unoptimized` global); cualquier `<img>` nativo que sustituya a `next/image` DEBE llevar `srcset`, `sizes`, `width`/`height`, `loading` y `decoding`; no hay GIF animados ni video de fondo en la portada. `[agente]`
+  - AC7.3.10 **\[Debe NOT\]** No hay peticiones a `/_next/image`; `next/image` solo se usa con un loader propio que sirve desde R2 (o `images.unoptimized` global); cualquier `<img>` nativo que sustituya a `next/image` DEBE llevar `srcset`, `sizes`, `width`/`height`, `loading` y `decoding`; no hay GIF animados. `[agente]`  
+  - AC7.3.11 **Dado** la portada **Entonces** muestra como imagen fija el primer fotograma del video de fondo y no pide el video hasta que terminó la primera carga (`load` y 1 s sin descargas). En el celular carga la versión ligera (≤ 1 MB) con Wi-Fi o datos; con mala señal, ahorro de datos o «reducir movimiento» queda la imagen, y si el video no arranca en 6 s se cancela. `[agente]`
 
 ### US7.4 — API y Caché Eficientes para Datos Móviles
 
