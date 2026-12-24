@@ -7,7 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'JF Propiedad',
     start_url: '/es',
     display: 'browser',
-    background_color: '#fbfbf6',
+    // Este archivo no puede leer variables CSS: `--color-crema` y el centro de `--gradiente-esmeralda`.
+    background_color: '#f9f8f6',
     theme_color: '#06743e',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
