@@ -20,7 +20,7 @@ Esta tabla armoniza el diseño con las decisiones cerradas de TASKS. El diseño 
 |---|---|
 | Estructura de la portada | Orden cerrado: hero con accesos directos a Venta y Alquiler (Proyectos solo en el menú y el footer), franja «Destacadas», vista previa de servicios con CTA hacia `/contacto`, bloque «Nosotros» y, como última sección, los logos de empresas aliadas (AC2.6.1, AC2.6.2, AC2.6.6). |
 | Contenido prohibido en portada | Sin mapa, sin estadísticas inventadas, sin testimonios ni carrusel con librería externa (AC2.6.7). |
-| Mapa | No hay mapa en la ficha ni en ninguna otra página (AC2.4.11). |
+| Mapa | No hay mapa incrustado en la ficha ni en ninguna otra página (AC2.4.11). La ficha solo enlaza a Google Maps con la fila «Ver en el mapa» (AC2.4.12). |
 | Formularios | El formulario de consignación (`/consigne-su-propiedad`, US3.1) es el único del sitio. La ficha solo lleva su botón de WhatsApp (US2.5, AC2.5.5) y `/contacto` no tiene formulario (AC5.2.3). |
 | Teléfonos y direcciones | Sin literales en el código (T2, AC5.2.3). WhatsApp desde `NEXT_PUBLIC_WHATSAPP_NUMBER` (AC2.5.3), datos del pie y de las páginas legales desde `messages/es.json` y `messages/en.json` (desvío de AC5.2.1, que pedía `NEXT_PUBLIC_CONTACT_*`) y redes en `src/lib/redes-sociales.ts`, enlaces con `buildWhatsAppUrl` (T3). |
 | Buscador | Sin campo de zona ni sector (D24) y sin control de orden (AC2.2.13). Ubicación como departamento y municipio juntos (D9); orden fijo, destacados primero (AC2.2.7). |
@@ -72,8 +72,14 @@ Viven en `packages/client/src/app/globals.css` y son la única fuente de valores
 | `--gradiente-oro` | metálico | Insignia «Destacada», CTA de WhatsApp del pie, número del 404. Solo fondos o texto recortado de gran tamaño. |
 | `--gradiente-esmeralda` / `--gradiente-esmeralda-brillo` | metálico | Fondo del pie, insignia «Nuevo», botón fijo de WhatsApp. |
 | `--velo-hero` | degradado | Velo oscuro con toque verde sobre la foto o el video del hero. |
+| `--velo-menu` | negro al 50 % | Velo sobre la página detrás del menú móvil. |
+| `--brillo-carga` | blanco al 55 % | Destello de los bloques de carga. |
 
 Transparencias: solo velos negros o blancos (`rgb(0 0 0 / x)`, `rgb(255 255 255 / x)`) sobre fotos, videos y el pie. Para un tinte de color se usa `color-mix(in srgb, var(--token) N%, transparent)`. ✔
+
+Copias fuera de `globals.css`, solo donde no se pueden leer variables CSS: `app/manifest.ts` (✔ la prueba exige que coincida), la paleta de Mantine en `lib/mantine-tema.ts` y el lienzo que procesa las fotos (`lib/admin-fotos.ts`).
+
+El sitio es solo claro: `color-scheme: only light` (etiqueta y CSS) pide al navegador no recolorear la página en modo oscuro (AC7.1.10).
 
 ### 4.2 Tipografía
 
@@ -115,7 +121,7 @@ Pesos: 400 (`--font-weight-regular`) y 500 (`--font-weight-medium`). Cinzel siem
 
 - ✔ Radios: `0`, `50%` o tokens `--radius-*`. Todos los `--radius-*` valen 0 salvo `--radius-sm` (2 px). El círculo (`50%`) solo en: botón fijo de WhatsApp, reproducir video, avatar y foto del equipo, puntos de los deslizadores.
 - Líneas: `1px solid var(--color-linea)`. La línea dorada es `1px` de `--color-oro-profundo`, de 48 px bajo los títulos de página y de 24 px bajo el enlace activo del menú móvil. Las entradillas llevan una línea dorada de 2 px a la izquierda; los mensajes de éxito, una verde.
-- Sombras: ninguna en tarjetas, botones ni secciones. Solo se permiten donde algo flota sobre el contenido: el buscador del hero, la barra fija inferior de la ficha en móvil, el panel del menú móvil, el botón fijo de WhatsApp, los botones sobre fotos o video y el CTA del pie.
+- Sombras: ninguna en tarjetas, botones ni secciones. Solo se permiten donde algo flota sobre el contenido: el buscador del hero, la barra fija inferior de la ficha en móvil, el panel del menú móvil, el botón fijo de WhatsApp, los botones sobre fotos o video y el CTA del pie. ✔ El valor sale de un token `--shadow-*`; solo el brillo interior (`inset`) de los botones metálicos se escribe en su regla.
 - ✔ Nada de `transition: all`: se listan las propiedades que cambian.
 
 ## 5. Componentes
@@ -165,11 +171,11 @@ Encabezado con `tituloPagina`. Filtros sin caja: líneas arriba y abajo, etiquet
 
 ### 5.7 Ficha
 
-Migas en mayúsculas con «/». Operación en mayúsculas verdes con línea dorada debajo; título `tituloPagina`; ubicación en mayúsculas. Galería con controles cuadrados (solo «reproducir» es circular). Barra lateral con precio Cinzel y WhatsApp; en móvil, barra fija inferior. Características como ficha técnica (nombre a la izquierda, valor a la derecha, línea por fila); puntos de interés en lista a dos columnas con líneas; video y tour 360° separados por aire y una línea; títulos de sección con `tituloSeccion`.
+Migas en mayúsculas con «/». Operación en mayúsculas verdes con línea dorada debajo; título `tituloPagina`; ubicación en mayúsculas con un pin gris decorativo. Galería con controles cuadrados (solo «reproducir» es circular). Desde 1025 px, un solo recuadro lateral con precio Cinzel, WhatsApp y características; más angosto, precio y WhatsApp en barra fija inferior y características sueltas. Características como ficha técnica (nombre a la izquierda, valor a la derecha, línea por fila); con enlace de Google Maps, la primera fila es «Ver en el mapa», con un pin blanco en un círculo de 32 px en esmeralda metálico (`--gradiente-esmeralda-brillo`, como el botón flotante de WhatsApp); puntos de interés en lista a dos columnas con líneas; video y tour 360° separados por aire y una línea; títulos de sección con `tituloSeccion`.
 
 ### 5.8 Páginas internas
 
-Servicios, Nosotros, Contacto, Consignación y legales: `tituloPagina`, sin cajas blancas ni sombras. Secciones separadas por una línea superior y aire; entradillas con línea dorada a la izquierda; tarjetas de servicio como bloques con línea superior que se vuelve dorada al pasar. Equipo: tarjeta sin caja con línea inferior, foto o avatar circular con iniciales en Cinzel y borde dorado.
+Servicios, Nosotros, Contacto, Consignación y legales: `tituloPagina`, sin cajas blancas ni sombras. Secciones separadas por una línea superior y aire; entradillas con línea dorada a la izquierda; tarjetas de servicio como bloques con línea superior que se vuelve dorada al pasar. Equipo: tarjeta sin caja con línea inferior, foto o avatar circular con iniciales en Cinzel y borde dorado. Contacto: WhatsApp, correo y redes apilados en móvil y tableta; desde 1024 px, una columna por medio con línea fina entre ellas.
 
 ### 5.9 Error y 404
 

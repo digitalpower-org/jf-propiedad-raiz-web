@@ -1724,6 +1724,15 @@ components:
         - LOCAL_COMERCIAL
         - BODEGA
         - OFICINA
+    EnlaceMapa:
+      type: string
+      format: uri
+      maxLength: 2048
+      description: >-
+        Enlace `https` de Google Maps (AC1.7.13): `maps.app.goo.gl`, `goo.gl/maps`,
+        `maps.google.com` o `google.com/maps`. Otro valor responde 422. La ficha lo abre desde un
+        pin (AC2.4.12); la tarjeta no lo lleva.
+      example: 'https://maps.app.goo.gl/AbCdEf123456'
     Condicion:
       type: string
       description: >-
@@ -1964,6 +1973,8 @@ components:
           type: string
         municipio:
           type: string
+        enlaceMapa:
+          $ref: '#/components/schemas/EnlaceMapa'
         createdAt:
           type: string
           format: date-time
@@ -2092,6 +2103,10 @@ components:
           type: string
         municipio:
           type: string
+        enlaceMapa:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/EnlaceMapa'
         estrato:
           type: integer
           nullable: true

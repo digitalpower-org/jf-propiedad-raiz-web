@@ -1,3 +1,59 @@
 .section {
   margin-top: var(--spacing-24);
 }
+
+.section:empty {
+  display: none;
+}
+
+/* Dentro del recuadro lateral (FichaInmueble.module.css). */
+@media (min-width: 1025px) {
+  .section {
+    margin-top: var(--spacing-20);
+  }
+}
+
+/* «Ver en el mapa»: primera fila de la ficha técnica; toda la fila es el enlace. */
+.mapa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  min-height: 44px;
+  padding: var(--spacing-10) 0;
+  border-top: 1px solid var(--color-linea);
+  color: var(--color-grafito);
+  font-size: var(--text-caption-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-meta);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.mapa:hover {
+  color: var(--color-verde-bosque);
+}
+
+.mapa:focus-visible {
+  outline: 2px solid var(--color-verde-bosque);
+  outline-offset: 2px;
+}
+
+/* Círculo en esmeralda metálico, como el botón flotante de WhatsApp. */
+.pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-verde-bosque);
+  background-image: var(--gradiente-esmeralda-brillo);
+  color: var(--color-blanco-puro);
+}
+
+.pin svg {
+  width: 18px;
+  height: 18px;
+}

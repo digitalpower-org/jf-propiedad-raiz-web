@@ -59,6 +59,7 @@ function buildUpdatePropertyInput(body: z.infer<typeof bodySchema>): {
       ...(rest.precio !== undefined ? { precio: rest.precio } : {}),
       ...(rest.departamento !== undefined ? { departamento: rest.departamento } : {}),
       ...(rest.municipio !== undefined ? { municipio: rest.municipio } : {}),
+      ...(rest.enlaceMapa !== undefined ? { enlaceMapa: rest.enlaceMapa } : {}),
       ...(rest.estrato !== undefined ? { estrato: rest.estrato } : {}),
       ...(rest.predial !== undefined ? { predial: rest.predial } : {}),
       ...(rest.administracion !== undefined ? { administracion: rest.administracion } : {}),

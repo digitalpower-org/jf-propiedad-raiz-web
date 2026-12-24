@@ -33,6 +33,8 @@ export const propiedadesCatalogo: readonly CrearPropertyInputDto[] = [
     precio: 150_000_000,
     departamento: 'Antioquia',
     municipio: 'Medellín',
+    // El municipio, no una dirección (AC6.1.4).
+    enlaceMapa: 'https://www.google.com/maps/search/?api=1&query=Medell%C3%ADn%2C+Antioquia',
     estrato: 3,
     acabados: { es: 'Acabados modernos', en: 'Modern finishes' },
     antiguedad: '2020',

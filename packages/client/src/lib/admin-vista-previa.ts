@@ -133,6 +133,7 @@ export function fichaPrevia(
     amenidades: [...f.amenidades],
     puntosInteres,
     fotos: [...f.fotos],
+    ...opcional('enlaceMapa', e.enlaceMapa ? undefined : f.enlaceMapa.trim()),
     ...opcional('acabados', acabados),
     ...opcional('estrato', numero(e, 'estrato', f.estrato, entero)),
     ...opcional('administracion', numero(e, 'administracion', f.administracion, entero)),

@@ -3,6 +3,7 @@ import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { loadMessages } from '@/i18n/messages';
 import { isLocale } from '@/i18n/config';
+import { fechaTextoLegal } from '@/lib/textos-legales';
 
 import styles from './page.module.css';
 
@@ -22,7 +23,6 @@ export default async function PrivacidadPage({ params }: PrivacidadPageProps) {
   const t = await getTranslations('privacy');
   const tLegal = await getTranslations('legal');
   const messages = await loadMessages(locale);
-  const today = new Date().toLocaleDateString(locale === 'es' ? 'es-CO' : 'en-US');
 
   const dataCollectedItems = messages.privacy.dataCollected.items as string[];
   const purposeItems = messages.privacy.purpose.items as string[];
@@ -42,7 +42,10 @@ export default async function PrivacidadPage({ params }: PrivacidadPageProps) {
         )}
         <div className={styles.header}>
           <h1 className={styles.title}>{t('title')}</h1>
-          <p className={styles.lastUpdated}>{t('lastUpdated', { date: today })}</p>
+          <p className={styles.lastUpdated}>
+            {t('lastUpdated', { date: fechaTextoLegal('privacy', locale) })}
+          </p>
+          <p className={styles.intro}>{t('intro')}</p>
         </div>
 
         <section className={styles.section}>

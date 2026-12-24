@@ -142,6 +142,7 @@ Un documento por inmueble. El listado público exige siempre `status = ACTIVE` m
 | `precio` | entero (COP) | Valor de venta o canon mensual (supuesto 3). Debe ser entero y mayor que 0 (AC1.7.4). Es el campo del rango de filtros (D9). |
 | `departamento` | `string` | Con `municipio` forma el único filtro de ubicación, elegido siempre juntos (D24). |
 | `municipio` | `string` | El catálogo solo discrimina hasta municipio; se guarda junto con `departamento` para desambiguar municipios homónimos de distintos departamentos (D24). |
+| `enlaceMapa` | `string` | Opcional: enlace `https` de Google Maps (AC1.7.13). La ficha lo abre desde «Ver en el mapa» (AC2.4.12); no va en la tarjeta, no se filtra ni tiene índice. |
 | `estrato` | `number` | Opcional. Se muestra en la ficha si existe (AC2.4.2) y sirve de filtro en caliente en el navegador. |
 | `predial` | `number` | Opcional. Se muestra en la ficha si existe (AC2.4.2). |
 | `administracion` | `number` | Opcional. Se muestra en la ficha si existe (AC2.4.2). |

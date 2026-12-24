@@ -1,6 +1,7 @@
 /*
  * Móvil primero: barra fija compacta de una sola fila (precio a la izquierda, WhatsApp a la
- * derecha) que ocupa ~80 px. Desde 1025 px es la tarjeta lateral sticky. Administración y
+ * derecha) que ocupa ~80 px. Desde 1025 px es la parte de arriba del
+ * recuadro lateral, que pone y deja fijo la columna (FichaInmueble.module.css). Administración y
  * predial no se repiten aquí: ya están en las características de la ficha.
  */
 .sidebar {
@@ -16,7 +17,7 @@
   padding-bottom: calc(var(--spacing-10) + env(safe-area-inset-bottom, 0px));
   background: var(--color-crema);
   border-top: 1px solid var(--color-linea);
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-barra);
   /* El tamaño del precio y la etiqueta del botón dependen del ancho de la barra, no de la
      ventana: en la vista previa del editor la barra mide lo que el marco (AC4.1.9). */
   container: barra-contacto / inline-size;
@@ -112,17 +113,12 @@
 
 @media (min-width: 1025px) {
   .sidebar {
-    position: sticky;
-    top: var(--spacing-24);
-    bottom: auto;
-    left: auto;
-    right: auto;
+    position: static;
     z-index: auto;
     display: block;
-    padding: var(--spacing-24);
-    background: var(--color-blanco-puro);
-    border: 1px solid var(--color-linea);
-    border-radius: 0;
+    padding: 0;
+    background: none;
+    border: 0;
     box-shadow: none;
   }
 

@@ -23,6 +23,7 @@ import type { EstadoPropiedad, PuntoInteres, Translatable } from '@jf/shared-typ
 
 import { errorCode } from '../../domain/errors/errorCatalog';
 import { CONDICIONES, type Condicion } from '../../domain/value-objects/condicion';
+import { esEnlaceGoogleMaps } from '../../domain/value-objects/enlace-mapa';
 import { ApiError } from '../../domain/errors/api-error';
 import { slugify } from '../../domain/value-objects/slug';
 import {
@@ -35,6 +36,7 @@ const DOC_CODIGO_PROPIEDAD = 'property';
 
 /** Datos opcionales sin traducción que el editor puede dejar vacíos (AC4.1.13). */
 const CAMPOS_BORRABLES = [
+  'enlaceMapa',
   'estrato',
   'predial',
   'administracion',
@@ -129,6 +131,7 @@ function documentoAPropertyDto(snap: { id: string; data(): unknown }): PropertyD
     precio: Number(data.precio ?? 0),
     departamento: String(data.departamento ?? ''),
     municipio: String(data.municipio ?? ''),
+    ...enlaceMapaGuardado(data),
     createdAt: data.createdAt ? toISO(data.createdAt) : new Date().toISOString(),
     updatedAt: data.updatedAt ? toISO(data.updatedAt) : new Date().toISOString(),
     fechaPublicacion: data.fechaPublicacion ? toISO(data.fechaPublicacion) : undefined,
@@ -203,6 +206,12 @@ const esCondicion = (valor: unknown): valor is Condicion =>
 function condicionGuardada(data: Record<string, unknown>): { condicion?: Condicion } {
   const { condicion } = data;
   return esCondicion(condicion) ? { condicion } : {};
+}
+
+/** La ficha pública abre el enlace tal cual: uno guardado que no sea de Google Maps se ignora. */
+function enlaceMapaGuardado(data: Record<string, unknown>): { enlaceMapa?: string } {
+  const { enlaceMapa } = data;
+  return typeof enlaceMapa === 'string' && esEnlaceGoogleMaps(enlaceMapa) ? { enlaceMapa } : {};
 }
 
 function camposFiltrables(
@@ -296,6 +305,7 @@ export function createFirestorePropertiesRepository(
       precio: input.precio,
       departamento: input.departamento,
       municipio: input.municipio,
+      ...(input.enlaceMapa !== undefined && { enlaceMapa: input.enlaceMapa }),
       createdAt: ahora,
       updatedAt: ahora,
       ...(input.estrato !== undefined && { estrato: input.estrato }),
@@ -378,6 +388,7 @@ export function createFirestorePropertiesRepository(
       precio: input.precio,
       departamento: input.departamento,
       municipio: input.municipio,
+      ...(input.enlaceMapa !== undefined && { enlaceMapa: input.enlaceMapa }),
       createdAt: ahora,
       updatedAt: ahora,
       destacada: input.destacada ?? false,

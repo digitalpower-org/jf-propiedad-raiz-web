@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--velo-menu);
   z-index: 200;
   display: flex;
   justify-content: flex-end;
@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column;
   animation: slideIn 0.3s ease;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-menu);
 }
 
 .drawerHeader {

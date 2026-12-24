@@ -26,6 +26,8 @@
 /* Sin caja blanca ni sombra: líneas finas arriba y abajo. */
 .contactCard {
   border-block: 1px solid var(--color-linea);
+  display: grid;
+  gap: var(--spacing-32);
   padding: var(--spacing-32) 0;
   margin-bottom: var(--spacing-32);
 }
@@ -33,8 +35,7 @@
 .contactInfo {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-16);
-  margin-bottom: var(--spacing-24);
+  gap: var(--spacing-12);
 }
 
 .contactLabel {
@@ -43,7 +44,7 @@
   color: var(--color-grafito);
   text-transform: uppercase;
   letter-spacing: var(--tracking-meta);
-  margin: 0 0 var(--spacing-8);
+  margin: 0;
 }
 
 .whatsappBtn {
@@ -72,23 +73,56 @@
   font-size: var(--text-body);
 }
 
-.contactLink {
+.correo {
   display: inline-flex;
+  align-self: flex-start;
   align-items: center;
   gap: var(--spacing-8);
+  min-height: 44px;
+  max-width: 100%;
   color: var(--color-verde-bosque);
-  font-size: var(--text-caption-sm);
-  font-weight: var(--font-weight-medium);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-meta);
-  /* Enlace de texto editorial: subrayado fino y separado, como «Contactar agente». */
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 6px;
 }
 
-.contactLink:hover {
+.correo svg,
+.red svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+/* Las mismas redes del pie, sobre fondo claro; objetivo táctil de 44 px. */
+.redes {
+  display: flex;
   gap: var(--spacing-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-linea);
+  color: var(--color-verde-bosque);
+  transition: border-color 0.2s ease;
+}
+
+.red:hover {
+  border-color: var(--color-verde-bosque);
+}
+
+.correo:focus-visible,
+.red:focus-visible {
+  outline: 2px solid var(--color-verde-bosque);
+  outline-offset: 2px;
 }
 
 .localeSwitcher {
@@ -111,5 +145,23 @@
 @media (min-width: 768px) {
   .content {
     padding: var(--spacing-48) var(--spacing-24) var(--spacing-32);
+  }
+}
+
+/* Escritorio: un medio por columna, a todo el ancho y separados por una línea fina. */
+@media (min-width: 1024px) {
+  .contactCard {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding: var(--spacing-48) 0;
+  }
+
+  .contactInfo {
+    gap: var(--spacing-24);
+  }
+
+  .contactInfo + .contactInfo {
+    border-left: 1px solid var(--color-linea);
+    padding-left: var(--spacing-32);
   }
 }
