@@ -54,9 +54,10 @@ export function AyudaPanoramica() {
             lente <strong>0,5x</strong> en formato <strong>3:4</strong> (en el iPhone, 4:3).
           </li>
           <li>
-            Párese en el centro con el celular vertical y tome <strong>8 fotos</strong> girando
-            hacia la derecha, sin moverse del punto. Agregue una al techo, una al piso y, si hay
-            pasillo, una hacia el fondo.
+            Párese en el centro con el celular vertical y tome <strong>entre 6 y 8 fotos</strong>{' '}
+            girando hacia la derecha, como si el celular estuviera unido a un poste. Cada una debe
+            repetir un tercio de la anterior. Si quiere, agregue al final una al techo y una al
+            piso.
           </li>
           <li>
             Copie el prompt. En Gemini, abra un <strong>chat nuevo</strong> por cada espacio,
