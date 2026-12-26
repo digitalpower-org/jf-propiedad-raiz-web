@@ -89,6 +89,12 @@ describe('AdminShell', () => {
     expect(within(nav).queryByText('Próximamente')).toBeNull();
   });
 
+  it('«Ver el sitio» lleva a la portada sin cerrar la sesión (AC1.5.9)', () => {
+    renderShell();
+    const nav = screen.getByRole('navigation', { name: 'Secciones del panel' });
+    expect(within(nav).getByRole('link', { name: 'Ver el sitio' })).toHaveAttribute('href', '/es');
+  });
+
   it('tiene un botón de menú para móvil que abre y cierra la navegación', () => {
     renderShell();
     // jsdom no tiene viewport: la clase hidden-from-sm lo deja «oculto» para getByRole.

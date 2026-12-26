@@ -8,6 +8,7 @@ import { obtenerTitulosVideos } from '@/server/titulos-videos';
 import { getOperacionLabel } from '@/components/catalog/operacion-label';
 import { buildPropertyJsonLd, buildPropertyMetadata, getBaseUrl } from '@/lib/property-seo';
 import { pickTranslatable } from '@/lib/translatable';
+import { VolverMovil } from '@/components/VolverMovil';
 import { JsonLd } from '@/components/seo/JsonLd';
 
 import { cache } from 'react';
@@ -66,19 +67,22 @@ export default async function PropiedadDetailPage({ params }: PropiedadDetailPag
     <main className={styles.page}>
       <JsonLd data={jsonLd} />
       <div className={styles.main}>
-        <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-          <ol className={styles.breadcrumbList}>
-            <li>
-              <a href={getRoute('home', locale)}>{tProperty('breadcrumbHome')}</a>
-            </li>
-            <li>
-              <a href={getRoute(RUTA_OPERACION[property.operacion], locale)}>
-                {getOperacionLabel(property.operacion, locale)}
-              </a>
-            </li>
-            <li aria-current="page">{titulo}</li>
-          </ol>
-        </nav>
+        <div className={styles.migas}>
+          <VolverMovil destino={RUTA_OPERACION[property.operacion]} locale={locale} />
+          <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+            <ol className={styles.breadcrumbList}>
+              <li>
+                <a href={getRoute('home', locale)}>{tProperty('breadcrumbHome')}</a>
+              </li>
+              <li>
+                <a href={getRoute(RUTA_OPERACION[property.operacion], locale)}>
+                  {getOperacionLabel(property.operacion, locale)}
+                </a>
+              </li>
+              <li aria-current="page">{titulo}</li>
+            </ol>
+          </nav>
+        </div>
 
         <FichaInmueble property={property} locale={locale} titulosVideos={titulosVideos}>
           <nav className={styles.langSwitcher} aria-label="Cambiar idioma">

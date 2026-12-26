@@ -248,7 +248,8 @@
   - AC1.5.5 **Dado** `onIdTokenChanged` **Entonces** el front re-sincroniza la sesión del BFF (~cada hora) sin intervención del usuario. `[agente]`
   - AC1.5.6 **Dado** un usuario autenticado con Google **Entonces** el rol de su sesión del BFF es `admin` (v1: rol único; no hay distinción de permisos). `[agente]`
   - AC1.5.7 **Dado** el cierre de sesión **Entonces** el front ejecuta el flujo de US1.4 y redirige a `/`. `[agente]`
-  - AC1.5.8 **\[Debe NOT\]** El ID token no se guarda en `localStorage` ni en cookies, y la sola presencia de la cookie no autoriza por sí misma (la puerta real es el backend vía US1.3). `[agente]`
+  - AC1.5.8 **\[Debe NOT\]** El ID token no se guarda en `localStorage` ni en cookies, y la sola presencia de la cookie no autoriza por sí misma (la puerta real es el backend vía US1.3). `[agente]`  
+  - AC1.5.9 **Dado** el pie de cualquier página pública **Entonces** «Acceso administrador» lleva a `/{locale}/admin`: con sesión activa entra directo y sin ella muestra el login; **dado** el menú del panel **Entonces** «Ver el sitio» abre la portada sin cerrar la sesión. `[agente]`
 
 ### US1.6 — BFF: GET /api/auth/me (Sincronización de Estado)
 
@@ -382,7 +383,8 @@
   - AC2.1.6 **Dado** el panel abierto **Entonces** se cierra al navegar a un acceso, con su botón de cerrar, con la tecla Escape y al tocar fuera. `[agente]`  
   - AC2.1.7 **Dado** el panel abierto **Entonces** el botón indica `aria-expanded="true"`, el foco queda dentro del panel, la página de fondo no se desplaza y, al cerrar, el foco vuelve al botón. `[agente]`  
   - AC2.1.8 **Dado** cualquier página pública (portada, listados, ficha, servicios, nosotros, contacto y consigne) con anchos de 320, 375 y 414 px **Entonces** no hay desplazamiento horizontal y el header no se desborda. `[agente]`  
-  - AC2.1.9 **Dado** un ancho de 1200 px o más **Entonces** los accesos se muestran en línea y no aparece el botón de menú; entre 768 y 1199 px se usa el botón de menú y el header no se desborda (el menú completo no cabe a esos anchos). `[agente]`
+  - AC2.1.9 **Dado** un ancho de 1200 px o más **Entonces** los accesos se muestran en línea y no aparece el botón de menú; entre 768 y 1199 px se usa el botón de menú y el header no se desborda (el menú completo no cabe a esos anchos). `[agente]`  
+  - AC2.1.10 **Dado** un ancho menor a 768 px y una página pública distinta de la portada **Entonces** hay un chevron «Volver a …» de 44 × 44 px bajo el logo (en la ficha, a la izquierda de las migas) que lleva a la página superior: ficha → su listado, servicio → Servicios, las demás → portada; si se venía de esa página, se conservan sus filtros y su posición (en navegadores con Navigation API). Desde 768 px no aparece. `[agente]`
 
 ### US2.2 — Buscador con Filtros, Skeletons y Estados de Carga
 
@@ -622,7 +624,8 @@
   - AC5.1.1 **Dado** `/servicios` **Entonces** muestra una tarjeta por cada servicio `ACTIVE`, ordenados por `orden`; sin servicios activos, muestra un estado vacío en el idioma de la página, sin error. `[agente]`  
   - AC5.1.2 **Dado** una tarjeta (p. ej. *Estudios de Suelo*, *Cálculos Estructurales*) **Cuando** la selecciono **Entonces** llego a `/servicios/[slug]` con detalle técnico, galería de proyectos realizados y un botón de cotización directa por WhatsApp (helper T3, mensaje con el título del servicio). `[agente]`  
   - AC5.1.3 **Dado** un slug inexistente, `HIDDEN` o `DELETED` **Entonces** responde 404\. `[agente]`  
-  - AC5.1.4 **\[Debe NOT\]** No hay formulario de cotización, calendario de agendamiento ni manejo o control de pagos. `[agente]`
+  - AC5.1.4 **\[Debe NOT\]** No hay formulario de cotización, calendario de agendamiento ni manejo o control de pagos. `[agente]`  
+  - AC5.1.5 **Dado** un servicio con fotos **Entonces** su tarjeta en `/servicios` muestra la foto principal en un círculo de 72 px a la izquierda del título; sin fotos, la tarjeta queda solo con texto. `[agente]`
 
 ### US5.2 — Pie de Página y Página de Contacto
 

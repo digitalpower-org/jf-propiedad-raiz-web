@@ -46,6 +46,12 @@
   padding: 0 var(--spacing-12) var(--spacing-12);
 }
 
+/* Separado de las secciones: lleva fuera del panel. */
+.verSitio {
+  margin-top: var(--spacing-12);
+  border-top: 1px solid var(--color-linea);
+}
+
 .main {
   min-width: 0;
 }

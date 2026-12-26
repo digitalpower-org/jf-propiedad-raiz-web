@@ -8,8 +8,9 @@
   padding: var(--spacing-24) var(--spacing-16) var(--spacing-54);
 }
 
+/* En celular lo reemplaza el chevron «Volver» que va bajo el logo (AC2.1.10). */
 .backLink {
-  display: inline-block;
+  display: none;
   margin-bottom: var(--spacing-24);
   font-size: var(--text-caption-sm);
   text-transform: uppercase;
@@ -79,6 +80,10 @@
 }
 
 @media (min-width: 48em) {
+  .backLink {
+    display: inline-block;
+  }
+
   .content {
     padding: var(--spacing-48) var(--spacing-24) var(--spacing-54);
   }

@@ -7,6 +7,7 @@ import { Alert, AppShell, Badge, Burger, Group, NavLink, Text } from '@mantine/c
 import { useDisclosure } from '@mantine/hooks';
 import {
   BuildingsIcon,
+  GlobeIcon,
   HouseLineIcon,
   WifiSlashIcon,
   UsersThreeIcon,
@@ -109,6 +110,15 @@ export function AdminShell({ locale, email, children }: AdminShellProps) {
               />
             );
           })}
+          {/* AC1.5.9: sale al sitio sin cerrar la sesión; se vuelve por «Acceso administrador» del
+              pie. Carga completa para no dejar los estilos del panel en el sitio. */}
+          <NavLink
+            component="a"
+            href={`/${locale}`}
+            label="Ver el sitio"
+            leftSection={<GlobeIcon size={20} aria-hidden />}
+            className={styles.verSitio}
+          />
         </nav>
       </AppShell.Navbar>
 

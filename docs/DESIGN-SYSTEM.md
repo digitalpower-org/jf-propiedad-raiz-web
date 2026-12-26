@@ -156,6 +156,7 @@ Fondo blanco, borde `1px var(--color-linea)`, ángulos rectos, `min-height: var(
 
 - Navbar fijo arriba, fondo crema, línea inferior. Logo + «JF Propiedad Raíz» en Cinzel. Enlaces en mayúsculas `--text-caption-sm` con `--tracking-meta-compacto` desde 1200 px; el activo en verde con una línea dorada fina debajo (sin caja). A la derecha: «Ver en English» (contorno) y WhatsApp (primario), 40 px de alto.
 - Debajo de 1200 px: botón de menú que abre un panel crema de 320 px con enlaces centrados en mayúsculas separados por líneas finas; el activo en verde con línea dorada corta; idioma y WhatsApp abajo.
+- Debajo de 768 px: chevron «Volver» (`VolverMovil`) verde de 20 px en un área de 44 px, alineado con el logo, bajo el navbar; en la ficha va a la izquierda de las migas. No aparece en la portada.
 
 ### 5.4 Hero de la portada
 
@@ -175,7 +176,7 @@ Migas en mayúsculas con «/». Operación en mayúsculas verdes con línea dora
 
 ### 5.8 Páginas internas
 
-Servicios, Nosotros, Contacto, Consignación y legales: `tituloPagina`, sin cajas blancas ni sombras. Secciones separadas por una línea superior y aire; entradillas con línea dorada a la izquierda; tarjetas de servicio como bloques con línea superior que se vuelve dorada al pasar. Equipo: tarjeta sin caja con línea inferior, foto o avatar circular con iniciales en Cinzel y borde dorado. Contacto: WhatsApp, correo y redes apilados en móvil y tableta; desde 1024 px, una columna por medio con línea fina entre ellas.
+Servicios, Nosotros, Contacto, Consignación y legales: `tituloPagina`, sin cajas blancas ni sombras. Secciones separadas por una línea superior y aire; entradillas con línea dorada a la izquierda; tarjetas de servicio como bloques con línea superior que se vuelve dorada al pasar y la foto principal en un círculo de 72 px a la izquierda. Equipo: tarjeta sin caja con línea inferior, foto o avatar circular con iniciales en Cinzel y borde dorado. Contacto: WhatsApp, correo y redes apilados en móvil y tableta; desde 1024 px, una columna por medio con línea fina entre ellas.
 
 ### 5.9 Error y 404
 
@@ -183,7 +184,7 @@ Centrados. El 404 muestra «404» en Cinzel `--text-display` con oro metálico r
 
 ### 5.10 Pie
 
-Fondo `--gradiente-esmeralda`, texto blanco. Nombre y títulos de columna en Cinzel (`--color-oro-claro`). CTA de WhatsApp dorado y rectangular. Redes en cuadros de borde fino blanco. Línea blanca sutil antes de la barra legal, con espaciado amplio.
+Fondo `--gradiente-esmeralda`, texto blanco. Nombre y títulos de columna en Cinzel (`--color-oro-claro`). CTA de WhatsApp dorado y rectangular. Redes en cuadros de borde fino blanco. Línea blanca sutil antes de la barra legal, con espaciado amplio. «Acceso administrador» es el último enlace de esa barra, con el mismo estilo que los legales.
 
 ### 5.11 Panel `/admin` y login
 

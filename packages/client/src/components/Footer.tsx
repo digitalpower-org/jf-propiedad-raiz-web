@@ -150,6 +150,11 @@ export default function Footer({ locale }: { readonly locale: Locale }) {
                 {t(link.labelKey)}
               </Link>
             ))}
+            {/* AC1.5.9: con la sesión activa entra directo; sin ella, el panel pide ingresar. Carga
+                completa (`<a>`) para no mezclar los estilos del panel con los del sitio. */}
+            <a href={`/${locale}/admin`} rel="nofollow" className={styles.legalLink}>
+              {t('nav.login')}
+            </a>
           </div>
         </div>
       </div>

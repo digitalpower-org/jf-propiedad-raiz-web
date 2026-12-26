@@ -17,7 +17,8 @@
   "navbar": {
     "whatsapp": "WhatsApp",
     "menuOpen": "Open menu",
-    "menuClose": "Close menu"
+    "menuClose": "Close menu",
+    "backTo": "Back to {destino}"
   },
   "home": {
     "title": "Properties in the Aburrá Valley",

@@ -3,7 +3,9 @@
 import { usePathname } from 'next/navigation';
 import NavbarClient from '@/components/catalog/NavbarClient';
 import WhatsAppFlotante from '@/components/WhatsAppFlotante';
+import { FranjaVolver } from '@/components/VolverMovil';
 import type { Locale } from '@/i18n/config';
+import { paginaSuperior } from '@/lib/pagina-superior';
 import { RUTA_ADMIN } from '@/lib/ruta-admin';
 
 /**
@@ -21,9 +23,11 @@ export default function LayoutWrapper({
 }) {
   const pathname = usePathname() ?? '';
   if (RUTA_ADMIN.test(pathname)) return <>{children}</>;
+  const superior = paginaSuperior(pathname);
   return (
     <>
       <NavbarClient locale={locale} />
+      {superior && <FranjaVolver destino={superior} locale={locale} />}
       {children}
       {pie}
       <WhatsAppFlotante />

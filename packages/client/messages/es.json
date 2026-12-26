@@ -17,7 +17,8 @@
   "navbar": {
     "whatsapp": "WhatsApp",
     "menuOpen": "Abrir menú",
-    "menuClose": "Cerrar menú"
+    "menuClose": "Cerrar menú",
+    "backTo": "Volver a {destino}"
   },
   "home": {
     "title": "Inmuebles en el Valle de Aburrá",
