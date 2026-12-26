@@ -18,6 +18,16 @@ export interface ServiceDetail {
   readonly fotos?: readonly Foto[] | undefined;
 }
 
+/** Tarjeta del listado: sin `cuerpo` ni galería, con los derivados de la foto principal. */
+export interface ServiceCard extends Omit<ServiceDetail, 'fotos'> {
+  readonly portada?: readonly DerivadoPortada[] | undefined;
+}
+
+interface DerivadoPortada {
+  readonly clave: string;
+  readonly ancho: number;
+}
+
 interface RawService {
   slug?: string | undefined;
   status?: string | undefined;
@@ -26,6 +36,7 @@ interface RawService {
   resumen?: Translatable | undefined;
   cuerpo?: Translatable | undefined;
   fotos?: readonly Foto[] | undefined;
+  portada?: readonly DerivadoPortada[] | undefined;
 }
 
 interface ShowableService extends RawService {
@@ -50,7 +61,7 @@ function isShowable(item: RawService): item is ShowableService {
   );
 }
 
-export async function fetchActiveServicesServer(): Promise<ServiceDetail[]> {
+export async function fetchActiveServicesServer(): Promise<ServiceCard[]> {
   const res = await fetch(backendUrl('/api/v1/services'), {
     headers: await cabecerasLecturaPublica(),
     cache: 'no-store',
@@ -68,7 +79,14 @@ export async function fetchActiveServicesServer(): Promise<ServiceDetail[]> {
   return (items as RawService[])
     .filter(isShowable)
     .sort((a, b) => a.orden - b.orden)
-    .map(({ slug, orden, titulo, resumen, cuerpo }) => ({ slug, orden, titulo, resumen, cuerpo }));
+    .map(({ slug, orden, titulo, resumen, cuerpo, portada }) => ({
+      slug,
+      orden,
+      titulo,
+      resumen,
+      cuerpo,
+      portada,
+    }));
 }
 
 /** Detalle completo de un servicio ACTIVE (AC5.1.2); `null` si no existe o no es público (AC5.1.3). */
