@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import es from '../../../messages/es.json';
 import LayoutWrapper from '@/components/catalog/LayoutWrapper';
 
 const { pathname } = vi.hoisted(() => ({ pathname: { value: '/es' } }));
@@ -14,9 +16,11 @@ afterEach(cleanup);
 function renderEn(ruta: string) {
   pathname.value = ruta;
   render(
-    <LayoutWrapper locale="es" pie={<footer data-testid="pie-publico" />}>
-      <main>contenido</main>
-    </LayoutWrapper>,
+    <NextIntlClientProvider locale="es" messages={es}>
+      <LayoutWrapper locale="es" pie={<footer data-testid="pie-publico" />}>
+        <main>contenido</main>
+      </LayoutWrapper>
+    </NextIntlClientProvider>,
   );
 }
 

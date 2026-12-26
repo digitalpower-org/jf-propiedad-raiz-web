@@ -3,10 +3,11 @@ import { useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/config';
 import { getRoute } from '@/i18n/routes';
 import { pickTranslatable } from '@/lib/translatable';
-import type { ServiceDetail } from '@/server/services';
+import { derivadoHasta, srcsetMedia, urlMedia } from '@/lib/media-url';
+import type { ServiceCard } from '@/server/services';
 import styles from './ServicesView.module.css';
 
-export type ServicioTarjeta = Pick<ServiceDetail, 'slug' | 'titulo' | 'resumen'>;
+export type ServicioTarjeta = Pick<ServiceCard, 'slug' | 'titulo' | 'resumen' | 'portada'>;
 
 interface ServicesViewProps {
   /** Servicios activos, ya ordenados por `orden` (AC5.1.1). */
@@ -26,6 +27,8 @@ export function ServicesView({ servicios, locale, noDisponible = false }: Servic
       slug: servicio.slug,
       titulo: pickTranslatable(servicio.titulo, locale),
       resumen: pickTranslatable(servicio.resumen, locale),
+      portada: servicio.portada ?? [],
+      foto: derivadoHasta(servicio.portada ?? [], 320),
     }))
     .filter((tarjeta) => tarjeta.titulo);
 
@@ -54,20 +57,37 @@ export function ServicesView({ servicios, locale, noDisponible = false }: Servic
           <ul data-testid="servicios-lista" className={styles.lista}>
             {tarjetas.map((tarjeta) => (
               <li key={tarjeta.slug} className={styles.tarjeta}>
-                <h2 className={styles.tarjetaTitulo}>
-                  <Link
-                    href={getRoute('serviceDetail', locale, { slug: tarjeta.slug })}
-                    className={styles.enlace}
-                    prefetch={false}
-                  >
-                    {tarjeta.titulo}
-                  </Link>
-                </h2>
-                {tarjeta.resumen && (
-                  <p data-testid="servicio-resumen" className={styles.tarjetaResumen}>
-                    {tarjeta.resumen}
-                  </p>
+                {tarjeta.foto && (
+                  // Decorativa (alt vacío): el título va al lado y ya nombra el servicio.
+                  // eslint-disable-next-line @next/next/no-img-element -- srcset propio (AC7.3.10)
+                  <img
+                    src={urlMedia(tarjeta.foto.clave)}
+                    srcSet={srcsetMedia(tarjeta.portada)}
+                    sizes="72px"
+                    width={72}
+                    height={72}
+                    alt=""
+                    className={styles.foto}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 )}
+                <div className={styles.texto}>
+                  <h2 className={styles.tarjetaTitulo}>
+                    <Link
+                      href={getRoute('serviceDetail', locale, { slug: tarjeta.slug })}
+                      className={styles.enlace}
+                      prefetch={false}
+                    >
+                      {tarjeta.titulo}
+                    </Link>
+                  </h2>
+                  {tarjeta.resumen && (
+                    <p data-testid="servicio-resumen" className={styles.tarjetaResumen}>
+                      {tarjeta.resumen}
+                    </p>
+                  )}
+                </div>
               </li>
             ))}
           </ul>

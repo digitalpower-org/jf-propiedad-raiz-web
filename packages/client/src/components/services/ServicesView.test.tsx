@@ -76,6 +76,24 @@ describe('ServicesView | tarjetas (AC5.1.1)', () => {
   });
 });
 
+describe('ServicesView | foto principal (AC5.1.5)', () => {
+  it('muestra la foto pequeña del servicio que la tiene y nada en el que no', () => {
+    const portada = [640, 320].map((ancho) => ({ clave: `f-${ancho}.webp`, ancho }));
+    const { container } = render(
+      <ServicesView
+        servicios={[{ slug: 'con-foto', titulo: { es: 'Con foto' }, portada }, ...servicios]}
+        locale="es"
+      />,
+    );
+
+    const fotos = container.querySelectorAll('li img');
+    expect(fotos).toHaveLength(1);
+    expect(fotos[0]).toHaveAttribute('src', expect.stringContaining('/derivados/foto/f-320.webp'));
+    expect(fotos[0]).toHaveAttribute('alt', '');
+    expect(fotos[0]?.closest('li')).toHaveTextContent('Con foto');
+  });
+});
+
 describe('ServicesView | estados', () => {
   it('sin servicios muestra el estado vacío y mantiene el título de la página', () => {
     render(<ServicesView servicios={[]} locale="es" />);

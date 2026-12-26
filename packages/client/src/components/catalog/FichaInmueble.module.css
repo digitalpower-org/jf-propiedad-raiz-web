@@ -15,9 +15,22 @@
   flex-direction: column;
 }
 
-.breadcrumb {
-  padding: var(--spacing-16) 0;
+.migas {
+  display: flex;
+  align-items: flex-start;
   margin-bottom: var(--spacing-16);
+}
+
+.breadcrumb {
+  min-width: 0;
+  padding: var(--spacing-16) 0;
+}
+
+/* Celular: el chevron de 44 px queda centrado con la primera línea de las migas. */
+@media (max-width: 767px) {
+  .breadcrumb {
+    padding-top: var(--spacing-12);
+  }
 }
 
 .breadcrumbList {

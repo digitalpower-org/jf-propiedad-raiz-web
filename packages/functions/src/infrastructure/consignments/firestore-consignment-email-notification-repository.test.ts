@@ -6,6 +6,9 @@ import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { createFirestoreConsignmentEmailNotificationRepository } from './firestore-consignment-email-notification-repository';
 import type { ResendNotification } from '../../application/consignments/resend-notification';
 
+/** Reloj fijo: `expiresAt` de las entradas es una fecha concreta y no debe vencer con el paso del tiempo. */
+const now = () => new Date('2026-11-25T12:00:00.000Z');
+
 interface MockFirestore {
   readonly _docs: Map<string, Record<string, unknown>>;
   readonly collection: ReturnType<typeof vi.fn>;
@@ -74,7 +77,9 @@ function makeMockFirestore(): MockFirestore {
 describe('createFirestoreConsignmentEmailNotificationRepository', () => {
   it('appendIfAbsent crea el documento con los campos esperados y sin PII', async () => {
     const db = makeMockFirestore();
-    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore);
+    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore, {
+      now,
+    });
     const input = entrada();
 
     await repo.appendIfAbsent(input);
@@ -98,7 +103,9 @@ describe('createFirestoreConsignmentEmailNotificationRepository', () => {
 
   it('appendIfAbsent es idempotente: mismo svixId no duplica (no-op)', async () => {
     const db = makeMockFirestore();
-    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore);
+    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore, {
+      now,
+    });
     const input = entrada();
 
     await repo.appendIfAbsent(input);
@@ -150,7 +157,9 @@ describe('createFirestoreConsignmentEmailNotificationRepository', () => {
       collection: vi.fn().mockReturnValue(collectionRef),
       _docs: docs,
     };
-    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore);
+    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore, {
+      now,
+    });
     const input = entrada();
 
     await repo.appendIfAbsent(input);
@@ -163,7 +172,9 @@ describe('createFirestoreConsignmentEmailNotificationRepository', () => {
 
   it('listByRequestId devuelve notificaciones del requestId dado', async () => {
     const db = makeMockFirestore();
-    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore);
+    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore, {
+      now,
+    });
 
     await repo.appendIfAbsent(entrada('evt-1', 'req-1'));
     await repo.appendIfAbsent(entrada('evt-2', 'req-1'));
@@ -176,10 +187,9 @@ describe('createFirestoreConsignmentEmailNotificationRepository', () => {
   });
 
   it('listByRequestId excluye notificaciones expiradas (expiresAt <= now)', async () => {
-    const ahora = new Date('2026-11-25T12:00:00.000Z');
     const db = makeMockFirestore();
     const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore, {
-      now: () => ahora,
+      now,
     });
 
     await repo.appendIfAbsent(entrada('evt-vigente', 'req-1'));
@@ -196,7 +206,9 @@ describe('createFirestoreConsignmentEmailNotificationRepository', () => {
 
   it('listByRequestId ordena por receivedAt en memoria', async () => {
     const db = makeMockFirestore();
-    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore);
+    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore, {
+      now,
+    });
 
     await repo.appendIfAbsent({
       ...entrada('evt-tarde', 'req-1'),
@@ -228,7 +240,9 @@ describe('createFirestoreConsignmentEmailNotificationRepository', () => {
 
   it('listByRequestId devuelve array vacio cuando no hay notificaciones', async () => {
     const db = makeMockFirestore();
-    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore);
+    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore, {
+      now,
+    });
 
     const resultado = await repo.listByRequestId('req-inexistente');
 
@@ -237,7 +251,9 @@ describe('createFirestoreConsignmentEmailNotificationRepository', () => {
 
   it('listByRequestId no devuelve notificaciones de otro requestId', async () => {
     const db = makeMockFirestore();
-    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore);
+    const repo = createFirestoreConsignmentEmailNotificationRepository(db as unknown as Firestore, {
+      now,
+    });
 
     await repo.appendIfAbsent(entrada('evt-1', 'req-1'));
     await repo.appendIfAbsent(entrada('evt-2', 'req-2'));

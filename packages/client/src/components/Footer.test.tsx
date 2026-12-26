@@ -39,6 +39,13 @@ describe('Footer', () => {
     );
   });
 
+  it.each(['es', 'en'] as const)('lleva al panel desde el pie en %s (AC1.5.9)', (locale) => {
+    render(<Footer locale={locale} />);
+    const enlace = screen.getByRole('link', { name: 'nav.login' });
+    expect(enlace).toHaveAttribute('href', `/${locale}/admin`);
+    expect(enlace).toHaveAttribute('rel', 'nofollow');
+  });
+
   it('enlaza las redes sociales en pestaña nueva', () => {
     render(<Footer locale="es" />);
     const redes = within(screen.getByRole('list', { name: 'Redes sociales' }));

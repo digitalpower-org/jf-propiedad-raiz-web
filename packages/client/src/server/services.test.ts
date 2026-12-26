@@ -76,6 +76,12 @@ describe('fetchServiceBySlugServer (detalle, AC5.1.2/AC5.1.3)', () => {
 });
 
 describe('fetchActiveServicesServer', () => {
+  it('conserva la foto principal de la tarjeta (AC5.1.5)', async () => {
+    const portada = [{ clave: 'f-320.webp', ancho: 320 }];
+    fetchMock.mockResolvedValue(ok([svc({ portada })]));
+    expect((await fetchActiveServicesServer())[0]?.portada).toEqual(portada);
+  });
+
   it('ordena por orden y descarta los que no se pueden mostrar', async () => {
     fetchMock.mockResolvedValue(
       ok([
