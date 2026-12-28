@@ -446,8 +446,16 @@
 }
 
 /* ALIADOS */
+/* Última sección: el espacio de abajo la separa del pie. */
 .partnersSection {
+  padding-bottom: var(--spacing-48);
   text-align: center;
+}
+
+@media (min-width: 768px) {
+  .partnersSection {
+    padding-bottom: var(--spacing-72);
+  }
 }
 
 .partnersGrid {
