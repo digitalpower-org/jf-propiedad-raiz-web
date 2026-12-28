@@ -635,6 +635,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/legal/{documento}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Texto legal editado desde el panel (lectura pública)
+         * @description US4.6. Documento `pages/legal-<documento>`. Si nadie lo ha editado responde 404 y el sitio
+         *     muestra el texto base de `messages/*.json`.
+         */
+        get: operations["getLegal"];
+        /**
+         * Guardar un texto legal
+         * @description US4.6. Reemplaza el documento, traduce al inglés los campos que cambiaron (US0.5) y
+         *     revalida. `updatedAt` es el valor leído al abrir el editor, o `null` en la primera edición;
+         *     si no coincide responde 409 `CONFLICT`.
+         */
+        put: operations["updateLegal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/partners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Empresas aliadas de la portada (lectura pública)
+         * @description US4.7. Documento `pages/aliados`. Sin empresas devuelve la lista vacía y la portada no
+         *     muestra la sección.
+         */
+        get: operations["getPartners"];
+        /**
+         * Guardar las empresas aliadas
+         * @description US4.7. Reemplaza la lista completa y borra los logos que quedan sin uso. `updatedAt` es el
+         *     valor leído, o `null` si nunca se guardó; si no coincide responde 409 `CONFLICT`.
+         */
+        put: operations["updatePartners"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/revalidate": {
         parameters: {
             query?: never;
@@ -1160,6 +1213,74 @@ export interface components {
              * @description Control de concurrencia optimista obligatorio (Política OCC estricta) → 409 `CONFLICT` si está desactualizado.
              */
             updatedAt: string;
+        };
+        LegalDocument: {
+            introduccion: components["schemas"]["Translatable"];
+            /** @description Puntos del texto; orden = posición. `titulo` puede ir vacío. `cuerpo` es texto plano: una línea en blanco separa párrafos y `- ` al inicio marca una viñeta. */
+            secciones: {
+                id: string;
+                titulo: components["schemas"]["Translatable"];
+                cuerpo: components["schemas"]["Translatable"];
+            }[];
+            /** @description Muestra el aviso «borrador sujeto a revisión jurídica» (AC5.3.1). */
+            borrador: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        LegalInput: {
+            introduccion: components["schemas"]["TranslatableInput"];
+            /** @description Puntos del texto; orden = posición. `titulo` puede ir vacío. `cuerpo` es texto plano: una línea en blanco separa párrafos y `- ` al inicio marca una viñeta. */
+            secciones: {
+                id: string;
+                titulo: components["schemas"]["TranslatableInput"];
+                cuerpo: components["schemas"]["TranslatableInput"];
+            }[];
+            /** @description Muestra el aviso «borrador sujeto a revisión jurídica» (AC5.3.1). */
+            borrador: boolean;
+            /** @description Valor leído al abrir el editor; `null` si el documento no existía. */
+            updatedAt: string | null;
+        };
+        PartnersDocument: {
+            empresas: {
+                id: string;
+                nombre: string;
+                /**
+                 * Format: uri
+                 * @description Página de la empresa; solo `http(s)`.
+                 */
+                enlace?: string;
+                /** @description Derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9). */
+                logo?: {
+                    derivados: {
+                        clave: string;
+                        ancho: number;
+                        alto: number;
+                    }[];
+                };
+            }[];
+            /** @description `null` si la lista nunca se ha guardado. */
+            updatedAt: string | null;
+        };
+        PartnersInput: {
+            empresas: {
+                id: string;
+                nombre: string;
+                /**
+                 * Format: uri
+                 * @description Página de la empresa; solo `http(s)`.
+                 */
+                enlace?: string;
+                /** @description Derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9). */
+                logo?: {
+                    derivados: {
+                        clave: string;
+                        ancho: number;
+                        alto: number;
+                    }[];
+                };
+            }[];
+            /** @description `null` si la lista nunca se ha guardado. */
+            updatedAt: string | null;
         };
     };
     responses: {
@@ -2269,6 +2390,124 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             405: components["responses"]["MethodNotAllowed"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getLegal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documento: "terminos" | "aviso-de-privacidad" | "politica-de-tratamiento-de-datos";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Texto legal vigente. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["LegalDocument"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            405: components["responses"]["MethodNotAllowed"];
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    updateLegal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documento: "terminos" | "aviso-de-privacidad" | "politica-de-tratamiento-de-datos";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LegalInput"];
+            };
+        };
+        responses: {
+            /** @description Texto guardado. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["LegalDocument"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    getPartners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lista en el orden de la portada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["PartnersDocument"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            405: components["responses"]["MethodNotAllowed"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    updatePartners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnersInput"];
+            };
+        };
+        responses: {
+            /** @description Lista guardada. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiSuccess"] & {
+                        data: components["schemas"]["PartnersDocument"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
             500: components["responses"]["InternalError"];

@@ -23,6 +23,8 @@ import { makeHideServiceHandler } from './services/hide-services';
 import { makeReorderServiceHandler } from './services/reorder-services';
 import { makeGetAboutHandler } from './about/get-about';
 import { makeUpdateAboutHandler } from './about/update-about';
+import { makeGetPartnersHandler, makeUpdatePartnersHandler } from './paginas/aliados';
+import { makeGetLegalHandler, makeUpdateLegalHandler } from './paginas/legales';
 import { makePresignMediaUploadHandler } from './media/presign-media-upload';
 import { makeConfirmarMediaUploadHandler } from './media/confirm-media-upload';
 import { makeCreateConsignmentHandler } from './consignments/create-consignment';
@@ -53,6 +55,10 @@ export interface Handlers {
   readonly reorderService: AsyncHandler;
   readonly getAbout: AsyncHandler;
   readonly updateAbout: AsyncHandler;
+  readonly getLegal: AsyncHandler;
+  readonly updateLegal: AsyncHandler;
+  readonly getPartners: AsyncHandler;
+  readonly updatePartners: AsyncHandler;
   readonly presignMediaUpload: AsyncHandler;
   readonly confirmarMediaUpload: AsyncHandler;
   readonly createConsignment: AsyncHandler;
@@ -84,6 +90,10 @@ export function buildHandlers(useCases: UseCases): Handlers {
     reorderService: makeReorderServiceHandler(useCases.reordenarService),
     getAbout: makeGetAboutHandler(useCases.obtenerAbout),
     updateAbout: makeUpdateAboutHandler(useCases.actualizarAbout),
+    getLegal: makeGetLegalHandler(useCases.obtenerLegal),
+    updateLegal: makeUpdateLegalHandler(useCases.actualizarLegal),
+    getPartners: makeGetPartnersHandler(useCases.obtenerAliados),
+    updatePartners: makeUpdatePartnersHandler(useCases.actualizarAliados),
     presignMediaUpload: makePresignMediaUploadHandler(useCases.presignMediaUpload),
     confirmarMediaUpload: makeConfirmarMediaUploadHandler(useCases.confirmarMediaUpload),
     createConsignment: makeCreateConsignmentHandler(useCases.crearConsignment),

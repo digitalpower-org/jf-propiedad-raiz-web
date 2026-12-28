@@ -147,6 +147,20 @@ export const ROUTES = [
   },
   { method: 'GET', path: '/api/about', auth: 'public', internalPath: '/api/v1/about' },
   { method: 'PUT', path: '/api/about', auth: 'session', internalPath: '/api/v1/about' },
+  {
+    method: 'GET',
+    path: '/api/legal/{documento}',
+    auth: 'public',
+    internalPath: '/api/v1/legal/{documento}',
+  },
+  {
+    method: 'PUT',
+    path: '/api/legal/{documento}',
+    auth: 'session',
+    internalPath: '/api/v1/legal/{documento}',
+  },
+  { method: 'GET', path: '/api/partners', auth: 'public', internalPath: '/api/v1/partners' },
+  { method: 'PUT', path: '/api/partners', auth: 'session', internalPath: '/api/v1/partners' },
   { method: 'POST', path: '/api/revalidate', auth: 'internal', internalPath: null },
   { method: 'GET', path: '/api/health', auth: 'public', internalPath: null },
 ] as const satisfies readonly BffRoute[];

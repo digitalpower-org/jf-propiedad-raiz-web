@@ -65,6 +65,8 @@ function makePorts(): ApplicationPorts {
       obtenerPorIdOSlug: vi.fn(),
       listarPaginado: vi.fn(),
     },
+    legales: { obtener: vi.fn(), guardar: vi.fn() },
+    aliados: { obtener: vi.fn(), guardar: vi.fn() },
     about: {
       obtener: vi.fn(),
       guardar: vi.fn(),

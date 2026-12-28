@@ -62,7 +62,7 @@ export function desdeAbout(about: AboutAdmin): FormNosotros {
 }
 
 /** Id estable para un elemento nuevo; el backend solo exige que no esté vacío. */
-export function nuevoId(prefijo: 'seccion' | 'integrante'): string {
+export function nuevoId(prefijo: 'seccion' | 'integrante' | 'empresa'): string {
   return `${prefijo}-${crypto.randomUUID()}`;
 }
 
@@ -109,7 +109,7 @@ interface TraducibleEntrada {
  * reordenar no provoca traducciones de más. Un campo «Pendiente» tampoco reenvía su inglés: el
  * backend lo tomaría como escrito a mano y lo marcaría «Actualizada» (AC0.5.4, AC0.5.6).
  */
-function traducible(es: string, original?: Translatable): TraducibleEntrada {
+export function traducible(es: string, original?: Translatable): TraducibleEntrada {
   const texto = es.trim();
   const autoTranslate = original?.autoTranslate;
   const base = autoTranslate === undefined ? { es: texto } : { es: texto, autoTranslate };

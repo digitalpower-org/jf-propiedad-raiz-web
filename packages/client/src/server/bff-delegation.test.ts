@@ -102,7 +102,7 @@ describe('MT1.1 — delegateToBackend con rutas internalPath', () => {
 
       const call = fetchMock.mock.calls[0];
       expect(call).toBeDefined();
-      expect(String(call?.[0])).toContain((route.internalPath ?? '').replace('{idOrSlug}', ''));
+      expect(String(call?.[0])).toContain((route.internalPath ?? '').replace(/\{\w+\}/, ''));
 
       const headers = new Headers(call?.[1]?.headers);
       expect(headers.get('x-internal-key')).toBe(INTERNAL_KEY);

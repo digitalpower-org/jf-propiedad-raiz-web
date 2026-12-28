@@ -28,6 +28,8 @@ export const API_PATHS = {
   hideService: '/api/v1/services/:idOrSlug/hide' satisfies ExpressPath,
   reorderServices: '/api/v1/services/reorder' satisfies ExpressPath,
   about: '/api/v1/about' satisfies ExpressPath,
+  legal: '/api/v1/legal/:documento' satisfies ExpressPath,
+  partners: '/api/v1/partners' satisfies ExpressPath,
 } as const;
 
 export const OPS_PATHS = {

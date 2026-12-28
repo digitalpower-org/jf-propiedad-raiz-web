@@ -27,3 +27,11 @@
 .controles {
   min-width: 0;
 }
+
+/* Logo de una empresa: completo, sin recortar en círculo. */
+.logo {
+  width: 96px;
+  height: 72px;
+  object-fit: contain;
+  flex-shrink: 0;
+}

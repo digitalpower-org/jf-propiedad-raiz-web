@@ -139,6 +139,8 @@ describe('AdminHome', () => {
       '/es/admin/propiedades',
       '/es/admin/servicios',
       '/es/admin/nosotros',
+      '/es/admin/aliados',
+      '/es/admin/legales',
     ]);
   });
 });

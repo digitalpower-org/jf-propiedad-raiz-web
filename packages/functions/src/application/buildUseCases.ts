@@ -26,6 +26,8 @@ import { OcultarServiceUseCase } from './use-cases/services/ocultar-services';
 import { ReordenarServiceUseCase } from './use-cases/services/reordenar-services';
 import { ObtenerServiceUseCase } from './use-cases/services/obtener-services';
 import { ObtenerAboutUseCase } from './use-cases/about/obtener-about';
+import { ActualizarAliadosUseCase, ObtenerAliadosUseCase } from './use-cases/paginas/aliados';
+import { ActualizarLegalUseCase, ObtenerLegalUseCase } from './use-cases/paginas/legales';
 import { ActualizarAboutUseCase } from './use-cases/about/actualizar-about';
 import { ConfirmarMediaUploadUseCase } from './use-cases/media/confirmar-media-upload';
 import { PresignMediaUploadUseCase } from './use-cases/media/presign-media-upload';
@@ -55,6 +57,10 @@ export interface UseCases {
   readonly obtenerService: ObtenerServiceUseCase;
   readonly obtenerAbout: ObtenerAboutUseCase;
   readonly actualizarAbout: ActualizarAboutUseCase;
+  readonly obtenerLegal: ObtenerLegalUseCase;
+  readonly actualizarLegal: ActualizarLegalUseCase;
+  readonly obtenerAliados: ObtenerAliadosUseCase;
+  readonly actualizarAliados: ActualizarAliadosUseCase;
   readonly presignMediaUpload: PresignMediaUploadUseCase;
   readonly confirmarMediaUpload: ConfirmarMediaUploadUseCase;
   readonly crearConsignment: CrearConsignmentUseCase;
@@ -174,6 +180,20 @@ export function buildUseCases(
       revalidateContent,
       mediaStorage: ports.mediaStorage,
       translationService,
+      logger: ports.logger,
+    }),
+    obtenerLegal: new ObtenerLegalUseCase(ports.legales),
+    actualizarLegal: new ActualizarLegalUseCase({
+      legales: ports.legales,
+      revalidateContent,
+      translationService,
+      logger: ports.logger,
+    }),
+    obtenerAliados: new ObtenerAliadosUseCase(ports.aliados),
+    actualizarAliados: new ActualizarAliadosUseCase({
+      aliados: ports.aliados,
+      revalidateContent,
+      mediaStorage: ports.mediaStorage,
       logger: ports.logger,
     }),
     presignMediaUpload: new PresignMediaUploadUseCase(ports.mediaStorage, ports.logger),
