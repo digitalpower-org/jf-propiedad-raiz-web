@@ -3,7 +3,7 @@
  * «Próximamente» hasta que la sección exista.
  */
 export interface SeccionAdmin {
-  readonly clave: 'inicio' | 'inmuebles' | 'servicios' | 'nosotros';
+  readonly clave: 'inicio' | 'inmuebles' | 'servicios' | 'nosotros' | 'aliados' | 'legales';
   readonly etiqueta: string;
   /** Ruta relativa a `/{locale}/admin`. */
   readonly ruta: string;
@@ -39,6 +39,20 @@ export const SECCIONES_ADMIN: readonly SeccionAdmin[] = [
     ruta: '/nosotros',
     disponible: true,
     descripcion: 'Actualizar el texto y el equipo de la página Nosotros.',
+  },
+  {
+    clave: 'aliados',
+    etiqueta: 'Empresas aliadas',
+    ruta: '/aliados',
+    disponible: true,
+    descripcion: 'Agregar, ordenar o quitar los logos de empresas aliadas de la portada.',
+  },
+  {
+    clave: 'legales',
+    etiqueta: 'Textos legales',
+    ruta: '/legales',
+    disponible: true,
+    descripcion: 'Editar los términos, el aviso de privacidad y la política de datos.',
   },
 ];
 

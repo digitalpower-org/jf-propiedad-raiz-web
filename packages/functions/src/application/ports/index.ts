@@ -12,6 +12,7 @@ import type { RevalidationGateway } from './revalidation-gateway';
 import type { SecretComparator } from './secret-comparator';
 import type { ServiciosRepository } from './services-repository';
 import type { AboutRepository } from './about-repository';
+import type { AliadosRepository, LegalesRepository } from './paginas-repository';
 import type { Translator } from './translator';
 import type { VideoValidator } from './video-validator';
 
@@ -38,6 +39,7 @@ export type {
 export type { SecretComparator } from './secret-comparator';
 export type { ServiciosRepository } from './services-repository';
 export type { AboutRepository } from './about-repository';
+export type { AliadosRepository, LegalesRepository } from './paginas-repository';
 export type {
   TranslateResult,
   TranslationInput,
@@ -58,6 +60,8 @@ export interface ApplicationPorts {
   readonly properties: PropertiesRepository & PropertyTransitionRepository;
   readonly services: ServiciosRepository;
   readonly about: AboutRepository;
+  readonly legales: LegalesRepository;
+  readonly aliados: AliadosRepository;
   readonly mediaStorage: MediaStorageConArchivo & MediaStorageConRestauracion;
   readonly imageProcessor: ImageProcessor;
   readonly emailSender: EmailSender;

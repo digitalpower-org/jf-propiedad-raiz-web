@@ -7,7 +7,7 @@
 
 ## Convenciones generales
  
-- **Colecciones de dominio:** `properties`, `authorized_users` y `services`. **Documento único:** `pages/nosotros`. **Colección técnica (no Lead):** `consignment_email_notifications` (metadatos de notificaciones de Resend con tag `admin`, TTL 24 h, sin PII). No hay ninguna otra entidad de negocio en Firestore.
+- **Colecciones de dominio:** `properties`, `authorized_users` y `services`. **Documentos únicos:** `pages/nosotros`, `pages/aliados` y `pages/legal-<documento>`. **Colección técnica (no Lead):** `consignment_email_notifications` (metadatos de notificaciones de Resend con tag `admin`, TTL 24 h, sin PII). No hay ninguna otra entidad de negocio en Firestore.
 - **`id` no es un campo almacenado:** el identificador de un documento es su id en Firestore. Ese id se usa además como desempate de `createdAt` en el orden del listado y como segunda componente del cursor `{ createdAt, id }` (D17, AC1.10.1, AC1.10.2). Por eso en los índices compuestos aparece como `__name__` y no como `id`.
 - **`Translatable`:** `{ es: string, en?: string, autoTranslate?: boolean, enPendiente?: boolean }`. `es` lo escribe el admin; `en` lo escribe el sistema con la traducción automática o el admin a mano; `autoTranslate` (activo por defecto, por campo) lo envía el admin en el DTO y decide si el backend traduce al guardar; `enPendiente` solo lo mantiene el backend (US0.5).
 - **Campos obligatorios para pasar a `ACTIVE`:** `operacion`, `tipo`, `titulo` (`es`), `departamento`, `municipio`, `precio` y al menos una foto. Si falta alguno, 422 `VALIDATION_ERROR` listando los campos (AC1.7.3). El resto de los campos es opcional: en la ficha solo se muestra la fila del campo que existe (AC2.4.2).
@@ -253,6 +253,17 @@ Contenido de la página `/nosotros` (y `/en/about-us`), editable desde el panel 
 
 ---
  
+### Otros documentos únicos de `pages`
+
+Solo los lee y escribe el backend. No existen hasta el primer guardado desde el panel.
+
+| Documento | Campos |
+| --- | --- |
+| `pages/legal-terminos`, `pages/legal-aviso-de-privacidad`, `pages/legal-politica-de-tratamiento-de-datos` (US4.6) | `introduccion` (Translatable), `secciones[]` (`id`, `titulo` y `cuerpo` Translatable; el título puede ir vacío), `borrador` (boolean), `updatedAt` |
+| `pages/aliados` (US4.7) | `empresas[]` (`id`, `nombre`, `enlace?`, `logo?` con sus derivados), `updatedAt` |
+
+---
+
 ## 7. Sin entidad Lead (D11)
 
 **No existe la entidad Lead.** Las solicitudes (consignación y contacto) solo generan correos (US3.2, D5); no se guarda, lista ni gestiona ningún dato de solicitante en Firestore ni en ningún otro sitio (D11; `docs/TASKS.md`, §«MODELO DE DATOS MÍNIMO»). El «guardado o gestión de leads» está además en la lista de fuera de alcance de v1.

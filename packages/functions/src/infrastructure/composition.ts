@@ -16,6 +16,10 @@ import { createGoogleCloudTranslator } from './translation/google-cloud-translat
 import { createFirestorePropertiesRepository } from './properties/firestore-properties-repository';
 import { createFirestoreServicesRepository } from './services/firestore-services-repository';
 import { createFirestoreAboutRepository } from './about/firestore-about-repository';
+import {
+  createFirestoreAliadosRepository,
+  createFirestoreLegalesRepository,
+} from './paginas/firestore-paginas-repository';
 import { createR2MediaStorage } from './media/r2-media-storage';
 import { createSharpImageProcessor } from './media/sharp-image-processor';
 import { ResendEmailSender } from './email/resend-email-sender';
@@ -64,6 +68,10 @@ export function createInfrastructure(overrides: Partial<Infrastructure> = {}): I
     services:
       overrides.services ?? createFirestoreServicesRepository(createFirestore(requireAdminApp())),
     about: overrides.about ?? createFirestoreAboutRepository(createFirestore(requireAdminApp())),
+    legales:
+      overrides.legales ?? createFirestoreLegalesRepository(createFirestore(requireAdminApp())),
+    aliados:
+      overrides.aliados ?? createFirestoreAliadosRepository(createFirestore(requireAdminApp())),
     imageProcessor: overrides.imageProcessor ?? createSharpImageProcessor(),
     mediaStorage: overrides.mediaStorage ?? createR2MediaStorage(createSharpImageProcessor()),
     emailSender:

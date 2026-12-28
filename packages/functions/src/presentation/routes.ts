@@ -329,6 +329,30 @@ export function apiRouter(useCases: UseCases, deps: ApiDeps): Router {
       guards: [guardInternal, requireUserIdentityGuard, rateAdminWrite],
       handler: handlers.updateAbout,
     },
+    {
+      method: 'get',
+      path: API_PATHS.legal,
+      guards: [guardInternal, readGuard('rate-public-legal', 60)],
+      handler: handlers.getLegal,
+    },
+    {
+      method: 'put',
+      path: API_PATHS.legal,
+      guards: [guardInternal, requireUserIdentityGuard, rateAdminWrite],
+      handler: handlers.updateLegal,
+    },
+    {
+      method: 'get',
+      path: API_PATHS.partners,
+      guards: [guardInternal, readGuard('rate-public-partners', 60)],
+      handler: handlers.getPartners,
+    },
+    {
+      method: 'put',
+      path: API_PATHS.partners,
+      guards: [guardInternal, requireUserIdentityGuard, rateAdminWrite],
+      handler: handlers.updatePartners,
+    },
     // Media — presignar y confirmar subida (requieren sesión de admin)
     {
       method: 'post',

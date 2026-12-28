@@ -18,6 +18,10 @@ const useCases = {
   obtenerService: { execute: vi.fn() },
   obtenerAbout: { execute: vi.fn() },
   actualizarAbout: { execute: vi.fn() },
+  obtenerLegal: { execute: vi.fn() },
+  actualizarLegal: { execute: vi.fn() },
+  obtenerAliados: { execute: vi.fn() },
+  actualizarAliados: { execute: vi.fn() },
   presignMediaUpload: { execute: vi.fn() },
   confirmarMediaUpload: { execute: vi.fn() },
 } as unknown as UseCases;
@@ -98,6 +102,10 @@ const expectedGuards: Record<string, readonly string[]> = {
   ],
   [`get:${API_PATHS.about}`]: ['guard-internal', 'rate-public-about'],
   [`put:${API_PATHS.about}`]: ['guard-internal', 'require-user-identity', 'rate-admin-write'],
+  [`get:${API_PATHS.legal}`]: ['guard-internal', 'rate-public-legal'],
+  [`put:${API_PATHS.legal}`]: ['guard-internal', 'require-user-identity', 'rate-admin-write'],
+  [`get:${API_PATHS.partners}`]: ['guard-internal', 'rate-public-partners'],
+  [`put:${API_PATHS.partners}`]: ['guard-internal', 'require-user-identity', 'rate-admin-write'],
   [`post:${API_PATHS.presignedMediaUrl}`]: [
     'guard-internal',
     'require-user-identity',

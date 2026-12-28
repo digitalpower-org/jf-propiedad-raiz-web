@@ -15,7 +15,7 @@
 }
 
 .title {
-  composes: tituloPagina from '../../../components/ui/Editorial.module.css';
+  composes: tituloPagina from '../ui/Editorial.module.css';
 }
 
 .lastUpdated {
@@ -59,7 +59,7 @@
 }
 
 .sectionTitle {
-  composes: tituloBloque from '../../../components/ui/Editorial.module.css';
+  composes: tituloBloque from '../ui/Editorial.module.css';
   margin: 0 0 var(--spacing-12);
 }
 
@@ -70,8 +70,13 @@
   margin: 0;
 }
 
+.sectionBody + .sectionBody,
+.sectionBody + .list,
+.list + .sectionBody {
+  margin-top: var(--spacing-12);
+}
+
 .intro {
-  composes: sectionBody;
   margin-top: var(--spacing-24);
 }
 

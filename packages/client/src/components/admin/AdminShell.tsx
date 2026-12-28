@@ -8,7 +8,9 @@ import { useDisclosure } from '@mantine/hooks';
 import {
   BuildingsIcon,
   GlobeIcon,
+  HandshakeIcon,
   HouseLineIcon,
+  ScalesIcon,
   WifiSlashIcon,
   UsersThreeIcon,
   WrenchIcon,
@@ -24,6 +26,8 @@ const ICONOS: Record<SeccionAdmin['clave'], ReactNode> = {
   inmuebles: <BuildingsIcon size={20} aria-hidden />,
   servicios: <WrenchIcon size={20} aria-hidden />,
   nosotros: <UsersThreeIcon size={20} aria-hidden />,
+  aliados: <HandshakeIcon size={20} aria-hidden />,
+  legales: <ScalesIcon size={20} aria-hidden />,
 };
 
 interface AdminShellProps {

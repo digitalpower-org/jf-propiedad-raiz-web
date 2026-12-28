@@ -1,7 +1,7 @@
 import type { Logger } from '../ports/logger';
 import type { RevalidationGateway } from '../ports/revalidation-gateway';
 
-export type ContentResource = 'propiedades' | 'servicios' | 'nosotros';
+export type ContentResource = 'propiedades' | 'servicios' | 'nosotros' | 'legales' | 'aliados';
 
 export interface ResourceRevalidation {
   readonly paths: readonly string[];
@@ -34,6 +34,20 @@ function resourceToRevalidation(resource: ContentResource): ResourceRevalidation
         paths: ['/es/nosotros', '/en/about-us', '/es', '/en'],
         tags: ['nosotros', 'portada'],
       };
+    case 'legales':
+      return {
+        paths: [
+          '/es/terminos',
+          '/en/terms',
+          '/es/aviso-de-privacidad',
+          '/en/privacy-notice',
+          '/es/politica-de-tratamiento-de-datos',
+          '/en/data-processing-policy',
+        ],
+        tags: ['legales'],
+      };
+    case 'aliados':
+      return { paths: ['/es', '/en'], tags: ['portada'] };
   }
 }
 

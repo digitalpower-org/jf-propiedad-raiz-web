@@ -24,6 +24,8 @@ El panel está en español y funciona en el celular y en el computador. Versión
 16. [Glosario](#16-glosario)
 17. [Correos corporativos @jfpropiedadraiz.com](#17-correos-corporativos-jfpropiedadraizcom)
 18. [Soporte técnico](#18-soporte-técnico)
+19. [Empresas aliadas](#19-empresas-aliadas)
+20. [Textos legales](#20-textos-legales)
 
 ---
 
@@ -353,7 +355,7 @@ El sitio tiene versión en inglés. Usted escribe en **español** y el inglés s
 - Si prefiere escribir el inglés a mano, apague el interruptor de ese campo y escriba en el campo «(inglés)». El panel no lo reemplazará mientras el interruptor siga apagado.
 - Debajo de cada campo verá el estado del inglés: **Actualizada** (corresponde al español guardado) o **Pendiente** (aún no se ha podido traducir).
 
-### En servicios y Nosotros
+### En servicios, Nosotros y textos legales
 
 El inglés se traduce automáticamente al guardar. Debajo de cada campo de un servicio se indica el estado del inglés y, después de guardar, un aviso dice si la traducción quedó al día o pendiente.
 
@@ -362,7 +364,7 @@ El inglés se traduce automáticamente al guardar. Debajo de cada campo de un se
 A veces el servicio de traducción no responde. Lo que escribió en español **sí se guarda**; solo el inglés queda pendiente y, mientras tanto, la página en inglés muestra el texto en español o la traducción anterior.
 
 - En inmuebles aparece el aviso **Traducción al inglés pendiente** con el botón **Reintentar traducción**. Púlselo un rato después.
-- En servicios y Nosotros, vuelva a pulsar **Guardar** más tarde.
+- En servicios, Nosotros y textos legales, vuelva a guardar más tarde.
 - Si sigue pendiente, puede apagar la traducción automática del campo y escribir el inglés a mano.
 
 ---
@@ -493,7 +495,11 @@ No se editan desde el panel. El inicio muestra un video aéreo y, mientras carga
 
 ### ¿Cómo cambio los logos de las empresas aliadas?
 
-Todavía no se cargan desde el panel. Envíe al equipo técnico, por cada empresa: nombre, logo (PNG con fondo transparente, en buena calidad) y, si tiene, su página web.
+En **Empresas aliadas**, dentro del panel (sección 19).
+
+### ¿Cómo cambio los textos legales?
+
+En **Textos legales**, dentro del panel (sección 20).
 
 ### ¿Se puede deshacer un cambio?
 
@@ -552,7 +558,7 @@ Los nombres de los botones varían un poco según la versión e idioma del cPane
 
 ## 18. Soporte técnico
 
-Para dar o quitar accesos, cambiar datos de la empresa (teléfonos, correos, redes, textos legales, foto del inicio), reportar errores o pedir mejoras, escriba al equipo técnico:
+Para dar o quitar accesos, cambiar datos de la empresa (teléfonos, correos, redes, foto del inicio), reportar errores o pedir mejoras, escriba al equipo técnico:
 
 - **DigitalPower** — `desarrollosdigitalpower@gmail.com` — [desarrollosdigitalpower.com](https://desarrollosdigitalpower.com)
 
@@ -562,3 +568,30 @@ Al reportar un problema incluya:
 - En qué inmueble o página (el código JF-XXXX ayuda mucho).
 - Una captura de pantalla con el mensaje.
 - Si estaba en el celular o en el computador.
+
+---
+
+## 19. Empresas aliadas
+
+En **Empresas aliadas** se administran las marcas que aparecen al final de la portada. **Si no hay ninguna, la sección no se muestra.**
+
+1. Pulse **Agregar empresa** y escriba el **Nombre**.
+2. Pulse **Subir logo**. Lo mejor es un PNG con fondo transparente; también sirve JPG o WebP. Si no sube logo, se muestra el nombre. En el sitio los logos se ven en gris para que combinen entre sí.
+3. Si quiere, escriba la **Página web**: al tocar el logo se abre esa página.
+4. Use las flechas para cambiar el orden y pulse **Guardar**.
+
+Para retirar una empresa, use el botón de la caneca y pulse **Guardar**. Publique solo empresas que hayan autorizado el uso de su nombre y su logo.
+
+---
+
+## 20. Textos legales
+
+En **Textos legales** se editan los Términos y Condiciones, el Aviso de Privacidad y la Política de Tratamiento de Datos.
+
+- Cada texto tiene una **Introducción** y una lista de **puntos**, con título y texto. Use **Agregar punto**, las flechas para ordenar y la caneca para quitar.
+- El número del punto se escribe en el título. Si cambia el orden, corrija los números.
+- Deje una línea en blanco entre párrafos. Para una lista, empiece cada línea con un guion y un espacio.
+- **Mostrar el aviso de borrador** informa que el texto está pendiente de revisión jurídica. Apáguelo cuando su abogado lo apruebe.
+- **Guardar y publicar** cambia el sitio de inmediato y actualiza la fecha de «Última actualización». El inglés se traduce solo.
+
+El panel no guarda versiones anteriores: antes de un cambio grande, copie el texto actual en un documento suyo. Haga revisar por su abogado cualquier cambio de fondo.

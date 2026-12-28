@@ -4,14 +4,37 @@ import { useRef, useState } from 'react';
 import { Button, Group, Progress, Text } from '@mantine/core';
 import { ImageSquareIcon, TrashIcon, UserCircleIcon } from '@phosphor-icons/react/ssr';
 import type { Foto } from '@jf/shared-types';
-import { ErrorSubida, reintentarConfirmacion, subirFoto } from '@/lib/admin-fotos';
+import { ErrorSubida, reintentarConfirmacion, subirFoto, subirLogo } from '@/lib/admin-fotos';
 import { derivadoHasta, urlMedia } from '@/lib/media-url';
 import styles from './FotoIntegrante.module.css';
 import { useEnLinea } from './useEnLinea';
 
 const ACEPTADOS = 'image/jpeg,image/png,image/webp';
 
+/** Lo que cambia entre la foto de una persona y el logo de una empresa. */
+const VARIANTES = {
+  foto: {
+    etiqueta: 'Foto',
+    palabra: 'foto',
+    ayuda:
+      'Opcional. JPG, PNG o WebP; el lado mayor de al menos 800 px. Sin foto se muestran las iniciales.',
+    sinNombre: 'el integrante',
+    Icono: UserCircleIcon,
+    subir: subirFoto,
+  },
+  logo: {
+    etiqueta: 'Logo',
+    palabra: 'logo',
+    ayuda:
+      'Opcional. PNG con fondo transparente, de preferencia; también JPG o WebP. Sin logo se muestra el nombre.',
+    sinNombre: 'la empresa',
+    Icono: ImageSquareIcon,
+    subir: subirLogo,
+  },
+} as const;
+
 interface FotoIntegranteProps {
+  readonly variante?: keyof typeof VARIANTES;
   readonly foto?: Foto | undefined;
   readonly nombre: string;
   readonly onCambio: (foto: Foto | undefined) => void;
@@ -21,17 +44,19 @@ interface FotoIntegranteProps {
 }
 
 /**
- * Foto de un integrante del equipo (AC4.5.2): una sola, con el flujo de subida de US1.8/US1.9.
+ * Foto de un integrante del equipo (AC4.5.2) o logo de una empresa aliada (US4.7): una sola, con el flujo de subida de US1.8/US1.9.
  * Reemplazarla o quitarla solo cambia el formulario; el backend borra los derivados viejos al
  * guardar.
  */
 export function FotoIntegrante({
+  variante = 'foto',
   foto,
   nombre,
   onCambio,
-  subir = subirFoto,
+  subir = VARIANTES[variante].subir,
   reintentar = reintentarConfirmacion,
 }: FotoIntegranteProps) {
+  const { etiqueta, palabra, ayuda, sinNombre, Icono } = VARIANTES[variante];
   const enLinea = useEnLinea(); // AC7.5.6: sin conexión no se sube
   const inputRef = useRef<HTMLInputElement>(null);
   const [progreso, setProgreso] = useState<number | null>(null);
@@ -57,7 +82,7 @@ export function FotoIntegrante({
 
   const miniatura = foto ? derivadoHasta(foto.derivados, 320) : undefined;
   const subiendo = progreso !== null;
-  const quien = nombre.trim() || 'el integrante';
+  const quien = nombre.trim() || sinNombre;
 
   return (
     <div className={styles.foto}>
@@ -65,24 +90,23 @@ export function FotoIntegrante({
         // eslint-disable-next-line @next/next/no-img-element -- miniatura del derivado ya generado
         <img
           src={urlMedia(miniatura.clave)}
-          alt={`Foto de ${quien}`}
+          alt={`${etiqueta} de ${quien}`}
           width={72}
           height={72}
-          className={styles.miniatura}
+          className={variante === 'logo' ? styles.logo : styles.miniatura}
         />
       ) : (
         <div className={styles.sinFoto} aria-hidden="true">
-          <UserCircleIcon size={40} />
+          <Icono size={40} />
         </div>
       )}
 
       <div className={styles.controles}>
         <Text size="sm" fw={500}>
-          Foto
+          {etiqueta}
         </Text>
         <Text size="xs" c="dimmed">
-          Opcional. JPG, PNG o WebP; el lado mayor de al menos 800 px. Sin foto se muestran las
-          iniciales.
+          {ayuda}
         </Text>
         <Group gap="xs" mt={4}>
           <Button
@@ -92,7 +116,7 @@ export function FotoIntegrante({
             onClick={() => inputRef.current?.click()}
             disabled={subiendo || !enLinea}
           >
-            {foto ? 'Reemplazar foto' : 'Subir foto'}
+            {`${foto ? 'Reemplazar' : 'Subir'} ${palabra}`}
           </Button>
           {foto && (
             <Button
@@ -103,7 +127,7 @@ export function FotoIntegrante({
               onClick={() => onCambio(undefined)}
               disabled={subiendo}
             >
-              Quitar foto
+              Quitar {palabra}
             </Button>
           )}
         </Group>
@@ -112,7 +136,7 @@ export function FotoIntegrante({
           type="file"
           accept={ACEPTADOS}
           hidden
-          aria-label={`Elegir foto de ${quien}`}
+          aria-label={`Elegir ${palabra} de ${quien}`}
           onChange={(e) => {
             const archivo = e.target.files?.[0];
             e.target.value = '';

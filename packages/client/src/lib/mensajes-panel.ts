@@ -16,6 +16,19 @@ export const MENSAJE_GUARDADO_SIN_RESPUESTA =
   'El servidor tardó demasiado en responder y no sabemos si se guardó. Lo escrito sigue aquí: ' +
   'recargue la página para ver lo guardado antes de volver a intentarlo.';
 
+/** Guardado rechazado de un documento único (`que`: «Nosotros», «las empresas aliadas»…). */
+export function mensajeGuardado(error: unknown, que: string): string {
+  if (esTiempoAgotado(error)) return MENSAJE_GUARDADO_SIN_RESPUESTA;
+  if (error instanceof ApiError && error.status === 409)
+    return (
+      `Otra persona guardó cambios en ${que} mientras usted editaba. Lo que escribió sigue aquí: ` +
+      'copie lo que necesite, recargue la página y vuelva a aplicarlo.'
+    );
+  if (error instanceof ApiError && error.status === 422)
+    return 'El servidor rechazó algunos datos. Revise los campos e intente de nuevo.';
+  return 'No se pudo guardar. Revise su conexión e intente de nuevo.';
+}
+
 /**
  * Papelera (AC1.7.10, AC1.7.11): explica en lenguaje claro un 404 o 409 al eliminar o restaurar.
  * Los mensajes del backend son técnicos («Lease vencido», «Token inválido»), así que no se

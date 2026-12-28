@@ -23,6 +23,10 @@ const useCases = {
   reordenarService: { execute: vi.fn() },
   obtenerAbout: { execute: vi.fn() },
   actualizarAbout: { execute: vi.fn() },
+  obtenerLegal: { execute: vi.fn() },
+  actualizarLegal: { execute: vi.fn() },
+  obtenerAliados: { execute: vi.fn() },
+  actualizarAliados: { execute: vi.fn() },
   presignMediaUpload: { execute: vi.fn() },
   confirmarMediaUpload: { execute: vi.fn() },
 } as unknown as UseCases;
