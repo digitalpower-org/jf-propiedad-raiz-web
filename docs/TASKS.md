@@ -465,7 +465,7 @@
   - AC2.6.3 **Dado** un inmueble con `destacada = true` y `status = ACTIVE` **Entonces** aparece en «Destacadas»; **dado** uno `HIDDEN` o `DELETED` **Entonces** no aparece aunque tenga `destacada = true`. `[agente]`  
   - AC2.6.4 **Dado** el bloque «Nosotros» **Entonces** muestra el `extracto` de la página Nosotros (no su contenido completo) y un enlace «Conocer más» hacia `/nosotros`. `[agente]`  
   - AC2.6.5 **Dado** que no hay inmuebles destacados, servicios activos o `extracto` **Entonces** la franja o el bloque correspondiente no se renderiza, sin placeholders vacíos. `[agente]`  
-  - AC2.6.6 **Dado** la portada **Entonces** su última sección muestra los logos de empresas aliadas, definidos en un componente del código (no en base de datos), con tamaño y orden que responden al viewport. `[agente]`  
+  - AC2.6.6 **Dado** la portada **Entonces** su última sección muestra las empresas aliadas cargadas en el panel (US4.7), y no aparece si no hay ninguna; los logos tienen tamaño y orden que responden al viewport. `[agente]`  
   - AC2.6.7 **\[Debe NOT\]** No hay mapa, estadísticas inventadas, testimonios ni carrusel con librería externa. `[agente]`
 
 ### US2.7 — SEO Técnico (ambos idiomas)
@@ -613,6 +613,26 @@
   - AC4.5.6 **Dado** un viewport de 375 px **Entonces** la pantalla es operable sin desbordamiento horizontal. `[agente]`  
   - AC4.5.7 **\[Debe NOT\]** No hay editor WYSIWYG ni HTML (el cuerpo es texto plano con párrafos) y no se crean páginas adicionales desde el panel. `[agente]`
 
+### US4.6 — Edición de los Textos Legales
+
+- **Responsable:** \[ Fullstack \] · **Prioridad:** SHOULD · **Estado:** \[ \]  
+- **Descripción:** cada texto legal es un documento único (`pages/legal-<documento>`). Mientras nadie lo edite, el sitio y el editor usan el texto base de `messages/*.json`.  
+- **Criterios de aceptación:**  
+  - AC4.6.1 **Dado** `/admin/legales` **Entonces** el admin elige un texto y edita su introducción, sus puntos (agregar, editar, quitar y reordenar) y el aviso de borrador. `[agente]`  
+  - AC4.6.2 **Dado** que guardo **Entonces** solo se traduce lo que cambió, se revalida la página en los dos idiomas y «Última actualización» toma la fecha del guardado. `[agente]`  
+  - AC4.6.3 **Dado** un guardado con `updatedAt` desactualizado **Entonces** responde 409 `CONFLICT` y se conserva lo escrito. `[agente]`  
+  - AC4.6.4 **\[Debe NOT\]** No hay HTML ni editor WYSIWYG: párrafos separados por una línea en blanco y listas con guion. `[agente]`
+
+### US4.7 — Gestión de Empresas Aliadas
+
+- **Responsable:** \[ Fullstack \] · **Prioridad:** SHOULD · **Estado:** \[ \]  
+- **Criterios de aceptación:**  
+  - AC4.7.1 **Dado** `/admin/aliados` **Entonces** el admin agrega, edita, quita y reordena empresas (nombre obligatorio; logo y página web opcionales). `[agente]`  
+  - AC4.7.2 **Dado** que no hay ninguna empresa **Entonces** la portada no muestra la sección. `[agente]`  
+  - AC4.7.3 **Dado** un enlace que no es `http` ni `https` **Entonces** responde 422 `VALIDATION_ERROR`. `[agente]`  
+  - AC4.7.4 **Dado** un logo reemplazado o quitado **Entonces** sus derivados se borran después de guardar. `[agente]`  
+  - AC4.7.5 **Dado** un guardado con `updatedAt` desactualizado **Entonces** responde 409 `CONFLICT` y no se borra ningún logo. `[agente]`
+
 ---
 
 ## ÉPICA 5: Servicios Públicos, Nosotros, Contacto, Páginas Legales y Manejo de Errores
@@ -639,15 +659,15 @@
 ### US5.3 — Páginas Legales
 
 - **Responsable:** \[ Dev 2 \] · **Prioridad:** MUST · **Estado:** \[ \]  
-- **Descripción:** son texto estático del código (no pasan por US0.5).  
+- **Descripción:** el texto base está en el código; desde el panel se edita y se traduce al guardar (US4.6).  
 - **Criterios de aceptación:**  
-  - AC5.3.1 **Dado** `/aviso-de-privacidad`, `/politica-de-tratamiento-de-datos` y `/terminos` **Entonces** cada una renderiza contenido real en español, marcado como borrador pendiente de revisión jurídica. `[agente]`  
+  - AC5.3.1 **Dado** `/aviso-de-privacidad`, `/politica-de-tratamiento-de-datos` y `/terminos` **Entonces** cada una renderiza contenido real en español, con el aviso de borrador mientras el admin no lo apague (US4.6). `[agente]`  
   - AC5.3.2 **Dado** esas páginas en inglés **Entonces** muestran una traducción de cortesía (generada por el mismo servicio usado en el resto de la web) e indican que prevalece la versión en español. `[agente]`  
   - AC5.3.3 **Dado** la Política de Tratamiento de Datos **Entonces** declara que los datos enviados por formulario no se almacenan en la plataforma y se transmiten por correo mediante un proveedor (Resend). `[agente]`  
   - AC5.3.4 **Dado** el lanzamiento a producción **Entonces** la revisión jurídica de estos textos está completada y el aviso de «borrador» retirado. `[manual]`  
   - AC5.3.5 **\[Debe NOT\]** No contienen lorem ipsum ni se presentan como asesoría legal. `[agente]`  
   - AC5.3.6 **Dado** cada página legal **Entonces** muestra su introducción y todos sus puntos con contenido. `[agente]`  
-  - AC5.3.7 **Dado** cada página legal **Entonces** «Última actualización» es la fecha del último cambio de su texto (`src/lib/textos-legales.ts`), no la del día de la visita. `[agente]`  
+  - AC5.3.7 **Dado** cada página legal **Entonces** «Última actualización» es la fecha del último guardado en el panel o, si nadie lo ha editado, la del texto base (`src/lib/textos-legales.ts`); nunca la del día de la visita. `[agente]`  
 
 ### US5.4 — Cliente HTTP Centralizado y Gestión Estándar de `ApiError`
 
@@ -838,7 +858,7 @@ Blog, editor WYSIWYG, boletín informativo, páginas `/requisitos` y `/pot`, map
 3. Cada inmueble tiene una sola `operacion` (`VENTA`, `ALQUILER` o `PROYECTO_SOBRE_PLANOS`); no hay operación secundaria ni `precioArriendo`. `precio` es el valor de venta o el canon mensual, en COP enteros.  
 4. El listado se ordena por `createdAt` descendente, con los destacados primero en las pestañas (dos consultas: `destacada=true` y luego `destacada=false`), y las destacadas de portada por `fechaPublicacion` descendente (US1.10).  
 5. Límites de media: 10 MB por foto, lado mayor mínimo 800 px, panorámica de 25 MB y máximo 3 por inmueble (US1.9, US4.3).  
-6. Los logos de aliados viven en un componente de la portada, no en base de datos (US2.6).  
+6. Las empresas aliadas se administran desde el panel (US4.7, documento `pages/aliados`); sin empresas, la portada no muestra la sección (US2.6).  
 7. Campos propios de un proyecto sobre planos: etapa, mes y año de entrega estimada y unidades disponibles (US2.4, US4.1).  
 8. El panel de administración es solo en español (la interfaz; el contenido en inglés es editable en el editor de inmuebles). El contenido público es bilingüe: se escribe en español y el inglés se genera al guardar (D22, US0.5) o se edita manualmente; no al activar.  
 9. En el formulario de consignación son obligatorios nombre, teléfono, email, tipo de inmueble, ubicación y consentimiento (US3.1).  

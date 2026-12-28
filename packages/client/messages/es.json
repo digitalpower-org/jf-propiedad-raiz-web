@@ -33,7 +33,6 @@
     "partnersTitle": "Empresas Aliadas",
     "partnersSubtitle": "Trabajamos con las mejores marcas para garantizar calidad en cada proyecto",
     "partnersAriaLabel": "Logos de empresas aliadas",
-    "partners": ["Coninsa", "Colpatria", "Bancolombia", "Davivienda", "Coomeva", "Sura"],
     "operation": "Venta"
   },
   "localeSwitcher": {

@@ -4,7 +4,6 @@ import { metadatosPaginaFija } from '@/server/metadatos-pagina-fija';
 import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getRoute } from '@/i18n/routes';
-import { loadMessages } from '@/i18n/messages';
 import { isLocale } from '@/i18n/config';
 
 import type { PropertyCard } from '@jf/shared-types';
@@ -13,6 +12,8 @@ import { PropertyCardComponent, SIZES_TARJETA_DESTACADAS } from '@/components/ca
 import { fetchFeaturedPropertiesServer } from '@/server/featured-properties';
 import { fetchServicesPreviewServer, type ServicePreview } from '@/server/services-preview';
 import { fetchAboutExtractServer } from '@/server/about-extract';
+import { fetchAliadosServer, type EmpresaAliada } from '@/server/aliados';
+import { EmpresaAliadaLogo } from '@/components/home/EmpresaAliadaLogo';
 import { HeroVideo } from '@/components/home/HeroVideo';
 import { VIDEO_HERO, VIDEO_HERO_MOVIL } from '@/lib/hero';
 
@@ -27,6 +28,18 @@ export function generateMetadata({ params }: HomePageProps) {
   return metadatosPaginaFija(params, 'home');
 }
 
+/** Si una lectura falla, su sección no se muestra y el resto de la portada sigue (AC2.6.5). */
+async function leer<T>(lectura: Promise<T>, vacio: T, que: string): Promise<T> {
+  try {
+    return await lectura;
+  } catch (error) {
+    // La señal interna de Next que vuelve dinámica la página (lee `headers()`) no es un error.
+    unstable_rethrow(error);
+    console.error(`[home] No se pudieron cargar ${que}:`, error);
+    return vacio;
+  }
+}
+
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -34,34 +47,16 @@ export default async function HomePage({ params }: HomePageProps) {
   setRequestLocale(locale);
   const t = await getTranslations();
   const tHome = await getTranslations('home');
-  const messages = await loadMessages(locale);
 
   const aboutUrl = getRoute('about', locale);
 
-  let featured: PropertyCard[] = [];
-  try {
-    featured = await fetchFeaturedPropertiesServer();
-  } catch (error) {
-    // La señal interna de Next que vuelve dinámica la página (lee `headers()`) no es un error.
-    unstable_rethrow(error);
-    console.error('[home] No se pudieron cargar las destacadas:', error);
-  }
-
-  let services: ServicePreview[] = [];
-  try {
-    services = await fetchServicesPreviewServer();
-  } catch (error) {
-    unstable_rethrow(error);
-    console.error('[home] No se pudieron cargar los servicios:', error);
-  }
-
-  let aboutExtract: string | null = null;
-  try {
-    aboutExtract = await fetchAboutExtractServer(locale);
-  } catch (error) {
-    unstable_rethrow(error);
-    console.error('[home] No se pudo cargar el extracto de Nosotros:', error);
-  }
+  // En paralelo: una lectura no espera a la otra.
+  const [featured, services, aboutExtract, aliados] = await Promise.all([
+    leer<PropertyCard[]>(fetchFeaturedPropertiesServer(), [], 'las destacadas'),
+    leer<ServicePreview[]>(fetchServicesPreviewServer(), [], 'los servicios'),
+    leer<string | null>(fetchAboutExtractServer(locale), null, 'el extracto de Nosotros'),
+    leer<readonly EmpresaAliada[]>(fetchAliadosServer(), [], 'las empresas aliadas'),
+  ]);
 
   return (
     <div className={styles.page}>
@@ -191,26 +186,24 @@ export default async function HomePage({ params }: HomePageProps) {
             </section>
           )}
 
-          {/* ALIADOS */}
-          <section className={styles.partnersSection} aria-labelledby="partners-title">
-            <header className={styles.sectionHeader}>
-              <h2 id="partners-title" className={styles.sectionTitle}>
-                {tHome('partnersTitle')}
-              </h2>
-              <p className={styles.sectionSubtitle}>{tHome('partnersSubtitle')}</p>
-            </header>
-            <div
-              className={styles.partnersGrid}
-              role="list"
-              aria-label={tHome('partnersAriaLabel')}
-            >
-              {(messages.home.partners as unknown as string[]).map((name: string) => (
-                <div key={name} className={styles.partnerLogo} role="listitem" aria-label={name}>
-                  {name}
-                </div>
-              ))}
-            </div>
-          </section>
+          {/* ALIADOS: solo si hay al menos una en el panel (US4.7). */}
+          {aliados.length > 0 && (
+            <section className={styles.partnersSection} aria-labelledby="partners-title">
+              <header className={styles.sectionHeader}>
+                <h2 id="partners-title" className={styles.sectionTitle}>
+                  {tHome('partnersTitle')}
+                </h2>
+                <p className={styles.sectionSubtitle}>{tHome('partnersSubtitle')}</p>
+              </header>
+              <ul className={styles.partnersGrid} aria-label={tHome('partnersAriaLabel')}>
+                {aliados.map((empresa) => (
+                  <li key={empresa.id} className={styles.partner}>
+                    <EmpresaAliadaLogo empresa={empresa} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </main>
     </div>

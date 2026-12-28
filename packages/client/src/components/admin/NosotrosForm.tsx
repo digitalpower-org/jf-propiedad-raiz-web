@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useForm } from '@mantine/form';
 import {
-  ActionIcon,
   Alert,
   Badge,
   Button,
@@ -13,9 +12,8 @@ import {
   TextInput,
   Textarea,
   Title,
-  Tooltip,
 } from '@mantine/core';
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react/ssr';
+import { PlusIcon } from '@phosphor-icons/react/ssr';
 import {
   MAX_EXTRACTO,
   aCuerpoNosotros,
@@ -28,69 +26,12 @@ import {
   type AboutAdmin,
   type FormNosotros,
 } from '@/lib/admin-nosotros';
-import { ApiError } from '@/lib/api-error';
-import { MENSAJE_GUARDADO_SIN_RESPUESTA, esTiempoAgotado } from '@/lib/mensajes-panel';
+import { mensajeGuardado } from '@/lib/mensajes-panel';
 import { invalidarPanel } from '@/lib/admin-query-client';
+import { BotonesOrden } from './BotonesOrden';
 import { FotoIntegrante } from './FotoIntegrante';
 import { useEnLinea } from './useEnLinea';
 import styles from './NosotrosForm.module.css';
-
-const MENSAJE_CONFLICTO =
-  'Otra persona guardó cambios en Nosotros mientras usted editaba. Lo que escribió sigue aquí: ' +
-  'copie lo que necesite, recargue la página y vuelva a aplicarlo.';
-
-function mensajeDeError(error: unknown): string {
-  if (esTiempoAgotado(error)) return MENSAJE_GUARDADO_SIN_RESPUESTA;
-  if (error instanceof ApiError && error.status === 409) return MENSAJE_CONFLICTO;
-  if (error instanceof ApiError && error.status === 422)
-    return 'El servidor rechazó algunos datos. Revise los campos e intente de nuevo.';
-  return 'No se pudo guardar. Revise su conexión e intente de nuevo.';
-}
-
-interface BotonesOrdenProps {
-  readonly que: string;
-  readonly i: number;
-  readonly total: number;
-  readonly onMover: (paso: -1 | 1) => void;
-  readonly onEliminar: () => void;
-}
-
-function BotonesOrden({ que, i, total, onMover, onEliminar }: BotonesOrdenProps) {
-  return (
-    <Group gap={6} wrap="nowrap">
-      <Tooltip label="Mover arriba">
-        <ActionIcon
-          variant="default"
-          aria-label={`Mover ${que} ${i + 1} arriba`}
-          disabled={i === 0}
-          onClick={() => onMover(-1)}
-        >
-          <ArrowUpIcon size={16} aria-hidden />
-        </ActionIcon>
-      </Tooltip>
-      <Tooltip label="Mover abajo">
-        <ActionIcon
-          variant="default"
-          aria-label={`Mover ${que} ${i + 1} abajo`}
-          disabled={i === total - 1}
-          onClick={() => onMover(1)}
-        >
-          <ArrowDownIcon size={16} aria-hidden />
-        </ActionIcon>
-      </Tooltip>
-      <Tooltip label="Quitar">
-        <ActionIcon
-          variant="subtle"
-          color="red"
-          aria-label={`Quitar ${que} ${i + 1}`}
-          onClick={onEliminar}
-        >
-          <TrashIcon size={16} aria-hidden />
-        </ActionIcon>
-      </Tooltip>
-    </Group>
-  );
-}
 
 interface NosotrosFormProps {
   readonly about: AboutAdmin;
@@ -131,7 +72,7 @@ export function NosotrosForm({ about }: NosotrosFormProps) {
       setOriginal(guardado);
       setPendientes(traduccionesPendientes(guardado));
     } catch (e) {
-      setError(mensajeDeError(e));
+      setError(mensajeGuardado(e, 'Nosotros'));
     } finally {
       setGuardando(false);
       void invalidarPanel({ soloInactivas: true }); // AC7.4.6

@@ -18,7 +18,7 @@ Esta tabla armoniza el diseño con las decisiones cerradas de TASKS. El diseño 
 
 | Tema | Regla vinculante de TASKS |
 |---|---|
-| Estructura de la portada | Orden cerrado: hero con accesos directos a Venta y Alquiler (Proyectos solo en el menú y el footer), franja «Destacadas», vista previa de servicios con CTA hacia `/contacto`, bloque «Nosotros» y, como última sección, los logos de empresas aliadas (AC2.6.1, AC2.6.2, AC2.6.6). |
+| Estructura de la portada | Orden cerrado: hero con accesos directos a Venta y Alquiler (Proyectos solo en el menú y el footer), franja «Destacadas», vista previa de servicios con CTA hacia `/contacto`, bloque «Nosotros» y, como última sección, los logos de empresas aliadas si hay al menos una (AC2.6.1, AC2.6.2, AC2.6.6). |
 | Contenido prohibido en portada | Sin mapa, sin estadísticas inventadas, sin testimonios ni carrusel con librería externa (AC2.6.7). |
 | Mapa | No hay mapa incrustado en la ficha ni en ninguna otra página (AC2.4.11). La ficha solo enlaza a Google Maps con la fila «Ver en el mapa» (AC2.4.12). |
 | Formularios | El formulario de consignación (`/consigne-su-propiedad`, US3.1) es el único del sitio. La ficha solo lleva su botón de WhatsApp (US2.5, AC2.5.5) y `/contacto` no tiene formulario (AC5.2.3). |
@@ -207,7 +207,7 @@ Mantine con `admin/admin-editorial.css` (se importa después de los estilos de M
 3. «Destacadas» (`destacada = true`, `status = ACTIVE`; AC2.6.2, AC2.6.3).
 4. Vista previa de servicios con CTA hacia `/contacto` (AC2.6.2).
 5. Bloque «Nosotros» con el extracto y «Conocer más» (AC2.6.4).
-6. Logos de empresas aliadas, última sección (AC2.6.6).
+6. Logos de empresas aliadas, última sección; solo si hay al menos una (AC2.6.6).
 7. Pie.
 
 Si no hay destacados, servicios o extracto, el bloque no se renderiza (AC2.6.5). Sin testimonios, cifras, asesores, zonas ni formulario (AC2.6.7).

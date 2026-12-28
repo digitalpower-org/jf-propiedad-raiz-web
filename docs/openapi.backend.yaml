@@ -37,6 +37,10 @@ tags:
     description: CRUD de servicios (US4.4)
   - name: about
     description: Página Nosotros, documento único `pages/nosotros` (US4.5, D25)
+  - name: legal
+    description: Textos legales editables (US4.6)
+  - name: partners
+    description: Empresas aliadas de la portada (US4.7)
 paths:
   /internal/auth/verify:
     post:
@@ -1363,6 +1367,170 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/v1/legal/{documento}:
+    get:
+      tags: [legal]
+      operationId: getLegal
+      summary: Texto legal editado desde el panel (lectura pública)
+      description: |
+        US4.6. Documento `pages/legal-<documento>`. Si nadie lo ha editado responde 404 y el sitio
+        muestra el texto base de `messages/*.json`.
+      parameters:
+        - name: documento
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [terminos, aviso-de-privacidad, politica-de-tratamiento-de-datos]
+      responses:
+        '200':
+          description: Texto legal vigente.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LegalDocument'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags: [legal]
+      operationId: updateLegal
+      summary: Guardar un texto legal
+      description: |
+        US4.6. Reemplaza el documento, traduce al inglés los campos que cambiaron (US0.5) y
+        revalida. `updatedAt` es el valor leído al abrir el editor, o `null` en la primera edición;
+        si no coincide responde 409 `CONFLICT`.
+      parameters:
+        - name: documento
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [terminos, aviso-de-privacidad, politica-de-tratamiento-de-datos]
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+        - $ref: '#/components/parameters/XUserEmail'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LegalInput'
+      responses:
+        '200':
+          description: Texto guardado.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LegalDocument'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/partners:
+    get:
+      tags: [partners]
+      operationId: getPartners
+      summary: Empresas aliadas de la portada (lectura pública)
+      description: |
+        US4.7. Documento `pages/aliados`. Sin empresas devuelve la lista vacía y la portada no
+        muestra la sección.
+      responses:
+        '200':
+          description: Lista en el orden de la portada.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PartnersDocument'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags: [partners]
+      operationId: updatePartners
+      summary: Guardar las empresas aliadas
+      description: |
+        US4.7. Reemplaza la lista completa y borra los logos que quedan sin uso. `updatedAt` es el
+        valor leído, o `null` si nunca se guardó; si no coincide responde 409 `CONFLICT`.
+      parameters:
+        - $ref: '#/components/parameters/XUserId'
+        - $ref: '#/components/parameters/XUserRole'
+        - $ref: '#/components/parameters/XUserEmail'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnersInput'
+      responses:
+        '200':
+          description: Lista guardada.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiSuccess'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PartnersDocument'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /health:
     get:
       tags: [ops]
@@ -2589,6 +2757,146 @@ components:
         updatedAt:
           type: string
           format: date-time
+    LegalInput:
+      type: object
+      additionalProperties: false
+      required: [introduccion, secciones, borrador, updatedAt]
+      properties:
+        introduccion:
+          $ref: '#/components/schemas/TranslatableInput'
+        secciones:
+          type: array
+          minItems: 1
+          description: >-
+            Puntos del texto; orden = posición. `titulo` puede ir vacío. `cuerpo` es texto plano:
+            una línea en blanco separa párrafos y `- ` al inicio marca una viñeta.
+          items:
+            type: object
+            required: [id, titulo, cuerpo]
+            properties:
+              id:
+                type: string
+              titulo:
+                $ref: '#/components/schemas/TranslatableInput'
+              cuerpo:
+                $ref: '#/components/schemas/TranslatableInput'
+        borrador:
+          type: boolean
+          description: Muestra el aviso «borrador sujeto a revisión jurídica» (AC5.3.1).
+        updatedAt:
+          type: [string, 'null']
+          description: Valor leído al abrir el editor; `null` si el documento no existía.
+    LegalDocument:
+      type: object
+      required: [introduccion, secciones, borrador, updatedAt]
+      properties:
+        introduccion:
+          $ref: '#/components/schemas/Translatable'
+        secciones:
+          type: array
+          minItems: 1
+          description: >-
+            Puntos del texto; orden = posición. `titulo` puede ir vacío. `cuerpo` es texto plano:
+            una línea en blanco separa párrafos y `- ` al inicio marca una viñeta.
+          items:
+            type: object
+            required: [id, titulo, cuerpo]
+            properties:
+              id:
+                type: string
+              titulo:
+                $ref: '#/components/schemas/Translatable'
+              cuerpo:
+                $ref: '#/components/schemas/Translatable'
+        borrador:
+          type: boolean
+          description: Muestra el aviso «borrador sujeto a revisión jurídica» (AC5.3.1).
+        updatedAt:
+          type: string
+          format: date-time
+    PartnersInput:
+      type: object
+      additionalProperties: false
+      required: [empresas, updatedAt]
+      properties:
+        empresas:
+          type: array
+          maxItems: 40
+          items:
+            type: object
+            required: [id, nombre]
+            properties:
+              id:
+                type: string
+              nombre:
+                type: string
+                maxLength: 80
+              enlace:
+                type: string
+                format: uri
+                description: Página de la empresa; solo `http(s)`.
+              logo:
+                type: object
+                description: Derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9).
+                required: [derivados]
+                properties:
+                  derivados:
+                    type: array
+                    minItems: 1
+                    items:
+                      type: object
+                      required: [clave, ancho, alto]
+                      properties:
+                        clave:
+                          type: string
+                        ancho:
+                          type: integer
+                        alto:
+                          type: integer
+        updatedAt:
+          type: [string, 'null']
+          description: '`null` si la lista nunca se ha guardado.'
+    PartnersDocument:
+      type: object
+      required: [empresas, updatedAt]
+      properties:
+        empresas:
+          type: array
+          maxItems: 40
+          items:
+            type: object
+            required: [id, nombre]
+            properties:
+              id:
+                type: string
+              nombre:
+                type: string
+                maxLength: 80
+              enlace:
+                type: string
+                format: uri
+                description: Página de la empresa; solo `http(s)`.
+              logo:
+                type: object
+                description: Derivados WebP que devuelve `POST /api/v1/media/confirm` (US1.9).
+                required: [derivados]
+                properties:
+                  derivados:
+                    type: array
+                    minItems: 1
+                    items:
+                      type: object
+                      required: [clave, ancho, alto]
+                      properties:
+                        clave:
+                          type: string
+                        ancho:
+                          type: integer
+                        alto:
+                          type: integer
+        updatedAt:
+          type: [string, 'null']
+          description: '`null` si la lista nunca se ha guardado.'
     ResendNotification:
       type: object
       description: |
